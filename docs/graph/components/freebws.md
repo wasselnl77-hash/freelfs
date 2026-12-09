@@ -42,7 +42,7 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 
 ## Used by
 
-- nothing in the repo
+- [[docs/graph/components/flterm|flterm]] (cli)
 
 ## Installed by
 
@@ -69,10 +69,10 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 
 ## Recent changes
 
+- `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website
-- `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
 See also: [src/freebws/README](../../../src/freebws/README) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [08-settings-reference](../../manual/08-settings-reference.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

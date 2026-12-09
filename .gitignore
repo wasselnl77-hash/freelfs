@@ -34,3 +34,4 @@ repo-key/
 /.obsidian/
 /src/flpkg/flpkg
 /src/flstore/flstore
+src/flterm/test-term

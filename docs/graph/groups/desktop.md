@@ -5,7 +5,7 @@ tags: [package-group]
 
 #package-group
 
-184 packages:
+185 packages:
 
 - [[docs/graph/packages/alsa-lib|pkg/alsa-lib]]
 - [[docs/graph/packages/appstream|pkg/appstream]]
@@ -57,6 +57,7 @@ tags: [package-group]
 - [[docs/graph/packages/flupdate|pkg/flupdate]]
 - [[docs/graph/packages/flvideo|pkg/flvideo]]
 - [[docs/graph/packages/flview|pkg/flview]]
+- [[docs/graph/packages/flwelcome|pkg/flwelcome]]
 - [[docs/graph/packages/fontconfig|pkg/fontconfig]]
 - [[docs/graph/packages/freebws|pkg/freebws]]
 - [[docs/graph/packages/freetype|pkg/freetype]]

@@ -9,7 +9,7 @@
 # no package, so upgrades never drop users.
 pkgname=base-files
 version=0.1
-release=8
+release=10
 summary="FreeLFS file system layout, system accounts and basic /etc files"
 license=(MIT)
 arch=(any)
@@ -69,6 +69,32 @@ package() {
 		XDG_TEMPLATES_DIR="$HOME"
 		XDG_PUBLICSHARE_DIR="$HOME"
 	EOF
+	# which(1): the opencode 2 installer (and many scripts) call it; POSIX sh on top of command -v
+	install -d usr/bin
+	cat > usr/bin/which <<-'EOF'
+		#!/bin/sh
+		# which [-a] NAME...: print the path of each command, exit 1 if any is missing
+		all=; rc=0
+		[ "$1" = -a ] && { all=1; shift; }
+		for n; do
+			found=
+			case $n in
+			*/*) [ -x "$n" ] && [ ! -d "$n" ] && { echo "$n"; found=1; } ;;
+			*) oldifs=$IFS; IFS=:
+			   for d in $PATH; do
+				[ -n "$d" ] || d=.
+				if [ -x "$d/$n" ] && [ ! -d "$d/$n" ]; then
+					echo "$d/$n"; found=1
+					[ -n "$all" ] || break
+				fi
+			   done
+			   IFS=$oldifs ;;
+			esac
+			[ -n "$found" ] || rc=1
+		done
+		exit $rc
+	EOF
+	chmod 755 usr/bin/which
 	# What file managers leave out (the .hidden convention): / shows boot, drives, home and
 	# sysflfs (the system, which is /usr under its classic name)
 	printf '%s\n' bin dev etc lib lib64 media mnt opt proc root run sbin srv sys tmp usr var > .hidden

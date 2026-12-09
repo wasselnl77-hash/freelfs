@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flterm|flterm]] -- 75 lines
+Component: [[docs/graph/components/flterm|flterm]] -- 123 lines
 
 ## Includes
 

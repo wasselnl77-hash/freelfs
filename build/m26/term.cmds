@@ -1,0 +1,286 @@
+# Round A1b, flterm: what a terminal needs for TUIs (Claude Code, opencode, vim, tmux), through the REAL UI as the live user
+# (German layout): replies to queries, keys, mouse, paste, focus events, tabs, search, zoom, scrollback, links, colours.
+# Every check can fail. Run: build/m26-all.sh TWIN.iso  (STEPS=term)
+@desktop
+@put @HERE@/termprobe.py /home/tester/termprobe.py
+@put @HERE@/keyprobe.py /home/tester/keyprobe.py
+@put @HERE@/lastkeys.py /home/tester/lastkeys.py
+@put @HERE@/termverify.py /home/tester/termverify.py
+@put @HERE@/looks.py /home/tester/looks.py
+@put @HERE@/linkfill.py /home/tester/linkfill.py
+mkdir -p /home/tester/bin && printf '#!/bin/sh\necho "$@" >> /tmp/xdg-open.log\n' > /home/tester/bin/xdg-open && chmod 755 /home/tester/bin/xdg-open && chown -R 1000:999 /home/tester/bin
+# ---- 1. replies to the queries a TUI sends at start-up (a program inside flterm talks to the real emulator through the pty)
+su -s /bin/sh tester -c '@ENV@ rm -f /tmp/probe.out /tmp/probe.done; cd; setsid flterm -e python3 /home/tester/termprobe.py >/tmp/ft.log 2>&1 </dev/null &'
+@waitok 90 the probe finished :: test -e /tmp/probe.done
+@ok DSR 5n :: python3 /home/tester/termverify.py dsr5
+@ok cursor position report :: python3 /home/tester/termverify.py cpr
+@ok DA1 :: python3 /home/tester/termverify.py da1
+@ok DA2 :: python3 /home/tester/termverify.py da2
+@ok XTVERSION :: python3 /home/tester/termverify.py xtversion
+@ok OSC 11 background colour :: python3 /home/tester/termverify.py osc11
+@ok OSC 10 foreground colour (BEL) :: python3 /home/tester/termverify.py osc10
+@ok kitty keyboard: query, nothing set :: python3 /home/tester/termverify.py kitty0
+@ok kitty keyboard: push 1 :: python3 /home/tester/termverify.py kitty1
+@ok kitty keyboard: pop :: python3 /home/tester/termverify.py kittyoff
+@ok DECRQM synchronized output :: python3 /home/tester/termverify.py rqm2026
+@ok DECRQM bracketed paste :: python3 /home/tester/termverify.py rqm2004
+@ok DECRQM alternate screen :: python3 /home/tester/termverify.py rqm1049
+@ok DECRQM SGR mouse :: python3 /home/tester/termverify.py rqm1006
+@ok DECRQM focus events :: python3 /home/tester/termverify.py rqm1004
+@ok DECRQM cursor visible :: python3 /home/tester/termverify.py rqm25
+@ok window size in pixels (14t) :: python3 /home/tester/termverify.py win14
+@ok cell size (16t) :: python3 /home/tester/termverify.py win16
+@ok text area size (18t) :: python3 /home/tester/termverify.py win18
+@ok colour scheme report (996n) :: python3 /home/tester/termverify.py theme996
+@ok a CJK character is two cells wide :: python3 /home/tester/termverify.py wide
+@ok a combining mark takes no cell :: python3 /home/tester/termverify.py combining
+@ok an emoji is two cells wide :: python3 /home/tester/termverify.py emoji
+@ok the alternate screen keeps the cursor of the main screen :: python3 /home/tester/termverify.py alt
+@ok a scroll region is reset by CSI r :: python3 /home/tester/termverify.py region
+# ---- 2. keys, legacy encoding (mouse, paste and focus modes on)
+su -s /bin/sh tester -c '@ENV@ rm -f /tmp/keys.log /tmp/keys.ready; cd; setsid flterm -e python3 /home/tester/keyprobe.py mouse paste focus osc52 >/tmp/ft2.log 2>&1 </dev/null &'
+@waitok 60 the key probe listens :: test -e /tmp/keys.ready
+@wait 2
+@mouse 640 400
+@click
+@wait 1
+@key up
+@wait 1
+@ok Up :: python3 /home/tester/lastkeys.py 1 exact 1b5b41
+@key ctrl-up
+@wait 1
+@ok Ctrl+Up is CSI 1;5A :: python3 /home/tester/lastkeys.py 1 exact 1b5b313b3541
+@key f5
+@wait 1
+@ok F5 :: python3 /home/tester/lastkeys.py 1 exact 1b5b31357e
+@key pgup
+@wait 1
+@ok PageUp :: python3 /home/tester/lastkeys.py 1 exact 1b5b357e
+@key delete
+@wait 1
+@ok Delete :: python3 /home/tester/lastkeys.py 1 exact 1b5b337e
+@key home
+@wait 1
+@ok Home :: python3 /home/tester/lastkeys.py 1 exact 1b5b48
+@key backspace
+@wait 1
+@ok Backspace is DEL :: python3 /home/tester/lastkeys.py 1 exact 7f
+@key alt-x
+@wait 1
+@ok Alt+x is ESC x :: python3 /home/tester/lastkeys.py 1 exact 1b78
+@key ctrl-a
+@wait 1
+@ok Ctrl+A :: python3 /home/tester/lastkeys.py 1 exact 01
+@key ctrl-c
+@wait 1
+@ok Ctrl+C (no selection) is ETX :: python3 /home/tester/lastkeys.py 1 exact 03
+@key shift-tab
+@wait 1
+@ok Shift+Tab is CSI Z :: python3 /home/tester/lastkeys.py 1 exact 1b5b5a
+@key shift-ret
+@wait 1
+@ok Shift+Enter is a plain CR without the kitty protocol :: python3 /home/tester/lastkeys.py 1 exact 0d
+# ---- 3. mouse reporting (1000 + SGR 1006): press, release, wheel, right button; Shift bypasses reporting
+@mouse 640 400
+@click
+@wait 1
+@ok a click arrives as SGR press and release at a cell :: python3 /home/tester/lastkeys.py 2 '\x1b\[<0;\d+;\d+M\x1b\[<0;\d+;\d+m'
+@wheel up 3
+@wait 1
+@ok wheel up arrives as button 64 :: python3 /home/tester/lastkeys.py 3 '\x1b\[<64;\d+;\d+M'
+@wheel down 2
+@wait 1
+@ok wheel down arrives as button 65 :: python3 /home/tester/lastkeys.py 2 '\x1b\[<65;\d+;\d+M'
+@click right
+@wait 1
+@ok right click is button 2 :: python3 /home/tester/lastkeys.py 2 '\x1b\[<2;\d+;\d+M'
+# ---- 4. bracketed paste: OSC 52 (sent by the probe at start) set the clipboard, Ctrl+Shift+V pastes it, wrapped in 200~ 201~
+@key ctrl-shift-v
+@wait 1
+@ok paste arrives bracketed with the OSC 52 text :: python3 /home/tester/lastkeys.py 1 '\x1b\[200~hello paste\x1b\[201~'
+# Shift+click selects instead of reporting: no new burst
+@ok remember the burst count :: wc -l < /tmp/keys.log > /tmp/lines-before
+@keydown shift
+@wait 1
+@click
+@wait 1
+@keyup shift
+@wait 1
+@ok Shift+click is not reported to the program :: test "$(wc -l < /tmp/keys.log)" = "$(cat /tmp/lines-before)"
+# ---- 5. focus events (1004): a second window takes the focus away, Alt+Tab brings the probe's window back
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm -e sleep 120 >/tmp/ft-other.log 2>&1 </dev/null &'
+@wait 4
+@ok focus lost: ESC [ O :: python3 /home/tester/lastkeys.py 2 '\x1b\[O'
+@key alt-tab
+@wait 2
+@ok focus gained: ESC [ I :: python3 /home/tester/lastkeys.py 3 '\x1b\[I'
+pkill -u tester -f 'sleep 120'
+@wait 2
+@mouse 640 400
+@click
+@type QQQ
+@wait 2
+# ---- 6. kitty keyboard protocol (flag 1): Shift+Enter and Ctrl+Enter are distinguishable, Ctrl+C is CSI 99;5u
+su -s /bin/sh tester -c '@ENV@ rm -f /tmp/keys.log /tmp/keys.ready; cd; setsid flterm -e python3 /home/tester/keyprobe.py kitty >/tmp/ft3.log 2>&1 </dev/null &'
+@waitok 60 the key probe listens :: test -e /tmp/keys.ready
+@wait 2
+@mouse 640 400
+@click
+@wait 1
+@key shift-ret
+@wait 1
+@ok kitty: Shift+Enter is CSI 13;2u :: python3 /home/tester/lastkeys.py 1 exact 1b5b31333b3275
+@key ctrl-ret
+@wait 1
+@ok kitty: Ctrl+Enter is CSI 13;5u :: python3 /home/tester/lastkeys.py 1 exact 1b5b31333b3575
+@key ret
+@wait 1
+@ok kitty: plain Enter stays CR :: python3 /home/tester/lastkeys.py 1 exact 0d
+@key esc
+@wait 1
+@ok kitty: Esc is CSI 27u :: python3 /home/tester/lastkeys.py 1 exact 1b5b323775
+@key ctrl-c
+@wait 1
+@ok kitty: Ctrl+C is CSI 99;5u :: python3 /home/tester/lastkeys.py 1 exact 1b5b39393b3575
+@key a
+@wait 1
+@ok kitty: plain letters stay text :: python3 /home/tester/lastkeys.py 1 exact 61
+@key alt-x
+@wait 1
+@ok kitty: Alt+x is CSI 120;3u :: python3 /home/tester/lastkeys.py 1 exact 1b5b3132303b3375
+@type QQQ
+@wait 2
+# ---- 7. application cursor keys and modifyOtherKeys
+su -s /bin/sh tester -c '@ENV@ rm -f /tmp/keys.log /tmp/keys.ready; cd; setsid flterm -e python3 /home/tester/keyprobe.py appcursor mok >/tmp/ft4.log 2>&1 </dev/null &'
+@waitok 60 the key probe listens :: test -e /tmp/keys.ready
+@wait 2
+@mouse 640 400
+@click
+@wait 1
+@key up
+@wait 1
+@ok application cursor: Up is ESC O A :: python3 /home/tester/lastkeys.py 1 exact 1b4f41
+@key ctrl-c
+@wait 1
+@ok modifyOtherKeys 2: Ctrl+C is CSI 27;5;99~ :: python3 /home/tester/lastkeys.py 1 exact 1b5b32373b353b39397e
+@type QQQ
+@wait 2
+# ---- 8. colours and text styles, as pixels (looks.py draws them and waits)
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm -e python3 /home/tester/looks.py >/tmp/ft5.log 2>&1 </dev/null &'
+@wait 6
+@shot @OUT@/term-looks.ppm
+@shotcolors @OUT@/term-looks.ppm 40
+@shotpix @OUT@/term-looks.ppm 285078 2000
+@shotpix @OUT@/term-looks.ppm ff0000 1000
+@shotpix @OUT@/term-looks.ppm d8dce0 1000
+@shotpix @OUT@/term-looks.ppm ff5050 60
+@shotpix @OUT@/term-looks.ppm 0000ff 1000
+# ---- 9. a real shell: scrollback, zoom, tabs, search
+pkill -u tester -x flterm
+@wait 2
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm >/tmp/ft6.log 2>&1 </dev/null &'
+@wait 5
+@mouse 640 400
+@click
+@type seq 1 3000 | sed 's/^/needle /' > /dev/null; seq 1 2000
+@key ret
+@wait 3
+@shot @OUT@/term-bottom.ppm
+@key shift-pgup
+@wait 1
+@shot @OUT@/term-scrolled.ppm
+@shotdiff @OUT@/term-bottom.ppm @OUT@/term-scrolled.ppm 3000
+@key shift-end
+@wait 1
+@shot @OUT@/term-back.ppm
+@shotsame @OUT@/term-bottom.ppm @OUT@/term-back.ppm 200
+@wheel up 10
+@wait 1
+@shot @OUT@/term-wheel.ppm
+@shotdiff @OUT@/term-bottom.ppm @OUT@/term-wheel.ppm 1000
+@key shift-end
+@wait 1
+@type stty size > /tmp/size-1
+@key ret
+@wait 1
+@key ctrl-bracket_right
+@key ctrl-bracket_right
+@key ctrl-bracket_right
+@wait 2
+@type stty size > /tmp/size-2
+@key ret
+@wait 1
+@ok zoom in (Ctrl +) gives fewer columns and rows :: test "$(cut -d' ' -f2 /tmp/size-2)" -lt "$(cut -d' ' -f2 /tmp/size-1)" && test "$(cut -d' ' -f1 /tmp/size-2)" -lt "$(cut -d' ' -f1 /tmp/size-1)"
+@key ctrl-0
+@wait 2
+@type stty size > /tmp/size-3
+@key ret
+@wait 1
+@ok zoom reset (Ctrl 0) gives the first size back :: cmp /tmp/size-1 /tmp/size-3
+@key ctrl-slash
+@key ctrl-slash
+@wait 2
+@type stty size > /tmp/size-4
+@key ret
+@wait 1
+@ok zoom out (Ctrl -) gives more columns :: test "$(cut -d' ' -f2 /tmp/size-4)" -gt "$(cut -d' ' -f2 /tmp/size-1)"
+@key ctrl-0
+@wait 1
+@type clear; printf 'needle one\nhay\nneedle two\nhay\nneedle three\n'
+@key ret
+@wait 1
+@shot @OUT@/term-pre-find.ppm
+@key ctrl-shift-f
+@wait 1
+@type needle
+@wait 1
+@shot @OUT@/term-find.ppm
+@shotdiff @OUT@/term-pre-find.ppm @OUT@/term-find.ppm 1500
+@shotpix @OUT@/term-find.ppm 5c5a2a 150
+@key esc
+@wait 1
+@shot @OUT@/term-find-closed.ppm
+@shotsame @OUT@/term-pre-find.ppm @OUT@/term-find-closed.ppm 300
+@ok one terminal, one shell so far :: test "$(pgrep -P $(pgrep -n -u tester -x flterm) | wc -l)" = 1
+@key ctrl-shift-t
+@wait 3
+@ok Ctrl+Shift+T opens a second shell in the same window :: test "$(pgrep -P $(pgrep -n -u tester -x flterm) | wc -l)" = 2
+@shot @OUT@/term-tabs.ppm
+@shotdiff @OUT@/term-pre-find.ppm @OUT@/term-tabs.ppm 2500
+@type echo second-tab > /tmp/second-tab
+@key ret
+@wait 1
+@ok the second tab runs commands :: grep -q second-tab /tmp/second-tab
+@key ctrl-pgup
+@wait 1
+@type echo first-tab > /tmp/first-tab
+@key ret
+@wait 1
+@ok Ctrl+PageUp goes back to the first tab :: grep -q first-tab /tmp/first-tab
+@key ctrl-shift-w
+@wait 2
+@ok Ctrl+Shift+W closes the tab :: test "$(pgrep -P $(pgrep -n -u tester -x flterm) | wc -l)" = 1
+# ---- 10. links: Ctrl+click on an OSC 8 link and on a plain https:// text starts the opener (a fake xdg-open logs it)
+su -s /bin/sh tester -c '@ENV@ PATH=/home/tester/bin:$PATH; cd; setsid flterm -e python3 /home/tester/linkfill.py osc8 >/tmp/ft7.log 2>&1 </dev/null &'
+@wait 5
+@mouse 640 400
+@click
+@wait 1
+@ok a plain click does not open the link :: test ! -e /tmp/xdg-open.log
+@keydown ctrl
+@wait 1
+@click
+@wait 1
+@keyup ctrl
+@waitok 10 Ctrl+click on an OSC 8 link opens it :: grep -q 'https://example.com/osc8-target' /tmp/xdg-open.log
+su -s /bin/sh tester -c '@ENV@ PATH=/home/tester/bin:$PATH; cd; setsid flterm -e python3 /home/tester/linkfill.py plain >/tmp/ft8.log 2>&1 </dev/null &'
+@wait 5
+@mouse 640 400
+@click
+@keydown ctrl
+@wait 1
+@click
+@wait 1
+@keyup ctrl
+@waitok 10 Ctrl+click on a plain https:// text opens it :: grep -q 'https://example.org/plain-target' /tmp/xdg-open.log
+@shot @OUT@/term-end.ppm

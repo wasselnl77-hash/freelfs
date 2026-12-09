@@ -46,10 +46,10 @@ tags: [component, system]
 
 ## Recent changes
 
+- `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `4b7a9cc` Round 23: security hardening
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
-- `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
 See also: [06-apps](../../manual/06-apps.md) · [07-files-drives-usb](../../manual/07-files-drives-usb.md) · [09-troubleshooting](../../manual/09-troubleshooting.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

@@ -1,0 +1,94 @@
+# Round A1b: the official curl|bash installers of Claude Code and opencode, typed into flterm through the real keyboard path
+# (German layout), then both TUIs started and looked at. Real network (QEMU user NAT). It NEVER signs in: Claude Code stops at its
+# login/theme screen, opencode needs none. Every check can fail. Scripts were read before this test (see the report).
+@desktop
+@put @HERE@/osc52.sh /home/tester/osc52.sh
+chown 1000:999 /home/tester/osc52.sh
+@ok bring the NIC up with DHCP :: for i in $(ls /sys/class/net | grep -v lo); do dhcpcd -q -b $i; done; sleep 8
+@waitok 60 name resolution works :: getent hosts claude.ai
+@ok what the installers need is in the image :: for c in bash curl tar gzip sha256sum sed awk grep mkfifo tr head stty; do command -v $c >/dev/null || { echo missing $c; exit 1; }; done; test -s /etc/ssl/certs/ca-certificates.crt
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm >/tmp/ft.log 2>&1 </dev/null &'
+@wait 5
+@mouse 640 400
+@click
+# ---- Claude Code
+@realtype late curl -fsSL https://claude.ai/install.sh | bash > /tmp/claude-install.log 2>&1 ; echo $? > /tmp/claude-install.rc
+@key ret
+@waitok 1200 the Claude Code installer finished :: test -e /tmp/claude-install.rc
+@ok it succeeded :: tail -n 5 /tmp/claude-install.log; test "$(cat /tmp/claude-install.rc)" = 0
+@ok the launcher is in ~/.local/bin :: test -x /home/tester/.local/bin/claude
+@realtype late claude --version > /tmp/claude.ver 2>&1
+@key ret
+@waitok 60 claude --version answers in the SAME terminal (PATH) :: grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+' /tmp/claude.ver
+@ok the binary has all its libraries :: ! ldd /home/tester/.local/bin/claude 2>&1 | grep -q "not found"
+@realtype late clear
+@key ret
+@realtype late claude
+@key ret
+@wait 25
+@shot @OUT@/claude-tui-1.ppm
+@shotcolors @OUT@/claude-tui-1.ppm 12
+@ok claude is still running (it did not crash on the terminal) :: ls -l /proc/[0-9]*/exe 2>/dev/null | grep -q '/claude/'
+@ok no terminal-capability error from claude :: ! grep -qi "unsupported terminal\|cannot open terminal\|terminfo" /tmp/ft.log
+@wait 5
+@shot @OUT@/claude-tui-2.ppm
+@keys ctrl-c ctrl-c
+@wait 3
+# ---- opencode 1
+@realtype late curl -fsSL https://opencode.ai/install | bash > /tmp/opencode-install.log 2>&1 ; echo $? > /tmp/opencode-install.rc
+@key ret
+@waitok 900 the opencode installer finished :: test -e /tmp/opencode-install.rc
+@ok it succeeded :: tail -n 8 /tmp/opencode-install.log; test "$(cat /tmp/opencode-install.rc)" = 0
+@ok opencode is in ~/.opencode/bin :: test -x /home/tester/.opencode/bin/opencode
+@realtype late opencode --version > /tmp/opencode.ver 2>&1
+@key ret
+@waitok 60 opencode --version answers in the SAME terminal (PATH) :: grep -Eq '^[0-9]+\.[0-9]+' /tmp/opencode.ver
+@ok the binary has all its libraries :: ! ldd /home/tester/.opencode/bin/opencode 2>&1 | grep -q "not found"
+@realtype late clear
+@key ret
+@realtype late sh osc52.sh
+@key ret
+@realtype late opencode
+@key ret
+@wait 25
+@shot @OUT@/opencode-tui-1.ppm
+@shotcolors @OUT@/opencode-tui-1.ppm 12
+@ok opencode is still running :: ls -l /proc/[0-9]*/exe 2>/dev/null | grep -q 'opencode'
+# type into the prompt: text, Shift+Enter (a newline in the box, not a send), more text, mouse wheel, paste
+@realtype late hello
+@key shift-ret
+@realtype late world
+@wait 2
+@shot @OUT@/opencode-tui-2.ppm
+@shotdiff @OUT@/opencode-tui-1.ppm @OUT@/opencode-tui-2.ppm 800
+@key ctrl-shift-v
+@wait 2
+@shot @OUT@/opencode-tui-3.ppm
+@shotdiff @OUT@/opencode-tui-2.ppm @OUT@/opencode-tui-3.ppm 150
+@wheel up 5
+@wait 1
+@wheel down 5
+@wait 1
+@shot @OUT@/opencode-tui-4.ppm
+@ok opencode survived keys, paste and wheel :: ls -l /proc/[0-9]*/exe 2>/dev/null | grep -q 'opencode'
+@keys ctrl-c ctrl-c
+@wait 3
+# ---- OpenCode 2 (its own installer, https://opencode.ai/v2/install: npm tarball, not the GitHub one)
+@realtype late curl -fsSL https://opencode.ai/v2/install | bash > /tmp/opencode2-install.log 2>&1 ; echo $? > /tmp/opencode2-install.rc
+@key ret
+@waitok 900 the opencode 2 installer finished :: test -e /tmp/opencode2-install.rc
+@ok opencode 2 installed :: tail -n 8 /tmp/opencode2-install.log; test "$(cat /tmp/opencode2-install.rc)" = 0
+@realtype late opencode --version > /tmp/opencode2.ver 2>&1
+@key ret
+@waitok 60 opencode 2 answers --version :: grep -Eq '[0-9]+\.[0-9]+\.[0-9]+' /tmp/opencode2.ver || { cat /tmp/opencode2.ver | head -5 >/dev/ttyS0; false; }
+@realtype late clear
+@key ret
+@realtype late opencode
+@key ret
+@wait 25
+@shot @OUT@/opencode2-tui-1.ppm
+@shotcolors @OUT@/opencode2-tui-1.ppm 12
+@ok opencode 2 is running :: ls -l /proc/[0-9]*/exe 2>/dev/null | grep -q 'opencode'
+@keys ctrl-c ctrl-c
+@wait 2
+@ok idle memory of the whole system stayed sane while the TUIs ran (no OOM kill) :: ! dmesg | grep -qi "out of memory\|oom-kill"

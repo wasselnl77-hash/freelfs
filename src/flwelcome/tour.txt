@@ -1,0 +1,25 @@
+Welcome to FreeLFS. This is a short tour.
+
+Apps
+Store installs apps. One search finds FreeLFS apps,
+Flathub apps, Nix apps and apt, pacman and dnf apps.
+
+Settings
+Settings changes the look, the keyboard, the network
+and the time zone.
+
+Updates
+Updates come from Store or from the terminal command
+"flpkg update". Run it now and then.
+
+Snapshots
+A snapshot saves the system before a change. If a
+change breaks something, pick the snapshot in the boot
+menu and go back.
+
+Shortcuts
+Super opens the menu.
+Super+T opens the terminal.
+Super+E opens Files.
+Ctrl+Alt+T also opens the terminal.
+Ctrl+Shift+Esc opens the General Manager.

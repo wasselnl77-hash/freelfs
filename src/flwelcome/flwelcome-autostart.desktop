@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Icon=flwelcome
+Comment=Shows the welcome window at login (switch it off in the window itself)
+Exec=flwelcome --autostart
+TryExec=flwelcome
+Terminal=false

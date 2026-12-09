@@ -8,7 +8,7 @@ PKGS = flui
 PREFIX ?= /usr
 DESTDIR ?=
 
-OBJS = main.o term.o
+OBJS = main.o term.o keys.o
 
 flterm: $(OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJS) $$(pkg-config --libs $(PKGS)) -lutil
@@ -16,12 +16,22 @@ flterm: $(OBJS)
 %.o: %.c flterm.h
 	$(CC) $(CFLAGS) $$(pkg-config --cflags $(PKGS)) -c -o $@ $<
 
+# The emulator and the key/mouse encoders against byte strings (no window, no flui; keys.c needs only the
+# xkbcommon keysym header). XKB_INC: where xkbcommon/xkbcommon-keysyms.h is (the rootfs when the host has none).
+XKB_INC ?= $(HOME)/freelfs-work/rootfs-x86_64/usr/include
+SAN ?= -fsanitize=address,undefined -fno-sanitize-recover=undefined
+check: test-term
+	./test-term
+
+test-term: test-term.c term.c keys.c flterm.h
+	$(CC) -std=c17 -D_GNU_SOURCE -g -O1 $(SAN) -Wall -Wextra -Wno-unused-parameter -I$(XKB_INC) -o $@ test-term.c term.c keys.c
+
 install: flterm
 	install -Dm755 flterm $(DESTDIR)$(PREFIX)/bin/flterm
 	install -Dm644 flterm.desktop $(DESTDIR)$(PREFIX)/share/applications/flterm.desktop
 	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flterm/README
 
 clean:
-	rm -f flterm $(OBJS)
+	rm -f flterm test-term $(OBJS)
 
-.PHONY: install clean
+.PHONY: install clean check

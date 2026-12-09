@@ -278,13 +278,13 @@ void vars_init(char **envp)
 		var_set("PS4", "+ ", 0);
 	if (!var_get("PATH"))
 		var_set("PATH", "/usr/local/bin:/usr/bin:/bin", 0);
-	/* Distrobox exports (flpkg --from=apt/pacman/dnf) and the Nix profile (flpkg --from=nix): always on the
-	 * PATH, so a program installed from a source runs in the same terminal; appended, so they never shadow
-	 * the system's own commands */
+	/* Distrobox exports (flpkg --from=apt/pacman/dnf), the Nix profile (flpkg --from=nix) and the install
+	 * directories of the Claude Code and opencode installers: always on the PATH, so a program installed from
+	 * a source runs in the same terminal; appended, so they never shadow the system's own commands */
 	const char *home = getenv("HOME");
 	if (home && *home && home[0] == '/') {
-		const char *extra[] = { "/.local/bin", "/.nix-profile/bin" };
-		for (int i = 0; i < 2; i++) {
+		const char *extra[] = { "/.local/bin", "/.nix-profile/bin", "/.opencode/bin" };
+		for (int i = 0; i < 3; i++) {
 			char *dir = xasprintf("%s%s", home, extra[i]);
 			const char *cur = var_get("PATH");
 			size_t dl = strlen(dir);

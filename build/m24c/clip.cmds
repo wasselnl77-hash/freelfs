@@ -32,12 +32,12 @@ su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=w
 @wait 2
 @ok fledit -> terminal (Ctrl+Shift+V) :: test -e /home/tester/PASTED-TERM
 @shot @OUT@/clip-term.ppm
-# ---- terminal selection and copy. The terminal window is at 294..962 x 85..648 (the third one opened); row 3 (y=183) holds termword-xyz.
+# ---- terminal selection and copy. The terminal window is at 318..986 x 107..672 (the third one opened, one cascade step lower since flwelcome opened first); row 3 (y=207) holds termword-xyz.
 @type echo termword-xyz
 @key ret
 @wait 1
 # V1: a double click selects the word and copies it at once (copy on select); Ctrl+Shift+V pastes it
-@mouse 330 183
+@mouse 354 207
 @dclick
 @wait 1
 @shot @OUT@/clip-sel.ppm
@@ -49,10 +49,10 @@ su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=w
 @wait 1
 @ok V1 terminal double-click selection is copied, Ctrl+Shift+V pastes it :: grep -qx 'termword-xyz' /home/tester/v1.txt
 # V2: select, copy something else in another app, come back: Ctrl+Shift+C copies the (still marked) selection again
-@mouse 330 183
+@mouse 354 207
 @dclick
 @wait 1
-@mouse 112 300
+@mouse 200 400
 @click
 @keys ctrl-a ctrl-c
 @wait 1
@@ -69,10 +69,10 @@ su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=w
 @wait 1
 @ok V2 Ctrl+Shift+C copies the terminal selection :: grep -qx 'termword-xyz' /home/tester/v2.txt
 # V3: the same with a plain Ctrl+C (a selection is there, so it copies instead of interrupting)
-@mouse 330 183
+@mouse 354 207
 @dclick
 @wait 1
-@mouse 112 300
+@mouse 200 400
 @click
 @keys ctrl-a ctrl-c
 @wait 1
@@ -89,8 +89,8 @@ su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=w
 @wait 1
 @ok V3 Ctrl+C with a selection copies it :: grep -qx 'termword-xyz' /home/tester/v3.txt
 # V4: a drag selects, right click pastes (nothing selected after typing), middle click pastes too
-@mouse 300 183
-@drag 300 183 420 183
+@mouse 324 207
+@drag 324 207 444 207
 @wait 1
 @type echo
 @key spc

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Icon=flwelcome
+Comment=Say hello: getting started, settings, help and links
+Exec=flwelcome
+Categories=System;
+X-FreeLFS-Glyph=☺

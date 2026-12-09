@@ -2,8 +2,9 @@
 
 PATH=/usr/local/bin:/usr/bin:/usr/sbin
 [ "$(id -u)" -eq 0 ] && PATH=/usr/local/sbin:/usr/sbin:$PATH
-# Distrobox exports (flpkg --from=apt/pacman/dnf) and the Nix profile (flpkg --from=nix), after the system's own
-[ -n "$HOME" ] && PATH=$PATH:$HOME/.local/bin:$HOME/.nix-profile/bin
+# Distrobox exports (flpkg --from=apt/pacman/dnf), the Nix profile (flpkg --from=nix), and the two places the
+# curl|bash installers of Claude Code (~/.local/bin) and opencode (~/.opencode/bin) use, after the system's own
+[ -n "$HOME" ] && PATH=$PATH:$HOME/.local/bin:$HOME/.nix-profile/bin:$HOME/.opencode/bin
 export PATH
 
 # The kernel console has no fonts for most of Unicode's scripts.

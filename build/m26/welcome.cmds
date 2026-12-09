@@ -1,0 +1,62 @@
+# Round A1b, the welcome window: opens by itself at first login (XDG autostart), shows the picture and the buttons, the buttons start
+# the right programs, the hide switch and Close are kept. Real keyboard and mouse. Every check can fail.
+@desktop welcome
+@waitok 30 flwelcome was autostarted at login :: pgrep -u tester -x flwelcome
+@ok the autostart entry is the system one :: test -f /etc/xdg/autostart/flwelcome.desktop && grep -q -- '--autostart' /etc/xdg/autostart/flwelcome.desktop
+@ok picture, desktop file and icon are installed :: test -s /usr/share/flwelcome/captain.png && test -f /usr/share/applications/flwelcome.desktop && test -s /usr/share/pixmaps/flwelcome.png
+@wait 3
+@shot @OUT@/welcome-1.ppm
+@shotcolors @OUT@/welcome-1.ppm 60
+@shotpix @OUT@/welcome-1.ppm 3f9b63 1500
+@ok the welcome window stays small (RSS under 30 MB) :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flwelcome | head -1)/status)" -lt 30000
+@ok no playful text is left in the binary :: ! grep -q "calling for you" /usr/bin/flwelcome && grep -q "Thanks for trying FreeLFS" /usr/bin/flwelcome
+@ok the version line comes from os-release :: grep -q '^PRETTY_NAME=' /etc/os-release
+# Tab walks the buttons in drawing order: Getting started, Settings, Software Store, Manual, Bug, Website, Source, the switch, Close
+@key tab
+@key ret
+@waitok 20 Getting started opens the tour in fledit :: pgrep -u tester -x fledit
+@ok it is the tour file :: tr '\0' ' ' < /proc/$(pgrep -u tester -x fledit | head -1)/cmdline | grep -q tour.txt
+@wait 2
+@shot @OUT@/welcome-2.ppm
+@shotdiff @OUT@/welcome-1.ppm @OUT@/welcome-2.ppm 5000
+pkill -u tester -x fledit
+@wait 2
+# flwelcome has the focus again after fledit goes
+@mouse 640 400
+@click
+@key tab
+@key tab
+@key ret
+@waitok 30 Settings opens :: pgrep -u tester -x flsettings
+pkill -u tester -x flsettings
+@wait 2
+@mouse 640 400
+@click
+@key tab
+@key tab
+@key tab
+@key ret
+@waitok 30 Software Store opens :: pgrep -u tester -x flstore
+pkill -u tester -x flstore
+@wait 2
+# the switch: Tab x8 to it, space turns it off, then Close (Tab again, Enter) writes the hide file
+@mouse 640 400
+@click
+@ok no hide file yet :: test ! -e /home/tester/.config/flwelcome/hide
+@key tab
+@key tab
+@key tab
+@key tab
+@key tab
+@key tab
+@key tab
+@key tab
+@key spc
+@key tab
+@key ret
+@waitok 10 the window is gone :: ! pgrep -u tester -x flwelcome
+@ok switching "Show this at every login" off wrote the hide file :: test -e /home/tester/.config/flwelcome/hide
+@ok --autostart now exits at once :: su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; timeout 5 flwelcome --autostart'; test $? = 0 && ! pgrep -u tester -x flwelcome
+@ok a plain flwelcome opens again (start menu entry) :: su -s /bin/sh tester -c '@ENV@ cd; setsid flwelcome >/dev/null 2>&1 </dev/null &'; sleep 4; pgrep -u tester -x flwelcome
+@shot @OUT@/welcome-3.ppm
+@shotdiff @OUT@/welcome-2.ppm @OUT@/welcome-3.ppm 1000

@@ -1,0 +1,21 @@
+flwelcome -- the welcome window at login
+========================================
+
+Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the session script): the mascot
+Captain Captain, "Thanks for trying FreeLFS!", the version from /etc/os-release, how much RAM FreeLFS is using
+right now (from /proc/meminfo), and a grid of buttons: Getting started (the tour in fledit), Settings, Software
+Store, Manual and help (docs under /usr/share/doc/freelfs/manual when installed, else the website), Report a
+bug (GitHub issues), Website, Source code. A switch "Show this at every login" and Close finish it.
+
+The switch is stored as a file: $XDG_CONFIG_HOME/flwelcome/hide (fallback $HOME/.config/flwelcome/hide). The
+file exists while the window stays hidden. Close saves the switch. The start menu entry "Welcome" opens the
+window again at any time.
+
+flwelcome --autostart exits 0 at once when the hide file exists, and opens the window otherwise. Plain
+flwelcome always opens. The picture is /usr/share/flwelcome/captain.png (FLWELCOME_IMAGE names another one),
+scaled down at start with libpng and freed after; links open with freebws.
+
+FLUI_PPM=out.ppm renders the window to a file without a compositor (tests).
+Test: build/m26-all.sh TWIN.iso (STEPS=welcome).
+
+Build: make; make install (PREFIX, SYSCONFDIR, DESTDIR). Needs libflui and libpng.

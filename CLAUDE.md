@@ -63,11 +63,16 @@ Keep this file current: update the "State" and "Next" sections after every round
 - **The package repo index on GitHub (release `repo-x86_64`) EXPIRED on 2026-12-02**, so installed
   systems refuse updates. Re-sign with `build/70-repo.sh` + `build/70-publish-repo.sh`, then upload
   (the coordinator does this with curl and the GitHub API) at the alpha release.
-- UX question for the user: holding Ctrl+V longer than 450 ms opens the clipboard history.
+- Ctrl+V held >450 ms opens the clipboard history: the user wants to KEEP it. History is text only (20 entries); images in history = a wish.
 - Known test failures: m22 host-flpkg-native (2 "layout change" checks, also on clean HEAD); the m21
   negative control needs an r20 twin.
 - Other open items: drag and drop, the old Intel HD 2500 (no GUI, no logs), Bluetooth firmware on
   the Realtek RTL8852BE.
+
+## Release OKs given
+- 2026-12-09: the user said: publish the A1b ISO and the A2 ISO publicly on GitHub as "preview" releases
+  (prereleases) once each round is done and verified. Only the release ISO (root locked), never the twin.
+  Also OK: re-sign the package repo and upload it with the preview release (index expired 2026-12-02).
 
 ## Mascot and welcome (2026-12-09)
 - Mascot: **Captain Captain**, a green pigeon pirate (tricorn hat with skull, red feather, eyepatch,
@@ -80,7 +85,14 @@ Keep this file current: update the "State" and "Next" sections after every round
 - **A1:** done (see State)
 - **A1b (next Sonnet):** flterm with everything a terminal needs (so Claude Code and opencode TUIs work);
   curl|bash installers work (Claude Code, opencode); the professional flwelcome with Captain Captain
-- **A2:** drag and drop; taskbar previews with ✕ and media buttons (MPRIS)
+- **A2:** drag and drop; taskbar previews with ✕ and media buttons (MPRIS); PLUS (user, 2026-12-09):
+  **dev mode** (git in the base system, one command that clones the repo and sets up the toolchain, so
+  Claude Code running ON FreeLFS can change, build and test the system on real hardware) and
+  **snappel screen recording** (openSUSE-tool style but simpler: full/region/window, optional audio,
+  stop from the tray or a key; ffmpeg and gstreamer are already in the rootfs). snappel already has
+  full/region/window shots, delay and an editor. The user wants Print ("Druck") to OPEN the tool and ask
+  (Full/Window/Region/Record + delay) instead of saving silently; the instant full-screen shot moves to
+  Shift+Print (region select moves into the Print menu).
 - **A3:** suspend/resume, battery and lid; VirtualBox/VMware graphics; the old Intel case; Bluetooth
   firmware
 - **A4:** installer: world map, many keyboard layouts plus a test field, hostname and auto-login,

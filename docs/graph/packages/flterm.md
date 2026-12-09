@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 7. The FreeLFS terminal (runs flsh)
+Version 0.1, release 8. The FreeLFS terminal (runs flsh)
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

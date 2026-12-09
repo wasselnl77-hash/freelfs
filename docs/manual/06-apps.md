@@ -205,8 +205,15 @@ It is the light browser for computers with 1 GB of memory.
 - The prompt shows your user, the folder and the git branch. After a failed
   command, a red mark shows the exit status. Commands that take over 5 seconds
   show their time.
-- The scrollback keeps 2000 lines. Select with the mouse to copy (Ctrl+Shift+C) and
-  paste (Ctrl+Shift+V or the middle button).
+- The scrollback keeps 10000 lines (wheel, Shift+PageUp/PageDown, a bar at the right edge).
+  Select with the mouse to copy (Ctrl+Shift+C) and paste (Ctrl+Shift+V or the middle button).
+  Ctrl+Shift+F searches the scrollback, Ctrl +, Ctrl - and Ctrl 0 zoom, Ctrl+Shift+T opens a
+  tab (Ctrl+Shift+W closes it, Ctrl+PageUp/PageDown switch), Ctrl+click opens a link.
+- It is a full xterm-style terminal (`TERM=xterm-256color`, true colour, mouse, bracketed paste,
+  kitty keyboard protocol, focus events, synchronized output, hyperlinks, clipboard through OSC 52),
+  so terminal programs such as vim, tmux, Claude Code and opencode work. In a program that
+  uses the mouse, hold Shift to select text. Both coding tools install with their own
+  `curl ... | bash` lines (`~/.local/bin` and `~/.opencode/bin` are on the PATH).
 - Configuration: `/etc/flshrc` and `~/.config/flsh/flshrc`. The profile is
   `~/.profile`. History is kept in `~/.local/share/flsh/history`.
 - The shell is POSIX: commands from tutorials and most shell scripts work.

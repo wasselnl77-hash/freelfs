@@ -248,10 +248,10 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 - manual: 06-apps, 10-architecture, 13-packages-flpkg, 19-admin-reference (+3)
 ### flterm [app]
 flterm [-e COMMAND [ARGS...]] runs flsh, or the command
-- key files: term.c, main.c, flterm.h
+- key files: term.c, main.c, test-term.c, keys.c, flterm.h
 - uses: flui (hdr, pkg); libs: none
 - used-by: flfiles (cli), flpanel (cli)
-- talks-to: cli flsh
+- talks-to: cli flsh; cli freebws
 - recipe: recipes/flterm/recipe (pkg flterm)
 - manual: 01-introduction, 05-keyboard-shortcuts, 06-apps, 10-architecture (+5)
 ### fltheme [app]
@@ -303,18 +303,18 @@ flview [--rotate N] [--zoom PERCENT] [--no-strip] [FILE|FOLDER]
 - recipe: recipes/flview/recipe (pkg flview)
 - manual: 01-introduction, 05-keyboard-shortcuts, 06-apps, 10-architecture (+8)
 ### flwelcome [app]
-Opens at the first login: the free RAM you have right now, five things to do with it, a short tour (New? Click here opens tour.txt in fledit), Settings, a link to the testers' page, and a switch for "
+Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the session script): the mascot Captain Captain, "Thanks for trying FreeLFS!", the version from /etc/os-release, how much RA
 - key files: flwelcome.c
-- uses: flui (hdr, pkg); libs: none
+- uses: flui (hdr, pkg); libs: libpng
 - used-by: nothing in repo
 - talks-to: none found
-- recipe: none
+- recipe: recipes/flwelcome/recipe (pkg flwelcome)
 - manual: none
 ### freebws [app]
 WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a toolbar with back, forward, reload and an address bar that also searches (Brave Search by default), star, ad blocker sh
 - key files: freebws.c, adblock.c, abp.c, pages.c, downloads.c, bookmarks.c (+13)
 - uses: flcomp (hdr); flui (hdr, pkg); libdssl (hdr); libs: dssl, egl, gbm, glib-2.0, libsoup-3.0, wayland-client, wpe-webkit-2.0, wpebackend-fdo-1.0
-- used-by: nothing in repo
+- used-by: flterm (cli)
 - talks-to: wayland wl_compositor, wl_seat, wl_shm, wl_subcompositor, zwp_linux_buffer_params_v1, zwp_linux_dmabuf_v1
 - recipe: recipes/freebws/recipe (pkg freebws)
 - manual: 05-keyboard-shortcuts, 06-apps, 08-settings-reference, 09-troubleshooting (+12)

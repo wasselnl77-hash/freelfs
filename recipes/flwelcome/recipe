@@ -1,0 +1,25 @@
+# flwelcome, from src/flwelcome in the FreeLFS tree.
+# The welcome window at login (/etc/xdg/autostart/flwelcome.desktop, run by the session script).
+pkgname=flwelcome
+version=0.1
+release=1
+summary="The welcome window: Captain Captain, getting started, help and links"
+license=(MIT)
+arch=(x86_64)
+groups=(desktop)
+depends=(glibc flui wayland libpng)
+makedepends=(flui libpng)
+source=()
+sha256=()
+
+build() {
+	cp -r "$startdir/../../src/flwelcome" "$srcdir/flwelcome"
+	cd "$srcdir/flwelcome"
+	make clean
+	make
+}
+
+package() {
+	cd "$srcdir/flwelcome"
+	make DESTDIR="$pkgdir" install
+}

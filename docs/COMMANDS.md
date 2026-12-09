@@ -1005,7 +1005,7 @@ The terminal. It runs `flsh` in a window, or the command you give it.
   flterm [-e COMMAND [ARGS...]]
   ```
 - **Options:** `-e COMMAND [ARGS...]`: run that command instead of the shell.
-- **Keys:** Shift+PageUp/PageDown scroll the 2000-line history; Ctrl+Shift+C or Ctrl+Insert copy; Ctrl+Shift+V, Shift+Insert or middle click paste. The wheel scrolls the history, or sends Up/Down on full-screen programs such as `less`.
+- **Keys:** Shift+PageUp/PageDown/Home/End scroll the 10000-line history; Ctrl+Shift+C or Ctrl+Insert copy; Ctrl+Shift+V, Shift+Insert or middle click paste; Ctrl+Shift+F searches; Ctrl +/-/0 zoom; Ctrl+Shift+T/W open/close a tab, Ctrl+PageUp/PageDown switch; Ctrl+click opens a link. The wheel scrolls the history, goes to the program when it uses the mouse (hold Shift to select instead), or sends Up/Down on full-screen programs such as `less`. `TERM=xterm-256color`, `COLORTERM=truecolor`.
 - **Examples:**
   ```
   flterm

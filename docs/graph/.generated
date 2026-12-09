@@ -258,8 +258,10 @@ files/flstore/index.c.md
 files/flstore/store.h.md
 files/flstore/views.c.md
 files/flterm/flterm.h.md
+files/flterm/keys.c.md
 files/flterm/main.c.md
 files/flterm/term.c.md
+files/flterm/test-term.c.md
 files/fltheme/fltheme.c.md
 files/fltheme/fltheme.h.md
 files/fltheme/hints.c.md
@@ -412,6 +414,7 @@ packages/flui.md
 packages/flupdate.md
 packages/flvideo.md
 packages/flview.md
+packages/flwelcome.md
 packages/fontconfig.md
 packages/freebws.md
 packages/freetype.md

@@ -3,23 +3,52 @@ flterm -- the FreeLFS terminal
 
 flterm [-e COMMAND [ARGS...]]     runs flsh, or the command
 
-VT100/xterm subset: UTF-8, 16/256/24-bit colour, cursor movement, scroll
-regions, insert/delete, tabs, alternate screen, bracketed paste, DEC line
-drawing, window title (OSC 0/2), cursor and device reports. TERM is
-xterm-256color. No mouse reporting yet (the wheel scrolls the history, or
-sends Up/Down on the alternate screen, as `less` expects).
+An xterm-compatible terminal, built so that TUI programs (Claude Code, opencode, vim, tmux, less, htop)
+work. TERM is xterm-256color (terminfo from ncurses), COLORTERM=truecolor, TERM_PROGRAM=flterm.
 
-Scrollback 2000 lines (wheel, Shift+PageUp/PageDown). Select with the mouse
-(double click: word, triple click: line). A selection is copied at once (the
-mouse button up); Ctrl+Shift+C, Ctrl+Insert, or a plain Ctrl+C while text is
-selected (no interrupt then) copy it again. Paste with Ctrl+Shift+V,
-Shift+Insert, middle click, or right click (right click with a selection
-copies it instead).
+Emulation (term.c):
+  text        UTF-8, wide (CJK, emoji) characters take two cells, combining marks stick to their base
+  colour      SGR 16 / 256 / 24-bit (semicolon and colon forms), bold, dim, italic, reverse, strike, hidden,
+              underline styles (single, double, curly 4:3, dotted, dashed) and underline colour (58/59)
+  screen      alternate screen (47, 1047, 1049), scroll regions, insert/delete, origin mode, autowrap, tabs,
+              REP, DECSC/DECRC, DEC line drawing, DECALN
+  modes       bracketed paste 2004, focus events 1004, synchronized output 2026 (drawing is held until the
+              update ends, at most 150 ms), cursor show/hide, DECSCUSR shapes (block, underline, bar),
+              application cursor keys and keypad, DECSCNM
+  mouse       X10 (9), 1000, 1002, 1003 with the legacy, UTF-8 (1005), urxvt (1015) and SGR (1006) encodings;
+              the wheel; hold Shift to select text instead of reporting to the program
+  keyboard    arrows, Home/End, PageUp/Down, Insert/Delete, F1-F20 with modifiers (CSI 1;5A ...), Alt as an
+              ESC prefix, Ctrl+key, Backspace = DEL; kitty keyboard protocol flag 1 (CSI > u / < u / = u / ? u:
+              Shift+Enter is CSI 13;2u, Ctrl+C is CSI 99;5u) and xterm modifyOtherKeys 2
+  replies     DA1, DA2, XTVERSION, DSR 5n/6n/?6n, DECRQM, window reports 14t/16t/18t, OSC 4/10/11/12 colour
+              queries, CSI ? 996 n colour scheme
+  OSC         0/2 title, 7 working directory, 8 hyperlinks, 52 clipboard (set only; a read is answered
+              "empty"), other OSC and DCS/APC (graphics) are ignored
+  not done    sixel and graphics, double-height lines, reflow of wrapped lines on resize, blinking text,
+              VS16 emoji widening, a colour emoji font (the rootfs has none; symbols come from the fonts
+              fontconfig finds)
 
-term.c is the emulator (no UI), main.c the window, keys and the pty. The
-16 ANSI colours are the boot-menu palette; the ground is #16191c in both
-themes. Memory: the scrollback allocates rows as they fill.
+Window (main.c):
+  Scrollback 10000 lines (wheel, Shift+PageUp/PageDown, Shift+Home/End, a bar at the right edge you can drag).
+  Select with the mouse (double click: word, triple click: line). A selection is copied at once (the mouse
+  button up); Ctrl+Shift+C, Ctrl+Insert, or a plain Ctrl+C while text is selected (no interrupt then) copy it
+  again. Paste with Ctrl+Shift+V, Shift+Insert, middle click, or right click (right click with a selection
+  copies it instead). A copied wrapped line has no newline in the middle.
+  Search the scrollback: Ctrl+Shift+F, type, Enter = older match, Shift+Enter = newer, Esc closes.
+  Zoom: Ctrl +, Ctrl -, Ctrl 0.
+  Tabs: Ctrl+Shift+T new (in the same folder), Ctrl+Shift+W close, Ctrl+PageUp/PageDown or Ctrl+Tab
+  switch; the tab bar shows when there are two or more; middle click or x closes one.
+  Ctrl+click on a link (OSC 8 or plain http(s)://) opens it with xdg-open, else freebws.
+  A resize sends the program SIGWINCH with the right size in cells and pixels.
 
-Test: FLUI_PPM=out.ppm FLUI_PPM_DELAY=500 flterm -e COMMAND
+term.c is the emulator (no UI), keys.c the key and mouse encoders (no UI), main.c the window, tabs, search and
+the pty. The 16 ANSI colours are the boot-menu palette; the ground is #16191c in both themes. Memory: the
+scrollback allocates rows as they fill and cuts blank cells off their ends.
 
-Build: make; make install (PREFIX, DESTDIR). Needs libflui.
+Test:
+  make check                      test-term.c: byte strings into the emulator and encoders, ASan + UBSan
+  FLUI_PPM=out.ppm FLUI_PPM_DELAY=500 flterm -e COMMAND      a picture without a compositor
+  build/m26-all.sh TWIN.iso       the real thing in QEMU (replies, keys, mouse, tabs, search, zoom, links)
+
+Build: make; make install (PREFIX, DESTDIR). Needs libflui. make check needs the xkbcommon keysym header
+(XKB_INC, default the rootfs).

@@ -44,6 +44,7 @@ Flatpak apps reach the desktop through xdg-desktop-portal (the "frontend", D-Bus
 
 ## Recent changes
 
+- `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL

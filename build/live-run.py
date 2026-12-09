@@ -13,8 +13,12 @@ CMDFILE: one shell command per line, '#' lines skipped. Lines starting with '@':
     @mon TEXT             any QEMU monitor command (device_add, drive_add ...)
     @shot FILE            screendump to FILE (PPM)
     @mouse X Y            absolute pointer, pixels of a 1280x800 screen (needs -device usb-tablet in QEMU-ARGS)
-    @click                left click
-    @desktop              wait for the greeter, press Enter (tester has no password), wait for the panel
+    @click [right|middle] a mouse click (default left)
+    @wheel up|down [N]    the mouse wheel, N notches
+    @keydown NAME / @keyup NAME   hold or release one key (QEMU qcode: shift, ctrl, alt ...)
+    @desktop [welcome]    wait for the greeter, press Enter (tester has no password), wait for the panel; the welcome
+                          window (flwelcome, autostarted at login since A1b) is closed again so that tests can click on
+                          a clean desktop; "@desktop welcome" leaves it open
     @poweroffwait SECS    wait up to SECS for QEMU to exit; NOT exited, a slow power-off (over 20 s from
                           the call) or a missing "Powering off." line in the console FAIL the run
     @greeter              wait for the login screen (flgreet-ui running); no key is pressed; FAILS if it never comes
@@ -341,6 +345,10 @@ with open(LOG, "w") as log:
                          {"type": "abs", "data": {"axis": "y", "value": int(w[2]) * 32767 // 799}}], 0.4)
                 elif w[0] == "click":	# @click [left|right|middle]
                     button(w[1] if len(w) > 1 else "left")
+                elif w[0] == "wheel":	# @wheel up|down [N]: the mouse wheel, N notches
+                    button("wheel-" + w[1], int(w[2]) if len(w) > 2 else 1)
+                elif w[0] in ("keydown", "keyup"):	# @keydown shift / @keyup ctrl: hold a key (QEMU qcode names) across other events
+                    qmp([{"type": "key", "data": {"down": w[0] == "keydown", "key": {"type": "qcode", "data": w[1]}}}], 0.15)
                 elif w[0] == "drag":	# @drag X1 Y1 X2 Y2 [SHOTFILE taken at the end, button still down]
                     x1, y1, x2, y2 = (int(v) for v in w[1:5])
                     qmp([{"type": "abs", "data": {"axis": "x", "value": x1 * 32767 // 1279}},
@@ -369,6 +377,9 @@ with open(LOG, "w") as log:
                     if not guest_ok(con, "panel", "for i in $(seq 60); do pgrep -x flpanel && exit 0; sleep 1; done; exit 1"):
                         fail("no desktop (flpanel) 60 s after Enter on the login screen")
                     time.sleep(3)
+                    if not (len(w) > 1 and w[1] == "welcome"):
+                        # the welcome window opens a few seconds after login: close it, it is covered by its own test (m26)
+                        guest_ok(con, "welcome window closed", "for i in $(seq 15); do pgrep -x flwelcome >/dev/null && { pkill -x flwelcome; sleep 1; exit 0; }; sleep 1; done; exit 0")
                 elif w[0] == "poweroffwait":
                     t0 = time.monotonic()
                     end = t0 + float(w[1])
