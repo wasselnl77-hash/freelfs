@@ -1,0 +1,18 @@
+# Round 24c, bug 5a: a save that cannot work (/etc is root's) never loses the text: the error says so and offers "Save to Home".
+@desktop
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid fledit /etc/ro-test.txt >/tmp/fe.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@type my precious report
+@key ctrl-s
+@wait 2
+@shot @OUT@/fail-dialog.ppm
+@shotpix @OUT@/fail-dialog.ppm 3f9b63 2000
+@ok nothing was written to /etc :: ! test -e /etc/ro-test.txt
+@mouse 745 345
+@click
+@wait 2
+@ok "Save to Home" wrote the text :: grep -q 'my precious report' /home/tester/ro-test.txt
+@ok the file belongs to the live user :: test "$(stat -c %u /home/tester/ro-test.txt)" = 1000
+@shot @OUT@/fail-after.ppm

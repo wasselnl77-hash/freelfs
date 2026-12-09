@@ -56,6 +56,7 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 - [[docs/graph/components/fltheme|fltheme]] (hdr, pkg)
 - [[docs/graph/components/flvideo|flvideo]] (hdr, pkg)
 - [[docs/graph/components/flview|flview]] (hdr, pkg)
+- [[docs/graph/components/flwelcome|flwelcome]] (hdr, pkg)
 - [[docs/graph/components/freebws|freebws]] (hdr, pkg)
 - [[docs/graph/components/snappel|snappel]] (hdr, pkg)
 

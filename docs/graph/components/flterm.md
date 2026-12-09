@@ -10,7 +10,7 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 ## Source files
 
 - [[docs/graph/files/flterm/flterm.h|src/flterm/flterm.h]] -- 75 lines
-- [[docs/graph/files/flterm/main.c|src/flterm/main.c]] -- 603 lines -- 17 fn
+- [[docs/graph/files/flterm/main.c|src/flterm/main.c]] -- 622 lines -- 17 fn
 - [[docs/graph/files/flterm/term.c|src/flterm/term.c]] -- 916 lines -- 36 fn
 
 ## Uses

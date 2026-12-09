@@ -23,6 +23,12 @@ static int cmp_str(const void *a, const void *b)
 	return strcmp(*(char *const *)a, *(char *const *)b);
 }
 
+/* a command was not found: the next scan reads the directories again (something may just have been installed) */
+void path_cache_reset(void)
+{
+	path_cmds_gen = -1;
+}
+
 static void scan_path(void)
 {
 	time_t now = time(NULL);

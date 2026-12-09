@@ -316,6 +316,7 @@ int eval_string(const char *s, const char *name);
 int source_file(const char *path, bool must_exist);
 char *find_command(const char *name, bool use_hash); /* malloc'd path or NULL */
 void hash_clear(void);
+void path_cache_reset(void); /* highlight.c */
 void hash_list(void);
 bool hash_forget(const char *name);
 void sh_exit(int status) __attribute__((noreturn));

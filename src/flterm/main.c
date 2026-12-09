@@ -214,6 +214,14 @@ static int on_key(fl_win *w, uint32_t code, uint32_t sym, const char *utf8, int 
 		copy_selection(f);
 		return 1;
 	}
+	/* plain Ctrl+C with text selected copies it (no interrupt); without a selection it is ^C as always */
+	if ((mods & (FL_MOD_CTRL | FL_MOD_SHIFT | FL_MOD_ALT)) == FL_MOD_CTRL && (sym == 'c' || sym == 'C') &&
+	    f->sel_on) {
+		copy_selection(f);
+		f->sel_on = f->sel_drag = 0;
+		fl_win_redraw(w);
+		return 1;
+	}
 	if ((ctrl_shift && (sym == 'V' || sym == 'v')) || (sym == XKB_KEY_Insert && (mods & FL_MOD_SHIFT))) {
 		paste(f);
 		fl_win_redraw(w);
@@ -372,6 +380,14 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 			paste(f);
 			return 1;
 		}
+		if (button == FL_BTN_R) {	/* right click: copy what is selected, else paste */
+			if (f->sel_on)
+				copy_selection(f);
+			else
+				paste(f);
+			fl_win_redraw(w);
+			return 1;
+		}
 		if (button != FL_BTN_L)
 			return 0;
 		int col, line;
@@ -383,6 +399,7 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 			f->ay = f->by = line;
 			f->sel_on = 1;
 			f->sel_drag = 0;
+			copy_selection(f);
 		} else if (clicks == 2) { /* a word */
 			int v = line - (f->t->sb_len - f->view_off);
 			const struct row *row = term_view_row(f->t, f->view_off, v);
@@ -396,6 +413,7 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 			f->ay = f->by = line;
 			f->sel_on = is_word(col < row->cols ? row->c[col].cp : 0);
 			f->sel_drag = 0;
+			copy_selection(f);
 		} else {
 			f->ax = f->bx = col;
 			f->ay = f->by = line;
@@ -416,6 +434,7 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 	}
 	if (type == FL_PTR_UP && f->sel_drag) {
 		f->sel_drag = 0;
+		copy_selection(f);	/* selecting copies, as middle click then pastes it */
 		return 1;
 	}
 	return 0;

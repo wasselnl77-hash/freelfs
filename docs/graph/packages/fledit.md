@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 4. FreeLFS text editor: tabs, syntax colours, find and replace, remembered files
+Version 0.1, release 6. FreeLFS text editor: tabs, syntax colours, find and replace, remembered files
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

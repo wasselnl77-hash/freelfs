@@ -1,0 +1,47 @@
+# Round 24c, bug 3 and 4: in ONE terminal (flterm, flsh, typed through the real keyboard path, German layout):
+# flpkg install --from=apt htop, then `htop --version` in the same terminal; flpkg install --from=nix hello, then `hello`.
+# Also the typed curl line with https:// (QMP key events, Shift released early / late / held across characters).
+# Real network (QEMU user NAT), images from docker.io, nixpkgs from cache.nixos.org. Run: build/m24c-all.sh
+@desktop
+@ok bring the NIC up with DHCP :: for i in $(ls /sys/class/net | grep -v lo); do dhcpcd -q -b $i; done; sleep 8
+@waitok 60 name resolution works :: getent hosts cache.nixos.org
+@ok the session's PATH has the two directories (what menu entries and terminals inherit) :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep '^PATH=' | grep -q '/home/tester/.local/bin:/home/tester/.nix-profile/bin'
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid flterm >/tmp/ft.log 2>&1 </dev/null &'
+@wait 5
+@mouse 640 400
+@click
+# ---- bug 4: typed https:// URLs arrive whole whatever the order of Shift and the key (3 styles x 4 lines)
+@realtype early echo https://example.com >> /home/tester/typed.txt
+@key ret
+@realtype late echo https://example.com >> /home/tester/typed.txt
+@key ret
+@realtype held echo https://example.com >> /home/tester/typed.txt
+@key ret
+@realtype early echo curl -I https://example.com/a?b=c:d >> /home/tester/typed.txt
+@key ret
+@wait 2
+@ok every typed URL arrived whole :: test "$(grep -c '^https://example.com$' /home/tester/typed.txt)" = 3 && grep -q '^curl -I https://example.com/a?b=c:d$' /home/tester/typed.txt
+@realtype late echo 'x~y|z@w' >> /home/tester/typed2.txt
+@key ret
+@wait 2
+@ok AltGr characters (tilde, pipe, at) arrive :: grep -qx 'x~y|z@w' /home/tester/typed2.txt
+@type curl -sI https://example.com > /home/tester/curl.out
+@key ret
+@waitok 40 curl got the page (not "https" as a host) :: head -1 /home/tester/curl.out | grep -q '^HTTP/'
+# ---- bug 3 (apt): install, then run it in the SAME terminal
+@type flpkg install --yes --from=apt htop > /home/tester/apt.out 2>&1 ; echo DONE > /tmp/apt.done
+@key ret
+@waitok 1500 the apt install finished :: test -e /tmp/apt.done
+@ok flpkg said what to type :: tail -n 3 /home/tester/apt.out; grep -q 'installed — run it with: htop' /home/tester/apt.out
+@type htop --version > /home/tester/htop.out
+@key ret
+@waitok 30 htop ran in the same terminal (no "no such command") :: grep -q '^htop' /home/tester/htop.out
+# ---- bug 3 (nix): same terminal
+@type flpkg install --yes --from=nix hello > /home/tester/nix.out 2>&1 ; echo DONE > /tmp/nix.done
+@key ret
+@waitok 900 the nix install finished :: test -e /tmp/nix.done
+@ok flpkg said what to type :: tail -n 3 /home/tester/nix.out; grep -q 'installed — run it with: hello' /home/tester/nix.out
+@type hello > /home/tester/hello.out
+@key ret
+@waitok 30 hello ran in the same terminal :: grep -q 'Hello, world' /home/tester/hello.out
+@shot @OUT@/path-end.ppm

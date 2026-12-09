@@ -37,6 +37,7 @@ components/flui.md
 components/flupdate.md
 components/flvideo.md
 components/flview.md
+components/flwelcome.md
 components/freebws.md
 components/libdssl.md
 components/snappel.md
@@ -282,6 +283,7 @@ files/flui/xdg-shell-client-protocol.h.md
 files/flui/xdg-shell-protocol.c.md
 files/flvideo/flvideo.c.md
 files/flview/flview.c.md
+files/flwelcome/flwelcome.c.md
 files/freebws/abp.c.md
 files/freebws/abp.h.md
 files/freebws/abpconv.c.md
@@ -639,3 +641,4 @@ rounds/round-20.md
 rounds/round-21.md
 rounds/round-22.md
 rounds/round-23.md
+rounds/round-24.md

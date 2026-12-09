@@ -324,8 +324,25 @@ static void settings_compute(void)
 	cur_accent[2] = (a & 255) / 255.0;
 }
 
+/* GTK 3/4 in a Flatpak (and so Firefox) take the window buttons from the portal's org.gnome.desktop.wm.preferences, else
+ * from the schema default "appmenu:close": a title bar with a close button only, no way to maximize with a click. */
+#define WM_NS "org.gnome.desktop.wm.preferences"
+static const char *const wm_keys[] = { "button-layout", "action-double-click-titlebar", "action-middle-click-titlebar",
+                                       "action-right-click-titlebar", NULL };
+
 static GVariant *setting_get(const char *ns, const char *key)
 {
+	if (!strcmp(ns, WM_NS)) {
+		if (!strcmp(key, "button-layout"))
+			return g_variant_new_string("appmenu:minimize,maximize,close");
+		if (!strcmp(key, "action-double-click-titlebar"))
+			return g_variant_new_string("toggle-maximize");
+		if (!strcmp(key, "action-middle-click-titlebar"))
+			return g_variant_new_string("none");
+		if (!strcmp(key, "action-right-click-titlebar"))
+			return g_variant_new_string("menu");
+		return NULL;
+	}
 	if (strcmp(ns, "org.freedesktop.appearance"))
 		return NULL;
 	if (!strcmp(key, "color-scheme"))
@@ -363,6 +380,16 @@ static GVariant *settings_read_all(const char *const *patterns)
 		for (int i = 0; appearance_keys[i]; i++)
 			g_variant_builder_add(&in, "{sv}", appearance_keys[i], setting_get(ns, appearance_keys[i]));
 		g_variant_builder_add(&out, "{sa{sv}}", ns, &in);
+	}
+	want = !patterns || !patterns[0];
+	for (int i = 0; patterns && patterns[i] && !want; i++)
+		want = ns_match(patterns[i], WM_NS);
+	if (want) {
+		GVariantBuilder in;
+		g_variant_builder_init(&in, G_VARIANT_TYPE("a{sv}"));
+		for (int i = 0; wm_keys[i]; i++)
+			g_variant_builder_add(&in, "{sv}", wm_keys[i], setting_get(WM_NS, wm_keys[i]));
+		g_variant_builder_add(&out, "{sa{sv}}", WM_NS, &in);
 	}
 	return g_variant_builder_end(&out);
 }
@@ -887,6 +914,11 @@ static void method_call(GDBusConnection *c, const char *sender, const char *path
 		if (!strcmp(method, "ReadAll")) {
 			char **ns;
 			g_variant_get(p, "(^as)", &ns);
+			{
+				char *l = g_strjoinv(",", ns);
+				portal_log("Settings.ReadAll [%s]", l);
+				g_free(l);
+			}
 			GVariant *all = settings_read_all((const char *const *)ns);
 			g_strfreev(ns);
 			g_dbus_method_invocation_return_value(inv, g_variant_new("(@a{sa{sv}})", all));

@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 5. FreeLFS backend for xdg-desktop-portal (Flatpak file dialogs, settings, notifications)
+Version 0.1, release 6. FreeLFS backend for xdg-desktop-portal (Flatpak file dialogs, settings, notifications)
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

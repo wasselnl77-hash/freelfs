@@ -1,0 +1,54 @@
+# Round 24c, bug 1: FreeBWS <-> the desktop clipboard (WPE keeps its own pasteboard; freebws bridges Ctrl+C/X/V).
+@desktop
+@put @HERE@/clip-in.html /home/tester/clip-in.html
+@put @HERE@/clip-out.html /home/tester/clip-out.html
+@put @HERE@/beacon.py /home/tester/beacon.py
+chown 1000:999 /home/tester/clip-in.html /home/tester/clip-out.html /home/tester/beacon.py
+su -s /bin/sh tester -c 'cd; setsid python3 beacon.py >/dev/null 2>&1 </dev/null &'
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid fledit /home/tester/a.txt >/tmp/fa.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@type pasted-into-page
+@keys ctrl-a ctrl-c
+@wait 1
+# ---- desktop -> page
+@key meta_l
+@wait 1
+@type web
+@key ret
+@wait 75
+@key ctrl-l
+@wait 1
+@type file:///home/tester/clip-in.html
+@key ret
+@wait 10
+@shot @OUT@/bws-a.ppm
+@mouse 300 200
+@click
+@wait 1
+@keys ctrl-v
+@wait 2
+@shot @OUT@/bws-b.ppm
+@ok desktop clipboard -> page (Ctrl+V in a text area) :: grep -q 'pasted-into-page' /tmp/beacon.log
+# ---- page -> desktop
+@mouse 640 300
+@key ctrl-l
+@wait 1
+@type file:///home/tester/clip-out.html
+@key ret
+@wait 8
+@mouse 300 200
+@click
+@keys ctrl-a ctrl-c
+@wait 2
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid fledit /home/tester/b.txt >/tmp/fb.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 400
+@click
+@keys ctrl-v
+@wait 1
+@keys ctrl-s
+@wait 1
+@shot @OUT@/bws-c.ppm
+@ok page -> desktop clipboard -> fledit :: grep -q 'from-the-page-xyz' /home/tester/b.txt

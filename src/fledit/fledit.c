@@ -107,6 +107,7 @@ struct E {
 	/* overlays */
 	int ov, pending, path_mode, after; /* path_mode: 1 open, 2 save as */
 	char dlg_text[PATH_MAX], dlg_err[200];
+	int err_save;	/* the error dialog is about a save that failed: the text is still here, offer another place */
 	int dlg_new;
 
 	char msg[300];
@@ -1450,31 +1451,37 @@ static int save_to(struct E *e, const char *path, char *err, size_t ecap)
 	struct stat st;
 	if (stat(target, &st) == 0)
 		mode = st.st_mode & 07777;
-	/* write a temporary file next to the target, then rename it over: a crash
-	 * or a full disk never leaves half a file behind */
+	/* write a temporary file next to the target, then rename it over: a crash or a full disk never leaves
+	 * half a file behind. exFAT and FAT sticks (mount masks, no atomic replace) may refuse the temporary
+	 * file or the rename; then the target is written in place (truncate, write, fsync), which every file
+	 * system allows, and the temporary file is removed. The text in the buffer is never touched. */
 	snprintf(tmp, sizeof tmp, "%s/.fledit-XXXXXX", dir);
+	int done = 0, terr = 0;
 	int fd = mkstemp(tmp);
 	if (fd >= 0) {
 		fchmod(fd, mode);
 		if (write_doc(e, fd) < 0 || fsync(fd) < 0) {
-			snprintf(err, ecap, "Cannot write %s: %s", path, strerror(errno));
+			terr = errno;
 			close(fd);
 			unlink(tmp);
-			return -1;
-		}
-		if (close(fd) < 0 || rename(tmp, target) < 0) {
-			snprintf(err, ecap, "Cannot write %s: %s", path, strerror(errno));
+		} else if (close(fd) < 0 || rename(tmp, target) < 0) {
+			terr = errno;
 			unlink(tmp);
+		} else {
+			done = 1;
+		}
+		if (!done && terr == ENOSPC) {
+			snprintf(err, ecap, "Cannot write %s: %s", path, strerror(terr));
 			return -1;
 		}
-	} else {
-		/* no room for a temporary file (a read-only folder): write in place */
+	}
+	if (!done) {
 		fd = open(target, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, mode);
 		if (fd < 0) {
 			snprintf(err, ecap, "Cannot save %s: %s", path, strerror(errno));
 			return -1;
 		}
-		if (write_doc(e, fd) < 0 || close(fd) < 0) {
+		if (write_doc(e, fd) < 0 || fsync(fd) < 0 || close(fd) < 0) {
 			snprintf(err, ecap, "Cannot write %s: %s", path, strerror(errno));
 			return -1;
 		}
@@ -1930,6 +1937,7 @@ static void save_now(struct E *e, int after)
 	char err[300];
 	if (save_to(e, e->d->path, err, sizeof err) < 0) {
 		snprintf(e->dlg_err, sizeof e->dlg_err, "%s", err);
+		e->err_save = 1;
 		e->ov = OV_ERROR;
 		return;
 	}
@@ -2235,7 +2243,7 @@ static void draw_overlay(fl_ui *ui, struct E *e)
 			e->ov = OV_NONE;
 		}
 	} else if (e->ov == OV_ERROR) {
-		dialog_frame(ui, 520, 150, &box);
+		dialog_frame(ui, 520, e->err_save ? 176 : 150, &box);
 		int x = box.x + 24, w = box.w - 48, y = box.y + 22;
 		fl_text(cv, ui->f_semi, x, y, fl_th.strong, "That did not work", -1);
 		y += 28;
@@ -2243,7 +2251,31 @@ static void draw_overlay(fl_ui *ui, struct E *e)
 		fl_text_fit(ui->f_reg, e->dlg_err, w, fit, sizeof fit);
 		fl_text(cv, ui->f_reg, x, y, fl_th.err, fit, -1);
 		int by = box.y + box.h - 24 - 34;
-		if (fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), "OK", FL_BTN_ACCENT) || esc)
+		if (e->err_save) {
+			fl_text(cv, ui->f_reg, x, y + 22, fl_th.dim, "Your text is still here. Nothing was lost.", -1);
+			int home = fl_button(ui, ID_DLG + 3, fl_r(x + w - 140, by, 140, 34), "Save to Home", FL_BTN_ACCENT);
+			int as = fl_button(ui, ID_DLG + 2, fl_r(x + w - 140 - 8 - 110, by, 110, 34), "Save as...", FL_BTN_OUTLINE);
+			int ok = fl_button(ui, ID_DLG + 1, fl_r(x + w - 140 - 8 - 110 - 8 - 96, by, 96, 34), "OK", FL_BTN_OUTLINE);
+			if (home) {
+				const char *hm = getenv("HOME");
+				const char *nm = e->d->path[0] ? strrchr(e->d->path, '/') : NULL;
+				char alt[PATH_MAX], er2[300];
+				snprintf(alt, sizeof alt, "%s/%s", hm && *hm ? hm : "/tmp", nm ? nm + 1 : "untitled.txt");
+				if (save_to(e, alt, er2, sizeof er2) == 0) {
+					e->ov = OV_NONE;
+					e->err_save = 0;
+					say(e, 0, "Saved %s", e->d->path);
+				} else {
+					snprintf(e->dlg_err, sizeof e->dlg_err, "%s", er2);
+				}
+			} else if (as) {
+				e->err_save = 0;
+				open_path_dialog(e, 2, P_NONE);
+			} else if (ok || esc) {
+				e->ov = OV_NONE;
+				e->err_save = 0;
+			}
+		} else if (fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), "OK", FL_BTN_ACCENT) || esc)
 			e->ov = OV_NONE;
 	}
 	ui->key = 0;

@@ -20,7 +20,7 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 - [[docs/graph/files/freebws/config.h|src/freebws/config.h]] -- 30 lines
 - [[docs/graph/files/freebws/downloads.c|src/freebws/downloads.c]] -- 457 lines -- 30 fn
 - [[docs/graph/files/freebws/downloads.h|src/freebws/downloads.h]] -- 42 lines
-- [[docs/graph/files/freebws/freebws.c|src/freebws/freebws.c]] -- 3342 lines -- 139 fn
+- [[docs/graph/files/freebws/freebws.c|src/freebws/freebws.c]] -- 3399 lines -- 142 fn
 - [[docs/graph/files/freebws/pages.c|src/freebws/pages.c]] -- 458 lines -- 16 fn
 - [[docs/graph/files/freebws/pages.h|src/freebws/pages.h]] -- 44 lines
 - [[docs/graph/files/freebws/popup.c|src/freebws/popup.c]] -- 68 lines -- 7 fn

@@ -12,7 +12,7 @@ Flatpak apps reach the desktop through xdg-desktop-portal (the "frontend", D-Bus
 - [[docs/graph/files/flportal/appchooser.c|src/flportal/appchooser.c]] -- 416 lines -- 15 fn
 - [[docs/graph/files/flportal/filechooser.c|src/flportal/filechooser.c]] -- 1598 lines -- 46 fn
 - [[docs/graph/files/flportal/flportal.h|src/flportal/flportal.h]] -- 66 lines
-- [[docs/graph/files/flportal/main.c|src/flportal/main.c]] -- 1087 lines -- 44 fn
+- [[docs/graph/files/flportal/main.c|src/flportal/main.c]] -- 1119 lines -- 44 fn
 - [[docs/graph/files/flportal/ui.c|src/flportal/ui.c]] -- 101 lines -- 6 fn
 
 ## Uses

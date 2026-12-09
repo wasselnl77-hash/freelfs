@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>paste target</title>
+<body style="background:#fff"><textarea id=t autofocus rows=6 cols=60></textarea>
+<script>
+const t=document.getElementById('t');
+t.addEventListener('input',()=>{ navigator.sendBeacon('http://127.0.0.1:8099/in', t.value); });
+</script>

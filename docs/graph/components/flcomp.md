@@ -10,7 +10,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 ## Source files
 
 - [[docs/graph/files/flcomp/anim.c|src/flcomp/anim.c]] -- 942 lines -- 56 fn
-- [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]] -- 510 lines -- 3 fn
+- [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]] -- 511 lines -- 3 fn
 - [[docs/graph/files/flcomp/config.c|src/flcomp/config.c]] -- 337 lines -- 11 fn
 - [[docs/graph/files/flcomp/dmabuf.c|src/flcomp/dmabuf.c]] -- 338 lines -- 19 fn
 - [[docs/graph/files/flcomp/drm.c|src/flcomp/drm.c]] -- 1192 lines -- 50 fn
@@ -54,7 +54,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - [[docs/graph/files/flcomp/xdg-shell-client-protocol.h|src/flcomp/xdg-shell-client-protocol.h]] -- 2392 lines (generated)
 - [[docs/graph/files/flcomp/xdg-shell-protocol.c|src/flcomp/xdg-shell-protocol.c]] -- 184 lines (generated)
 - [[docs/graph/files/flcomp/xdg-shell-protocol.h|src/flcomp/xdg-shell-protocol.h]] -- 2392 lines (generated)
-- [[docs/graph/files/flcomp/xdg.c|src/flcomp/xdg.c]] -- 1642 lines -- 112 fn
+- [[docs/graph/files/flcomp/xdg.c|src/flcomp/xdg.c]] -- 1690 lines -- 112 fn
 - [[docs/graph/files/flcomp/xwayland-shell-protocol.c|src/flcomp/xwayland-shell-protocol.c]] -- 72 lines (generated)
 - [[docs/graph/files/flcomp/xwayland-shell-protocol.h|src/flcomp/xwayland-shell-protocol.h]] -- 333 lines (generated)
 - [[docs/graph/files/flcomp/xwdeco.c|src/flcomp/xwdeco.c]] -- 400 lines -- 23 fn

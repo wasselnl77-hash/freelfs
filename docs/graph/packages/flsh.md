@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 2. The FreeLFS shell: POSIX syntax, colours, suggestions, Tab menus
+Version 0.1, release 4. The FreeLFS shell: POSIX syntax, colours, suggestions, Tab menus
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/base|base]]

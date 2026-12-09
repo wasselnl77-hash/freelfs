@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flportal|flportal]] -- 1087 lines
+Component: [[docs/graph/components/flportal|flportal]] -- 1119 lines
 
 ## Includes
 

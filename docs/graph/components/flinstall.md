@@ -47,10 +47,10 @@ Two programs, C17, MIT.
 
 ## Recent changes
 
+- `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `4b7a9cc` Round 23: security hardening
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 - `c9604b6` Round 15: folder layout (/usr real, /sysflfs alias, homes in /home); hardware build
-- `2c2183d` Round 14: security updates, kernel 7.3.4 (rolling), WebKit sandbox; Intel/AMD prep
 
 See also: [src/flinstall/README](../../../src/flinstall/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [11-boot-process](../../manual/11-boot-process.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

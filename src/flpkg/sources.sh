@@ -246,6 +246,7 @@ box_install() { # box_install BACKEND PKG
 	box_run "$b" distrobox-export --app "$p" > /dev/null 2>&1 || true
 	bin=$(box_run "$b" sh -c "command -v $p" 2> /dev/null | tail -n 1)
 	if [ -n "$bin" ]; then
+		LAST_BIN=${bin##*/}
 		mkdir -p "${HOME:-/tmp}/.local/bin"
 		box_run "$b" distrobox-export --bin "$bin" --export-path "${HOME:-/tmp}/.local/bin" > /dev/null 2>&1 || true
 		mkdir -p "$STATE" 2> /dev/null && printf '%s\n' "$bin" > "$STATE/bin-$(box_name "$b")-$p" 2> /dev/null || true
@@ -358,6 +359,8 @@ do_install_one() { # do_install_one NAME
 	line=$(choose installed "$lines") || return 1
 	IFS=$'\t' read -r b id _ <<< "$line"
 	say "installing $id from $(label "$b")"
+	LAST_BIN=
+	nix_bins_before=$(ls "${HOME:-/nonexistent}/.nix-profile/bin" 2> /dev/null)
 	case $b in
 		freelfs) native_priv install "$id" ;;
 		flatpak)
@@ -368,8 +371,40 @@ do_install_one() { # do_install_one NAME
 			;;
 		nix) nix_ok || die "Nix is not installed (flpkg install nix)"; nixc profile install "nixpkgs#$id" ;;
 		*) box_install "$b" "$id" ;;
-	esac || { say "$id: the install failed"; return 1; }
+	esac || {
+		say "$id: the install failed"
+		case $b in
+			apt|pacman|dnf) say "(is $id in $(label "$b")'s repositories under that name? look with: flpkg search --from=$b $name; a package that distributions dropped, like neofetch on Arch, is not there)" ;;
+		esac
+		return 1
+	}
 	[ "$b" = freelfs ] || record_add "$b" "$id" "$name"
+	after_install "$b" "$id"
+}
+
+# What to type now. A command installed from Nix or a container lands in ~/.nix-profile/bin or ~/.local/bin, which
+# every shell has on its PATH (/etc/profile, flsh); a terminal opened before that was set up needs a new window.
+after_install() { # after_install BACKEND ID
+	local b=$1 id=$2 cmd= dir=
+	case $b in
+		flatpak) say "installed — run it from the start menu, or with: flatpak run $id"; return 0 ;;
+		nix)
+			dir=$HOME/.nix-profile/bin
+			cmd=$(ls "$dir" 2> /dev/null | grep -vxF -f <(printf '%s\n' "$nix_bins_before" "") | head -n 1)
+			[ -n "$cmd" ] || { [ -x "$dir/$id" ] && cmd=$id; }
+			;;
+		freelfs) return 0 ;;
+		*) cmd=$LAST_BIN; dir=$HOME/.local/bin ;;
+	esac
+	if [ -z "$cmd" ]; then
+		say "installed (it has no command of its own; look in the start menu)"
+		return 0
+	fi
+	say "installed — run it with: $cmd"
+	case ":$PATH:" in
+		*":$dir:"*) ;;
+		*) say "this terminal started before $dir was on the PATH: open a new terminal, or run: export PATH=\$PATH:$dir" ;;
+	esac
 }
 
 # remove: the source that installed it

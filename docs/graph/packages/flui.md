@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 12. FreeLFS desktop toolkit: drawing, text, widgets, Wayland client glue
+Version 0.1, release 14. FreeLFS desktop toolkit: drawing, text, widgets, Wayland client glue
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

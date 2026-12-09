@@ -1,0 +1,26 @@
+# Round 24c, bug 5: fledit saves to an exFAT stick (an ordinary drive under /drives, as after "Load into RAM"):
+# a new file, over an existing file, and again; the buffer is never lost and no .fledit-* temp file stays behind.
+@desktop
+@mon drive_add 0 if=none,id=u,file=@OUT@/usb.img,format=raw,snapshot=on
+@mon device_add usb-storage,drive=u,id=ud,bus=xhci.0
+@waitok 60 the stick is mounted under /drives :: grep -q ' /drives/TESTUSB ' /proc/mounts
+@ok diagnosis: the mount options :: grep ' /drives/TESTUSB ' /proc/mounts > /tmp/usbmount; cat /tmp/usbmount
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; setsid fledit /drives/TESTUSB/report.txt >/tmp/fe.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@type first version of the report
+@key ctrl-s
+@wait 2
+@ok save 1 (a new file) reached the stick :: grep -q 'first version of the report' /drives/TESTUSB/report.txt
+@type  and more text
+@key ctrl-s
+@wait 2
+@shot @OUT@/u2.ppm
+@ok save 2 (over the existing file) reached the stick :: grep -q 'and more text' /drives/TESTUSB/report.txt
+@type  third
+@key ctrl-s
+@wait 2
+@ok save 3 (again) reached the stick :: grep -q 'third' /drives/TESTUSB/report.txt
+@ok no temp file is left next to it :: ! ls -A /drives/TESTUSB | grep -q '^.fledit-'
+@ok the file belongs to the live user :: test "$(stat -c %u /drives/TESTUSB/report.txt)" = 1000

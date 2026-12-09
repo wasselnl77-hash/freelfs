@@ -160,8 +160,8 @@ The Terminal (`flterm`) runs the shell `flsh`.
 
 | Keys | What it does |
 |---|---|
-| Ctrl+Shift+C or Ctrl+Insert | Copy the selection |
-| Ctrl+Shift+V, Shift+Insert | Paste |
+| Ctrl+Shift+C, Ctrl+Insert, or Ctrl+C while text is selected | Copy the selection (selecting with the mouse already copies it) |
+| Ctrl+Shift+V, Shift+Insert, middle click, right click | Paste (right click with a selection copies it) |
 | Shift+Page Up, Shift+Page Down | Scroll the history (2000 lines) |
 | Mouse wheel | Scrolls the history. On a full-screen program (such as `less`) it sends the arrow keys |
 | Double click, triple click | Select a word, select a line |

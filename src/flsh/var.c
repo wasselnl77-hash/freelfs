@@ -278,6 +278,33 @@ void vars_init(char **envp)
 		var_set("PS4", "+ ", 0);
 	if (!var_get("PATH"))
 		var_set("PATH", "/usr/local/bin:/usr/bin:/bin", 0);
+	/* Distrobox exports (flpkg --from=apt/pacman/dnf) and the Nix profile (flpkg --from=nix): always on the
+	 * PATH, so a program installed from a source runs in the same terminal; appended, so they never shadow
+	 * the system's own commands */
+	const char *home = getenv("HOME");
+	if (home && *home && home[0] == '/') {
+		const char *extra[] = { "/.local/bin", "/.nix-profile/bin" };
+		for (int i = 0; i < 2; i++) {
+			char *dir = xasprintf("%s%s", home, extra[i]);
+			const char *cur = var_get("PATH");
+			size_t dl = strlen(dir);
+			int have = 0;
+			for (const char *q = cur; q && *q;) {
+				const char *c = strchr(q, ':');
+				size_t l = c ? (size_t)(c - q) : strlen(q);
+				if (l == dl && !strncmp(q, dir, dl))
+					have = 1;
+				q = c ? c + 1 : q + l;
+			}
+			if (!have) {
+				char *np = xasprintf("%s:%s", cur && *cur ? cur : "/usr/bin:/bin", dir);
+				var_set("PATH", np, 0);
+				free(np);
+			}
+			free(dir);
+		}
+		var_export("PATH");
+	}
 	var_set("OPTIND", "1", 0);
 	char buf[32];
 	snprintf(buf, sizeof(buf), "%ld", (long)getppid());

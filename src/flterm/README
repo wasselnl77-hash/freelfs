@@ -10,8 +10,11 @@ xterm-256color. No mouse reporting yet (the wheel scrolls the history, or
 sends Up/Down on the alternate screen, as `less` expects).
 
 Scrollback 2000 lines (wheel, Shift+PageUp/PageDown). Select with the mouse
-(double click: word, triple click: line); copy with Ctrl+Shift+C or
-Ctrl+Insert, paste with Ctrl+Shift+V, Shift+Insert or middle click.
+(double click: word, triple click: line). A selection is copied at once (the
+mouse button up); Ctrl+Shift+C, Ctrl+Insert, or a plain Ctrl+C while text is
+selected (no interrupt then) copy it again. Paste with Ctrl+Shift+V,
+Shift+Insert, middle click, or right click (right click with a selection
+copies it instead).
 
 term.c is the emulator (no UI), main.c the window, keys and the pty. The
 16 ANSI colours are the boot-menu palette; the ground is #16191c in both

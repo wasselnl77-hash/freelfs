@@ -2,6 +2,8 @@
 
 PATH=/usr/local/bin:/usr/bin:/usr/sbin
 [ "$(id -u)" -eq 0 ] && PATH=/usr/local/sbin:/usr/sbin:$PATH
+# Distrobox exports (flpkg --from=apt/pacman/dnf) and the Nix profile (flpkg --from=nix), after the system's own
+[ -n "$HOME" ] && PATH=$PATH:$HOME/.local/bin:$HOME/.nix-profile/bin
 export PATH
 
 # The kernel console has no fonts for most of Unicode's scripts.

@@ -9,12 +9,12 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 
 ## Source files
 
-- [[docs/graph/files/flstore/flstore.c|src/flstore/flstore.c]] -- 2384 lines -- 103 fn
+- [[docs/graph/files/flstore/flstore.c|src/flstore/flstore.c]] -- 2422 lines -- 104 fn
 - [[docs/graph/files/flstore/flstore.h|src/flstore/flstore.h]] -- 222 lines
 - [[docs/graph/files/flstore/img.c|src/flstore/img.c]] -- 312 lines -- 9 fn
 - [[docs/graph/files/flstore/index.c|src/flstore/index.c]] -- 690 lines -- 22 fn
 - [[docs/graph/files/flstore/store.h|src/flstore/store.h]] -- 67 lines
-- [[docs/graph/files/flstore/views.c|src/flstore/views.c]] -- 1128 lines -- 36 fn
+- [[docs/graph/files/flstore/views.c|src/flstore/views.c]] -- 1133 lines -- 36 fn
 
 ## Uses
 
@@ -45,6 +45,7 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 
 ## Recent changes
 
+- `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops

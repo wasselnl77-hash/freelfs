@@ -1001,6 +1001,10 @@ static int exec_simple(struct node *n, int flags)
 
 	char *path = find_command(name, true);
 	if (!path) {
+		/* nothing is remembered about a miss, but the remembered hits and the name lists are dropped,
+		 * so a program installed a moment ago is found the next time too */
+		hash_clear();
+		path_cache_reset();
 		/* still apply redirections, for their side effects and errors */
 		struct redir_save save = {0};
 		if (apply_redirs(n->redirs, &save) == 0)

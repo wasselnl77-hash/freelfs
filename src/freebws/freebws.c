@@ -841,6 +841,51 @@ static gboolean idle_newtab(gpointer p)
 	return G_SOURCE_REMOVE;
 }
 
+/* The page's selection and the desktop clipboard. WPE keeps its own pasteboard inside the process, so
+ * Ctrl+C / Ctrl+X in a page also hand the selected text to the desktop (flui's clipboard), and Ctrl+V
+ * inserts what the desktop holds. */
+static void sel_done(GObject *o, GAsyncResult *r, gpointer d)
+{
+	GError *e = NULL;
+	JSCValue *v = webkit_web_view_evaluate_javascript_finish(WEBKIT_WEB_VIEW(o), r, &e);
+	char *s = v && jsc_value_is_string(v) ? jsc_value_to_string(v) : NULL;
+	if (s && *s)
+		fl_clipboard_set(B.app, s, strlen(s));
+	g_free(s);
+	if (v)
+		g_object_unref(v);
+	g_clear_error(&e);
+}
+
+static gboolean copy_page_sel(gpointer p)
+{
+	struct tab *t = p;
+	if (tab_index(t) >= 0 && t->view)
+		webkit_web_view_evaluate_javascript(t->view,
+			"(function(){var a=document.activeElement,s='';"
+			"if(a&&typeof a.selectionStart==='number'&&a.selectionEnd>a.selectionStart&&a.type!=='password')"
+			"s=a.value.substring(a.selectionStart,a.selectionEnd);"
+			"else s=String(window.getSelection());return s;})()",
+			-1, NULL, NULL, NULL, sel_done, NULL);
+	return G_SOURCE_REMOVE;
+}
+
+/* 1: pasted from the desktop clipboard (the key is not passed on) */
+static int page_paste(void)
+{
+	size_t n = 0;
+	char *c = fl_clipboard_get(B.app, &n);
+	if (!c || !n) {
+		free(c);
+		return 0;
+	}
+	char *t = g_strndup(c, n);
+	free(c);
+	webkit_web_view_execute_editing_command_with_argument(B.cur->view, "InsertText", t);
+	g_free(t);
+	return 1;
+}
+
 static int on_key(fl_win *w, uint32_t keycode, uint32_t sym, const char *utf8, int mods, int pressed, void *ud)
 {
 	int ctrl = mods & FL_MOD_CTRL, shift = mods & FL_MOD_SHIFT;
@@ -932,8 +977,20 @@ static int on_key(fl_win *w, uint32_t keycode, uint32_t sym, const char *utf8, i
 	}
 	if (!B.page_focus)
 		return 0;
+	if (ctrl && !shift && !(mods & FL_MOD_ALT) && (sym == 'v' || sym == 'V')) {
+		static int eaten;
+		if (!pressed && eaten) {
+			eaten = 0;
+			return 1;
+		}
+		if (pressed && (eaten = page_paste()))
+			return 1;
+	}
 	struct wpe_input_keyboard_event ev = { now_ms(), sym, keycode + 8, pressed != 0, wpe_mods(mods) };
 	wpe_view_backend_dispatch_keyboard_event(cur_vb(), &ev);
+	if (pressed && ctrl && !(mods & FL_MOD_ALT) && (sym == 'c' || sym == 'C' || sym == 'x' || sym == 'X' ||
+							 sym == XKB_KEY_Insert))
+		g_timeout_add(60, copy_page_sel, B.cur);	/* after WebKit has handled the key */
 	return 1;
 }
 

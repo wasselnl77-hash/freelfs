@@ -1,0 +1,58 @@
+# Round A1, bug 7: Firefox from Flathub (a real GTK3 client with client-side decorations, started maximized). Its title bar had a
+# close button only (GTK took the schema default "appmenu:close" because the settings portal knew nothing of
+# org.gnome.desktop.wm.preferences): no way to see that it can be maximized. Checks: the portal answers the button layout,
+# the maximize button, Super+Up / Super+Down and a double click on the title bar all work, the window comes back to a size
+# that fits the screen, and the upload file chooser ("+" of a web page) opens through xdg-desktop-portal -> flportal.
+# Real network. The Flatpak data lives on a second virtio disk (ext4, vda: the ISO is a CD-ROM) so it survives between runs.
+@desktop
+@ok the Flatpak disk is the tester's Flatpak folder :: mkdir -p /home/tester/.local/share/flatpak && mount /dev/vda /home/tester/.local/share/flatpak && chown 1000:999 /home/tester/.local/share/flatpak
+@ok bring the NIC up with DHCP :: for i in $(ls /sys/class/net | grep -v lo); do dhcpcd -q -b $i; done; sleep 8
+@waitok 60 name resolution works :: getent hosts dl.flathub.org
+@ok Flathub is a remote :: su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000; flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; flatpak remotes --user | grep -q flathub'
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000; cd; flatpak info --user org.mozilla.firefox >/dev/null 2>&1 || setsid flatpak install --user -y flathub org.mozilla.firefox > /tmp/ffinst.log 2>&1 </dev/null &'
+@waitok 1500 Firefox is installed :: su -s /bin/sh tester -c 'flatpak info --user org.mozilla.firefox' > /dev/null 2>&1
+@ok the settings portal answers the window button layout (minimize and maximize in it) :: su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop --method org.freedesktop.portal.Settings.Read org.gnome.desktop.wm.preferences button-layout' | grep -q 'minimize,maximize,close'
+@ok a web page with file inputs, served on loopback :: mkdir -p /home/tester/www && printf '<html><body style="background:#fff"><input id=a type=file accept="image/*,.pdf,.doc,video/*" multiple><br><input id=b type=file accept=".txt"><br><input id=c type=file webkitdirectory></body></html>' > /home/tester/www/up.html && chown -R tester /home/tester/www && su -s /bin/sh tester -c 'cd ~/www; setsid python3 -m http.server 8123 --bind 127.0.0.1 > /tmp/www.log 2>&1 </dev/null &'
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_CURRENT_DESKTOP=FreeLFS; cd; setsid flatpak run org.mozilla.firefox --new-window http://127.0.0.1:8123/up.html > /tmp/ff.log 2>&1 </dev/null &'
+@waitok 90 Firefox maps its window, maximized (flcomp window log) :: grep -a 'org.mozilla.firefox configure 1280x756 .*maximized' /run/user/1000/flcomp.log
+@wait 15
+@shot @OUT@/ff-1-title.ppm
+# ---- the maximize button in the title bar (top right: minimize, maximize, close). The window is maximized: the button restores it.
+# the first-run welcome page of a fresh profile is modal: Continue (a click on the empty page when it is gone)
+@mouse 640 326
+@click
+@wait 2
+@mouse 1215 30
+@mouse 1221 22
+@wait 1
+@click
+@waitok 15 the button unmaximizes the window :: grep -a 'org.mozilla.firefox unset_maximized' /run/user/1000/flcomp.log
+@wait 4
+@shot @OUT@/ff-2-restored.ppm
+@ok the compositor chose a restore size that fits (3/4 of the work area) :: grep -a 'org.mozilla.firefox configure 960x567 ' /run/user/1000/flcomp.log
+# ---- Super+Up maximizes, Super+Down restores
+@ok count the maximized configures so far :: grep -a -c 'org.mozilla.firefox configure 1280x756 .*maximized' /run/user/1000/flcomp.log > /tmp/nmax; true
+@key meta_l-up
+@waitok 15 Super+Up maximizes again :: test $(grep -a -c 'org.mozilla.firefox configure 1280x756 .*maximized' /run/user/1000/flcomp.log) -gt $(cat /tmp/nmax)
+@wait 3
+@ok count the restores so far :: grep -a -c 'org.mozilla.firefox configure [0-9]*x[0-9]* serial [0-9]* states: activated (max=0' /run/user/1000/flcomp.log > /tmp/nres; true
+@key meta_l-down
+@waitok 15 Super+Down restores (a configure without the maximized state) :: test $(grep -a -c 'org.mozilla.firefox configure [0-9]*x[0-9]* serial [0-9]* states: activated (max=0' /run/user/1000/flcomp.log) -gt $(cat /tmp/nres)
+@wait 4
+@shot @OUT@/ff-3-super-down.ppm
+# ---- a double click on the empty part of the title bar maximizes (the window is restored now)
+@ok count again :: grep -a -c 'org.mozilla.firefox configure 1280x756 .*maximized' /run/user/1000/flcomp.log > /tmp/nmax; true
+@mouse 700 21
+@dclick
+@waitok 15 a double click on the title bar maximizes :: test $(grep -a -c 'org.mozilla.firefox configure 1280x756 .*maximized' /run/user/1000/flcomp.log) -gt $(cat /tmp/nmax)
+@wait 4
+@shot @OUT@/ff-4-maximized.ppm
+# ---- the upload picker: Browse... of the first input (several files, filters)
+@mouse 44 104
+@click
+@waitok 30 the picker reached flportal (FileChooser.OpenFile from Firefox) :: grep -q 'FileChooser.OpenFile' /home/tester/.local/state/freelfs/log/flportal.log
+@waitok 30 the picker drew its first frame :: grep -q 'file chooser: first frame' /home/tester/.local/state/freelfs/log/flportal.log
+@wait 3
+@shot @OUT@/ff-5-picker.ppm
+@shotpix @OUT@/ff-5-picker.ppm 3f9b63 1000
+@ok flcomp has the picker as a window :: grep -a 'flcomp: win' /run/user/1000/flcomp.log | grep -qi 'flportal\|portal'

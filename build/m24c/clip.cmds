@@ -1,0 +1,111 @@
+# Round 24c, bug 1 and 2: copy and paste between apps through the real keyboard and mouse, as the live user, German layout.
+@desktop
+@put @HERE@/clip-in.html /home/tester/clip-in.html
+@put @HERE@/clip-out.html /home/tester/clip-out.html
+@put @HERE@/beacon.py /home/tester/beacon.py
+chown 1000:999 /home/tester/clip-in.html /home/tester/clip-out.html /home/tester/beacon.py
+su -s /bin/sh tester -c 'cd; setsid python3 beacon.py >/dev/null 2>&1 </dev/null &'
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid fledit /home/tester/a.txt >/tmp/fa.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@type touch /home/tester/PASTED-TERM
+@keys ctrl-a ctrl-c
+@wait 1
+# ---- fledit -> another fledit (Ctrl+C, Ctrl+V)
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid fledit /home/tester/b.txt >/tmp/fb.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@keys ctrl-v
+@wait 1
+@keys ctrl-s
+@wait 1
+@ok fledit -> fledit :: grep -q 'touch /home/tester/PASTED-TERM' /home/tester/b.txt
+# ---- fledit -> terminal (Ctrl+Shift+V)
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid flterm >/tmp/ft.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 400
+@click
+@keys ctrl-shift-v
+@key ret
+@wait 2
+@ok fledit -> terminal (Ctrl+Shift+V) :: test -e /home/tester/PASTED-TERM
+@shot @OUT@/clip-term.ppm
+# ---- terminal selection and copy. The terminal window is at 294..962 x 85..648 (the third one opened); row 3 (y=183) holds termword-xyz.
+@type echo termword-xyz
+@key ret
+@wait 1
+# V1: a double click selects the word and copies it at once (copy on select); Ctrl+Shift+V pastes it
+@mouse 330 183
+@dclick
+@wait 1
+@shot @OUT@/clip-sel.ppm
+@type echo
+@key spc
+@keys ctrl-shift-v
+@type  > /home/tester/v1.txt
+@key ret
+@wait 1
+@ok V1 terminal double-click selection is copied, Ctrl+Shift+V pastes it :: grep -qx 'termword-xyz' /home/tester/v1.txt
+# V2: select, copy something else in another app, come back: Ctrl+Shift+C copies the (still marked) selection again
+@mouse 330 183
+@dclick
+@wait 1
+@mouse 112 300
+@click
+@keys ctrl-a ctrl-c
+@wait 1
+@mouse 172 777
+@click
+@wait 1
+@keys ctrl-shift-c
+@wait 1
+@type echo
+@key spc
+@keys ctrl-shift-v
+@type  > /home/tester/v2.txt
+@key ret
+@wait 1
+@ok V2 Ctrl+Shift+C copies the terminal selection :: grep -qx 'termword-xyz' /home/tester/v2.txt
+# V3: the same with a plain Ctrl+C (a selection is there, so it copies instead of interrupting)
+@mouse 330 183
+@dclick
+@wait 1
+@mouse 112 300
+@click
+@keys ctrl-a ctrl-c
+@wait 1
+@mouse 172 777
+@click
+@wait 1
+@keys ctrl-c
+@wait 1
+@type echo
+@key spc
+@keys ctrl-shift-v
+@type  > /home/tester/v3.txt
+@key ret
+@wait 1
+@ok V3 Ctrl+C with a selection copies it :: grep -qx 'termword-xyz' /home/tester/v3.txt
+# V4: a drag selects, right click pastes (nothing selected after typing), middle click pastes too
+@mouse 300 183
+@drag 300 183 420 183
+@wait 1
+@type echo
+@key spc
+@mouse 600 400
+@click right
+@type  > /home/tester/v4.txt
+@key ret
+@wait 1
+@ok V4 drag selection copied, right click pastes :: grep -qx 'termword-xyz' /home/tester/v4.txt
+@type echo
+@key spc
+@mouse 600 400
+@click middle
+@type  > /home/tester/v5.txt
+@key ret
+@wait 1
+@ok V5 middle click pastes :: grep -qx 'termword-xyz' /home/tester/v5.txt
+@shot @OUT@/clip-end.ppm

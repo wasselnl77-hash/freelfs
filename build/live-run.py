@@ -7,7 +7,8 @@ a file of commands, print the output.
 CMDFILE: one shell command per line, '#' lines skipped. Lines starting with '@':
     @wait SECONDS         sleep
     @keys A B C           several keys in a row
-    @type TEXT            type text (letters, digits, space . - /)
+    @type TEXT            type text (letters, digits, space and the usual ASCII punctuation, German layout)
+    @realtype [early|late|held] TEXT  like @type, but key-down and key-up events through QMP, Shift released early/late/held across characters
     @key NAME             QEMU sendkey (e.g. ret, ctrl-alt-t, meta_l)
     @mon TEXT             any QEMU monitor command (device_add, drive_add ...)
     @shot FILE            screendump to FILE (PPM)
@@ -215,7 +216,8 @@ with open(LOG, "w") as log:
         con.expect("login:", 300)
         con.send("root")
         con.expect(":~#", 30)
-        for line in open(args.cmdfile).read().splitlines():
+        # read lazily: CMDFILE may be a FIFO that someone feeds line by line (an interactive session; end with @poweroffwait or close it)
+        for line in (l.rstrip("\n") for l in open(args.cmdfile)):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
@@ -244,8 +246,52 @@ with open(LOG, "w") as log:
                     for ch in line[1:].split(None, 1)[1]:
                         # the live session's default keyboard is German (QWERTZ): the QEMU key names are US positions
                         de = {" ": "spc", ".": "dot", ",": "comma", "-": "slash", "_": "shift-slash", "/": "shift-7", ":": "shift-dot",
-                              "=": "shift-0", "?": "shift-minus", "\n": "ret", "y": "z", "z": "y", "Y": "shift-z", "Z": "shift-y"}
+                              "=": "shift-0", "?": "shift-minus", "\n": "ret",
+                              "'": "shift-backslash", '"': "shift-2", ">": "shift-less", "<": "less", "%": "shift-5", "#": "backslash",
+                              "(": "shift-8", ")": "shift-9", "&": "shift-6", ";": "shift-comma", "+": "bracket_right", "*": "shift-bracket_right",
+                              "$": "shift-4", "@": "alt_r-q", "~": "alt_r-bracket_right", "|": "alt_r-less", "\\": "alt_r-minus", "y": "z", "z": "y", "Y": "shift-z", "Z": "shift-y"}
                         monitor("sendkey " + de.get(ch, ("shift-" + ch.lower()) if ch.isupper() else ch), 0.15)
+                elif w[0] == "realtype":	# @realtype [early|late|held] TEXT: like @type, but through QMP with key-down and key-up
+                    # events in a person's order: "early" releases Shift before the key, "late" after it, "held" keeps it
+                    # down across neighbouring shifted characters (a fast typist), 15 ms between events
+                    mode = w[1] if w[1] in ("early", "late", "held") else "late"
+                    text = line[1:].split(None, 2)[2] if w[1] in ("early", "late", "held") else line[1:].split(None, 1)[1]
+                    de = {" ": "spc", ".": "dot", ",": "comma", "-": "slash", "_": "shift-slash", "/": "shift-7", ":": "shift-dot",
+                          "=": "shift-0", "?": "shift-minus", "'": "shift-backslash", '"': "shift-2", ">": "shift-less", "<": "less",
+                          "%": "shift-5", "#": "backslash", "(": "shift-8", ")": "shift-9", "&": "shift-6", ";": "shift-comma",
+                          "+": "bracket_right", "*": "shift-bracket_right", "$": "shift-4", "@": "alt_r-q", "~": "alt_r-bracket_right",
+                          "|": "alt_r-less", "\\": "alt_r-minus", "y": "z", "z": "y", "Y": "shift-z", "Z": "shift-y"}
+
+                    def kev(name, down):
+                        return {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": name}}}
+                    held = []
+                    for ch in text:
+                        name = de.get(ch, ("shift-" + ch.lower()) if ch.isupper() else ch)
+                        parts = name.split("-")
+                        mods, key = parts[:-1], parts[-1]
+                        if mode == "held":
+                            for m in list(held):
+                                if m not in mods:
+                                    qmp([kev(m, False)], 0.015)
+                                    held.remove(m)
+                        for m in mods:
+                            if m not in held:
+                                qmp([kev(m, True)], 0.015)
+                                held.append(m)
+                        qmp([kev(key, True)], 0.015)
+                        if mode == "early":
+                            for m in mods:
+                                qmp([kev(m, False)], 0.015)
+                                held.remove(m)
+                            qmp([kev(key, False)], 0.03)
+                        else:
+                            qmp([kev(key, False)], 0.015)
+                            if mode == "late":
+                                for m in mods:
+                                    qmp([kev(m, False)], 0.03)
+                                    held.remove(m)
+                    for m in held:
+                        qmp([kev(m, False)], 0.02)
                 elif w[0] == "mon":
                     reply = monitor(line[1:].split(None, 1)[1], 1.0)
                     err = [l for l in reply.replace("\r", "").splitlines() if "rror" in l or "not " in l]

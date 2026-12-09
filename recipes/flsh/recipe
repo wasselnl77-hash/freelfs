@@ -1,7 +1,7 @@
 # The FreeLFS shell, from src/flsh in the FreeLFS tree.
 pkgname=flsh
 version=0.1
-release=2
+release=4
 summary="The FreeLFS shell: POSIX syntax, colours, suggestions, Tab menus"
 license=(MIT)
 arch=(x86_64)

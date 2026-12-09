@@ -34,6 +34,7 @@
 #include <sys/statvfs.h>
 #include <sys/time.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "flstore.h"
@@ -1697,6 +1698,35 @@ static void chg_pump(struct St *s)
 	fl_timer_arm(s->anim_timer, 60, 60);
 }
 
+/* a failed change: the whole output goes to ~/.local/state/freelfs/log/flstore-changes.log (flreport collects it), because
+ * the bar shows one line and the details were lost with it */
+static void chg_log_failure(const struct chg *c, const struct job *j)
+{
+	const char *sh = getenv("XDG_STATE_HOME"), *h = getenv("HOME");
+	char dir[600], path[640];
+	if (sh && *sh)
+		snprintf(dir, sizeof dir, "%s/freelfs/log", sh);
+	else
+		snprintf(dir, sizeof dir, "%s/.local/state/freelfs/log", h && *h ? h : "/tmp");
+	for (char *p = dir + 1; *p; p++)
+		if (*p == '/') {
+			*p = 0;
+			mkdir(dir, 0755);
+			*p = '/';
+		}
+	mkdir(dir, 0755);
+	snprintf(path, sizeof path, "%s/flstore-changes.log", dir);
+	FILE *f = fopen(path, "a");
+	if (!f)
+		return;
+	fprintf(f, "== %ld change %d \"%s\" failed, status %d\n", (long)time(NULL), c->kind, c->name, j->status);
+	for (int i = 0; i < 2; i++)
+		if (j->buf[i] && j->n[i])
+			fwrite(j->buf[i], 1, j->n[i] > 65536 ? 65536 : j->n[i], f);
+	fputs("\n", f);
+	fclose(f);
+}
+
 static void chg_done(struct St *s, struct job *j)
 {
 	struct chg c = s->run;
@@ -1705,14 +1735,22 @@ static void chg_done(struct St *s, struct job *j)
 	char line[300];
 	last_line(j->buf[0] ? j->buf[0] : "", j->n[0], line, sizeof line);
 	if (failed) {
-		snprintf(s->bar_text, sizeof s->bar_text, "%s", line[0] ? line : "The change failed");
-		snprintf(s->bar_sub, sizeof s->bar_sub, "Status %d", j->status);
+		const char *why = line[0] ? line : "The change failed";
+		/* flatpak's own words for a full disk are cryptic; on a live system the "disk" is RAM */
+		if (strstr(line, "Not enough disk space") || strstr(line, "Delta requires") || strstr(line, "No space left") ||
+		    strstr(line, "min-free-space"))
+			why = s->live && !s->live_persist
+			      ? "Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)"
+			      : "Not enough free disk space for this app";
+		snprintf(s->bar_text, sizeof s->bar_text, "%s", why);
+		chg_log_failure(&c, j);
+		snprintf(s->bar_sub, sizeof s->bar_sub, "Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log", j->status);
 		s->bar_err = 1;
 		s->nq = 0; /* what was queued behind a failure is not run */
 	} else {
 		static const char *const done[] = {[CK_FINSTALL] = "Installed", [CK_FUPDATE] = "Updated",
 		                                   [CK_FREMOVE] = "Removed", [CK_PKINSTALL] = "Installed",
-		                                   [CK_PKREMOVE] = "Removed"};
+		                                   [CK_PKREMOVE] = "Removed", [CK_NIXINSTALL] = "Installed"};
 		if (c.kind == CK_FUPDATE_ALL)
 			snprintf(s->bar_text, sizeof s->bar_text, "Flatpak apps are up to date");
 		else if (c.kind == CK_FUNUSED)

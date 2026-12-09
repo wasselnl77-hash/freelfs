@@ -919,7 +919,10 @@ static void default_owner(void)
 	setpwent();
 	struct passwd *pw;
 	while ((pw = getpwent()))
-		if (pw->pw_uid >= 1000 && pw->pw_uid < 60000) {
+		/* not the build users of Nix (uids 30001 and up, shell /usr/bin/false) or other service accounts: a
+		 * drive owned by one of them is closed to the person who plugged it in */
+		if (pw->pw_uid >= 1000 && pw->pw_uid < 30000 && pw->pw_shell && *pw->pw_shell &&
+		    !strstr(pw->pw_shell, "nologin") && !strstr(pw->pw_shell, "false")) {
 			owner_uid = pw->pw_uid;
 			owner_gid = pw->pw_gid;
 			break;

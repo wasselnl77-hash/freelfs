@@ -1170,7 +1170,7 @@ char *fl_clipboard_get(fl_app *a, size_t *len)
 	char *buf = malloc(cap);
 	for (;;) {
 		struct pollfd p = {fds[0], POLLIN, 0};
-		if (poll(&p, 1, 700) <= 0)
+		if (poll(&p, 1, 1500) <= 0)
 			break;
 		if (n + 4096 > cap) {
 			if (cap >= (1u << 20))

@@ -661,7 +661,8 @@ static void draw_app(fl_ui *ui, struct St *s, fl_rect area)
 		info_row(ui, s, x, &y, tw, v.state == ST_AVAIL ? "INSTALLED SIZE" : "SIZE ON DISK",
 		         inst ? inst : s->info_ok ? NULL : "Loading...");
 	}
-	info_row(ui, s, x, &y, tw, "SOURCE", flat ? "Flathub (installed for your account only)" : "FreeLFS repository");
+	info_row(ui, s, x, &y, tw, "SOURCE", flat ? "Flathub (installed for your account only)"
+	         : v.src == SRC_NX ? "Nix (nixpkgs), installed for your account only" : "FreeLFS repository");
 	if (v.app && v.app->dev[0])
 		info_row(ui, s, x, &y, tw, "DEVELOPER", v.app->dev);
 	if (s->det_ok && s->det.home)
@@ -1045,9 +1046,13 @@ static void live_warn_dialog(fl_ui *ui, struct St *s, fl_rect c)
 	int x = b.x + 20, w = b.w - 40, y = b.y + 18;
 	fl_text_in(cv, ui->f_med, fl_r(x, y, w, 26), FL_LEFT, 0, fl_th.text, "Install on a live system?");
 	char ram[64] = "", t[360];
-	long mb = free_ram_mb();
+	/* the room is the smaller of the free RAM and the free space of the RAM disk the home folder lives on (half of the
+	 * RAM): a download that needs more than that stops with "Delta requires 1.0 GB free space" */
+	long mb = free_ram_mb(), hm = free_mb_home();
+	if (hm >= 0 && (mb < 0 || hm < mb))
+		mb = hm;
 	if (mb >= 0)
-		snprintf(ram, sizeof ram, " You have %.1f GB free RAM.", (double)mb / 1024.0);
+		snprintf(ram, sizeof ram, " Room left for apps: %.1f GB.", (double)mb / 1024.0);
 	snprintf(t, sizeof t, "This is a live system. %s and what it needs (%s) will be stored in RAM and lost at "
 	         "shutdown.%s", s->live_name, s->live_size, ram);
 	text_block(ui, s->small, x, y + 36, w, fl_th.dim, t, 4);

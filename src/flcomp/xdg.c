@@ -279,7 +279,22 @@ static void window_set_state(struct window *w, bool max, bool full)
 			damage_tree(w->surf);
 		w->x = w->restore.x1;
 		w->y = w->restore.y1;
+		w->fit_pending = true;
 		window_configure(w, rect_w(w->restore), rect_h(w->restore));
+		if (w->mapped)
+			damage_tree(w->surf);
+	} else if (was && !w->xw) {
+		/* a window that was maximized before it was ever shown (Firefox starts maximized) has no place to go back
+		 * to: three quarters of the work area, in the middle, instead of the client's own size, which can be
+		 * bigger than the screen */
+		struct rect a = work_area();
+		int rw = rect_w(a) * 3 / 4, rh = rect_h(a) * 3 / 4;
+		if (w->mapped)
+			damage_tree(w->surf);
+		w->x = a.x1 + (rect_w(a) - rw) / 2;
+		w->y = a.y1 + (rect_h(a) - rh) / 2;
+		w->fit_pending = true;
+		window_configure(w, rw, rh);
 		if (w->mapped)
 			damage_tree(w->surf);
 	} else {
@@ -578,6 +593,7 @@ bool grab_active(void)
 
 static void grab_start_move(struct window *w)
 {
+	w->fit_pending = false;
 	if (!C.btn_down || w->fullscreen || G.mode)
 		return;
 	if (w->maximized || w->snap) {
@@ -605,6 +621,7 @@ static void grab_start_move(struct window *w)
 
 static void grab_start_resize(struct window *w, unsigned edges)
 {
+	w->fit_pending = false;
 	if (!C.btn_down || w->fullscreen || w->maximized || !edges || G.mode)
 		return;
 	G.mode = 2;
@@ -969,8 +986,39 @@ void xdg_surface_commit(struct surface *s, bool was_mapped)
 			popup_send_configure(s->popup);
 		return;
 	}
-	if (s->win)
-		window_commit(s->win, was_mapped);
+	if (s->win) {
+		struct window *w = s->win;
+		if (w->fit_pending && !w->maximized && !w->fullscreen && !w->snap && !w->xw) {
+			/* GTK and Firefox take their own remembered size when they leave the maximized state, not the one
+			 * we configured: then the place we chose may put part of the window off the screen */
+			int gw = geom_w(w), gh = geom_h(w);
+			struct rect a = work_area();
+			int nx = w->x, ny = w->y;
+			if (gw > 0 && gh > 0 && (gw != w->cfg_w || gh != w->cfg_h)) {
+				if (nx + gw > a.x2)
+					nx = a.x2 - gw;
+				if (ny + gh > a.y2)
+					ny = a.y2 - gh;
+				if (nx < a.x1)
+					nx = a.x1;
+				if (ny < a.y1)
+					ny = a.y1;
+				if (nx != w->x || ny != w->y) {
+					if (w->mapped)
+						damage_tree(w->surf);
+					w->x = nx;
+					w->y = ny;
+					if (w->mapped)
+						damage_tree(w->surf);
+					WLOG("%s fit: the client took %dx%d, not the %dx%d asked for: moved to %d,%d\n", win_name(w),
+					     gw, gh, w->cfg_w, w->cfg_h, nx, ny);
+				}
+			}
+		} else if (w->maximized || w->fullscreen || w->snap) {
+			w->fit_pending = false;
+		}
+		window_commit(w, was_mapped);
+	}
 }
 
 void shell_surface_commit(struct surface *s, bool was_mapped, bool attached)

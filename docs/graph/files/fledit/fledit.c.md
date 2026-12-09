@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/fledit|fledit]] -- 3314 lines
+Component: [[docs/graph/components/fledit|fledit]] -- 3346 lines
 
 ## Includes
 

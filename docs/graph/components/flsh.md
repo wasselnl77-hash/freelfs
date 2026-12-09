@@ -13,11 +13,11 @@ flsh is the interactive shell of FreeLFS, written from scratch in C. It runs POS
 - [[docs/graph/files/flsh/builtin.c|src/flsh/builtin.c]] -- 1593 lines -- 56 fn
 - [[docs/graph/files/flsh/complete.c|src/flsh/complete.c]] -- 387 lines -- 10 fn
 - [[docs/graph/files/flsh/edit.c|src/flsh/edit.c]] -- 1006 lines -- 42 fn
-- [[docs/graph/files/flsh/exec.c|src/flsh/exec.c]] -- 1397 lines -- 58 fn
+- [[docs/graph/files/flsh/exec.c|src/flsh/exec.c]] -- 1401 lines -- 58 fn
 - [[docs/graph/files/flsh/expand.c|src/flsh/expand.c]] -- 1008 lines -- 33 fn
-- [[docs/graph/files/flsh/flsh.h|src/flsh/flsh.h]] -- 462 lines
+- [[docs/graph/files/flsh/flsh.h|src/flsh/flsh.h]] -- 463 lines
 - [[docs/graph/files/flsh/guard.c|src/flsh/guard.c]] -- 69 lines -- 1 fn
-- [[docs/graph/files/flsh/highlight.c|src/flsh/highlight.c]] -- 435 lines -- 16 fn
+- [[docs/graph/files/flsh/highlight.c|src/flsh/highlight.c]] -- 441 lines -- 17 fn
 - [[docs/graph/files/flsh/hist.c|src/flsh/hist.c]] -- 211 lines -- 11 fn
 - [[docs/graph/files/flsh/job.c|src/flsh/job.c]] -- 540 lines -- 28 fn
 - [[docs/graph/files/flsh/main.c|src/flsh/main.c]] -- 324 lines -- 9 fn
@@ -25,7 +25,7 @@ flsh is the interactive shell of FreeLFS, written from scratch in C. It runs POS
 - [[docs/graph/files/flsh/prompt.c|src/flsh/prompt.c]] -- 271 lines -- 10 fn
 - [[docs/graph/files/flsh/test.c|src/flsh/test.c]] -- 244 lines -- 13 fn
 - [[docs/graph/files/flsh/util.c|src/flsh/util.c]] -- 315 lines -- 30 fn
-- [[docs/graph/files/flsh/var.c|src/flsh/var.c]] -- 293 lines -- 22 fn
+- [[docs/graph/files/flsh/var.c|src/flsh/var.c]] -- 320 lines -- 22 fn
 
 ## Uses
 

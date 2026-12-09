@@ -227,4 +227,4 @@ Commit `4b7a9cc`: Round 23: security hardening
 - `sources.list` (+4 -0)
 - `sources.lock` (+3 -0)
 
-See also: [INDEX](../INDEX.md) · [Round 22](round-22.md)
+See also: [INDEX](../INDEX.md) · [Round 22](round-22.md) · [Round 24](round-24.md)

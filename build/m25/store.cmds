@@ -1,0 +1,62 @@
+# Round A1, bug 6: the Software Store installs a small app through its own window, with the real mouse, as the live user: a
+# Flathub app (Reversi, GNOME runtime) and a Nix package (hello). Real network. The live system keeps everything in RAM and a
+# GNOME runtime needs about 3 GB of RAM disk while it unpacks ("min-free-space-size 500MB would be exceeded" below that), so
+# the tester's Flatpak folder is a fresh ext4 disk image on a second virtio disk (vda: the ISO is a CD-ROM); the Store's own
+# live warning and the message for a full RAM disk are looked at by hand (docs/ROADMAP-NEXT.md, round A1).
+@desktop
+@ok the Flatpak disk is the tester's Flatpak folder :: mkdir -p /home/tester/.local/share/flatpak && mount /dev/vda /home/tester/.local/share/flatpak && chown 1000:999 /home/tester/.local/share/flatpak
+@ok bring the NIC up with DHCP :: for i in $(ls /sys/class/net | grep -v lo); do dhcpcd -q -b $i; done; sleep 8
+@waitok 60 name resolution works :: getent hosts dl.flathub.org
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; cd; setsid flstore >/tmp/fs.log 2>&1 </dev/null &'
+@wait 8
+@shot @OUT@/store-1.ppm
+# "Try one small app anyway" loads the Flathub catalog
+@mouse 625 242
+@click
+@wait 40
+@mouse 895 62
+@click
+@type hello
+@key ret
+@wait 6
+@shot @OUT@/store-2.ppm
+# --- Flathub: Reversi. The page offers "Add Flathub first", then "Install", then the live system asks once.
+@mouse 504 279
+@click
+@wait 4
+@mouse 525 211
+@click
+@wait 20
+@mouse 515 211
+@click
+@wait 2
+@shot @OUT@/store-3.ppm
+@mouse 419 400
+@click
+@wait 20
+@shot @OUT@/store-4.ppm
+@waitok 900 Reversi was installed by the Store window (Flathub) :: su -s /bin/sh tester -c 'flatpak info --user org.gnome.Reversi' > /dev/null 2>&1
+@wait 5
+@shot @OUT@/store-5.ppm
+@ok no failed change was logged :: ! test -s /home/tester/.local/state/freelfs/log/flstore-changes.log
+# --- Nix: hello. Back to the results, the Nix filter, the card, Install, the live question.
+@mouse 118 62
+@click
+@wait 2
+@mouse 548 201
+@click
+@wait 15
+@mouse 504 279
+@click
+@wait 4
+@mouse 515 211
+@click
+@wait 2
+@mouse 419 400
+@click
+@wait 20
+@shot @OUT@/store-6.ppm
+@waitok 300 hello was installed by the Store window (Nix) :: test -x /home/tester/.nix-profile/bin/hello
+@ok the installed program runs :: /home/tester/.nix-profile/bin/hello | grep -q 'Hello, world'
+@wait 5
+@shot @OUT@/store-7.ppm

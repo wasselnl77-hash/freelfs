@@ -25,6 +25,9 @@ Interfaces
   Settings      org.freedesktop.appearance: color-scheme (theme= in desktop.conf: dark 1,
                 light 2), accent-color (accent=), contrast 0. desktop.conf is watched, so
                 SettingChanged goes out when Settings changes it.
+                org.gnome.desktop.wm.preferences: button-layout appmenu:minimize,maximize,close and
+                the title bar actions (double click toggles maximize). Without them GTK takes the schema
+                default appmenu:close and Firefox's title bar has a close button only (round A1).
   Screenshot    runs `snappel --full --output FILE` (`--region` for interactive requests) and
                 answers with the file (~/pictures or XDG_PICTURES_DIR, screenshot-DATE.png).
                 snappel not installed or failing: response 2 (the portal says "other").

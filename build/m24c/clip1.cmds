@@ -1,0 +1,19 @@
+@desktop
+@ok flcomp runs :: pgrep -x flcomp
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; setsid fledit /home/tester/a.txt >/tmp/fa.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@type copy me please
+@keys ctrl-a ctrl-c
+@wait 1
+su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; setsid fledit /home/tester/b.txt >/tmp/fb.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 300
+@click
+@keys ctrl-v
+@wait 1
+@keys ctrl-s
+@wait 1
+@shot @OUT@/c1.ppm
+@ok paste landed in b.txt (cross-window) :: grep -q 'copy me please' /home/tester/b.txt
