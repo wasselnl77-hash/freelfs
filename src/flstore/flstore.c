@@ -275,8 +275,8 @@ static void cache_init(struct St *s)
 	else
 		snprintf(s->cache, sizeof s->cache, "/tmp/flstore-%d", (int)getuid());
 	mkdir_p(s->cache);
-	const char *sub[] = {"icons64", "icons128", "shots"};
-	for (int i = 0; i < 3; i++) {
+	const char *sub[] = {"icons64", "icons128", "icons-pkg", "shots"};
+	for (int i = 0; i < 4; i++) {
 		char p[600];
 		snprintf(p, sizeof p, "%s/%s", s->cache, sub[i]);
 		mkdir(p, 0755);
@@ -482,6 +482,23 @@ static void img_job_done(struct St *s, struct job *j)
 
 const simg *icon_get(struct St *s, const struct rview *v, int px)
 {
+	if (v->src == SRC_PR || v->src == SRC_PI) {
+		/* a FreeLFS package: the icon it installed, or (not installed yet) icons/NAME.png next to the repo index */
+		if (!valid_name(v->id))
+			return NULL;
+		char key[200], path[640], url[460];
+		snprintf(path, sizeof path, "/usr/share/icons/hicolor/128x128/apps/%s.png", v->id);
+		if (access(path, R_OK) == 0) {
+			snprintf(key, sizeof key, "pl:%s:%d", v->id, px);
+			return img_get(s, key, path, "", px, px);
+		}
+		if (!s->repo_url[0])
+			return NULL;
+		snprintf(key, sizeof key, "pr:%s:%d", v->id, px);
+		snprintf(path, sizeof path, "%s/icons-pkg/%s.png", s->cache, v->id);
+		snprintf(url, sizeof url, "%s/icons/%s.png", s->repo_url, v->id);
+		return img_get(s, key, path, url, px, px);
+	}
 	if ((v->src != SRC_FH && v->src != SRC_FI) || !valid_appid(v->id))
 		return NULL;
 	int size = px <= 64 ? 64 : 128;
@@ -1029,6 +1046,27 @@ static void fl_parse_upd(struct St *s, const char *buf)
 
 /* ---- flpkg ------------------------------------------------------------------------------------------ */
 
+static void repo_url_read(const char *path, char *out, size_t n)
+{
+	out[0] = 0;
+	FILE *fp = fopen(path, "r");
+	if (!fp)
+		return;
+	char line[512], name[64], url[300];
+	while (fgets(line, sizeof line, fp)) {
+		const char *p = line + strspn(line, " \t");
+		if (!strncmp(p, "repo", 4) && (p[4] == ' ' || p[4] == '\t') && sscanf(p + 4, " %63s %299s", name, url) == 2) {
+			size_t l = strlen(url);
+			while (l && url[l - 1] == '/')
+				url[--l] = 0;
+			if (!strncmp(url, "http://", 7) || !strncmp(url, "https://", 8))
+				snprintf(out, n, "%s", url);
+			break;
+		}
+	}
+	fclose(fp);
+}
+
 static int repo_configured(const char *path)
 {
 	FILE *fp = fopen(path, "r");
@@ -1224,6 +1262,7 @@ static void pk_load(struct St *s)
 {
 	run_flpkg(s, J_PKLIST, "list", NULL, NULL);
 	s->repo_cfg = repo_configured(s->conf);
+	repo_url_read(s->conf, s->repo_url, sizeof s->repo_url);
 	if (s->repo_cfg) {
 		run_flpkg(s, J_PKREPO, "search", "", NULL);
 		pk_check_updates(s);
@@ -1999,6 +2038,36 @@ static void install_now(struct St *s, int act)
 		chg_add(s, CK_PKINSTALL, v.id, v.name);
 }
 
+/* "265000.0 KiB", "345 MB", "1.2 GB" -> "~259 MB" (binary and decimal units both read as MB/GB), "" if not a size */
+static void size_text(const char *sz, char *out, size_t n)
+{
+	out[0] = 0;
+	if (!sz)
+		return;
+	char *end = NULL;
+	double v = strtod(sz, &end), mb;
+	if (!(v > 0) || !end)
+		return;
+	while (*end == ' ')
+		end++;
+	if (!strncmp(end, "GiB", 3) || !strncmp(end, "GB", 2))
+		mb = v * 1024;
+	else if (!strncmp(end, "MiB", 3) || !strncmp(end, "MB", 2))
+		mb = v;
+	else if (!strncmp(end, "KiB", 3) || !strncmp(end, "kB", 2) || !strncmp(end, "KB", 2))
+		mb = v / 1024;
+	else if (!strncmp(end, "B", 1))
+		mb = v / (1024 * 1024);
+	else
+		return;
+	if (mb >= 1024)
+		snprintf(out, n, "~%.1f GB", mb / 1024);
+	else if (mb >= 1)
+		snprintf(out, n, "~%.0f MB", mb);
+	else
+		snprintf(out, n, "under 1 MB");
+}
+
 /* The call point for installs: on a live system without persistence, what is installed is kept in RAM and
  * lost at shutdown, so the warning comes first (views.c draws it); otherwise the install starts at once. */
 static void install_request(struct St *s, int act)
@@ -2009,29 +2078,18 @@ static void install_request(struct St *s, int act)
 		install_now(s, act);
 		return;
 	}
-	/* info_parse stores the sizes under "Installed" and "Download" (flatpak's and flpkg's own keys are renamed) */
-	const char *sz = kv_get(s, "Installed", NULL);
-	if (!sz)
-		sz = kv_get(s, "Download", NULL);
+	/* info_parse stores the sizes under "Installed" and "Download": flatpak prints "345 MB" / "1.2 GB", flpkg "265000.0 KiB" */
+	char dl[24], in[24];
+	size_text(kv_get(s, "Download", NULL), dl, sizeof dl);
+	size_text(kv_get(s, "Installed", NULL), in, sizeof in);
 	snprintf(s->live_name, sizeof s->live_name, "%s", v.name);
-	snprintf(s->live_size, sizeof s->live_size, "%s", "a few GB");
-	if (sz) {
-		/* "1.2 GB" or "345 MB" as flatpak prints it */
-		char *end = NULL;
-		double n = strtod(sz, &end);
-		if (n > 0 && end) {
-			while (*end == ' ')
-				end++;
-			if (!strncmp(end, "GB", 2))
-				snprintf(s->live_size, sizeof s->live_size, "~%.1f GB", n);
-			else if (!strncmp(end, "MB", 2) || !strncmp(end, "MiB", 3))
-				snprintf(s->live_size, sizeof s->live_size, "~%.0f MB", n);
-			else if (!strncmp(end, "KiB", 3) || !strncmp(end, "kB", 2) || !strncmp(end, "KB", 2) || !strncmp(end, "B", 1))
-				snprintf(s->live_size, sizeof s->live_size, "under 1 MB");
-			else if (!strncmp(end, "GiB", 3))
-				snprintf(s->live_size, sizeof s->live_size, "~%.1f GB", n);
-		}
-	}
+	if (dl[0] && in[0])
+		snprintf(s->live_size, sizeof s->live_size, "%s download, %s installed", dl, in);
+	else if (in[0] || dl[0])
+		snprintf(s->live_size, sizeof s->live_size, "%s", in[0] ? in : dl);
+	else
+		snprintf(s->live_size, sizeof s->live_size, "%s", "a few GB");
+	fprintf(stderr, "flstore: live warning for %s: %s\n", s->live_name, s->live_size);
 	s->live_act = act;
 	s->live_ask = 1;
 }

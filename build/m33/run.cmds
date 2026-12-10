@@ -1,0 +1,44 @@
+# Round A2b part 3: windows bigger than the screen are fitted (flcomp), the live-install warning shows the real size, the Store search finds
+# FreeLFS packages on the live system, repo packages show their icon. Runs against the host's local repo (build/m32-run.sh).
+@put @HERE@/placecheck.sh /tmp/placecheck.sh
+@put @HERE@/fitcheck.sh /tmp/fitcheck.sh
+@desktop
+@ok test repo on the host's server, synced :: sed -i 's|^repo freelfs .*|repo freelfs http://10.0.2.2:@PORT@|' /etc/flpkg.conf && flpkg sync > /tmp/sync.log 2>&1; flpkg search plouk | grep -q '^freelfs/plouk '
+@ok session environment copied from the panel :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && grep -q WAYLAND_DISPLAY /tmp/sessenv && chmod 644 /tmp/sessenv
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flstore </dev/null >/tmp/store.log 2>&1 &'
+@waitok 40 the Store runs :: pgrep -u tester -x flstore
+@wait 8
+@shot @OUT@/q-home.ppm
+@mouse 955 120
+@click
+@type plouk
+@wait 6
+@shot @OUT@/q-search.ppm
+@shotdiff @OUT@/q-home.ppm @OUT@/q-search.ppm 8000 370 150 1120 690
+@wait 2
+@ok [icon] the Store fetched the repo icon of plouk :: test -s /home/tester/.cache/flstore/icons-pkg/plouk.png
+@mouse 560 337
+@click
+@wait 4
+@shot @OUT@/q-page.ppm
+@mouse 574 269
+@click
+@wait 4
+@shot @OUT@/q-warning.ppm
+@ok [warning] the size in the warning is in the hundreds of MB (not under 1 MB) :: grep 'live warning for plouk' /tmp/store.log && grep 'live warning for plouk' /tmp/store.log | grep -Eq '[0-9]{3,} MB|GB' && ! grep 'live warning for plouk' /tmp/store.log | grep -q 'under 1 MB'
+@mouse 479 458
+@click
+@waitok 300 Plouk installed through the Store :: test -x /usr/bin/plouk && flpkg list | grep -q '^plouk '
+@wait 5
+@key esc
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid plouk </dev/null >/tmp/plouk.log 2>&1 &'
+@waitok 60 Plouk runs :: pgrep -u tester -f '/opt/plouk/usr/bin/plouk'
+@wait 40
+@shot @OUT@/q-plouk.ppm
+@ok [fit] Plouk's window lies inside the work area (last placement in the flcomp log) :: /tmp/fitcheck.sh plouk
+@ok Plouk still runs :: pgrep -u tester -f '/opt/plouk/usr/bin/plouk'
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid fltheme >/tmp/p4.log 2>&1 </dev/null &'
+@wait 6
+@shot @OUT@/q-theme.ppm
+@ok [small app] Themes keeps its own size and is centred :: /tmp/placecheck.sh fltheme 1 centre
+grep -E 'placed at|bigger than' /run/user/1000/flcomp.log | tail -8

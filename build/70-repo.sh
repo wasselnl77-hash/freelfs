@@ -133,6 +133,25 @@ if [ -n "${FLFS_REPO_INTRODUCE:-}" ]; then
 	msg "Remove the old public key from config/flpkg/keys only after the retirement date."
 fi
 
+# 4c. icons for the Store: ICONS/NAME.png (the package's usr/share/icons/hicolor/128x128/apps/NAME.png, if it ships one),
+# fetched by flstore from <repo URL>/icons/NAME.png. Optional and unsigned (a picture, shown in the Store only).
+# Done for the new or changed packages; FLFS_REPO_ICONS=all goes through every package in the repo.
+mkdir -p "$REPO/icons"
+if [ "${FLFS_REPO_ICONS:-}" = all ]; then icon_src=("$REPO"/*.flpkg); else icon_src=(${new[@]+"${new[@]}"}); fi
+nicons=0
+for f in "${icon_src[@]}"; do
+	b=$(basename "$f" .flpkg)
+	iname=${b%-*-*-*}
+	tmpi=$(mktemp)
+	zstd -dc "$f" 2>/dev/null | tar -x -O --anchored --wildcards "usr/share/icons/hicolor/128x128/apps/$iname.png" > "$tmpi" 2>/dev/null || true
+	if [ -s "$tmpi" ] && [ "$(head -c4 "$tmpi" | od -An -tx1 | tr -d ' ')" = 89504e47 ]; then
+		install -m644 "$tmpi" "$REPO/icons/$iname.png"
+		nicons=$((nicons + 1))
+	fi
+	rm -f "$tmpi"
+done
+msg "$nicons Store icon(s) written to $REPO/icons"
+
 # 5. check it the way a client does: sync from a scratch root with only this key
 chk=$(mktemp -d)
 trap 'rm -rf "$chk"; rm -f "${EMPTY_CNF:-}"' EXIT

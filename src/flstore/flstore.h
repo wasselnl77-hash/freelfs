@@ -126,6 +126,7 @@ struct St {
 	size_t nnixres;
 	int src_filter; /* search results: 0 all, 1 FreeLFS, 2 Flathub, 3 Nix */
 	int pkinst_loaded, pkrepo_loaded, repo_cfg;
+	char repo_url[300];		/* the first "repo NAME URL" of flpkg.conf: icons/NAME.png lives under it */
 
 	/* where we are */
 	int tab;
@@ -172,7 +173,7 @@ struct St {
 	int live_try;		/* live only: the person asked for the Flathub catalog anyway ("Try one small app anyway") */
 	int live_persist;	/* live only: /run/live/persist is mounted, so what is installed is kept (no warning) */
 	int live_ask, live_act;	/* the live-install warning is up, and the install (A_INSTALL or A_UPDATE) it is about */
-	char live_name[96], live_size[32]; /* what the warning names: the app and its size, text ("a few GB" if unknown) */
+	char live_name[96], live_size[64]; /* what the warning names: the app and its size, text ("a few GB" if unknown) */
 
 	struct job job[J_COUNT];
 	struct ient im[IMG_MAX];

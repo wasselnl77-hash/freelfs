@@ -40,7 +40,7 @@ flboot lives on the EFI system partition (ESP), which FreeLFS mounts at /boot, a
 - manual: 01-introduction, 02-getting-started, 03-installing, 10-architecture (+10)
 ### flcomp [system]
 flcomp is the display server of the FreeLFS desktop. It talks to the kernel directly (DRM/KMS dumb buffers, libseat for device access, libinput for mice and keyboards) and composites on the CPU, so it
-- key files: seat.c, xdg.c, xwm.c, drm.c, anim.c, surface.c (+27)
+- key files: xdg.c, seat.c, xwm.c, drm.c, anim.c, surface.c (+27)
 - uses: flui (hdr); libs: --libs, -lm, -lz, egl, gbm, glesv2, libdrm, libinput, libpng, libseat, libudev, pkg-config, wayland-client, wayland-server, xcb, xcb-composite, xcb-res, xcb-xfixes, xkbcommon
 - used-by: flgreet (cli), flpanel (hdr), freebws (hdr)
 - talks-to: cli flsound; cli snappel; wayland fl_screencopy_frame, fl_screencopy_manager, fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, wl_subcompositor, xdg_popup, xdg_positioner, xdg_surface, xdg_toplevel, xdg_wm_base, xwayland_shell_v1, xwayland_surface_v1, zwp_linux_buffer_params_v1, zwp_linux_dmabuf_v1, zxdg_decoration_manager_v1, zxdg_toplevel_decoration_v1

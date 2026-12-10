@@ -342,7 +342,9 @@ static void pager(fl_ui *ui, struct St *s, int x, int y, int w, int pages)
 static void draw_list_page(fl_ui *ui, struct St *s, fl_rect body)
 {
 	int page = s->cur.page;
-	if (page != PG_PKGS && s->idx_state != IDX_READY) {
+	/* the live system has no Flathub catalog, but its FreeLFS packages can be searched and installed */
+	int live_pk = page == PG_SEARCH && s->live && !s->live_try;
+	if (page != PG_PKGS && !live_pk && s->idx_state != IDX_READY) {
 		catalog_notice(ui, s, body);
 		return;
 	}
@@ -365,8 +367,10 @@ static void draw_list_page(fl_ui *ui, struct St *s, fl_rect body)
 		         s->npkupd ? ", some can be updated" : "");
 	} else {
 		snprintf(title, sizeof title, "Results for \"%s\"", s->cur.query);
-		if (npk)
-			snprintf(sub, sizeof sub, "%d apps on Flathub, %d FreeLFS packages", nfh, npk);
+		if (live_pk)
+			snprintf(sub, sizeof sub, "%d FreeLFS package%s. Flathub apps can be installed after you install FreeLFS.", npk, npk == 1 ? "" : "s");
+		else if (npk)
+			snprintf(sub, sizeof sub, "%d apps on Flathub, %d FreeLFS package%s", nfh, npk, npk == 1 ? "" : "s");
 		else
 			snprintf(sub, sizeof sub, "%d apps on Flathub", nfh);
 	}

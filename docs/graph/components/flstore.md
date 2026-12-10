@@ -9,12 +9,12 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 
 ## Source files
 
-- [[docs/graph/files/flstore/flstore.c|src/flstore/flstore.c]] -- 2422 lines -- 104 fn
-- [[docs/graph/files/flstore/flstore.h|src/flstore/flstore.h]] -- 222 lines
+- [[docs/graph/files/flstore/flstore.c|src/flstore/flstore.c]] -- 2480 lines -- 106 fn
+- [[docs/graph/files/flstore/flstore.h|src/flstore/flstore.h]] -- 223 lines
 - [[docs/graph/files/flstore/img.c|src/flstore/img.c]] -- 312 lines -- 9 fn
 - [[docs/graph/files/flstore/index.c|src/flstore/index.c]] -- 690 lines -- 22 fn
 - [[docs/graph/files/flstore/store.h|src/flstore/store.h]] -- 67 lines
-- [[docs/graph/files/flstore/views.c|src/flstore/views.c]] -- 1133 lines -- 36 fn
+- [[docs/graph/files/flstore/views.c|src/flstore/views.c]] -- 1137 lines -- 36 fn
 
 ## Uses
 

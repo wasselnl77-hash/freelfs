@@ -197,7 +197,13 @@ static void tl_configure(void *d, struct xdg_toplevel *t, int32_t w, int32_t h, 
 	}
 }
 static void tl_close(void *d, struct xdg_toplevel *t) { printf("close\n"); exit(0); }
-static const struct xdg_toplevel_listener tl_l = { tl_configure, tl_close };
+static void tl_bounds(void *d, struct xdg_toplevel *t, int32_t w, int32_t h)
+{
+	printf("configure_bounds %dx%d\n", w, h);
+	fflush(stdout);
+}
+static void tl_caps(void *d, struct xdg_toplevel *t, struct wl_array *c) {}
+static const struct xdg_toplevel_listener tl_l = { tl_configure, tl_close, tl_bounds, tl_caps };
 
 /* ---- fl_shell ---- */
 static void sh_added(void *d, struct fl_shell *s, uint32_t id, const char *app, const char *t)
@@ -482,7 +488,7 @@ static void reg_global(void *d, struct wl_registry *r, uint32_t name, const char
 	else if (!strcmp(iface, "zxdg_decoration_manager_v1"))
 		decoman = wl_registry_bind(r, name, &zxdg_decoration_manager_v1_interface, 1);
 	else if (!strcmp(iface, "xdg_wm_base"))
-		wm = wl_registry_bind(r, name, &xdg_wm_base_interface, 2);
+		wm = wl_registry_bind(r, name, &xdg_wm_base_interface, v < 4 ? v : 4);
 	else if (!strcmp(iface, "fl_shell"))
 	{
 		shell = wl_registry_bind(r, name, &fl_shell_interface, ws_mode ? (v < 5 ? v : 5) :

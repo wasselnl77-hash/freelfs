@@ -101,6 +101,12 @@ static void window_configure(struct window *w, int cw, int ch)
 		STATE(XDG_TOPLEVEL_STATE_TILED_BOTTOM);
 	}
 #undef STATE
+	if (wl_resource_get_version(w->res) >= XDG_TOPLEVEL_CONFIGURE_BOUNDS_SINCE_VERSION && !w->maximized && !w->fullscreen) {
+		/* the room a new window may take (work area minus the frame): a client that listens opens at a size that fits */
+		struct rect a = work_area();
+		struct xinset bi = xwm_insets(w);
+		xdg_toplevel_send_configure_bounds(w->res, rect_w(a) - bi.l - bi.r, rect_h(a) - bi.t - bi.b);
+	}
 	xdg_toplevel_send_configure(w->res, cw, ch, &st);
 	w->xs->serial = wl_display_next_serial(C.dpy);
 	xdg_surface_send_configure(w->xs->res, w->xs->serial);
@@ -865,6 +871,16 @@ static void window_place(struct window *w)
 		gw = nw;
 		gh = nh;
 	}
+	if (!w->xw && !w->parent && w->xs && w->xs->configured && !w->clamp_pending &&
+	    (gw + in.l + in.r > rect_w(a) || gh + in.t + in.b > rect_h(a))) {
+		/* a Wayland window bigger than the work area (many programs ignore configure_bounds): ask for what fits,
+		 * centre it again when the new size is committed (window_commit) */
+		int nw = gw + in.l + in.r > rect_w(a) ? rect_w(a) - in.l - in.r : gw;
+		int nh = gh + in.t + in.b > rect_h(a) ? rect_h(a) - in.t - in.b : gh;
+		WLOG("%s is %dx%d, bigger than the work area %dx%d: asking for %dx%d\n", win_name(w), gw, gh, rect_w(a), rect_h(a), nw, nh);
+		w->clamp_pending = true;
+		window_configure(w, nw, nh);
+	}
 	if (w->parent && w->parent->mapped) {
 		w->x = w->parent->x + (geom_w(w->parent) - gw) / 2;
 		w->y = w->parent->y + (geom_h(w->parent) - gh) / 2;
@@ -951,6 +967,10 @@ static void window_commit(struct window *w, bool was_mapped)
 		overview_changed();
 		update_kb_focus();
 		seat_refocus();
+	} else if (now && w->clamp_pending && !w->maximized && !w->fullscreen &&
+		   geom_w(w) <= rect_w(work_area()) && geom_h(w) <= rect_h(work_area())) {
+		w->clamp_pending = false;	/* the smaller size arrived: centre it now */
+		window_place(w);
 	} else if (now && w->edges && !w->maximized && !w->fullscreen) {
 		/* resizing by the left or top edge: the opposite edge stays put */
 		if (w->edges & EDGE_LEFT)
@@ -1712,6 +1732,6 @@ static void wm_bind(struct wl_client *c, void *data, uint32_t version, uint32_t 
 
 void xdg_init(void)
 {
-	wl_global_create(C.dpy, &xdg_wm_base_interface, 3, NULL, wm_bind);
+	wl_global_create(C.dpy, &xdg_wm_base_interface, 4, NULL, wm_bind);
 	wl_global_create(C.dpy, &zxdg_decoration_manager_v1_interface, 1, NULL, dm_bind);
 }

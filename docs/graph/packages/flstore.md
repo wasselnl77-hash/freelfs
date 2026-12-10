@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 14. FreeLFS Software Store: Flathub apps and FreeLFS packages, install, update, remove
+Version 0.1, release 15. FreeLFS Software Store: Flathub apps and FreeLFS packages, install, update, remove
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

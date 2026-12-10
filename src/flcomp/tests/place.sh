@@ -34,5 +34,13 @@ for n in 1 2 3 4; do
 	set -- $(placed $n)
 	[ "$1" -ge 0 ] && [ "$2" -ge 0 ] && [ $(($1 + $3)) -le 640 ] && [ $(($2 + $4)) -le 400 ] || bad "window $n is off screen: $*"
 done
+# a window bigger than the work area (900x700 on 640x400): flcomp sends configure_bounds and asks for what fits, then centres it
+./tests/shmclient -w 900 -h 700 -c 00ffff -t big -s 20 >"$dir/e.out" &
+sleep 1
+grep -q '^configure_bounds' "$dir/e.out" && ok "the client got configure_bounds" || bad "no configure_bounds ($(cat "$dir/e.out" | tr '\n' ' '))"
+set -- $(placed $(grep -c "placed at" "$dir/log"))
+[ -n "$1" ] && [ "$1" -ge 0 ] && [ "$2" -ge 0 ] && [ $(($1 + $3)) -le 640 ] && [ $(($2 + $4)) -le 400 ] && ok "a window bigger than the screen is clamped and on screen ($*)" || bad "big window is off screen: $*"
+[ "$3" -le 640 ] && [ "$4" -le 400 ] && ok "its size was brought down to the work area ($*)" || bad "big window kept its size: $*"
+grep -q 'asking for' "$dir/log" && ok "the log says the window was too big" || bad "no clamp line in the log"
 [ $fails -eq 0 ] && echo "all tests passed" || echo "$fails test(s) failed"
 exit $fails

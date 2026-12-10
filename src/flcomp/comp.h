@@ -104,6 +104,7 @@ struct window {
 	bool has_entry;
 	struct rect restore;		/* geometry before maximize */
 	bool have_restore;
+	bool clamp_pending;		/* first size was bigger than the work area: we asked for a smaller one, centre again when it arrives */
 	bool fit_pending;		/* just unmaximized: when the client answers with another size, keep it on the screen */
 	unsigned edges;
 	int anchor_r, anchor_b;
