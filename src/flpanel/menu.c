@@ -168,6 +168,7 @@ static void scan_dir(struct panel *p, const char *dir, int *cap)
 		struct entry e;
 		if (load_file(path, &e) < 0)
 			continue;
+		snprintf(e.path, sizeof e.path, "%s", path);
 		snprintf(e.id, sizeof e.id, "%.*s", (int)(n - 8) < 63 ? (int)(n - 8) : 63, de->d_name);
 		int dup = 0;
 		for (int i = 0; i < p->napps; i++)
@@ -412,6 +413,8 @@ void menu_init(struct panel *p)
 	if (p->napps)
 		qsort(p->apps, (size_t)p->napps, sizeof(*p->apps), cmp_entry);
 	p->cat = CAT_ALL;
+	p->mctx_open = 0;
+	p->mdrag_app = 0;
 	p->query[0] = 0;
 	p->list = (fl_list_state){0};
 	if (!p->user[0]) {
@@ -444,9 +447,93 @@ static void draw_item(fl_ui *ui, fl_rect r, int i, int hover, int selected, void
 	fl_rect clip = fl_r(tx, row.y, row.x + row.w - tx - 8, 52);
 	fl_rect save = cv->clip;
 	fl_clip(cv, clip);
-	fl_text(cv, ui->f_med, tx, ty, fl_th.text, e->name, -1);
-	fl_text(cv, p->f_what, tx, ty + nh + 1, fl_th.dim, e->what, -1);
+	char fit[160];
+	fl_text_fit(ui->f_med, e->name, clip.w, fit, sizeof fit);
+	fl_text(cv, ui->f_med, tx, ty, fl_th.text, fit, -1);
+	fl_text_fit(p->f_what, e->what, clip.w, fit, sizeof fit);	/* too long: cut with an ellipsis, not mid-word */
+	fl_text(cv, p->f_what, tx, ty + nh + 1, fl_th.dim, fit, -1);
 	cv->clip = save;
+}
+
+/* ---- right-click menu of a program, and dragging it out of the menu ------------------------------------------
+ * The menu is drawn inside the start menu's own window (the start menu stays open): "Add to desktop" copies the
+ * program's .desktop file to ~/Desktop (deskicons.c), "Pin to taskbar" / "Unpin from taskbar" toggles the pin (pins.c).
+ * A drag of a program onto the desktop does the first, onto the taskbar the second (text/uri-list of its .desktop file). */
+
+#define MCTX_W 200
+#define MCTX_ROW 28
+#define MCTX_PAD 4
+enum { MC_DESK, MC_PIN, MC_COUNT };
+
+static fl_rect mctx_rect(const struct panel *p)
+{
+	int h = MCTX_PAD * 2 + MC_COUNT * MCTX_ROW;
+	int x = p->mctx_x, y = p->mctx_y;
+	if (x + MCTX_W > 499)
+		x = 499 - MCTX_W;
+	if (y + h > 519)
+		y = 519 - h;
+	return fl_r(x, y, MCTX_W, h);
+}
+
+static void mctx_label(struct panel *p, int k, char *out, size_t cap, int *on)
+{
+	struct entry *e = &p->apps[p->mctx_app];
+	int has = e->path[0] != 0;
+	if (k == MC_DESK) {
+		int there = has && desk_has_shortcut(e->path);
+		snprintf(out, cap, "%s", there ? "On the desktop" : "Add to desktop");
+		*on = has && !there && !e->desktop;
+		if (e->desktop)
+			snprintf(out, cap, "%s", "On the desktop");
+	} else {
+		int pinned = pins_is(p, e->id);
+		snprintf(out, cap, "%s", pinned ? "Unpin from taskbar" : "Pin to taskbar");
+		*on = has && pins_app_known(p, e->id);
+	}
+}
+
+static void mctx_close(struct panel *p)
+{
+	p->mctx_open = 0;
+}
+
+static void mctx_do(struct panel *p, int k)
+{
+	struct entry *e = &p->apps[p->mctx_app];
+	if (k == MC_DESK)
+		desk_add_shortcut(e->path);
+	else
+		pins_toggle(p, e->id);
+}
+
+static void drag_end(void *ud, int action)
+{
+	struct panel *p = ud;
+	(void)action;
+	desk_external_drag(0);
+	menu_close(p);
+}
+
+/* a .desktop path as a file:// URI line: space, % and non-ASCII bytes are escaped */
+static int path_uri(const char *path, char *out, size_t cap)
+{
+	size_t n = 0;
+	if (cap < 16)
+		return 0;
+	n += (size_t)snprintf(out, cap, "file://");
+	for (const unsigned char *c = (const unsigned char *)path; *c; c++) {
+		if (n + 6 >= cap)
+			return 0;
+		if (*c <= ' ' || *c >= 0x7f || *c == '%' || *c == '#' || *c == '?')
+			n += (size_t)snprintf(out + n, cap - n, "%%%02X", *c);
+		else
+			out[n++] = (char)*c;
+	}
+	out[n++] = '\r';
+	out[n++] = '\n';
+	out[n] = 0;
+	return (int)n;
 }
 
 void menu_draw(fl_ui *ui, void *ud)
@@ -459,6 +546,28 @@ void menu_draw(fl_ui *ui, void *ud)
 	fl_fill_rect(cv, fl_r(0, H - 1, W, 1), fl_th.line);
 	fl_fill_rect(cv, fl_r(0, 0, W, 2), fl_th.accent);
 
+	if (p->mctx_open && (p->mctx_app < 0 || p->mctx_app >= p->napps))
+		p->mctx_open = 0;
+	if (p->mctx_open) {
+		fl_rect mr = mctx_rect(p);
+		if (ui->key == XKB_KEY_Escape) {
+			ui->key = 0;
+			mctx_close(p);
+		}
+		if (ui->press & (FL_BTN_L | FL_BTN_R)) {
+			if ((ui->press & FL_BTN_L) && fl_in(mr, ui->mx, ui->my)) {
+				int k = (ui->my - mr.y - MCTX_PAD) / MCTX_ROW, on = 0;
+				char lab[40];
+				if (k >= 0 && k < MC_COUNT) {
+					mctx_label(p, k, lab, sizeof lab, &on);
+					if (on)
+						mctx_do(p, k);
+				}
+			}
+			mctx_close(p);
+			ui->press = 0;	/* the click only closed or chose from the menu: it does not reach the list below */
+		}
+	}
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
 		menu_close(p);
@@ -508,6 +617,35 @@ void menu_draw(fl_ui *ui, void *ud)
 	fl_rect lr = fl_r(156, 87, W - 1 - 150 - 12, 378);
 	if (p->nshown) {
 		int act = fl_list(ui, ID_LIST, lr, p->nshown, 54, &p->list, draw_item, p);
+		int row = fl_in(lr, ui->mx, ui->my) ? (ui->my - lr.y + p->list.scroll) / 54 : -1;
+		if (row >= p->nshown)
+			row = -1;
+		if (!p->mctx_open && row >= 0 && (ui->press & FL_BTN_R)) {	/* right click: the program's menu */
+			p->mctx_app = p->shown[row];
+			p->mctx_x = ui->mx;
+			p->mctx_y = ui->my;
+			p->mctx_open = 1;
+			p->list.sel = row;
+			act = -1;
+		}
+		if (row >= 0 && (ui->press & FL_BTN_L) && !p->mctx_open) {	/* maybe the start of a drag */
+			p->mdrag_app = p->shown[row] + 1;
+			p->mdrag_x = ui->mx;
+			p->mdrag_y = ui->my;
+		}
+		if (!(ui->btn_held & FL_BTN_L))
+			p->mdrag_app = 0;
+		else if (p->mdrag_app > 0 && (abs(ui->mx - p->mdrag_x) > 8 || abs(ui->my - p->mdrag_y) > 8)) {
+			struct entry *de = &p->apps[p->mdrag_app - 1];
+			char uri[1024];
+			p->mdrag_app = 0;
+			if (de->path[0] && path_uri(de->path, uri, sizeof uri)) {
+				desk_external_drag(1);
+				if (fl_drag_start(p->mw, de->name, "text/uri-list", uri, strlen(uri), FL_DND_COPY, drag_end, p) < 0)
+					desk_external_drag(0);
+				act = -1;
+			}
+		}
 		if (act >= 0) {
 			struct entry *e = &p->apps[p->shown[act]];
 			launch(e->exec, e->terminal);
@@ -559,6 +697,26 @@ void menu_draw(fl_ui *ui, void *ud)
 			}
 		} else { /* nothing to lock with yet */
 			fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 32), FL_CENTER, 0, fl_mix(fl_th.dim, fl_th.panel, 130), "Lock");
+		}
+	}
+
+	if (p->mctx_open) {	/* the program's right-click menu, on top of everything */
+		fl_rect mr = mctx_rect(p);
+		fl_fill_rect(cv, mr, fl_th.raised);
+		fl_stroke_rect(cv, mr, 1, fl_th.line);
+		fl_fill_rect(cv, fl_r(mr.x, mr.y, mr.w, 2), fl_th.accent);
+		for (int k = 0; k < MC_COUNT; k++) {
+			char lab[40];
+			int on = 0;
+			mctx_label(p, k, lab, sizeof lab, &on);
+			fl_rect rr = fl_r(mr.x + 1, mr.y + MCTX_PAD + k * MCTX_ROW, mr.w - 2, MCTX_ROW);
+			int hot = on && fl_in(rr, ui->mx, ui->my);
+			if (hot) {
+				fl_fill_rect(cv, rr, fl_th.select);
+				fl_fill_rect(cv, fl_r(rr.x, rr.y, 3, rr.h), fl_th.accent);
+			}
+			fl_text_in(cv, ui->f_reg, fl_r(rr.x + 14, rr.y, rr.w - 28, rr.h), FL_LEFT, 0,
+			           !on ? fl_th.dim : hot ? fl_th.strong : fl_th.text, lab);
 		}
 	}
 }

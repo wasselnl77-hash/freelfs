@@ -3,7 +3,10 @@
 # Manager (Ctrl+Shift+Esc), accent colour, system sounds, fledit, Archives, Images/Documents/Music/Videos
 # (with the media keys), Files opening by MIME type, the Software Store, autostart, flsnap on the real btrfs.
 #
-#   ./build/m10-features.sh [2G 1G]     (needs the image: ./build/gentle.sh ./build/50-image.sh)
+#   ./build/m10-features.sh [2G 1G]     (needs a DEV-ROOT disk image, since round 23 root is locked in release images and
+#   vm-run.py logs in as root on the serial console:
+#       FLFS_DEV_ROOT=1 build/root-lock.sh --dev && FLFS_DEV_ROOT=1 ./build/gentle.sh ./build/50-image.sh
+#   and afterwards build/root-lock.sh && build/50-image.sh again for the release state. vm-run.py says so when root is locked.)
 #
 # Steps in build/m10-features.cmds (serial console) and build/m10-features.tty (keyboard and screenshots).
 # Sample files come from build/m10-samples.py (a second, read-only virtio disk). Throwaway image copy

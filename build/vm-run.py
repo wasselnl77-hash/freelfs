@@ -155,7 +155,12 @@ def main():
             monitor(mon, "sendkey ret")
             c.expect("login:", 300)
         c.send("root")
-        c.expect(":~#", 30)
+        # Since round 23 a release image has root locked: the serial login fails. The harness needs a dev-root image
+        # (the "twin": FLFS_DEV_ROOT=1 build/root-lock.sh --dev; FLFS_DEV_ROOT=1 build/50-image.sh), see build/m10-features.sh.
+        if c.expect_any([":~#", "Password:", "Login incorrect", "Login timed out"], 30) != ":~#":
+            raise SystemExit("vm-run.py: root cannot log in on the serial console: the image is a release image (root locked).\n"
+                             "  Build the dev-root test image first:  FLFS_DEV_ROOT=1 build/root-lock.sh --dev && FLFS_DEV_ROOT=1 build/50-image.sh\n"
+                             "  (and lock root again afterwards: build/root-lock.sh && build/50-image.sh)")
         c.send("PS1='\\n@@\\$ '")
         c.expect("@@# ", 10)
         for cmd in cmds:

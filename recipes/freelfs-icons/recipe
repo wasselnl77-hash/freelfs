@@ -2,7 +2,7 @@
 # 16 to 256 px in the hicolor theme (flpanel looks up PNG only), plus the SVG sources.
 pkgname=freelfs-icons
 version=0.1
-release=3
+release=4
 summary="FreeLFS app icons"
 license=(MIT)
 arch=(any)
@@ -17,6 +17,8 @@ package() {
 		install -d usr/share/icons/hicolor/${d}x${d}/apps
 		install -m644 "$icons"/hicolor/${d}x${d}/apps/*.png usr/share/icons/hicolor/${d}x${d}/apps/
 	done
+	# the theme file other toolkits (GTK, Qt) need to find the icons; hicolor is the fallback every theme inherits
+	install -Dm644 "$icons"/index.theme usr/share/icons/hicolor/index.theme
 	install -d usr/share/icons/hicolor/scalable/apps
 	install -m644 "$icons"/svg/*.svg usr/share/icons/hicolor/scalable/apps/
 }

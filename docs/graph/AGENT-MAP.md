@@ -144,7 +144,7 @@ A window like flfiles: Installed and Available tabs, a search field, the package
 - manual: 06-apps, 10-architecture, 13-packages-flpkg, 15-users-security (+6)
 ### flpanel [system]
 The panel (44 px at the bottom by default; panel_position=top, panel_height=36..64 and panel_icon_size=16..28 in desktop.conf, all live, set in fltheme) and the start menu popup. One process, one fl_s
-- key files: notify.c, panel.c, deskicons.c, preview.c, quick.c, fileinfo.c (+16)
+- key files: notify.c, panel.c, deskicons.c, preview.c, menu.c, quick.c (+16)
 - uses: flcomp (hdr); flui (hdr, pkg); snappel (hdr); libs: dbus-1, libpng, wayland-client
 - used-by: flcrash (cli), flgreet (cli), snappel (cli)
 - talks-to: cli fldisplay; cli flsound; cli flterm; dbus org.freedesktop.Notifications, org.freelfs.Notifications, org.mpris.MediaPlayer2; wayland fl_screencopy_frame, fl_screencopy_manager, fl_shell, wl_shm
@@ -272,7 +272,7 @@ Two small programs for Settings > Date & time. C17, MIT.
 - manual: 10-architecture, 12-filesystem-layout, 14-services-init, 15-users-security (+4)
 ### flui [library]
 Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel, flterm, flsetup, flsettings, flfiles, fledit and flgreet-ui are built on it. fl_app_mods() gives the modifiers held ri
-- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, ui.c, text.c (+8)
+- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, ui.c, text.c (+9)
 - uses: none in repo; libs: fontconfig, freetype2, harfbuzz, libpng, wayland-client, xkbcommon
 - used-by: flarchive (hdr, pkg), flauth (hdr, pkg), flcomp (hdr), flcrash (hdr, pkg), fledit (hdr, pkg), flfiles (hdr, pkg), flgm (hdr, pkg), flgreet (hdr, pkg), flinstall (hdr, pkg), fllock (hdr, pkg), flmusic (hdr, pkg), flpackages (hdr, pkg), flpanel (hdr, pkg), flpdf (hdr, pkg), flportal (hdr, pkg), flsettings (hdr, pkg), flsetup (hdr, pkg), flstore (hdr, pkg), flterm (hdr, pkg), fltheme (hdr, pkg), flvideo (hdr, pkg), flview (hdr, pkg), flwelcome (hdr, pkg), freebws (hdr, pkg), snappel (hdr, pkg)
 - talks-to: wayland fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, xdg_surface, xdg_toplevel, xdg_wm_base
@@ -340,6 +340,7 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 Rebuild the listed components when the file changes (includes followed transitively, plus protocol and link users). Libraries: a change to a public header rebuilds every consumer.
 
 - src/flsettings/wifi.h (header): flinstall, flsettings
+- src/flui/flflat.h (library header): flfiles, flsettings, fltheme, flui
 - src/flui/flpalette.h (library header): flcomp, fltheme, flui
 - src/flui/flui.h (library header): flarchive, flauth, flcrash, fledit, flfiles, flgm, flgreet, flinstall, fllock, flmusic, flpackages, flpanel, flpdf, flportal, flsettings, flsetup, flstore, flterm, fltheme, flui, flvideo, flview, flwelcome, freebws, snappel
 - src/flui/fluserdir.h (library header): flcomp, flfiles, flmusic, flpanel, flportal, flui, flview, freebws, snappel

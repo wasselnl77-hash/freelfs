@@ -10,6 +10,7 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 ## Source files
 
 - [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 335 lines -- 19 fn
+- [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]] -- 98 lines -- 2 fn
 - [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 150 lines -- 8 fn
 - [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 443 lines -- 3 fn
 - [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]] -- 107 lines -- 3 fn
@@ -84,10 +85,10 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 ## Recent changes
 
+- `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
-- `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
 See also: [src/flui/README](../../../src/flui/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [20-building-from-source](../../manual/20-building-from-source.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

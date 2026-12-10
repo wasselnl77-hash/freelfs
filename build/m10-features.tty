@@ -1,8 +1,9 @@
+# The password of tester is set in m10-features.cmds (an installed system's login screen refuses an account without one).
 # Steps for FLFS_VM_TTY (build/m10-features.sh): login, then the M10 features one by one. @MEM@ and @S@
 # (the screenshot directory) are replaced. Every "shot" is looked at by a person; the "run" lines print what the
 # program can say for itself.
 wait 3
-key ret
+type m10test\n
 wait 14
 shot @S@/desktop.ppm
 run echo autostart-on=$(cat /tmp/m10-autostart 2>&1) autostart-off=$(test -e /tmp/m10-off && echo RAN || echo not-run)
@@ -23,8 +24,8 @@ wait 1
 key meta_l-ctrl-left
 wait 2
 shot @S@/ws1-back.ppm
-# --- Snappel: Print takes the whole screen into ~/Pictures/screenshots
-key print
+# --- Snappel: Shift+Print takes the whole screen into ~/Pictures/screenshots (since A2 plain Print opens the tool and asks)
+key shift-print
 wait 5
 shot @S@/print.ppm
 run ls -l /home/tester/Pictures/screenshots/

@@ -250,7 +250,7 @@ weeks, 1.0 in months, because it needs testers with real hardware.
 | A1 | built, QEMU; laptop reports drove it | clipboard, PATH for apt and Nix programs, exFAT saves, Store errors, Firefox maximize |
 | A1b | built, QEMU; released as a preview | full terminal (`flterm`), Claude Code and opencode installers, the welcome window with Captain Captain |
 | A2 | in progress, QEMU only | drag and drop; taskbar previews with a close button and media buttons; pinned taskbar programs; the Print bar with screen recording; dev mode (`fldev`); the new icon set |
-| A2b | planned | "Add to desktop" and "Pin to taskbar" in the start menu; desktop shortcuts for apps |
+| A2b | part 1 done (QEMU only) | "Add to desktop" and "Pin to taskbar" in the start menu, drag from the start menu, desktop shortcuts for apps |
 | A3 | planned | suspend and resume, battery and lid; VirtualBox and VMware graphics; the old Intel case; Bluetooth firmware |
 | A4 | planned | installer: world map, many keyboard layouts with a test field, hostname and auto-login, zram and swappiness, hardware check, install log and report, welcome app |
 | A5 | planned | translations (the 12 installer languages) and the Hardware app |

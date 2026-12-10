@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 1041 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 1186 lines
 
 ## Includes
 
@@ -17,6 +17,6 @@ Component: [[docs/graph/components/flpanel|flpanel]] -- 1041 lines
 
 ## Functions (best effort)
 
-- `grid_x`, `grid_y`, `cell_of`, `grid_size`, `item_at`, `occupied`, `saved_find`, `saved_set`, `place_unplaced`, `mkdirs`, `conf_load`, `conf_save`, `cmp_name`, `scan_files`, `scan_tick`, `open_item`, `percent_enc`, `trash_file`, `unique_name`, `name_done`, `new_here`, `hexval`, `uri_paths`, `dest_name`, `desk_import_uris`, `open_with_menu`, `desk_pick`, `desk_menu`, `item_menu`, `select_only`, `finish_drag`, `in_rect`, `rrect_path`, `rrect_fill`, `rrect_stroke`, `desk_draw`, `apps_from_menu`, `want_size`, `desk_fit_surface`, `fit_tick`, `desk_reposition`, `desk_init`
+- `grid_x`, `grid_y`, `cell_of`, `grid_size`, `item_at`, `occupied`, `saved_find`, `saved_set`, `place_unplaced`, `mkdirs`, `conf_load`, `conf_save`, `load_shortcut`, `cmp_name`, `scan_files`, `dump_state`, `scan_tick`, `open_item`, `percent_enc`, `trash_file`, `unique_name`, `name_done`, `new_here`, `hexval`, `uri_paths`, `dest_name`, `desk_import_uris`, `shortcut_dest`, `desk_has_shortcut`, `desk_add_shortcut`, `desk_drop`, `open_with_menu`, `desk_pick`, `desk_menu`, `item_menu`, `select_only`, `finish_drag`, `in_rect`, `desk_draw`, `apps_from_menu`, `want_size`, `desk_external_drag`, `desk_fit_surface`, `fit_tick`, `desk_reposition`, `desk_init`
 
 See also: [flpanel component](../../components/flpanel.md) · [src/flpanel/deskicons.c](../../../../src/flpanel/deskicons.c)

@@ -1205,6 +1205,7 @@ int main(int argc, char **argv)
 		fl_shell_set_menu(p.shell, fl_win_surface(p.mw));
 	}
 	fl_win_map(p.pw);
+	pins_drop_install(&p);
 	notify_init(&p);
 	battery_init(&p);
 	desk_init(&p);

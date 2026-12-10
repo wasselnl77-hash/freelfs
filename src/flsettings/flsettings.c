@@ -17,6 +17,7 @@
  */
 #include <errno.h>
 #include <flui.h>
+#include <flflat.h>
 #include <signal.h>
 #include <poll.h>
 #include <stdio.h>
@@ -259,67 +260,28 @@ static void draw_scrolled(fl_ui *ui, struct settings *s, fl_rect view)
 	ui->cv.clip = old_clip;
 }
 
-/* The sidebar icons: flat, filled shapes in two tones (the accent and a grey), like the app icons of
- * docs/brand/icons. Each is a list of parts on a 24 x 24 grid: which tone, then SVG path data. */
-struct side_part { int tone; /* 0 grey, 1 accent, 2 text colour, 3 background */ const char *d; };
-static const struct side_part side_general[] = {
-	{0, "M2 5h20v3H2zM2 10.5h20v3H2zM2 16h20v3H2z"}, {1, "M14 3h5v7h-5zM5 8.5h5v7H5zM12 14h5v7h-5z"}, {-1, NULL}};
-static const struct side_part side_display[] = {
-	{0, "M2 4h20v14H2zM8 19.5h8V22H8z"}, {1, "M4.5 6.5h15v9h-15z"}, {-1, NULL}};
-static const struct side_part side_mouse[] = {
-	{0, "M12 2C8 2 5.5 4.6 5.5 8.5v7C5.5 19.2 8.3 22 12 22s6.5-2.8 6.5-6.5v-7C18.5 4.6 16 2 12 2z"},
-	{1, "M5.5 8.5C5.5 4.6 8 2 11.2 2v8.5H5.5z"}, {-1, NULL}};
-static const struct side_part side_keyboard[] = {
-	{0, "M2 5.5h20v13H2z"},
-	{3, "M4.5 8h3v2.5h-3zM9 8h3v2.5H9zM13.5 8h3v2.5h-3zM18 8h1.8v2.5H18zM4.5 12h3v2.5h-3zM9 12h3v2.5H9zM13.5 12h3v2.5h-3zM18 12h1.8v2.5H18zM6.5 16h11v1.5h-11z"},
-	{-1, NULL}};
-static const struct side_part side_workspaces[] = {
-	{0, "M2.5 2.5h9v9h-9zM2.5 12.5h9v9h-9zM12.5 12.5h9v9h-9z"}, {1, "M12.5 2.5h9v9h-9z"}, {-1, NULL}};
-static const struct side_part side_clock[] = {
-	{1, "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z"}, {3, "M11 5.5h2v6.6l4 2.4-1 1.7-5-3z"}, {-1, NULL}};
-static const struct side_part side_wifi[] = {
-	{0, "M12 21.5L1.2 8.2a15.2 15.2 0 0 1 21.6 0z"}, {1, "M12 21.5L6.4 14.6a8 8 0 0 1 11.2 0z"}, {-1, NULL}};
-static const struct side_part side_bt[] = {
-	{0, "M1.5 12a10.5 10.5 0 1 0 21 0a10.5 10.5 0 1 0 -21 0z"}, {2, "M11 5.5v5L8.2 7.7 7 8.9l3.6 3.6L7 16.1l1.2 1.2 2.8-2.8v5L16 14.3l-2.9-1.8L16 10.7zM13 9l1 .8-1 .8zM13 14.4l1 .8-1 .8z"},
-	{-1, NULL}};
-static const struct side_part side_printer[] = {
-	{0, "M2.5 9h19v9h-19z"}, {2, "M6.5 3h11v6h-11zM6.5 14h11v7h-11z"}, {1, "M17.5 11h2v2h-2z"}, {-1, NULL}};
-static const struct side_part side_snap[] = {
-	{0, "M2 12.5l10 5 10-5v3l-10 5-10-5z"}, {1, "M12 3l10 5-10 5L2 8z"}, {-1, NULL}};
-static const struct side_part side_about[] = {
-	{0, "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z"}, {2, "M10.8 10.5h2.4V18h-2.4zM10.4 5.8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"}, {-1, NULL}};
-
-static const struct side_part *side_icon(int page)
+/* The sidebar icons: flat two-tone shapes (flflat.h, shared with Themes and Files), like the app icons of docs/brand/icons. */
+static const char *side_name(int page)
 {
 	switch (page) {
-	case PAGE_GENERAL: return side_general;
-	case PAGE_DISPLAY: return side_display;
-	case PAGE_INPUT: return side_mouse;
-	case PAGE_KEYBOARD: return side_keyboard;
-	case PAGE_WORKSPACES: return side_workspaces;
-	case PAGE_DATETIME: return side_clock;
-	case PAGE_WIFI: return side_wifi;
-	case PAGE_BLUETOOTH: return side_bt;
-	case PAGE_PRINTERS: return side_printer;
-	case PAGE_SNAPSHOTS: return side_snap;
-	case PAGE_ABOUT: return side_about;
+	case PAGE_GENERAL: return "general";
+	case PAGE_DISPLAY: return "display";
+	case PAGE_INPUT: return "mouse";
+	case PAGE_KEYBOARD: return "keyboard";
+	case PAGE_WORKSPACES: return "workspaces";
+	case PAGE_DATETIME: return "clock";
+	case PAGE_WIFI: return "wifi";
+	case PAGE_BLUETOOTH: return "bluetooth";
+	case PAGE_PRINTERS: return "printer";
+	case PAGE_SNAPSHOTS: return "snapshots";
+	case PAGE_ABOUT: return "about";
 	}
-	return side_general;
+	return "general";
 }
 
 static void draw_side_icon(fl_ui *ui, int page, int x, int y, int size, int on)
 {
-	const struct side_part *p = side_icon(page);
-	for (; p->d; p++) {
-		fl_color c = p->tone == 1 ? fl_th.accent : p->tone == 2 ? fl_th.strong : p->tone == 3 ? fl_th.bg : on ? fl_th.text : fl_th.dim;
-		fl_path *pa = fl_path_new();
-		if (!pa)
-			return;
-		float sc = (float)size / 24;
-		fl_path_svg(pa, p->d, sc, sc, (float)x, (float)y);
-		fl_path_fill(&ui->cv, pa, c);
-		fl_path_free(pa);
-	}
+	fl_flat_draw(&ui->cv, fl_flat_named(side_name(page)), x, y, size, on, fl_th.bg);
 }
 
 static int sidebar_item(fl_ui *ui, uint32_t id, fl_rect r, int page, const char *label, int on)

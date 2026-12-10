@@ -25,6 +25,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <flui.h>
+#include <flflat.h>
 #include <flpalette.h>
 #include <math.h>
 #include <stdarg.h>
@@ -764,7 +765,7 @@ static void page_boot(fl_ui *ui, fl_rect c)
 	        "Changing it asks for your password (flauth). Custom boot screens come later.", -1);
 }
 
-static int sidebar_item(fl_ui *ui, uint32_t id, fl_rect r, fl_icon ic, const char *label, int on)
+static int sidebar_item(fl_ui *ui, uint32_t id, fl_rect r, const char *icon, const char *label, int on)
 {
 	int res = fl_widget(ui, id, r, FL_FOCUSABLE);
 	fl_fill_rect(&ui->cv, r, on ? fl_th.select : (res & FL_HOVER) ? fl_th.raised : 0);
@@ -772,7 +773,7 @@ static int sidebar_item(fl_ui *ui, uint32_t id, fl_rect r, fl_icon ic, const cha
 		fl_fill_rect(&ui->cv, fl_r(r.x, r.y, 3, r.h), fl_th.accent);
 	if (res & FL_FOCUS)
 		fl_stroke_rect(&ui->cv, r, 1, fl_th.accent);
-	fl_icon_draw(&ui->cv, ic, r.x + 16, r.y + (r.h - 16) / 2, 16, on ? fl_th.accent : fl_th.dim);
+	fl_flat_draw(&ui->cv, fl_flat_named(icon), r.x + 14, r.y + (r.h - 20) / 2, 20, on, fl_th.bg);
 	fl_text_in(&ui->cv, on ? ui->f_med : ui->f_reg, fl_r(r.x + 44, r.y, r.w - 44, r.h), FL_LEFT, 0,
 	           on ? fl_th.strong : fl_th.text, label);
 	if ((res & FL_FOCUS) && (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_space)) {
@@ -790,10 +791,10 @@ static void draw(fl_ui *ui, void *ud)
 	fl_rect side = fl_cut_left(&c, SIDEBAR);
 	fl_fill_rect(&ui->cv, side, fl_th.bg);
 	fl_fill_rect(&ui->cv, fl_r(side.x + side.w - 1, side.y, 1, side.h), fl_th.line);
-	static const struct { fl_icon icon; const char *name; } items[PG_COUNT] = {
-		{FL_ICON_SETTINGS, "Presets"}, {FL_ICON_DISPLAY, "Colours"}, {FL_ICON_DOC, "Fonts"},
-		{FL_ICON_WINDOW, "Windows"}, {FL_ICON_MENU, "Panel"}, {FL_ICON_CLOCK, "Animations"},
-		{FL_ICON_DISPLAY, "Boot screen"},
+	static const struct { const char *icon, *name; } items[PG_COUNT] = {
+		{"presets", "Presets"}, {"colours", "Colours"}, {"fonts", "Fonts"},
+		{"windows", "Windows"}, {"panel", "Panel"}, {"animations", "Animations"},
+		{"boot", "Boot screen"},
 	};
 	for (int i = 0; i < PG_COUNT; i++)
 		if (sidebar_item(ui, ID_PAGE + (uint32_t)i, fl_r(side.x, side.y + 12 + i * 40, side.w - 1, 40), items[i].icon,

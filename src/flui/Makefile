@@ -41,6 +41,7 @@ install: all
 	install -Dm644 flui.h $(DESTDIR)$(PREFIX)/include/flui.h
 	install -Dm644 flpalette.h $(DESTDIR)$(PREFIX)/include/flpalette.h
 	install -Dm644 fluserdir.h $(DESTDIR)$(PREFIX)/include/fluserdir.h
+	install -Dm644 flflat.h $(DESTDIR)$(PREFIX)/include/flflat.h
 	install -Dm644 flui.pc $(DESTDIR)$(LIBDIR)/pkgconfig/flui.pc
 	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flui/README
 

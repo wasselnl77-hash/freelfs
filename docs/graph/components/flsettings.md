@@ -17,11 +17,11 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 - [[docs/graph/files/flsettings/cmd.h|src/flsettings/cmd.h]] -- 42 lines
 - [[docs/graph/files/flsettings/datetime.c|src/flsettings/datetime.c]] -- 456 lines -- 19 fn
 - [[docs/graph/files/flsettings/datetime.h|src/flsettings/datetime.h]] -- 18 lines
-- [[docs/graph/files/flsettings/display.c|src/flsettings/display.c]] -- 862 lines -- 34 fn
+- [[docs/graph/files/flsettings/display.c|src/flsettings/display.c]] -- 864 lines -- 34 fn
 - [[docs/graph/files/flsettings/display.h|src/flsettings/display.h]] -- 19 lines
 - [[docs/graph/files/flsettings/fl-shell-client-protocol.h|src/flsettings/fl-shell-client-protocol.h]] -- 831 lines (generated)
 - [[docs/graph/files/flsettings/fl-shell-protocol.c|src/flsettings/fl-shell-protocol.c]] -- 100 lines (generated)
-- [[docs/graph/files/flsettings/flsettings.c|src/flsettings/flsettings.c]] -- 560 lines -- 21 fn
+- [[docs/graph/files/flsettings/flsettings.c|src/flsettings/flsettings.c]] -- 522 lines -- 21 fn
 - [[docs/graph/files/flsettings/pages.c|src/flsettings/pages.c]] -- 623 lines -- 39 fn
 - [[docs/graph/files/flsettings/pages.h|src/flsettings/pages.h]] -- 48 lines
 - [[docs/graph/files/flsettings/printers.c|src/flsettings/printers.c]] -- 478 lines -- 15 fn
@@ -37,7 +37,7 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 
 ## Uses
 
-- component [[docs/graph/components/flui|flui]] (hdr:flui.h, pkg)
+- component [[docs/graph/components/flui|flui]] (hdr:flflat.h, hdr:flui.h, pkg)
 - libraries: `dbus-1`, `libjpeg`, `libpng`, `wayland-client`, `zlib`
 
 ## Talks to
@@ -78,10 +78,10 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 
 ## Recent changes
 
+- `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `4b7a9cc` Round 23: security hardening
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `18b0ace` Round 17: Bluetooth, printing, display settings, night light, desktop QoL
-- `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
 See also: [src/flsettings/README](../../../src/flsettings/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

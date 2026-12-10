@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 564 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 722 lines
 
 ## Includes
 
@@ -16,6 +16,6 @@ Component: [[docs/graph/components/flpanel|flpanel]] -- 564 lines
 
 ## Functions (best effort)
 
-- `cats_of`, `runnable`, `exec_prog`, `load_file`, `cmp_entry`, `scan_dir`, `percent_decode`, `xml_attr`, `on_gone_drive`, `add_recent`, `scan_data`, `scan_all`, `refilter`, `menu_init`, `draw_item`, `menu_draw`
+- `cats_of`, `runnable`, `exec_prog`, `load_file`, `cmp_entry`, `scan_dir`, `percent_decode`, `xml_attr`, `on_gone_drive`, `add_recent`, `scan_data`, `scan_all`, `refilter`, `menu_init`, `draw_item`, `mctx_rect`, `mctx_label`, `mctx_close`, `mctx_do`, `drag_end`, `path_uri`, `menu_draw`
 
 See also: [flpanel component](../../components/flpanel.md) · [src/flpanel/menu.c](../../../../src/flpanel/menu.c)

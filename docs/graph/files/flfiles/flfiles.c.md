@@ -5,10 +5,11 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flfiles|flfiles]] -- 4422 lines
+Component: [[docs/graph/components/flfiles|flfiles]] -- 4429 lines
 
 ## Includes
 
+- [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]]
 - [[docs/graph/files/flui/flui.h|src/flui/flui.h]]
 - [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - 18 system or external headers (not linked)

@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 12. FreeLFS file manager: places, drives, icon grid, trash
+Version 0.1, release 13. FreeLFS file manager: places, drives, icon grid, trash
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

@@ -121,3 +121,52 @@ void pins_toggle(struct panel *p, const char *app_id)
 	if (p->pw)
 		fl_win_redraw(p->pw);
 }
+
+/* ---- a program dragged from the start menu onto the taskbar: pin it ---- */
+
+/* the app id of the first program .desktop file in a text/uri-list, or "" */
+static void drop_app_id(const char *list, char *id, size_t cap)
+{
+	id[0] = 0;
+	for (const char *s = list; s && *s;) {
+		const char *e = strpbrk(s, "\r\n");
+		size_t len = e ? (size_t)(e - s) : strlen(s);
+		if (len > 8 && !strncmp(s, "file:///", 8) && !strncmp(s + len - 8, ".desktop", 8)) {
+			const char *b = s + len;
+			while (b > s && b[-1] != '/')
+				b--;
+			size_t n = (size_t)(s + len - b) - 8;
+			if (n > 0 && n < cap) {
+				memcpy(id, b, n);
+				id[n] = 0;
+				return;
+			}
+		}
+		if (!e)
+			break;
+		s = e + 1;
+	}
+}
+
+static int pins_drop(void *ud, int ev, int x, int y, int actions, const char *data, size_t len)
+{
+	struct panel *p = ud;
+	(void)x; (void)y; (void)len;
+	if (ev == FL_DROP_ENTER || ev == FL_DROP_MOVE)
+		return actions & FL_DND_COPY ? FL_DND_COPY : FL_DND_NONE;
+	if (ev != FL_DROP_DROP || !data)
+		return FL_DND_NONE;
+	char id[64];
+	drop_app_id(data, id, sizeof id);
+	if (!id[0] || !pins_app_known(p, id))
+		return FL_DND_NONE;
+	if (!pins_is(p, id))
+		pins_toggle(p, id);
+	return FL_DND_COPY;
+}
+
+void pins_drop_install(struct panel *p)
+{
+	if (p->pw)
+		fl_win_set_drop(p->pw, pins_drop, p);
+}

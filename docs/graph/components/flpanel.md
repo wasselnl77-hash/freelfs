@@ -11,23 +11,23 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 
 - [[docs/graph/files/flpanel/battery.c|src/flpanel/battery.c]] -- 438 lines -- 17 fn
 - [[docs/graph/files/flpanel/ctxmenu.c|src/flpanel/ctxmenu.c]] -- 165 lines -- 7 fn
-- [[docs/graph/files/flpanel/deskicons.c|src/flpanel/deskicons.c]] -- 1041 lines -- 42 fn
+- [[docs/graph/files/flpanel/deskicons.c|src/flpanel/deskicons.c]] -- 1186 lines -- 46 fn
 - [[docs/graph/files/flpanel/dialog.c|src/flpanel/dialog.c]] -- 368 lines -- 14 fn
 - [[docs/graph/files/flpanel/fileinfo.c|src/flpanel/fileinfo.c]] -- 611 lines -- 21 fn
 - [[docs/graph/files/flpanel/fl-shell-client-protocol.h|src/flpanel/fl-shell-client-protocol.h]] -- 831 lines (generated)
 - [[docs/graph/files/flpanel/fl-shell-protocol.c|src/flpanel/fl-shell-protocol.c]] -- 100 lines (generated)
 - [[docs/graph/files/flpanel/flnotify.c|src/flpanel/flnotify.c]] -- 275 lines -- 4 fn
-- [[docs/graph/files/flpanel/flpanel.h|src/flpanel/flpanel.h]] -- 246 lines -- 2 fn
+- [[docs/graph/files/flpanel/flpanel.h|src/flpanel/flpanel.h]] -- 254 lines -- 2 fn
 - [[docs/graph/files/flpanel/flpower.c|src/flpanel/flpower.c]] -- 300 lines -- 12 fn
 - [[docs/graph/files/flpanel/flyout.c|src/flpanel/flyout.c]] -- 100 lines -- 2 fn
 - [[docs/graph/files/flpanel/icons.c|src/flpanel/icons.c]] -- 399 lines -- 13 fn
 - [[docs/graph/files/flpanel/icons.h|src/flpanel/icons.h]] -- 20 lines
-- [[docs/graph/files/flpanel/menu.c|src/flpanel/menu.c]] -- 564 lines -- 16 fn
+- [[docs/graph/files/flpanel/menu.c|src/flpanel/menu.c]] -- 722 lines -- 22 fn
 - [[docs/graph/files/flpanel/notify.c|src/flpanel/notify.c]] -- 1502 lines -- 56 fn
-- [[docs/graph/files/flpanel/panel.c|src/flpanel/panel.c]] -- 1284 lines -- 50 fn
+- [[docs/graph/files/flpanel/panel.c|src/flpanel/panel.c]] -- 1285 lines -- 50 fn
 - [[docs/graph/files/flpanel/perfmode.c|src/flpanel/perfmode.c]] -- 43 lines -- 4 fn
 - [[docs/graph/files/flpanel/perfmode.h|src/flpanel/perfmode.h]] -- 11 lines
-- [[docs/graph/files/flpanel/pins.c|src/flpanel/pins.c]] -- 123 lines -- 9 fn
+- [[docs/graph/files/flpanel/pins.c|src/flpanel/pins.c]] -- 172 lines -- 12 fn
 - [[docs/graph/files/flpanel/preview.c|src/flpanel/preview.c]] -- 781 lines -- 27 fn
 - [[docs/graph/files/flpanel/quick.c|src/flpanel/quick.c]] -- 630 lines -- 31 fn
 - [[docs/graph/files/flpanel/sound.h|src/flpanel/sound.h]] -- 26 lines -- 1 fn

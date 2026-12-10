@@ -16,6 +16,7 @@ enum { CAT_ALL, CAT_INTERNET, CAT_OFFICE, CAT_SYSTEM, CAT_SETTINGS, CAT_RECENT, 
 
 struct entry {
 	char name[64], what[96], exec[256], glyph[8], icon[128]; /* icon: Icon= (icons.c) */
+	char path[300];	/* the .desktop file (empty for a recent file): copied for "Add to desktop", dragged to the desktop or taskbar */
 	char id[64];	/* the .desktop file name without .desktop: the program's app_id (pins.c) */
 	unsigned cats; /* bit per CAT_* */
 	int terminal;
@@ -78,6 +79,9 @@ struct panel {
 	fl_win *wsw;                  /* the pager's right-click menu (wsmenu.c) */
 	int ws_open, ws_sel, ws_cx;   /* it is shown, the highlighted item, and where the pager is */
 	int ws_mx, ws_my;             /* the pointer in it at the last pass */
+	/* the start menu's own right-click menu and drag (menu.c) */
+	int mctx_open, mctx_app, mctx_x, mctx_y;
+	int mdrag_app, mdrag_x, mdrag_y;
 };
 
 enum { VJ_NONE, VJ_QUERY, VJ_SET };
@@ -194,6 +198,9 @@ void desk_init(struct panel *p); /* deskicons.c: icons on the desktop (fl_shell 
 /* deskicons.c: a text/uri-list dropped on the desktop: copied (move 0) or moved (move 1) into ~/Desktop
  * in a child process, a taken name gets " (2)". Nothing calls it until the drop protocol exists. */
 void desk_import_uris(struct panel *p, const char *list, int move);
+void desk_external_drag(int on);	/* a program is dragged from the start menu: the desktop surface covers the output so it can take the drop */
+int desk_has_shortcut(const char *src_path);	/* the program's .desktop file is already in ~/Desktop */
+int desk_add_shortcut(const char *src_path);	/* copy it there: 0 done, 1 was there, -1 failed */
 
 /* ---- fileinfo.c: the desktop icons' Open with and Properties ---- */
 #define APP_MAX 12
@@ -241,6 +248,7 @@ int pins_app_index(struct panel *p, int k);		/* index into p->apps */
 int pins_is(struct panel *p, const char *app_id);	/* pinned? */
 int pins_app_known(struct panel *p, const char *app_id);/* is there a menu entry for this app_id (can it be pinned)? */
 void pins_toggle(struct panel *p, const char *app_id);	/* pin or unpin; writes desktop.conf */
+void pins_drop_install(struct panel *p);	/* the taskbar takes a program dragged from the start menu (pin) */
 void preview_hover_app(struct panel *p, int app_index, int cx); /* a pinned program that is not running is under the pointer (-1: none) */
 
 #endif

@@ -41,17 +41,17 @@
 #define MAX_FILES 512
 #define INPUT_BG 0x01000000	/* alpha 1: invisible, but it takes the pointer */
 
-enum { IT_APP, IT_FILE, IT_DIR };
+enum { IT_APP, IT_FILE, IT_DIR, IT_LAUNCH };	/* IT_LAUNCH: a .desktop file in ~/Desktop (a program's shortcut) */
 enum {
 	C_NEWDIR = 1, C_NEWFILE, C_TERM, C_WALL, C_SETTINGS, C_TOGGLE, C_OPEN, C_RENAME, C_TRASH,
-	C_OPENWITH, C_PROPS, C_DISPLAY,
+	C_OPENWITH, C_PROPS, C_DISPLAY, C_REMOVE,
 	C_CHOICE = 100	/* C_CHOICE + i: the i-th app of Open with */
 };
 enum { K_NEWDIR = 1, K_NEWFILE, K_RENAME };
 
 struct item {
 	int kind, sel, placed, col, row;
-	char name[256], key[300], path[512], exec[256], glyph[8], icon[128];
+	char name[256], file[256], key[300], path[512], exec[256], glyph[8], icon[128];	/* file: the name in ~/Desktop (name is Name= for a shortcut) */
 	int terminal;
 };
 
@@ -72,7 +72,7 @@ static struct desk {
 	char dir[512], conf[512];
 	fl_timer *scan, *fit;
 	int cw, ch;	/* the size of the surface now */
-	int drag, dragging, px, py, rb, rbx, rby;
+	int drag, dragging, px, py, rb, rbx, rby, ext;	/* ext: a drag from the start menu is running */
 	/* the menu's subject, copied when it opens: the list may change under it */
 	int menu_kind, menu_cx;
 	char menu_key[300], menu_path[512];
@@ -223,10 +223,58 @@ static void conf_save(void)
 
 /* ---- the files in ~/Desktop -------------------------------------------------------------------- */
 
+/* A .desktop file in ~/Desktop that is a program: fills name (Name=), exec, icon, terminal, glyph. 0 when it is one. */
+static int load_shortcut(struct item *it)
+{
+	size_t n = strlen(it->file);
+	if (n < 9 || strcmp(it->file + n - 8, ".desktop"))
+		return -1;
+	FILE *f = fopen(it->path, "r");
+	if (!f)
+		return -1;
+	char line[512], name[256] = "", exec[256] = "", icon[128] = "";
+	int in = 0, app = 1, hidden = 0, term = 0;
+	while (fgets(line, sizeof line, f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		if (line[0] == '[') {
+			in = !strcmp(line, "[Desktop Entry]");
+			continue;
+		}
+		char *eq = strchr(line, '=');
+		if (!in || !eq)
+			continue;
+		*eq = 0;
+		const char *k = line, *v = eq + 1;
+		if (!strcmp(k, "Name") && !name[0])
+			snprintf(name, sizeof name, "%s", v);
+		else if (!strcmp(k, "Exec"))
+			snprintf(exec, sizeof exec, "%s", v);
+		else if (!strcmp(k, "Icon"))
+			snprintf(icon, sizeof icon, "%s", v);
+		else if (!strcmp(k, "Type"))
+			app = !strcmp(v, "Application");
+		else if (!strcmp(k, "Terminal"))
+			term = !strcmp(v, "true");
+		else if (!strcmp(k, "Hidden"))
+			hidden = !strcmp(v, "true");
+	}
+	fclose(f);
+	if (!app || hidden || !name[0] || !exec[0])
+		return -1;
+	snprintf(it->name, sizeof it->name, "%s", name);
+	snprintf(it->exec, sizeof it->exec, "%s", exec);
+	snprintf(it->icon, sizeof it->icon, "%s", icon);
+	it->terminal = term;
+	it->glyph[0] = (char)((name[0] >= 'a' && name[0] <= 'z') ? name[0] - 32 : name[0]);
+	return 0;
+}
+
 static int cmp_name(const void *a, const void *b)
 {
 	return strcmp((const char *)a, (const char *)b);
 }
+
+static void dump_state(void);
 
 /* the folder's entries as they are now; the items keep their cells, new ones take a free one */
 static void scan_files(void)
@@ -253,7 +301,7 @@ static void scan_files(void)
 	for (int k = 0; k < nn && !changed; k++) {
 		int found = 0;
 		for (int i = 0; i < D.n && !found; i++)
-			found = D.it[i].kind != IT_APP && !strcmp(D.it[i].name, names[k]);
+			found = D.it[i].kind != IT_APP && !strcmp(D.it[i].file, names[k]);
 		changed = !found;
 	}
 	if (!changed)
@@ -270,16 +318,19 @@ static void scan_files(void)
 		struct item *it = &nw[m];
 		int old = -1;
 		for (int i = 0; i < D.n && old < 0; i++)
-			if (D.it[i].kind != IT_APP && !strcmp(D.it[i].name, names[k]))
+			if (D.it[i].kind != IT_APP && !strcmp(D.it[i].file, names[k]))
 				old = i;
 		if (old >= 0) {
 			*it = D.it[old];
 		} else {
 			snprintf(it->name, sizeof it->name, "%s", names[k]);
+			snprintf(it->file, sizeof it->file, "%s", names[k]);
 			snprintf(it->key, sizeof it->key, "%s", names[k]);
 			snprintf(it->path, sizeof it->path, "%s/%s", D.dir, names[k]);
 			struct stat st;
 			it->kind = stat(it->path, &st) == 0 && S_ISDIR(st.st_mode) ? IT_DIR : IT_FILE;
+			if (it->kind == IT_FILE && load_shortcut(it) == 0)
+				it->kind = IT_LAUNCH;
 		}
 		m++;
 	}
@@ -287,9 +338,30 @@ static void scan_files(void)
 	D.it = nw;
 	D.n = m;
 	place_unplaced();
+	dump_state();
 	if (D.w) {
 		fl_win_redraw(D.w);
 	}
+}
+
+/* The desktop's items as a text file, for tests and tools: $XDG_RUNTIME_DIR/flpanel-desktop.list, one line per icon:
+ * kind (app, file, dir, program), name as shown, icon name, column, row, file name. Written whenever the list changes. */
+static void dump_state(void)
+{
+	const char *rt = getenv("XDG_RUNTIME_DIR");
+	char path[600], tmp[620];
+	if (!rt || !*rt)
+		return;
+	snprintf(path, sizeof path, "%s/flpanel-desktop.list", rt);
+	snprintf(tmp, sizeof tmp, "%s.tmp", path);
+	FILE *f = fopen(tmp, "w");
+	if (!f)
+		return;
+	static const char *const kinds[] = {"app", "file", "dir", "program"};
+	for (int i = 0; i < D.n; i++)
+		fprintf(f, "%s\t%s\t%s\t%d\t%d\t%s\n", kinds[D.it[i].kind], D.it[i].name, D.it[i].icon, D.it[i].col, D.it[i].row, D.it[i].file);
+	if (fclose(f) == 0)
+		rename(tmp, path);
 }
 
 static void scan_tick(void *ud)
@@ -305,7 +377,7 @@ static void scan_tick(void *ud)
 static void open_item(const struct item *it)
 {
 	char q[600];
-	if (it->kind == IT_APP) {
+	if (it->kind == IT_APP || it->kind == IT_LAUNCH) {
 		launch(it->exec, it->terminal);
 	} else if (fl_shq(q, sizeof q, it->path)) {
 		char cmd[700];
@@ -578,6 +650,94 @@ void desk_import_uris(struct panel *p, const char *list, int move)
 	waitpid(mid, NULL, 0); /* the middle one exits at once */
 }
 
+/* ---- program shortcuts: "Add to desktop" of the start menu, and a .desktop file dropped on the desktop ----
+ * The shortcut is a copy of the program's .desktop file in ~/Desktop (the scan shows it with the program's Name= and icon). */
+
+static void shortcut_dest(const char *src, char *out, size_t cap)
+{
+	const char *base = strrchr(src, '/');
+	snprintf(out, cap, "%s/%s", D.dir, base ? base + 1 : src);
+}
+
+/* is the program's shortcut already in ~/Desktop? */
+int desk_has_shortcut(const char *src_path)
+{
+	struct stat st;
+	char dst[PATH_MAX + 300];
+	if (!D.w || !src_path || !src_path[0])
+		return 0;
+	shortcut_dest(src_path, dst, sizeof dst);
+	return lstat(dst, &st) == 0;
+}
+
+/* 0 copied, 1 it was there already, -1 failed */
+int desk_add_shortcut(const char *src_path)
+{
+	char dst[PATH_MAX + 300];
+	if (!D.w || !src_path || !src_path[0])
+		return -1;
+	shortcut_dest(src_path, dst, sizeof dst);
+	struct stat st;
+	if (lstat(dst, &st) == 0)
+		return 1;
+	FILE *in = fopen(src_path, "r");
+	if (!in)
+		return -1;
+	mkdirs(D.dir);
+	int fd = open(dst, O_WRONLY | O_CREAT | O_EXCL, 0755);
+	FILE *out = fd >= 0 ? fdopen(fd, "w") : NULL;
+	if (!out) {
+		if (fd >= 0)
+			close(fd);
+		fclose(in);
+		return -1;
+	}
+	char buf[4096];
+	size_t n;
+	int bad = 0;
+	while ((n = fread(buf, 1, sizeof buf, in)) > 0)
+		if (fwrite(buf, 1, n, out) != n)
+			bad = 1;
+	fclose(in);
+	if (fclose(out) != 0 || bad) {
+		unlink(dst);
+		return -1;
+	}
+	scan_files();
+	return 0;
+}
+
+/* the drop target of the desktop (flui fl_win_set_drop): program .desktop files dragged from the start menu become shortcuts,
+ * other file lists go to desk_import_uris */
+static int desk_drop(void *ud, int ev, int x, int y, int actions, const char *data, size_t len)
+{
+	(void)ud;
+	(void)x;
+	(void)y;
+	(void)len;
+	if (ev == FL_DROP_ENTER || ev == FL_DROP_MOVE)
+		return D.show ? (actions & FL_DND_COPY ? FL_DND_COPY : actions & FL_DND_MOVE ? FL_DND_MOVE : FL_DND_NONE) : FL_DND_NONE;
+	if (ev != FL_DROP_DROP || !data || !D.show)
+		return FL_DND_NONE;
+	static char paths[DROP_MAX][PATH_MAX];
+	int n = uri_paths(data, paths, DROP_MAX), progs = 0;
+	for (int i = 0; i < n; i++) {
+		size_t l = strlen(paths[i]);
+		if (l > 8 && !strcmp(paths[i] + l - 8, ".desktop") && strstr(paths[i], "/applications/"))
+			progs++;
+	}
+	if (n == 0)
+		return FL_DND_NONE;
+	if (progs == n) {
+		int done = 0;
+		for (int i = 0; i < n; i++)
+			done += desk_add_shortcut(paths[i]) >= 0;
+		return done ? FL_DND_COPY : FL_DND_NONE;
+	}
+	desk_import_uris(D.p, data, actions == FL_DND_MOVE);
+	return actions == FL_DND_MOVE ? FL_DND_MOVE : FL_DND_COPY;
+}
+
 static void desk_pick(struct panel *p, uintptr_t ud, int code);
 
 /* Open with: the apps for the file, as a second menu at the same place */
@@ -653,6 +813,12 @@ static void desk_pick(struct panel *p, uintptr_t ud, int code)
 		dlg_name(p, "Rename", slash ? slash + 1 : D.menu_path, K_RENAME, D.menu_path, name_done);
 		break;
 	}
+	case C_REMOVE:	/* only the shortcut file; the program stays installed */
+		if (D.menu_path[0] && strstr(D.menu_path, ".desktop") && unlink(D.menu_path) < 0)
+			dlg_error(p, "Could not remove the shortcut", strerror(errno));
+		else
+			scan_files();
+		break;
 	case C_TRASH:
 		if (trash_file(D.menu_path, err, sizeof err) < 0)
 			dlg_error(p, "Could not move it to the trash", err);
@@ -693,7 +859,11 @@ static void item_menu(const struct item *it, int cx)
 	all[n++] = (struct ctx_item){"Open", 1, C_OPEN};
 	if (it->kind == IT_FILE)
 		all[n++] = (struct ctx_item){"Open with\xe2\x80\xa6", 1, C_OPENWITH};
-	if (it->kind != IT_APP) {
+	if (it->kind == IT_LAUNCH) {
+		all[n++] = (struct ctx_item){NULL, 0, 0};
+		all[n++] = (struct ctx_item){"Remove from desktop", 1, C_REMOVE};
+	}
+	if (it->kind != IT_APP && it->kind != IT_LAUNCH) {
 		all[n++] = (struct ctx_item){NULL, 0, 0};
 		all[n++] = (struct ctx_item){"Rename\xe2\x80\xa6", 1, C_RENAME};
 		all[n++] = (struct ctx_item){"Move to Trash", 1, C_TRASH};
@@ -737,8 +907,10 @@ static void finish_drag(int dx, int dy)
 			moved = 1;
 		}
 	}
-	if (moved)
+	if (moved) {
 		conf_save();
+		dump_state();
+	}
 }
 
 static int in_rect(fl_rect a, int x0, int y0, int x1, int y1)
@@ -749,44 +921,6 @@ static int in_rect(fl_rect a, int x0, int y0, int x1, int y1)
 }
 
 static void want_size(int *w, int *h);
-
-/* a rounded rectangle as a path (flui has no rounded fill): corners are quadratic curves */
-static fl_path *rrect_path(fl_rect r, int rad)
-{
-	fl_path *p = fl_path_new();
-	if (!p)
-		return NULL;
-	float x0 = (float)r.x, y0 = (float)r.y, x1 = (float)(r.x + r.w), y1 = (float)(r.y + r.h), k = (float)rad;
-	fl_path_move(p, x0 + k, y0);
-	fl_path_line(p, x1 - k, y0);
-	fl_path_quad(p, x1, y0, x1, y0 + k);
-	fl_path_line(p, x1, y1 - k);
-	fl_path_quad(p, x1, y1, x1 - k, y1);
-	fl_path_line(p, x0 + k, y1);
-	fl_path_quad(p, x0, y1, x0, y1 - k);
-	fl_path_line(p, x0, y0 + k);
-	fl_path_quad(p, x0, y0, x0 + k, y0);
-	fl_path_close(p);
-	return p;
-}
-
-static void rrect_fill(fl_canvas *cv, fl_rect r, int rad, fl_color c)
-{
-	fl_path *p = rrect_path(r, rad);
-	if (p) {
-		fl_path_fill(cv, p, c);
-		fl_path_free(p);
-	}
-}
-
-static void rrect_stroke(fl_canvas *cv, fl_rect r, int rad, fl_color c)
-{
-	fl_path *p = rrect_path(r, rad);
-	if (p) {
-		fl_path_stroke(cv, p, 1.0f, c);
-		fl_path_free(p);
-	}
-}
 
 static void desk_draw(fl_ui *ui, void *ud)
 {
@@ -875,13 +1009,13 @@ static void desk_draw(fl_ui *ui, void *ud)
 		/* no tile: the icon on the wallpaper; hover is a faint wash, selection the accent, both rounded round icon and label */
 		fl_rect hl = fl_r(cell.x + 4, cell.y + 2, CELL_W - 8, lab.y + lab.h + 2 - (cell.y + 2));
 		if (it->sel)
-			rrect_fill(cv, hl, 6, (fl_th.accent & 0x00ffffffu) | 0x66000000u);
+			fl_fill_rect(cv, hl, (fl_th.accent & 0x00ffffffu) | 0x66000000u);
 		else if (hot)
-			rrect_fill(cv, hl, 6, 0x28ffffffu);
+			fl_fill_rect(cv, hl, 0x28ffffffu);
 		if (it->sel)
-			rrect_stroke(cv, hl, 6, (fl_th.accent & 0x00ffffffu) | 0xb0000000u);
+			fl_stroke_rect(cv, hl, 1, (fl_th.accent & 0x00ffffffu) | 0xb0000000u);
 		/* a program: its theme icon (Icon=); a folder: the folder icon; else the glyph on a small tile so it still shows */
-		const char *iname = it->kind == IT_APP ? it->icon : it->kind == IT_DIR ? "flfiles" : "text-x-generic";
+		const char *iname = it->kind == IT_APP || it->kind == IT_LAUNCH ? it->icon : it->kind == IT_DIR ? "flfiles" : "text-x-generic";
 		if (!iname[0] || !icon_draw_name(cv, iname, tile.x, tile.y, TILE)) {
 			fl_fill_rect(cv, tile, fl_th.raised);
 			fl_stroke_rect(cv, tile, 1, it->sel ? fl_th.accent : fl_th.line);
@@ -892,7 +1026,7 @@ static void desk_draw(fl_ui *ui, void *ud)
 		fl_text_fit(D.p->f_small, it->name, lab.w - 10, fit, sizeof fit);
 		int tw = fl_text_width(D.p->f_small, fit, -1) + 10;
 		fl_rect box = fl_r(lab.x + (lab.w - tw) / 2, lab.y, tw, lab.h);
-		rrect_fill(cv, box, 4, 0xb0101418u);
+		fl_fill_rect(cv, box, 0xb0101418u);
 		fl_text_in(cv, D.p->f_small, box, FL_CENTER, 0, 0xfff0f2f4u, fit);
 	}
 	if (D.rb) {
@@ -937,7 +1071,7 @@ static void apps_from_menu(struct panel *p)
  * rubber band it is the whole output, so the icon can be carried anywhere. */
 static void want_size(int *w, int *h)
 {
-	if (D.dragging || D.rb) {
+	if (D.dragging || D.rb || D.ext) {
 		*w = D.ow;
 		*h = D.oh;
 		return;
@@ -956,6 +1090,16 @@ static void want_size(int *w, int *h)
 		*w = D.ow;
 	if (*h > D.oh)
 		*h = D.oh;
+}
+
+static void desk_fit_surface(void);
+
+void desk_external_drag(int on)
+{
+	if (!D.w || D.ext == on)
+		return;
+	D.ext = on;
+	desk_fit_surface();
 }
 
 static void desk_fit_surface(void)
@@ -1037,5 +1181,6 @@ void desk_init(struct panel *p)
 	D.scan = fl_timer_new(p->app, scan_tick, NULL);
 	fl_timer_arm(D.scan, 4000, 4000);
 	fl_shell_set_desktop(p->shell, fl_win_surface(D.w), 0, 0);
+	fl_win_set_drop(D.w, desk_drop, NULL);
 	fl_win_map(D.w);
 }

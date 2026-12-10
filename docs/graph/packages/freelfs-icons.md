@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 3. FreeLFS app icons
+Version 0.1, release 4. FreeLFS app icons
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

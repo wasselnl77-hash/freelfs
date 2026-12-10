@@ -1,7 +1,7 @@
 # Commands for build/vm-run.py (see build/m10-features.sh): the account "tester" without a password,
 # the sample files from the second disk (build/m10-samples.py), the helpers m10sh and m10app, two
 # autostart entries, then the login screen again. Throwaway image copy (-snapshot).
-{ id tester >/dev/null 2>&1 || useradd -m tester; } && passwd -d tester >/dev/null && echo made && id tester
+{ id tester >/dev/null 2>&1 || useradd -m tester; } && echo 'tester:m10test' | chpasswd && echo made && id tester
 mkdir -p /home/tester/.config/freelfs && printf 'keyboard=us\n' > /home/tester/.config/freelfs/desktop.conf && chown -R tester: /home/tester/.config
 printf 'LAYOUT=us\n' > /etc/keyboard.conf
 mkdir -p /mnt/m10 && mount -o ro /dev/vdb /mnt/m10 && echo mounted && ls /mnt/m10

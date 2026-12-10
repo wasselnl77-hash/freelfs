@@ -227,6 +227,15 @@ what it does (the Comment= line of its .desktop file). Right-click an entry: **P
 taskbar** (on a pin that is not running: **Open** and **Unpin**). The list is `panel_pinned=` in `desktop.conf`
 (`flfiles,flterm,freebws,flstore`); a pin whose program is not installed is skipped.
 
+You can also pin from the start menu: right-click a program there (or drag it onto the taskbar).
+
+## Shortcuts on the desktop
+
+Right-click a program in the start menu and choose **Add to desktop**, or drag it from the start menu onto the desktop: a
+shortcut (a copy of its .desktop file) appears in `~/Desktop`, shown with the program's own icon and name. A double click
+starts the program; right-click the shortcut and choose **Remove from desktop** to delete the shortcut (the program stays
+installed). Descriptions in the start menu that do not fit end in an ellipsis.
+
 ## Window previews on the taskbar
 
 Rest the pointer on a window's entry in the panel for a third of a second and a popup appears above

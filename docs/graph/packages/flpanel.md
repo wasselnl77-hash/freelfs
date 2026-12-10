@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 34. The FreeLFS desktop panel and start menu
+Version 0.1, release 35. The FreeLFS desktop panel and start menu
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

@@ -706,6 +706,8 @@ static int draw_apply(struct display *d, fl_ui *ui, int x, int y, int w)
 				take_current(&d->out[i]);
 	} else if (d->msg[0]) {
 		fl_text_in(&ui->cv, d->small, fl_r(x, y, w, 32), FL_LEFT, 0, d->msg_err ? fl_th.err : fl_th.dim, d->msg);
+	} else {
+		return y;	/* nothing to say or press: no empty row between the screens and the night light */
 	}
 	return y + 32 + 18;
 }

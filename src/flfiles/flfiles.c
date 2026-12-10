@@ -14,6 +14,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <flui.h>
+#include <flflat.h>
 #include <fluserdir.h>
 #include <limits.h>
 #include <poll.h>
@@ -3674,7 +3675,13 @@ static void draw_sidebar(fl_ui *ui, struct F *f, fl_rect sb)
 			fl_fill_rect(cv, r, fl_th.raised);
 		if (active)
 			fl_fill_rect(cv, fl_r(r.x, r.y, 3, r.h), fl_th.accent);
-		fl_icon_draw(cv, p->ic, r.x + 16, r.y + 7, 16, active ? fl_th.accent : fl_th.dim);
+		char nm[32];	/* the flat icon is named like the place: home, desktop, documents ... */
+		size_t k = 0;
+		for (; p->label[k] && k + 1 < sizeof nm; k++)
+			nm[k] = (char)((p->label[k] >= 'A' && p->label[k] <= 'Z') ? p->label[k] + 32 : p->label[k]);
+		nm[k] = 0;
+		const struct fl_flat_part *fi = fl_flat_named(nm);
+		fl_flat_draw(cv, fi ? fi : fl_flat_named("folder"), r.x + 14, r.y + 6, 18, active, active ? fl_th.select : fl_th.panel);
 		fl_text_in(cv, active ? ui->f_med : ui->f_reg, fl_r(r.x + 42, r.y, r.w - 48, r.h), FL_LEFT, 0,
 		           active ? fl_th.strong : fl_th.text, p->label);
 		if (res & FL_CLICK) {
@@ -3701,7 +3708,7 @@ static void draw_sidebar(fl_ui *ui, struct F *f, fl_rect sb)
 			fl_fill_rect(cv, r, fl_th.raised);
 		if (active)
 			fl_fill_rect(cv, fl_r(r.x, r.y, 3, r.h), fl_th.accent);
-		fl_icon_draw(cv, FL_ICON_DRIVE, r.x + 16, r.y + 12, 16, active ? fl_th.accent : fl_th.dim);
+		fl_flat_draw(cv, fl_flat_named("drive"), r.x + 14, r.y + 11, 18, active, active ? fl_th.select : fl_th.panel);
 		fl_text_in(cv, active ? ui->f_med : ui->f_reg, fl_r(r.x + 42, r.y + 4, r.w - 48, 18), FL_LEFT, 0,
 		           active ? fl_th.strong : d->mounted ? fl_th.text : fl_th.dim, d->label);
 		char sub[80] = "", sz[32] = "";

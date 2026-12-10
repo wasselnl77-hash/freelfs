@@ -162,5 +162,11 @@ without .desktop = app ids. The pins are drawn left of the window entries, icons
 (its pin is the entry of its first window, the other windows follow as usual), a pin that is not running starts it on a click and
 shows a card with Name= and Comment= (preview.c, PV_APP) after 400 ms; right-click: Open / Unpin (not running) or the window menu
 with Pin to taskbar / Unpin from taskbar. The program list stays loaded for it (desk_init no longer frees it, about 100 KB).
+Start menu (A2b, menu.c): a right click on a program opens a small menu inside the menu window (Add to desktop, Pin to taskbar /
+Unpin from taskbar); a drag of a program (text/uri-list with its .desktop file, fl_drag_start) onto the desktop does the first, onto
+the taskbar (pins.c drop target on the panel window) the second. Add to desktop copies the .desktop file into ~/Desktop
+(desk_add_shortcut); deskicons.c shows .desktop files there as IT_LAUNCH items (Name=, Icon=, double click runs Exec=, right click:
+Open / Remove from desktop = unlink of that file). The desktop's items are dumped to $XDG_RUNTIME_DIR/flpanel-desktop.list
+(kind, name, icon, col, row, file) for tests. Hover and selection of desktop icons have sharp corners.
 Notification cards of one program can be taken off the screen with `flnotify --hide-cards APP` (org.freelfs.Notifications.HideCards):
 Snappel does that before the frozen picture of its bar.

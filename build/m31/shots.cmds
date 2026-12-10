@@ -1,0 +1,138 @@
+# Round A2b part 1: the start menu's right-click menu (Add to desktop, Pin to taskbar), program shortcuts on the desktop,
+# sharp hover/selection corners, the ellipsis for long descriptions, dragging a program out of the start menu, the new flat
+# sidebar icons of Themes, Files and Settings, the Settings Display page without the empty row.
+# The same file runs against the old twin (NEG): its screenshots are the BEFORE pictures and its checks must FAIL.
+@desktop
+# a program with a very long description, so the ellipsis can be checked; no shortcut and no pin left from before
+su -s /bin/sh tester -c 'mkdir -p /home/tester/.local/share/applications /home/tester/Desktop; rm -f /home/tester/Desktop/fltheme.desktop /home/tester/Desktop/m31long.desktop; printf "[Desktop Entry]\nType=Application\nName=M31 long\nComment=A very long description that cannot fit into the row of the start menu, so it has to end in an ellipsis\nExec=/usr/bin/true\nIcon=flfiles\n" > /home/tester/.local/share/applications/m31long.desktop; sed -i "/^panel_pinned=/d" /home/tester/.config/freelfs/desktop.conf 2>/dev/null; true'
+@wait 2
+# ---- the start menu: the long description ends in an ellipsis
+@mouse 26 778
+@click
+@wait 2
+@type m31
+@wait 2
+@mouse 700 120
+@shot @OUT@/s-menu-long.ppm
+# ---- right-click on Themes: Add to desktop
+@keys ctrl-a
+@type fltheme
+@wait 2
+@mouse 330 350
+@wait 1
+@click right
+@wait 1
+@shot @OUT@/s-menu-ctx.ppm
+@mouse 340 364
+@wait 1
+@click
+@waitok 10 Add to desktop copied the .desktop file into ~/Desktop :: test -f /home/tester/Desktop/fltheme.desktop
+@wait 6
+@shot @OUT@/s-menu-after-add.ppm
+@key esc
+@wait 1
+@ok the desktop lists Themes as a program with its own icon, in the first free cell :: grep -P '^program\tThemes\tfltheme\t0\t1\tfltheme.desktop$' /run/user/1000/flpanel-desktop.list
+@mouse 600 400
+@wait 1
+@shot @OUT@/s-desktop-shortcut.ppm
+# ---- hover and selection of the desktop icon: sharp corners
+@mouse 76 152
+@wait 1
+@shot @OUT@/s-desktop-hover.ppm
+@click
+@wait 1
+# ---- double click launches the program, one second after the selecting click. (Found while testing, also on the A2c system: after the
+# start menu was used, a double click made 7 s after the click lost one of its two presses, flpanel's own log saw one press. Not caused
+# by this round, not understood yet, see the report.)
+@dclick
+@waitok 15 the double click started Themes :: pgrep -x fltheme
+@wait 4
+@shot @OUT@/s-themes.ppm
+su -s /bin/sh tester -c 'pkill -x fltheme; true'
+@wait 2
+@shot @OUT@/s-desktop-selected.ppm
+# ---- right click on the shortcut: Remove from desktop
+@ok the shortcut file is still there before it is removed :: test -f /home/tester/Desktop/fltheme.desktop
+@mouse 76 152
+@wait 1
+@click right
+@wait 1
+@shot @OUT@/s-desktop-ctx.ppm
+@mouse 100 737
+@wait 1
+@click
+@waitok 10 Remove from desktop deleted the shortcut file :: test ! -e /home/tester/Desktop/fltheme.desktop
+@ok the program itself is still installed :: test -x /usr/bin/fltheme
+@wait 5
+@ok the desktop no longer lists Themes :: ! grep -q '^program' /run/user/1000/flpanel-desktop.list
+@shot @OUT@/s-desktop-removed.ppm
+# ---- Pin to taskbar from the start menu, then Unpin
+@mouse 26 778
+@click
+@wait 2
+@type fltheme
+@wait 2
+@mouse 330 350
+@wait 1
+@click right
+@wait 1
+@mouse 340 392
+@wait 1
+@click
+@waitok 10 Pin to taskbar wrote the pin :: grep -q '^panel_pinned=.*fltheme' /home/tester/.config/freelfs/desktop.conf
+@wait 2
+@shot @OUT@/s-taskbar-pin.ppm
+@mouse 330 350
+@wait 1
+@click right
+@wait 1
+@shot @OUT@/s-menu-unpin.ppm
+@mouse 340 392
+@wait 1
+@click
+@waitok 10 Unpin from taskbar took the pin out again :: ! grep -q '^panel_pinned=.*fltheme' /home/tester/.config/freelfs/desktop.conf
+@key esc
+@wait 1
+# ---- drag a program out of the start menu: onto the desktop = Add to desktop
+@mouse 26 778
+@click
+@wait 2
+@type fltheme
+@wait 2
+@drag 330 350 500 150 @OUT@/s-drag-desktop.ppm
+@waitok 10 the drop on the desktop made the shortcut :: test -f /home/tester/Desktop/fltheme.desktop
+@wait 5
+@shot @OUT@/s-drag-desktop-done.ppm
+su -s /bin/sh tester -c 'rm -f /home/tester/Desktop/fltheme.desktop'
+@wait 5
+# ---- onto the taskbar = Pin
+@mouse 26 778
+@click
+@wait 2
+@type fltheme
+@wait 2
+@drag 330 350 700 778 @OUT@/s-drag-taskbar.ppm
+@waitok 10 the drop on the taskbar pinned the program :: grep -q '^panel_pinned=.*fltheme' /home/tester/.config/freelfs/desktop.conf
+@wait 2
+@shot @OUT@/s-drag-taskbar-done.ppm
+su -s /bin/sh tester -c 'sed -i "/^panel_pinned=/d" /home/tester/.config/freelfs/desktop.conf; rm -f /home/tester/.local/share/applications/m31long.desktop; true'
+@wait 2
+# ---- the apps' sidebars
+su -s /bin/sh tester -c '@ENV@ cd; setsid fltheme >/tmp/p1.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-themes-sidebar.ppm
+su -s /bin/sh tester -c 'pkill -x fltheme; true'
+@wait 2
+su -s /bin/sh tester -c '@ENV@ cd; setsid flfiles >/tmp/p2.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-files-sidebar.ppm
+su -s /bin/sh tester -c 'pkill -x flfiles; true'
+@wait 2
+su -s /bin/sh tester -c '@ENV@ cd; setsid flsettings >/tmp/p3.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-settings-sidebar.ppm
+su -s /bin/sh tester -c '@ENV@ flsettings --page display >/dev/null 2>&1'
+@wait 3
+@shot @OUT@/s-settings-display.ppm
+su -s /bin/sh tester -c 'pkill -x flsettings; true'
+@wait 2

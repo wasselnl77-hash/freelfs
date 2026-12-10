@@ -361,10 +361,31 @@ with open(LOG, "w") as log:
                     if len(w) > 5:
                         monitor(f"screendump {w[5]}", 1.5)
                     qmp([{"type": "btn", "data": {"button": "left", "down": False}}], 0.6)
-                elif w[0] == "dclick":	# two clicks 0.2 s apart (flui counts a double click within 400 ms)
-                    for _ in range(2):
-                        qmp([{"type": "btn", "data": {"button": "left", "down": True}}], 0.03)
-                        qmp([{"type": "btn", "data": {"button": "left", "down": False}}], 0.03)
+                elif w[0] == "dclick":	# two clicks on ONE QMP connection, 60 ms apart (flui counts a double click within 400 ms;
+                    # a connection per event could take longer than that on a loaded host)
+                    import json
+                    evs = [True, False, True, False]
+                    for attempt in range(3):
+                        c2 = socket.socket(socket.AF_UNIX)
+                        c2.settimeout(5)
+                        try:
+                            c2.connect(qmp_path)
+                            f2 = c2.makefile("rw")
+                            f2.readline()
+                            f2.write(json.dumps({"execute": "qmp_capabilities"}) + "\n")
+                            f2.flush()
+                            f2.readline()
+                            for down in evs:
+                                f2.write(json.dumps({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"button": "left", "down": down}}]}}) + "\n")
+                                f2.flush()
+                                f2.readline()
+                                time.sleep(0.06)
+                            f2.close()	# the makefile() object keeps the connection open after c2.close(): QMP serves one client at a time,
+                            c2.close()	# so a leaked connection made every later input event wait, time out and get dropped
+                            break
+                        except (socket.timeout, OSError):
+                            c2.close()
+                            time.sleep(0.5)
                     time.sleep(0.5)
                 elif w[0] in ("greeter", "desktop"):
                     if not guest_ok(con, "greeter", "for i in $(seq 90); do pgrep -x flgreet-ui && exit 0; sleep 1; done; exit 1"):
