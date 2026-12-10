@@ -16,7 +16,11 @@ The 2026-11-12 hardware round was **built on 2026-11-13** (round 15: linux 7.3.4
 linux-firmware release 2, sof-firmware, microcode, gmmlib, intel-media-driver, Mesa release 3 without the Intel drivers,
 backlight preference in flcomp/flsettings) and run in QEMU only. Nothing of it has run on any Intel or AMD machine yet.
 
-**Deferred to the 16 GB build machine (about January 2027): Mesa's Intel 3D drivers.** iris, crocus, anv and hasvk all
+**Alpha builds (2026-12, A1 to A2).** The alpha rounds changed no driver or firmware package. Their features (the Print bar and
+screen recording, window previews, drag and drop, pinned taskbar programs, the full terminal) run in QEMU only, and no hardware
+row above has changed because of them. The first laptop run of these features is still to come.
+
+**Deferred to the 16 GB build PC (Ryzen 7 5700X, RX 6600 XT, expected in a few months): Mesa's Intel 3D drivers.** iris, crocus, anv and hasvk all
 need clang, spirv-llvm-translator and libclc at build time (Mesa 26.1 compiles their built-in OpenCL C kernels with
 mesa_clc), and linking clang needs about 8 GB of RAM; the build host has 7 GB. The recipes llvm (release 2 with clang
 described in its header), spirv-llvm-translator and libclc (group "deferred") are ready but not built. Until then an Intel
@@ -105,7 +109,7 @@ The first-start wait of up to 10 s is only for a display controller whose driver
 
 NVK (Mesa's Vulkan driver for NVIDIA, with zink for OpenGL) is the open path to 3D on Turing and newer. It needs, at build time:
 Rust (rustc 1.82 or newer, cargo, bindgen-cli and cbindgen, because Mesa's NAK shader compiler is written in Rust), `rust-bindgen`,
-`libclc` and `spirv-llvm-translator`/`spirv-tools` (already deferred for the Intel drivers: the same 16 GB machine in January 2027),
+`libclc` and `spirv-llvm-translator`/`spirv-tools` (already deferred for the Intel drivers: the same 16 GB build PC),
 and meson `-D vulkan-drivers=nouveau`. Runtime: kernel 6.6 or newer with the new uAPI (`nouveau` with `DRM_NOUVEAU_GSP` firmware, 7.3 and
 6.18 have it) and the GSP firmware above. Work items: a `rust` recipe (or a rustc binary tarball, licensing MIT/Apache-2.0), the Mesa
 recipe flags, flcomp's GPU path for NVK buffers (dmabuf with NVIDIA's block-linear modifiers: flcomp announces only modifiers it
@@ -173,4 +177,4 @@ module signature policy. Until that exists, "Secure Boot must be off" belongs on
 
 Please report with `dmesg`, `lsmod`, `lspci -nnk`, `/sys/class/backlight`, `vainfo`, `vulkaninfo --summary` (not packaged yet) of:
 an Intel laptop with VMD/RST NVMe, one with SOF audio, one with Wi-Fi 7 (BE200), an AMD laptop with MT7922/MT7925, a Ryzen 7040/8040
-(Phoenix) machine such as the planned NucBox M6 Ultra.
+(Phoenix) machine.

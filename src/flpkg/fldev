@@ -1,0 +1,95 @@
+#!/bin/sh
+# fldev -- the FreeLFS developer mode: get the sources, build one component, install it with a snapshot first.
+#   fldev setup            install git and the toolchain packages that are missing (flpkg asks for the
+#                          password through flauth), clone the FreeLFS tree to ~/src/freelfs
+#   fldev build NAME       build recipes/NAME from the local tree (the recipes copy ../../src/NAME, so these
+#                          are your sources) into ~/src/freelfs/out; `flpkg build --local NAME` is the same
+#   fldev install NAME     install the package fldev build made: as root, flpkg takes a btrfs snapshot first
+#                          (flpkg snapshots lists it, flsnap rolls back); as a person it asks for root's
+#                          password with su (a package file is never installed through flpkg-seat)
+#   fldev where            the tree's path
+# FLDEV_DIR changes ~/src/freelfs; FLDEV_TOOLS the package list (empty: none); FLDEV_REPO the clone URL; FLDEV_SHALLOW=0 clones the full history.
+# SPDX-License-Identifier: MIT
+DEV=${FLDEV_DIR:-$HOME/src/freelfs}
+REPO=${FLDEV_REPO:-https://github.com/wasselnl77-hash/freelfs}
+TOOLS=${FLDEV_TOOLS-"git gcc binutils make pkgconf wayland-protocols flui meson ninja cmake"}
+FLPKG=${FLDEV_FLPKG:-flpkg}
+
+die() { echo "fldev: $*" >&2; exit 1; }
+
+installed() { FLPKG_NO_SOURCES=1 $FLPKG list 2>/dev/null | awk '{print $1}'; }
+
+cmd_setup() {
+	have=$(installed)
+	missing=
+	for p in $TOOLS; do
+		echo "$have" | grep -qx "$p" || missing="$missing $p"
+	done
+	if [ -n "$missing" ]; then
+		echo ":: installing:$missing"
+		# shellcheck disable=SC2086
+		$FLPKG install $missing || die "could not install:$missing"
+	else
+		echo ":: git and the toolchain are installed"
+	fi
+	command -v git >/dev/null 2>&1 || die "git is still missing"
+	if [ -d "$DEV/.git" ]; then
+		echo ":: $DEV exists; fetching"
+		git -C "$DEV" fetch --quiet || echo "fldev: fetch failed (offline?)" >&2
+	else
+		mkdir -p "$(dirname "$DEV")"
+		depth=--depth=50
+		[ "${FLDEV_SHALLOW:-1}" = 0 ] && depth=
+		echo ":: cloning $REPO to $DEV"
+		# shellcheck disable=SC2086
+		git clone $depth "$REPO" "$DEV" || die "clone failed"
+	fi
+	cat <<EOT
+
+Ready: $DEV
+  Build one component and install it (a snapshot is taken first):
+    cd $DEV
+    # edit src/NAME ...
+    fldev build NAME            (same as: flpkg build --local NAME)
+    fldev install NAME          (root's password; flpkg snapshots the system first)
+  Undo it:  flpkg snapshots   then roll back with flsnap (or: flpkg install the repo version of NAME)
+  Components are the folders in src/ (flcomp, flpanel, snappel, flfiles ...); each has a recipe in recipes/.
+  Giving a change back: git checkout -b my-change; git commit; open a pull request on GitHub.
+EOT
+}
+
+cmd_build() {
+	name=$1
+	[ -n "$name" ] || die "usage: fldev build NAME"
+	case $name in *[!a-z0-9+._-]* | -*) die "bad package name: $name" ;; esac
+	[ -f "$DEV/recipes/$name/recipe" ] || die "no recipe $DEV/recipes/$name (run fldev setup first?)"
+	command -v gcc >/dev/null 2>&1 || die "no compiler: run fldev setup"
+	mkdir -p "$DEV/out" || die "cannot create $DEV/out"
+	(cd "$DEV/recipes/$name" && $FLPKG build -o "$DEV/out") || die "build of $name failed"
+	pkg=$(ls -t "$DEV/out/$name"-*.flpkg 2>/dev/null | head -n1)
+	[ -n "$pkg" ] || die "no package was made"
+	echo ":: built $pkg"
+	echo ":: next: fldev install $name"
+}
+
+cmd_install() {
+	name=$1
+	[ -n "$name" ] || die "usage: fldev install NAME"
+	case $name in *[!a-z0-9+._-]* | -*) die "bad package name: $name" ;; esac
+	pkg=$(ls -t "$DEV/out/$name"-*.flpkg 2>/dev/null | head -n1)
+	[ -n "$pkg" ] || die "no built package for $name: run fldev build $name"
+	if [ "$(id -u)" = 0 ]; then
+		$FLPKG install -y --unsigned -- "$pkg"
+	else
+		echo ":: installing a package file needs root; flpkg takes the snapshot, then installs"
+		su -c "flpkg install -y --unsigned -- '$pkg'"
+	fi
+}
+
+case ${1:-} in
+setup) cmd_setup ;;
+build) cmd_build "$2" ;;
+install) cmd_install "$2" ;;
+where) echo "$DEV" ;;
+*) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; [ -z "${1:-}" ] || exit 2 ;;
+esac

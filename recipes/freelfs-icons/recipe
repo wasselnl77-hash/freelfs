@@ -1,0 +1,22 @@
+# freelfs-icons, from docs/brand/icons in the FreeLFS tree: the FreeLFS app icons. PNG at
+# 16 to 256 px in the hicolor theme (flpanel looks up PNG only), plus the SVG sources.
+pkgname=freelfs-icons
+version=0.1
+release=3
+summary="FreeLFS app icons"
+license=(MIT)
+arch=(any)
+groups=(desktop)
+source=()
+sha256=()
+
+package() {
+	local icons=$startdir/../../docs/brand/icons d
+	cd "$pkgdir"
+	for d in 16 22 24 28 32 40 48 64 128 256; do
+		install -d usr/share/icons/hicolor/${d}x${d}/apps
+		install -m644 "$icons"/hicolor/${d}x${d}/apps/*.png usr/share/icons/hicolor/${d}x${d}/apps/
+	done
+	install -d usr/share/icons/hicolor/scalable/apps
+	install -m644 "$icons"/svg/*.svg usr/share/icons/hicolor/scalable/apps/
+}

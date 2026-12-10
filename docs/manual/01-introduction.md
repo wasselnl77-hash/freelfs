@@ -3,6 +3,7 @@
 > FreeLFS is an independent Linux distribution built from scratch, with its own
 > package manager, boot loader, shell, Wayland compositor and desktop. It is
 > **pre-alpha**: useful for trying things out, not for anything you care about.
+> The latest public build is the preview `preview-20261209-a1b` (alpha round A1b).
 
 ## Contents
 
@@ -53,7 +54,9 @@ FreeLFS is **pre-alpha**. What that means in practice:
 - **Nothing is stable yet.** Not the package format, not the repository, not the
   configuration files.
 - **It is tested in QEMU and on real hardware.** QEMU runs an automated test
-  suite. Two real laptops have been tested: an HP 255 G10 (AMD Ryzen 5 7520U,
+  suite. The newest alpha work (A1b and A2: the full terminal, window previews,
+  drag and drop, screen recording) has been tested in QEMU only so far. Two real
+  laptops have been tested: an HP 255 G10 (AMD Ryzen 5 7520U,
   Radeon 610M, Realtek Wi-Fi), booted from a USB stick with Load into RAM, and an
   older Acer laptop (Intel Ice Lake, Qualcomm Atheros QCA9377 Wi-Fi), where
   FreeLFS was also installed to the internal disk. Many other machines are
@@ -96,7 +99,7 @@ differ a little. These are the most recent numbers in the project's notes:
 
 | What | Number | Where it is measured |
 |---|---|---|
-| Live ISO, idle desktop after login | about 85 MB used (MemTotal minus MemAvailable) | QEMU, 1 GB, 2026-11-11 and round 15 |
+| Live ISO, idle desktop after login | about 90 MiB used (MemTotal minus MemAvailable). Round 15 measured 85.8 MB | QEMU, 1 GB, alpha builds |
 | Boot to the login screen | about 18 s | QEMU, 1 GB |
 | Compositor `flcomp` | about 12 MB (proportional memory) | live desktop, QEMU |
 | Panel `flpanel` | about 10 MB | live desktop, QEMU |
@@ -128,10 +131,14 @@ desktop group adds the parts a person sees. This is the list as it stands:
 - Notifications, system sounds, automatic time (NTP) and time zone
 - Audio with PipeWire and WirePlumber, Bluetooth with BlueZ, printing with CUPS, Wi-Fi with iwd
 - Btrfs snapshots (`flsnap`), update notifier `flupdate`, problem report `flreport`
+- Drag and drop between windows; screen recording in Snappel (the Print bar)
+- Developer mode: `git` and `fldev`, to clone the sources and build one component
 
 **Apps**
 
-- Files (`flfiles`), Terminal (`flterm`) with the shell `flsh`, Text Editor (`fledit`)
+- Files (`flfiles`), Terminal (`flterm`, a full terminal, with the shell `flsh`), Text Editor (`fledit`)
+- Welcome window (`flwelcome`) with Captain Captain, the FreeLFS mascot, started at login
+- Pinned programs on the taskbar (Files, Terminal, FreeBWS, Store), window previews with a close button and media buttons
 - Images (`flview`), Videos (`flvideo`), Music (`flmusic`), Documents (`flpdf`, PDF and e-books)
 - Archives (`flarchive`), FreeBWS (the web browser, on WPE WebKit)
 - FreeLFS install (the graphical installer)
@@ -182,5 +189,5 @@ boot path. The installer's README lists these as "not supported" (see
 | The full table of contents | [README.md](README.md) |
 
 *Status of this chapter: written from the project's source code, README files
-and plan documents as of 2026-11-14. Where a number comes from a test rather
+and plan documents as of 2026-12-10 (alpha round A2 in progress). Where a number comes from a test rather
 than from a plan, the text says so.*

@@ -35,6 +35,7 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 
 ## Docs
 
+- [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
@@ -51,4 +52,4 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops
 
-See also: [src/flstore/README](../../../src/flstore/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [13-packages-flpkg](../../manual/13-packages-flpkg.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flstore/README](../../../src/flstore/README) · [04-the-desktop](../../manual/04-the-desktop.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

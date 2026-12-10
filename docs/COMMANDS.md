@@ -16,7 +16,7 @@ Each entry has these parts:
 
 Where the source did not show something, the entry says *not yet verified*.
 
-Facts were checked against the source tree (`src/`, `recipes/`, `config/`, `build/`) as it stood on 2026-11-17. The `flpkg` section reflects the working tree at that date, which another change was editing at the time.
+Facts were checked against the source tree (`src/`, `recipes/`, `config/`, `build/`) as it stood on 2026-11-17, and updated for the alpha rounds A1, A1b and A2 (state of 2026-12-10; A2 is still being finished). The `flpkg` section reflects the working tree at 2026-11-17 plus the `build --local` option of A2.
 
 ## Contents
 
@@ -246,6 +246,30 @@ Checks once a day for updates (FreeLFS repo and Flathub) and posts one notificat
 - **Timing:** first check 300 s after login (`FLUPDATE_FIRST`), then every 86400 s (`FLUPDATE_INTERVAL`). A failed check is retried after 3600 s (`FLUPDATE_RETRY`).
 - **Needs:** Nothing. It refuses to run as root.
 - **Logs:** A notification. The notification id is kept in `$XDG_RUNTIME_DIR/flupdate-notify.id`. Clicking the notice runs `flstore --updates`.
+
+---
+
+### fldev
+
+The developer mode (alpha A2). It gets the FreeLFS sources, builds one component from your copy and installs it, with a snapshot taken first.
+
+- **Usage:**
+  ```
+  fldev setup          install git and the toolchain packages that are missing, clone the tree to ~/src/freelfs
+  fldev build NAME     build recipes/NAME from the local tree into ~/src/freelfs/out (same as flpkg build --local NAME)
+  fldev install NAME   install the package that fldev build made (a btrfs snapshot first, as root)
+  fldev where          print the path of the tree
+  ```
+- **Options:** none. Environment: `FLDEV_DIR` (the tree, default `~/src/freelfs`), `FLDEV_REPO` (the clone URL), `FLDEV_TOOLS` (the package list; empty for none), `FLDEV_SHALLOW=0` (clone the full history; the default is 50 commits).
+- **Examples:**
+  ```
+  fldev setup
+  cd ~/src/freelfs && edit src/snappel/snappel.c
+  fldev build snappel && fldev install snappel
+  ```
+- **Needs:** the password of root, through flauth, for `setup` (package installs) and `install`. `build` runs as you.
+- **Logs:** Terminal. Not yet verified on the laptop.
+- **See also:** manual [13](manual/13-packages-flpkg.md) (developer mode), [flpkg](#flpkg).
 
 ---
 
@@ -808,8 +832,17 @@ The first-boot keyboard choice. It writes the keyboard layout the desktop uses, 
 - **Needs:** A desktop session (the setup runs in one).
 - **Logs:** Terminal.
 
-### fltheme
+### flwelcome
 
+The welcome window (alpha A1b). It starts at login, with a short "Thanks for trying FreeLFS!" and the mascot Captain Captain. It is also in the start menu.
+
+- **Usage:** `flwelcome` (no options that matter here; `-h` prints the usage).
+- **Needs:** a running desktop.
+- **Logs:** Terminal.
+
+---
+
+### fltheme
 Themes: the colour scheme, the accent, fonts, window buttons, the panel, animations and the boot screen style, saved as presets. This is also the command line for the same settings.
 
 - **Usage:**
@@ -1109,9 +1142,13 @@ The screenshot tool. Full screen, a region, a window, with a timer and a small e
   usage: snappel [--full | --region | --window] [--delay SECONDS] [--edit]
     no option  the Snappel window
     --full     the whole screen, saved to ~/pictures/screenshots with a notification
-    --region   select an area on the frozen screen
+    --region   select an area on the frozen screen (drag, then Enter saves)
     --window   click a window
     --edit     open the editor with the picture instead of saving it at once
+    --bar      the Print bar: Region, Window, Full screen, Record, delay, Save or Copy
+    --record   record the screen: --full (default), --region or --window; --audio mic|system,
+               --fps N (1 to 60, default 30), --duration SECONDS, --output FILE
+    --stop     stop the running recording
   ```
 - **Options:**
 
@@ -1124,12 +1161,21 @@ The screenshot tool. Full screen, a region, a window, with a timer and a small e
 | `--delay SECONDS` | wait 0 to 60 seconds first (other values are set to 0) |
 | `--edit` | open the editor with the picture instead of saving it |
 | `--output NAME` | capture this output only (used with `--full`) |
+| `--bar` | open the bar at the top of the frozen screen (what Print does) |
+| `--record` | start a screen recording (red dot in the tray while it runs; click it or press Print to stop) |
+| `--audio mic\|system` | add the microphone or the system sound to a recording (only sources that exist are offered) |
+| `--fps N` | frames per second of a recording, 1 to 60 (default 30) |
+| `--duration SECONDS` | stop a recording by itself after this many seconds |
+| `--stop` | stop the running recording |
 
 - **Examples:**
   ```
   snappel --full --delay 3
   snappel --region --edit
+  snappel --record --region --audio system --duration 30
+  snappel --stop
   ```
+- **Recordings:** saved as `~/videos/snappel-DATE.mp4` (WebM when ffmpeg has no MP4 encoder). The file is fragmented MP4, so a crash leaves it playable. Needs ffmpeg; system sound needs PipeWire or PulseAudio. Tested headless in the snappel test suite (A2), not yet on the laptops.
 - **Needs:** Runs under the compositor (`flcomp`). Outside it, `--full` reports "no screen capture here".
 - **Logs:** Terminal, and a notification when the file is saved.
 
@@ -1381,8 +1427,16 @@ For most things `flpkg install --from=flatpak NAME` does the same. The Store is 
 - **`podman`**: shipped since round 24a (5.8.10, rootless, daemonless, nothing at boot). Runtime crun, monitor conmon, rootless network pasta (package passt), `netavark` (prebuilt upstream binary; podman refuses to start without it), `fuse-overlayfs` (used only when the home is itself on overlayfs, i.e. the live system; flpkg writes `~/.config/containers/storage.conf` then). Needs `/etc/subuid` and `/etc/subgid` (the installer adds a range for the created user, the live boot one for `tester`) and the setuid `newuidmap`/`newgidmap` (docs/SECURITY.md 6.5). Images and containers live in `~/.local/share/containers`; on a live system without persistence that is RAM, and flpkg warns with the size before it creates a container. Try: `podman run --rm docker.io/library/debian:stable-slim cat /etc/os-release`.
 - **`nix`**: not shipped in this round (`recipes-wip/nix` has no recipe file yet). `flpkg install --from=nix` says so.
 
-### Power and session
+### Claude Code and opencode (installers)
 
+Both are installed from their official one-liners, run in a terminal (flterm), as your own user. Nothing is installed system-wide.
+
+- **Claude Code:** `curl -fsSL https://claude.ai/install.sh | bash`
+- **opencode:** `curl -fsSL https://opencode.ai/install | bash`
+- **Needs:** `curl` and network access. opencode's installer uses `which`, which is in the base system.
+- **Logs:** Terminal. Tested in QEMU (A1b); not yet verified on the laptops.
+
+### Power and session
 - **Desktop:** the panel's power menu, `flpower off|restart|logout`, or Ctrl+Alt+Backspace (ends the session at once, unsaved work is lost).
 - **Console:** the `/etc/inittab` file runs `shutdown -t1 -a -r now` on Ctrl+Alt+Delete (upstream sysvinit). The names `shutdown`, `reboot` and `poweroff` come from the sysvinit package. Not yet verified which of those names are installed in this build; use `flpower` from the desktop if unsure.
 - **Runlevels:** 0 halt, 1 single user, 3 multi-user (console, the default), 6 reboot, as in `/etc/inittab`.

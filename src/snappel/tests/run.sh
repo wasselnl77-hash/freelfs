@@ -7,6 +7,7 @@
 #     the clipboard; --window: a click on a window gets that window alone
 #   - the Snappel window: Full screen, then Box in the editor, Save: the red box is in the file
 # SPDX-License-Identifier: MIT
+ulimit -c 0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 comp=$here/../flcomp
@@ -232,6 +233,108 @@ f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png | head -1)
 set -- $(png "$f")
 [ "$5" = 0 ] && ok "Undo removes the annotation (no red left)" || bad "undo: $5 px"
 kill $gpid 2>/dev/null
+
+# ---- the Print bar: Region (default), Window, Full screen, Record, delay, Copy / Save -------------------------------
+n=$(ls "$dir"/pictures/screenshots | wc -l)
+snappel --bar 2>"$dir/bar.err" &
+bpid=$!
+sleep 1.2
+shot snappel-bar
+[ "$(shotpx "$dir/shot.ppm" 262 24)" = "3f9b63" ] && ok "the bar is at the top with Region selected (accent)" || bad "bar: pixel 262,24 is $(shotpx "$dir/shot.ppm" 262 24)"
+[ "$(shotpx "$dir/shot.ppm" 640 24)" != "$(shotpx "$dir/shot.ppm" 640 300)" ] && ok "the bar is a panel over the frozen screen" || bad "no bar"
+# Full screen is the third button: it takes the whole desktop at once
+click 470 36
+sleep 1
+wait $bpid
+rc=$?
+f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
+[ $rc = 0 ] && [ "$(ls "$dir"/pictures/screenshots | wc -l)" = $((n + 1)) ] && ok "bar: Full screen saves a picture ($(basename "$f"))" || bad "bar Full screen: rc=$rc files $(ls "$dir"/pictures/screenshots | wc -l) (was $n) $(cat "$dir/bar.err")"
+set -- $(png "$f")
+[ "$1 $2" = "1280 800" ] && ok "and it is the whole desktop" || bad "bar full: $1 x $2"
+# Region: the overlay takes a drag at once, Enter saves it
+n=$(ls "$dir"/pictures/screenshots | wc -l)
+snappel --bar 2>"$dir/bar2.err" &
+bpid=$!
+sleep 1.2
+send "move 500 300"
+send "button 272 1"
+send "move 600 360"
+send "move 700 420"
+send "button 272 0"
+sleep 0.3
+send "key 28 1"
+send "key 28 0"
+sleep 0.8
+wait $bpid
+f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
+set -- $(png "$f")
+[ "$(ls "$dir"/pictures/screenshots | wc -l)" = $((n + 1)) ] && [ "$1 $2" = "200 120" ] && ok "bar: drag at once, Enter saves the region (200x120)" || bad "bar region: $1 x $2, files $(ls "$dir"/pictures/screenshots | wc -l)"
+# Esc closes it without a file
+n=$(ls "$dir"/pictures/screenshots | wc -l)
+snappel --bar 2>/dev/null &
+bpid=$!
+sleep 1
+send "key 1 1"
+send "key 1 0"
+sleep 0.6
+wait $bpid
+[ "$(ls "$dir"/pictures/screenshots | wc -l)" = "$n" ] && ok "bar: Esc cancels, nothing saved" || bad "bar Esc saved a file"
+
+# ---- recording --------------------------------------------------------------------------------------------------------
+vframes() { ffmpeg -hide_banner -i "$1" -map 0:v:0 -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9; }
+vsize() { ffmpeg -hide_banner -i "$1" 2>&1 | grep -o ', [0-9][0-9][0-9]*x[0-9][0-9][0-9]*' | head -1 | tr -d ', '; }
+if command -v ffmpeg >/dev/null 2>&1; then
+	timeout 30 snappel --record --full --duration 3 --output "$dir/rec1.mp4" 2>"$dir/rec1.err"
+	rc=$?
+	fr=$(vframes "$dir/rec1.mp4")
+	[ $rc = 0 ] && [ "${fr:-0}" -ge 30 ] && ok "--record --full: exit 0, an MP4 with $fr frames in 3 s" || bad "record full: rc=$rc frames=$fr $(cat "$dir/rec1.err")"
+	[ "$(vsize "$dir/rec1.mp4")" = "1280x800" ] && ok "the video is the whole desktop (1280x800)" || bad "video size $(vsize "$dir/rec1.mp4")"
+	[ ! -e "$dir/snappel-rec.pid" ] && ok "the pid file is gone after the recording" || bad "pid file left"
+	# stop it from outside (Print again / the red dot run snappel --stop)
+	snappel --stop 2>/dev/null
+	[ $? = 1 ] && ok "snappel --stop with nothing running: exit 1" || bad "--stop without a recording"
+	timeout 30 snappel --record --full --duration 10 2>"$dir/rec2.err" &
+	rpid=$!
+	sleep 1.6
+	[ -s "$dir/snappel-rec.pid" ] && kill -0 "$(cat "$dir/snappel-rec.pid")" 2>/dev/null && ok "a running recording has its pid file (a live process)" || bad "pid file: '$(cat "$dir/snappel-rec.pid" 2>/dev/null)'"
+	snappel --bar 2>/dev/null	# Print while recording stops it
+	wait $rpid
+	rc=$?
+	rec2=$(ls -t "$dir"/videos/snappel-*.mp4 2>/dev/null | head -1)
+	fr=$(vframes "$rec2")
+	[ $rc = 0 ] && [ "${fr:-0}" -ge 20 ] && ok "snappel --bar during a recording stops it; the file has $fr frames" || bad "stop by --bar: rc=$rc frames=$fr $(cat "$dir/rec2.err")"
+	grep -q "Recording saved" "$dir/notify.log" && ok "the end is announced" || bad "no 'Recording saved' notification"
+	# a region, picked on the overlay: drag, Enter
+	timeout 30 snappel --record --region --duration 2 --output "$dir/rec3.mp4" 2>"$dir/rec3.err" &
+	rpid=$!
+	sleep 1.2
+	send "move 300 200"
+	send "button 272 1"
+	send "move 500 300"
+	send "move 700 500"
+	send "button 272 0"
+	sleep 0.3
+	send "key 28 1"
+	send "key 28 0"
+	wait $rpid
+	rc=$?
+	[ $rc = 0 ] && [ "$(vsize "$dir/rec3.mp4")" = "400x300" ] && ok "--record --region: an MP4 of the dragged area (400x300)" || bad "record region: rc=$rc size=$(vsize "$dir/rec3.mp4") $(cat "$dir/rec3.err")"
+	# a window: the one under the click, even when covered (the compositor was restarted above: a window of our own)
+	"$comp/tests/shmclient" -w 200 -h 100 -c e0a030 -t recwin -s 30 >"$dir/rw.out" &
+	sleep 0.8
+	timeout 30 snappel --record --window --duration 2 --output "$dir/rec4.mp4" 2>"$dir/rec4.err" &
+	rpid=$!
+	sleep 1.2
+	click 600 330
+	wait $rpid
+	rc=$?
+	[ $rc = 0 ] && [ -n "$(vsize "$dir/rec4.mp4")" ] && [ "$(vsize "$dir/rec4.mp4")" != "1280x800" ] && ok "--record --window: an MP4 of the clicked window ($(vsize "$dir/rec4.mp4"))" || bad "record window: rc=$rc size=$(vsize "$dir/rec4.mp4") $(cat "$dir/rec4.err")"
+	# without a --output the file is ~/videos/snappel-DATE.mp4
+	timeout 30 snappel --record --full --duration 2 2>/dev/null
+	ls "$dir"/videos/snappel-*.mp4 >/dev/null 2>&1 && ok "default place: ~/videos/snappel-DATE.mp4" || bad "no file in ~/videos: $(ls "$dir"/videos 2>&1)"
+else
+	echo "skip no ffmpeg: recording tests"
+fi
 
 kill $cpid 2>/dev/null
 echo "flcomp log:"; sed 's/^/  /' "$dir/log" | tail -5

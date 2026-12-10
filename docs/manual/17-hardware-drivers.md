@@ -49,7 +49,7 @@ Mesa 26.1.7 release 3 (`recipes/mesa`) is built with:
 | `anv`, `hasvk` (Intel Vulkan) | **no, deferred** | same |
 | `r600` (TeraScale 3D) | **no** | the kernel's `radeon` driver does modesetting only; these GPUs draw through llvmpipe |
 
-Why Intel 3D is deferred: Mesa 26.1 compiles the Intel drivers' built-in OpenCL C kernels with `mesa_clc` at build time. That needs clang, spirv-llvm-translator and libclc, and linking clang needs about 8 GB of RAM, while the build host has 7 GB. The recipes `llvm` (release 2, with the clang steps written in its header), `spirv-llvm-translator` and `libclc` (group `deferred`) are ready and wait for the 16 GB build machine, about January 2027 (`docs/HARDWARE.md`). Until then an Intel GPU draws with llvmpipe, which works but costs CPU.
+Why Intel 3D is deferred: Mesa 26.1 compiles the Intel drivers' built-in OpenCL C kernels with `mesa_clc` at build time. That needs clang, spirv-llvm-translator and libclc, and linking clang needs about 8 GB of RAM, while the build host has 7 GB. The recipes `llvm` (release 2, with the clang steps written in its header), `spirv-llvm-translator` and `libclc` (group `deferred`) are ready and wait for the 16 GB build machine (a Ryzen 7 5700X PC, expected in a few months) (`docs/HARDWARE.md`). Until then an Intel GPU draws with llvmpipe, which works but costs CPU.
 
 ## 17.3 Kernel drivers by vendor
 
@@ -184,7 +184,7 @@ There is **no suspend path yet**: flpower knows only off and restart. Whatever l
 
 | Gap | Status |
 |---|---|
-| Intel 3D (iris, crocus, anv, hasvk) | deferred to the 16 GB machine (about January 2027) |
+| Intel 3D (iris, crocus, anv, hasvk) | deferred to the 16 GB build PC (in a few months) |
 | r600 (TeraScale 3D) | not built; modesetting only |
 | NVIDIA | not supported: the firmware framebuffer or the integrated GPU |
 | Anything on an Intel or a new AMD machine | untested |

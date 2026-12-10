@@ -64,6 +64,7 @@ Names are the program or library as it is installed. Where the start menu shows 
 | `flstore` (Software Store) | the store: Flathub and FreeLFS packages, Installed and Updates tabs | 13 |
 | `flterm` (Terminal) | the terminal emulator | 06 |
 | `fltheme` (Themes) | colour scheme, accent, fonts, buttons, panel, animations and presets | 08 |
+| `flwelcome` (Welcome) | the first-login window, "Thanks for trying FreeLFS!", with the Captain Captain mascot | 06 |
 | `fltime` | the time package: `fl-sntp` and `fltime-set` (the setuid helper for the time zone and the clock) | 16 |
 | `fltime-set` | the setuid helper Settings uses for the time zone, automatic time and a hand-set clock | 16 |
 | `flupdate` | the update notifier: checks daily, notifies, never installs (`flupdate-notify` is the session's start) | 13 |
@@ -79,7 +80,8 @@ Names are the program or library as it is installed. Where the start menu shows 
 | Name | What it is | Chapter |
 |---|---|---|
 | `abpconv` (`freebws-abpconv`) | converts ABP filter lists to the browser's rules | 27 |
-| `Snappel` (`snappel`) | the screenshot tool: full screen, window, region, timer, annotate, clipboard | 06 |
+| `Snappel` (`snappel`) | the screenshot tool: full screen, window, region, timer, annotate, clipboard, and screen recording (the Print bar) | 06 |
+| `fldev` | the developer mode: `fldev setup`, `build` and `install` of one component from a git clone | 13 |
 | `freebws` | FreeBWS, the web browser on WPE WebKit | 27 |
 | `libdssl`, `dssl2css` | the native DSSL style library (C) and its command line tool | 27 |
 | `hook-pre-transaction` | the `flpkg` pre-transaction hook (`10-flsnap`) that makes a snapshot before an install | 13 |
@@ -184,6 +186,9 @@ Names are the program or library as it is installed. Where the start menu shows 
 | Gentle | `build/gentle.sh`: runs a build with low priority and a memory limit | 20 |
 | Milestone | a step of the plan, M0 to M10 (`docs/PLAN.md`) | 28 |
 | Pre-alpha | the stage of the project: things break, nothing is stable, do not rely on it | 01 |
+| Alpha | the stage after pre-alpha (after round A7), for testers; then beta (features frozen) and 1.0 "stable" | 28 |
+| Preview | a GitHub prerelease of a round's ISO, marked pre-alpha (for example `preview-20261209-a1b`) | 02 |
+| Captain Captain | the FreeLFS mascot, a green pigeon pirate with a tricorn hat and a RAM stick in its beak | 01 |
 | QEMU | the virtual machine used for the tests; OVMF is its UEFI firmware, KVM its accelerator | 25 |
 | Round | a numbered batch of work (round 17 is the latest in the notes); the commit subjects start with `Round N:` | 26 |
 | Stage | a build script of `build/` (`00-host-check.sh` to `70-repo.sh`) | 20 |

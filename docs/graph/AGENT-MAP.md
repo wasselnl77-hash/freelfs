@@ -29,7 +29,7 @@ the password prompt for root actions (setuid helper + flui dialog)
 - used-by: flinstall (cli)
 - talks-to: none found
 - recipe: recipes/flauth/recipe (pkg flauth)
-- manual: 03-installing, 06-apps, 07-files-drives-usb, 10-architecture (+6)
+- manual: 03-installing, 06-apps, 07-files-drives-usb, 10-architecture (+7)
 ### flboot [system]
 flboot lives on the EFI system partition (ESP), which FreeLFS mounts at /boot, as EFI/BOOT/BOOTX64.EFI (BOOTAA64.EFI on aarch64): the file UEFI firmware starts by default, so no boot variables are nee
 - key files: menu.c, conf.c, efi.h, other.c, lib.c, fs.c (+5)
@@ -40,9 +40,9 @@ flboot lives on the EFI system partition (ESP), which FreeLFS mounts at /boot, a
 - manual: 01-introduction, 02-getting-started, 03-installing, 10-architecture (+10)
 ### flcomp [system]
 flcomp is the display server of the FreeLFS desktop. It talks to the kernel directly (DRM/KMS dumb buffers, libseat for device access, libinput for mice and keyboards) and composites on the CPU, so it
-- key files: xdg.c, xwm.c, seat.c, drm.c, anim.c, surface.c (+27)
+- key files: seat.c, xdg.c, xwm.c, drm.c, anim.c, surface.c (+27)
 - uses: flui (hdr); libs: --libs, -lm, -lz, egl, gbm, glesv2, libdrm, libinput, libpng, libseat, libudev, pkg-config, wayland-client, wayland-server, xcb, xcb-composite, xcb-res, xcb-xfixes, xkbcommon
-- used-by: flgreet (cli), freebws (hdr)
+- used-by: flgreet (cli), flpanel (hdr), freebws (hdr)
 - talks-to: cli flsound; cli snappel; wayland fl_screencopy_frame, fl_screencopy_manager, fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, wl_subcompositor, xdg_popup, xdg_positioner, xdg_surface, xdg_toplevel, xdg_wm_base, xwayland_shell_v1, xwayland_surface_v1, zwp_linux_buffer_params_v1, zwp_linux_dmabuf_v1, zxdg_decoration_manager_v1, zxdg_toplevel_decoration_v1
 - recipe: recipes/flcomp/recipe (pkg flcomp)
 - manual: 01-introduction, 04-the-desktop, 05-keyboard-shortcuts, 09-troubleshooting (+18)
@@ -77,7 +77,7 @@ flfiles [FOLDER]
 - used-by: flarchive (cli)
 - talks-to: cli flarchive; cli flcrash; cli fledit; cli flmount; cli flterm
 - recipe: recipes/flfiles/recipe (pkg flfiles)
-- manual: 01-introduction, 05-keyboard-shortcuts, 06-apps, 10-architecture (+7)
+- manual: 01-introduction, 04-the-desktop, 05-keyboard-shortcuts, 06-apps (+8)
 ### flgm [app]
 general-manager [--tab processes|performance|startup|users|details]
 - key files: gm.c, sys.c, proc.c, perf.c, startup.c, rdr.c (+2)
@@ -144,10 +144,10 @@ A window like flfiles: Installed and Available tabs, a search field, the package
 - manual: 06-apps, 10-architecture, 13-packages-flpkg, 15-users-security (+6)
 ### flpanel [system]
 The panel (44 px at the bottom by default; panel_position=top, panel_height=36..64 and panel_icon_size=16..28 in desktop.conf, all live, set in fltheme) and the start menu popup. One process, one fl_s
-- key files: notify.c, panel.c, deskicons.c, fileinfo.c, menu.c, quick.c (+13)
-- uses: flui (hdr, pkg); libs: dbus-1, libpng, wayland-client
+- key files: notify.c, panel.c, deskicons.c, preview.c, quick.c, fileinfo.c (+16)
+- uses: flcomp (hdr); flui (hdr, pkg); snappel (hdr); libs: dbus-1, libpng, wayland-client
 - used-by: flcrash (cli), flgreet (cli), snappel (cli)
-- talks-to: cli fldisplay; cli flsound; cli flterm; dbus org.freedesktop.Notifications, org.freelfs.Notifications; wayland fl_shell
+- talks-to: cli fldisplay; cli flsound; cli flterm; dbus org.freedesktop.Notifications, org.freelfs.Notifications, org.mpris.MediaPlayer2; wayland fl_screencopy_frame, fl_screencopy_manager, fl_shell, wl_shm
 - recipe: recipes/flpanel/recipe (pkg flpanel)
 - manual: 01-introduction, 04-the-desktop, 10-architecture, 11-boot-process (+13)
 ### flpdf [app]
@@ -165,7 +165,7 @@ the FreeLFS package manager
 - used-by: nothing in repo
 - talks-to: none found
 - recipe: recipes/flpkg/recipe (pkg flpkg)
-- manual: 01-introduction, 03-installing, 06-apps, 10-architecture (+15)
+- manual: 01-introduction, 03-installing, 06-apps, 09-troubleshooting (+16)
 ### flportal [daemon]
 Flatpak apps reach the desktop through xdg-desktop-portal (the "frontend", D-Bus activated in the session). The frontend does the sandbox bookkeeping and asks a backend for what the desktop shows or k
 - key files: filechooser.c, main.c, appchooser.c, ui.c, flportal.h
@@ -245,7 +245,7 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 - used-by: nothing in repo
 - talks-to: cli flinstall
 - recipe: recipes/flstore/recipe (pkg flstore)
-- manual: 06-apps, 10-architecture, 13-packages-flpkg, 19-admin-reference (+3)
+- manual: 04-the-desktop, 06-apps, 10-architecture, 13-packages-flpkg (+4)
 ### flterm [app]
 flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 - key files: term.c, main.c, test-term.c, keys.c, flterm.h
@@ -253,7 +253,7 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 - used-by: flfiles (cli), flpanel (cli)
 - talks-to: cli flsh; cli freebws
 - recipe: recipes/flterm/recipe (pkg flterm)
-- manual: 01-introduction, 05-keyboard-shortcuts, 06-apps, 10-architecture (+5)
+- manual: 01-introduction, 04-the-desktop, 05-keyboard-shortcuts, 06-apps (+7)
 ### fltheme [app]
 One window for everything about how the desktop looks. Each control writes ~/.config/freelfs/desktop.conf and the running desktop follows at once (libflui apps and the panel watch the file, flcomp rea
 - key files: fltheme.c, presets.c, hints.c, fltheme.h
@@ -298,7 +298,7 @@ flvideo [--start SECONDS] [--pause] [FILE]
 flview [--rotate N] [--zoom PERCENT] [--no-strip] [FILE|FOLDER]
 - key files: flview.c
 - uses: flui (hdr, pkg); libs: libjpeg, libpng, libwebp, libwebpdemux
-- used-by: snappel (cli)
+- used-by: nothing in repo
 - talks-to: cli flsettings
 - recipe: recipes/flview/recipe (pkg flview)
 - manual: 01-introduction, 05-keyboard-shortcuts, 06-apps, 10-architecture (+8)
@@ -309,7 +309,7 @@ Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the 
 - used-by: nothing in repo
 - talks-to: none found
 - recipe: recipes/flwelcome/recipe (pkg flwelcome)
-- manual: none
+- manual: 01-introduction, 29-glossary
 ### freebws [app]
 WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a toolbar with back, forward, reload and an address bar that also searches (Brave Search by default), star, ad blocker sh
 - key files: freebws.c, adblock.c, abp.c, pages.c, downloads.c, bookmarks.c (+13)
@@ -317,7 +317,7 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 - used-by: flterm (cli)
 - talks-to: wayland wl_compositor, wl_seat, wl_shm, wl_subcompositor, zwp_linux_buffer_params_v1, zwp_linux_dmabuf_v1
 - recipe: recipes/freebws/recipe (pkg freebws)
-- manual: 05-keyboard-shortcuts, 06-apps, 08-settings-reference, 09-troubleshooting (+12)
+- manual: 04-the-desktop, 05-keyboard-shortcuts, 06-apps, 08-settings-reference (+13)
 ### libdssl [library]
 DSSL (huggingface.co/EHS-Studio/dssl, MIT) is a style language, an alternative to CSS. Today it runs as a JavaScript engine that writes inline styles. Version 0.16.3 added native/spec: a written speci
 - key files: vocab.c, resolve.c, props.c, gradient.c, parse.c, util.c (+7)
@@ -328,12 +328,12 @@ DSSL (huggingface.co/EHS-Studio/dssl, MIT) is a style language, an alternative t
 - manual: 10-architecture, 19-admin-reference, 25-testing, 26-contributing (+2)
 ### snappel [app]
 Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you annotate them, and saves them to ~/pictures/screenshots (snappel-YYYY-MM-DD-HHMMSS.png) or the clipboard.
-- key files: snappel.c, img.c, cap.c, img.h, cap.h
+- key files: snappel.c, rec.c, img.c, cap.c, rec.h, img.h (+1)
 - uses: flui (hdr, pkg); libs: libpng, wayland-client
-- used-by: flcomp (cli)
-- talks-to: cli flnotify; cli flview; wayland fl_screencopy_frame, fl_screencopy_manager, wl_data_device_manager, wl_seat, wl_shm
+- used-by: flcomp (cli), flpanel (hdr)
+- talks-to: cli flnotify; wayland fl_screencopy_frame, fl_screencopy_manager, wl_data_device_manager, wl_seat, wl_shm
 - recipe: recipes/snappel/recipe (pkg snappel)
-- manual: 05-keyboard-shortcuts, 06-apps, 10-architecture, 19-admin-reference (+4)
+- manual: 05-keyboard-shortcuts, 06-apps, 10-architecture, 13-packages-flpkg (+5)
 
 ## Change impact
 
@@ -346,12 +346,12 @@ Rebuild the listed components when the file changes (includes followed transitiv
 - src/libdssl/dssl.h (library header): freebws, libdssl
 - src/libdssl/internal.h (library header): libdssl
 - src/libdssl/vocab.h (library header): libdssl
-- generated fl-screencopy-protocol.[ch] (wayland XML) (protocol): flcomp, snappel
+- generated fl-screencopy-protocol.[ch] (wayland XML) (protocol): flcomp, flpanel, snappel
 - generated fl-shell-protocol.[ch] (wayland XML) (protocol): flcomp, fldisplay, fllock, flpanel, flsettings
 - generated linux-dmabuf-unstable-v1-protocol.[ch] (wayland XML) (protocol): flcomp, freebws
 - generated xdg-decoration-unstable-v1-protocol.[ch] (wayland XML) (protocol): flcomp
 - generated xdg-shell-protocol.[ch] (wayland XML) (protocol): flcomp, flui
 - generated xwayland-shell-protocol.[ch] (wayland XML) (protocol): flcomp
-- src/flcomp/protocol/fl-screencopy.xml (protocol XML): flcomp, snappel
+- src/flcomp/protocol/fl-screencopy.xml (protocol XML): flcomp, flpanel, snappel
 - src/flcomp/protocol/fl-shell.xml (protocol XML): flcomp, fldisplay, fllock, flpanel, flsettings, flui
 - flconf: no such file in this repo (colour tokens and config live in src/flui/flpalette.h and src/flui/conf.c; see flui)

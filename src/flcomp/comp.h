@@ -26,7 +26,7 @@ void dmg_add(struct damage *d, struct rect r);
 
 /* ---- objects -------------------------------------------------------- */
 
-enum role { ROLE_NONE, ROLE_TOPLEVEL, ROLE_POPUP, ROLE_SUB, ROLE_PANEL, ROLE_MENU, ROLE_FLYOUT, ROLE_NOTIFY, ROLE_LOCK, ROLE_XWL, ROLE_DESKTOP };
+enum role { ROLE_NONE, ROLE_TOPLEVEL, ROLE_POPUP, ROLE_SUB, ROLE_PANEL, ROLE_MENU, ROLE_FLYOUT, ROLE_NOTIFY, ROLE_LOCK, ROLE_XWL, ROLE_DESKTOP, ROLE_PREVIEW, ROLE_DNDICON };
 
 struct regionop { struct rect r; bool add; };
 struct regionops { struct regionop *v; int n; };
@@ -134,13 +134,13 @@ struct comp {
 	struct damage dmg, prev;
 	struct wl_list surfaces, windows, popups;
 	struct wl_list outputs, shells;	/* struct reslink */
-	struct surface *panel, *menu, *flyout, *notify, *desktop;
+	struct surface *panel, *menu, *flyout, *notify, *desktop, *preview;
 	int desktop_x, desktop_y;	/* fl_shell set_desktop: the icon layer (surface.c, render.c) */
 	bool nolock;			/* --firstboot (the login screen, setup): Super+L and the lid do not lock */
 	bool locked;			/* the screen is locked (lock.c): only lock_surf is shown and gets input */
 	struct surface *lock_surf;	/* the lock client's surface, NULL while there is none (it died, or is starting) */
 	struct wl_client *lock_client;
-	int panel_h, flyout_x;
+	int panel_h, flyout_x, preview_x;
 	bool menu_dismissed, flyout_dismissed;
 	struct window *focused;
 	uint32_t next_id;
@@ -176,6 +176,7 @@ bool panel_visible(void);
 bool menu_visible(void);
 bool flyout_visible(void);
 bool notify_visible(void);
+bool preview_visible(void);	/* the taskbar hover popup (fl_shell set_preview) */
 bool desktop_visible(void);
 bool popup_visible(struct popup *p);		/* not dismissed, and its window is on the workspace in view */
 
@@ -276,7 +277,7 @@ void lock_surface_committed(struct surface *s);
 void screenshot_take(void);
 /* Print and friends hand over to Snappel when it is installed (mode: 0 whole screen, 1 region,
  * 2 the Snappel window); without it Print saves the whole screen itself and the others do nothing */
-enum { SHOT_FULL, SHOT_REGION, SHOT_WINDOW };
+enum { SHOT_FULL, SHOT_REGION, SHOT_WINDOW, SHOT_BAR };
 void screenshot_key(int mode);
 
 /* screencopy.c: fl_screencopy, the screen, a window or a part of the desktop into a client's wl_shm buffer */
@@ -295,6 +296,10 @@ void seat_key(uint32_t ms, uint32_t key, bool pressed);
 void seat_set_ptr_focus(struct surface *s, double sx, double sy);
 void seat_set_kb_focus(struct surface *s);
 void seat_refocus(void);
+bool seat_drag_active(void);
+void seat_drag_cancel(void);
+void seat_drag_icon_origin(int *x, int *y);	/* where the drag icon is drawn: at the pointer */
+struct surface *seat_drag_icon(void);
 void seat_surface_gone(struct surface *s);
 void seat_apply_config(void);	/* key repeat, Num Lock from CF */
 bool seat_set_layout(const char *name);

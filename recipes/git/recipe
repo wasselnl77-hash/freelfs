@@ -1,0 +1,33 @@
+# git, the latest stable release, for the developer mode (fldev setup). Small on purpose: HTTPS
+# (curl, openssl) and push over HTTP (expat), no Perl scripts (git add -p, send-email), no Python, no
+# Tcl/Tk (gitk, git-gui), no Rust (git 2.5x would need cargo), no gettext translations, no docs. The git-svn and mail helpers are not
+# built; everything a clone, commit, branch, rebase and pull request needs is.
+pkgname=git
+version=2.56.1
+release=1
+summary="Distributed version control system (minimal: no Perl, Python, Tk or translations)"
+url=https://git-scm.com/
+license=(GPL-2.0-only)
+arch=(x86_64)
+groups=(desktop)
+depends=(glibc zlib openssl curl expat ca-certificates)
+makedepends=(curl expat openssl zlib)
+source=(https://mirrors.edge.kernel.org/pub/software/scm/git/git-$version.tar.xz)
+sha256=(f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f)
+
+_opts="prefix=/usr NO_RUST=1 NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_INSTALL_HARDLINKS=1 CURLDIR=/usr DEFAULT_PAGER=less ETC_GITCONFIG=/etc/gitconfig"
+
+build() {
+	# shellcheck disable=SC2086
+	make $_opts -j"$(nproc)" all
+}
+
+check() { :; }
+
+package() {
+	# shellcheck disable=SC2086
+	make $_opts DESTDIR="$pkgdir" install
+	# one git binary; the helpers in libexec are links to it
+	rm -rf "$pkgdir/usr/share/gitweb" "$pkgdir/usr/share/perl5" "$pkgdir/usr/share/git-gui" "$pkgdir/usr/share/gitk"
+	install -Dm644 contrib/completion/git-completion.bash "$pkgdir/usr/share/bash-completion/completions/git"
+}

@@ -60,6 +60,7 @@ flsh is the interactive shell of FreeLFS, written from scratch in C. It runs POS
 
 ## Recent changes
 
+- `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 

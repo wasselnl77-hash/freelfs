@@ -5,7 +5,7 @@ tags: [source]
 
 #source #generated
 
-Component: [[docs/graph/components/flcomp|flcomp]] -- 97 lines
+Component: [[docs/graph/components/flcomp|flcomp]] -- 100 lines
 
 ## Includes
 

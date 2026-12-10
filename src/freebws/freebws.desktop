@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Web Browser
-Icon=web-browser
+Icon=freebws
 Comment=Browse the web
 Exec=freebws %u
 Categories=Network;WebBrowser;

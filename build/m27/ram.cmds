@@ -1,0 +1,8 @@
+# Round A2, idle RAM at 1 GB: the live desktop after login (pins, preview timers, the MPRIS bus are all idle). A1b: 92 MiB.
+@desktop
+@wait 45
+echo ---RAM---
+free -m
+@ok used memory (free -m "used") is under 130 MiB :: u=$(free -m | awk '/^Mem:/ {print $3}'); echo used=$u; test "$u" -lt 130
+@ok flpanel RSS under 30 MB at idle :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flpanel | head -1)/status)" -lt 30000
+@ok flcomp RSS under 100 MB at idle :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flcomp | head -1)/status)" -lt 100000

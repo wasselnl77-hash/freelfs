@@ -41,6 +41,8 @@ static const struct wl_interface *fl_shell_types[] = {
 	&wl_surface_interface,
 	NULL,
 	NULL,
+	&wl_surface_interface,
+	NULL,
 };
 
 static const struct wl_message fl_shell_requests[] = {
@@ -68,6 +70,7 @@ static const struct wl_message fl_shell_requests[] = {
 	{ "maximize", "8u", fl_shell_types + 0 },
 	{ "output_configure", "9suuuuuiiuu", fl_shell_types + 0 },
 	{ "output_revert", "9", fl_shell_types + 0 },
+	{ "set_preview", "10oi", fl_shell_types + 20 },
 };
 
 static const struct wl_message fl_shell_events[] = {
@@ -90,8 +93,8 @@ static const struct wl_message fl_shell_events[] = {
 };
 
 WL_PRIVATE const struct wl_interface fl_shell_interface = {
-	"fl_shell", 9,
-	24, fl_shell_requests,
+	"fl_shell", 10,
+	25, fl_shell_requests,
 	16, fl_shell_events,
 };
 

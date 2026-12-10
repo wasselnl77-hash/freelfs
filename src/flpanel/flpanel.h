@@ -16,6 +16,7 @@ enum { CAT_ALL, CAT_INTERNET, CAT_OFFICE, CAT_SYSTEM, CAT_SETTINGS, CAT_RECENT, 
 
 struct entry {
 	char name[64], what[96], exec[256], glyph[8], icon[128]; /* icon: Icon= (icons.c) */
+	char id[64];	/* the .desktop file name without .desktop: the program's app_id (pins.c) */
 	unsigned cats; /* bit per CAT_* */
 	int terminal;
 	int desktop; /* X-FreeLFS-Desktop-Icon=true: also an icon on the desktop (deskicons.c) */
@@ -153,6 +154,7 @@ struct ctx_item {
 typedef void (*ctx_pick_cb)(struct panel *p, uintptr_t ud, int code);
 void ctx_open(struct panel *p, int cx, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud);
 void ctx_close(struct panel *p);
+int ctx_is_open(void);	/* a right-click menu is up: no hover popups (preview.c) */
 
 /* ---- dialog.c: the power confirmation (30 s countdown, then flpower), an error with the command's
  * stderr, and a name (new folder, new file, rename). Decorated windows, one at a time. ---- */
@@ -219,5 +221,26 @@ void menu_open(struct panel *p);
 void menu_close(struct panel *p);
 void menu_draw(fl_ui *ui, void *ud);
 void launch(const char *exec, int terminal);
+
+/* ---- thumb.c, preview.c: the hover popup of the taskbar (window pictures, close buttons, media buttons) ---- */
+int thumb_capture(uint32_t id, int maxw, int maxh, uint32_t **px, int *w, int *h);
+void thumb_scale(const uint32_t *src, int w, int h, int stride, int premul, uint32_t back, uint32_t *out, int tw, int th);
+void preview_init(struct panel *p);
+/* every drawing pass of the panel: the window whose entry the pointer is on (id 0: none) and the entry's centre x */
+void preview_hover(struct panel *p, uint32_t id, int cx);
+int preview_shown(void);	/* the popup is up: the plain tooltip stays away */
+void preview_close(struct panel *p);	/* hide it now (a menu or flyout opened, the window went) */
+void preview_demo(struct panel *p, int nwin, int media, int cx);	/* FLUI_PPM screenshots: fake windows, maybe a media player */
+
+/* ---- pins.c: programs pinned to the taskbar (panel_pinned= in desktop.conf, default flfiles,flterm,freebws,flstore) ---- */
+#define MAX_PINS 10
+int pins_count(struct panel *p);			/* the pins whose program is installed */
+const char *pins_id(struct panel *p, int k);		/* app_id of pin k */
+const struct entry *pins_entry(struct panel *p, int k);	/* its menu entry (name, exec, icon, comment) */
+int pins_app_index(struct panel *p, int k);		/* index into p->apps */
+int pins_is(struct panel *p, const char *app_id);	/* pinned? */
+int pins_app_known(struct panel *p, const char *app_id);/* is there a menu entry for this app_id (can it be pinned)? */
+void pins_toggle(struct panel *p, const char *app_id);	/* pin or unpin; writes desktop.conf */
+void preview_hover_app(struct panel *p, int app_index, int cx); /* a pinned program that is not running is under the pointer (-1: none) */
 
 #endif

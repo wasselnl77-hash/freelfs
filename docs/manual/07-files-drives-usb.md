@@ -194,8 +194,9 @@ The desktop shows the files in `~/Desktop` as icons. Click, Ctrl+click, drag to 
 Double click opens. Right click offers Open, Rename and Move to Trash. The desktop's
 own right-click menu has "New folder", "New text file" and "Open terminal here".
 
-Not yet: dragging a file from Files onto the desktop, and "Open with" and
-"Properties" on desktop icons. See [04-the-desktop.md](04-the-desktop.md).
+Dragging a file from Files onto the desktop is not done yet, and "Open with" and
+"Properties" on desktop icons are not done either. Drag and drop between Files windows and
+other programs is in alpha A2 (QEMU only). See [04-the-desktop.md](04-the-desktop.md).
 
 ## Your home folder
 
@@ -246,7 +247,7 @@ you shut down.
   Not verified on the laptop. A Ventoy stick whose data partition is ext4 keeps its on-disk owners (root's files stay root's).
 - A drive that answers "input/output error" right after plugging in is mounted again (up to three times); a folder that gives
   that error in Files makes Files ask `flmount remount` for the drive.
-- No drag and drop from Files onto other programs, and none from the desktop (round 21 did not get to it, see [28-roadmap.md](28-roadmap.md)).
+- Drag and drop from Files onto other Files windows and programs that take a file list works in alpha A2 (QEMU only). Dragging from the desktop is not done yet (see [28-roadmap.md](28-roadmap.md)).
 - Trash on a stick is not verified.
 - Desktop icons do not have "Open with" or "Properties" yet.
 

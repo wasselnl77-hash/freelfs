@@ -217,7 +217,7 @@ chord "$SHIFT" $PRINT
 chord "$SUPER $SHIFT" $KS
 sleep 0.4
 log=$(cat "$dir/snappel.log" 2>/dev/null)
-[ "$(printf '%s\n' "$log" | sed -n 1p)" = "--full" ] && [ "$(printf '%s\n' "$log" | sed -n 2p)" = "--region" ] && ok "Print and Shift+Print start snappel --full and --region" || bad "snappel log: '$log'"
+[ "$(printf '%s\n' "$log" | sed -n 1p)" = "--bar" ] && [ "$(printf '%s\n' "$log" | sed -n 2p)" = "--full" ] && ok "Print starts snappel --bar, Shift+Print snappel --full" || bad "snappel log: '$log'"
 [ "$(wc -l <"$dir/snappel.log")" = 3 ] && ok "Super+Shift+S starts snappel with no argument" || bad "Super+Shift+S: $(wc -l <"$dir/snappel.log") calls"
 kill $comp 2>/dev/null
 echo "flcomp log:"; sed 's/^/  /' "$dir/log"

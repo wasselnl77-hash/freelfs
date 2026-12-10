@@ -15,6 +15,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <sys/inotify.h>
 #include <flui.h>
 #include <poll.h>
 #include <signal.h>
@@ -38,7 +39,7 @@
 #define BUF_MAX 4096
 
 /* ids inside the panel window: the tray has 1 to 6 (panel.c) */
-enum { QID_BT = 7, QID_NIGHT = 8 };
+enum { QID_BT = 7, QID_NIGHT = 8, QID_REC = 9 };
 /* ids inside the two flyouts */
 enum { ID_BT_SW = 1, ID_BT_SET, ID_QS_NIGHT, ID_QS_DISP };
 enum { QJ_NONE, QJ_QUERY, QJ_POWER };
@@ -54,7 +55,9 @@ static struct {
 	char buf[BUF_MAX];
 	size_t blen;
 	int demo;
-} Q = { .fd = -1 };
+	int rec_on, rec_fd;	/* Snappel is recording: its pid file exists (snappel-rec.pid in the runtime dir) */
+	char rec_path[300];
+} Q = { .fd = -1, .rec_fd = -1 };
 
 static void redraw_all(void)
 {
@@ -430,12 +433,78 @@ static void draw_moon_icon(fl_canvas *cv, int x, int y, int size, fl_color c)
 	fl_path_free(pth);
 }
 
+/* ---- the red dot: Snappel is recording --------------------------------------------------------------------
+ * snappel writes $XDG_RUNTIME_DIR/snappel-rec.pid while it records (and removes it at the end); an inotify watch on
+ * that directory tells the panel at once, with no polling. A click on the dot runs `snappel --stop`. A pid file whose
+ * process is gone (a crash) is removed by the 5 s tick. */
+
+static int rec_exists(void)
+{
+	return Q.rec_path[0] && access(Q.rec_path, F_OK) == 0;
+}
+
+static void rec_cb(void *ud, int fd, short rev)
+{
+	char buf[1024];
+	while (read(fd, buf, sizeof buf) > 0) {
+	}
+	int on = rec_exists();
+	if (on != Q.rec_on) {
+		Q.rec_on = on;
+		redraw_all();
+	}
+}
+
+static void rec_setup(struct panel *p)
+{
+	const char *d = getenv("XDG_RUNTIME_DIR");
+	snprintf(Q.rec_path, sizeof Q.rec_path, "%s/snappel-rec.pid", d && *d ? d : "/tmp");
+	Q.rec_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+	if (Q.rec_fd < 0)
+		return;
+	char dir[300];
+	snprintf(dir, sizeof dir, "%s", d && *d ? d : "/tmp");
+	if (inotify_add_watch(Q.rec_fd, dir, IN_CREATE | IN_DELETE | IN_MOVED_TO | IN_MOVED_FROM) < 0) {
+		close(Q.rec_fd);
+		Q.rec_fd = -1;
+		return;
+	}
+	fl_fd_add(p->app, Q.rec_fd, POLLIN, rec_cb, NULL);
+	Q.rec_on = rec_exists();
+}
+
+static void draw_rec_dot(fl_canvas *cv, int x, int y, int size, fl_color c)
+{
+	fl_path *pth = fl_path_new();
+	if (!pth)
+		return;
+	float s = (float)size / 24.0f;
+	if (fl_path_svg(pth, "M12 2a10 10 0 1 0 .001 0z", s, s, (float)x, (float)y) == 0)
+		fl_path_fill(cv, pth, c);
+	fl_path_free(pth);
+}
+
 /* ---- the tray: called by the panel's draw pass, right to left, *x moves left ---------------------- */
 
 void quick_tray(struct panel *p, fl_ui *ui, int *x)
 {
 	fl_canvas *cv = &ui->cv;
 	int H = fl_lk.panel_h;
+	if (Q.rec_on) {
+		*x -= ICON_BOX;
+		fl_rect r = fl_r(*x, 1 + (H - 1 - ICON_BOX) / 2, ICON_BOX, ICON_BOX);
+		int res = fl_widget(ui, QID_REC, r, FL_FOCUSABLE);
+		if (res & (FL_HOVER | FL_DOWN))
+			fl_fill_rect(cv, r, fl_th.raised);
+		if (res & FL_FOCUS)
+			fl_stroke_rect(cv, r, 1, fl_th.accent);
+		draw_rec_dot(cv, r.x + (r.w - 16) / 2, r.y + (r.h - 16) / 2, 16, fl_th.err);
+		if ((res & FL_CLICK) || ((res & FL_FOCUS) && (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_space))) {
+			ui->key = 0;
+			launch("snappel --stop", 0);	/* the recording ends and is saved; the dot goes with the pid file */
+		}
+		*x -= 4;
+	}
 	if (Q.bt_present) {
 		*x -= ICON_BOX;
 		fl_rect r = fl_r(*x, 1 + (H - 1 - ICON_BOX) / 2, ICON_BOX, ICON_BOX);
@@ -488,6 +557,8 @@ void quick_init(struct panel *p)
 {
 	Q.p = p;
 	Q.kick = fl_timer_new(p->app, kick_cb, NULL);
+	if (!p->demo && !fl_app_ppm(p->app))
+		rec_setup(p);
 	if (!p->demo && !fl_app_ppm(p->app)) {
 		Q.bt_present = adapter_present();
 		if (Q.bt_present)
@@ -501,6 +572,20 @@ int quick_tick(struct panel *p)
 {
 	if (Q.demo || !Q.p)
 		return 0;
+	if (Q.rec_on) {	/* a stale pid file: the recorder died without removing it */
+		FILE *rf = fopen(Q.rec_path, "r");
+		int pid = 0;
+		if (rf) {
+			if (fscanf(rf, "%d", &pid) != 1)
+				pid = 0;
+			fclose(rf);
+		}
+		if (!rf || pid <= 1 || kill(pid, 0) < 0) {
+			unlink(Q.rec_path);
+			Q.rec_on = 0;
+			redraw_all();
+		}
+	}
 	int present = adapter_present();
 	int changed = present != Q.bt_present;
 	Q.bt_present = present;

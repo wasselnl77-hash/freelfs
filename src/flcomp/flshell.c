@@ -273,6 +273,24 @@ static void sh_set_notifications(struct wl_client *c, struct wl_resource *r, str
 	C.notify = s;
 }
 
+static void sh_set_preview(struct wl_client *c, struct wl_resource *r, struct wl_resource *sr, int32_t x)
+{
+	struct surface *s = wl_resource_get_user_data(sr);
+	if (s->role != ROLE_NONE && s->role != ROLE_PREVIEW) {
+		wl_resource_post_error(r, FL_SHELL_ERROR_ROLE, "surface already has a role");
+		return;
+	}
+	s->role = ROLE_PREVIEW;
+	if (C.preview && C.preview != s && C.preview->px)
+		damage_tree(C.preview);
+	C.preview = s;
+	if (C.preview_x != x && s->px)
+		damage_tree(s);
+	C.preview_x = x;
+	if (s->px)
+		damage_tree(s);
+}
+
 static void sh_set_desktop(struct wl_client *c, struct wl_resource *r, struct wl_resource *sr, int32_t x, int32_t y)
 {
 	if (!trusted_client(c))
@@ -358,6 +376,7 @@ static const struct fl_shell_interface shell_impl = {
 	.move_window = sh_move_window,
 	.toggle_overview = sh_toggle_overview,
 	.set_notifications = sh_set_notifications,
+	.set_preview = sh_set_preview,
 	.lock = sh_lock,
 	.unlock = sh_unlock,
 	.show_osd = sh_show_osd,
@@ -403,5 +422,5 @@ static void shell_bind(struct wl_client *c, void *data, uint32_t version, uint32
 
 void flshell_init(void)
 {
-	wl_global_create(C.dpy, &fl_shell_interface, 9, NULL, shell_bind);
+	wl_global_create(C.dpy, &fl_shell_interface, 10, NULL, shell_bind);
 }

@@ -31,6 +31,7 @@
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 #include "flpanel.h"
+#include "icons.h"
 
 #define CELL_W 104
 #define CELL_H 98
@@ -49,7 +50,7 @@ enum { K_NEWDIR = 1, K_NEWFILE, K_RENAME };
 
 struct item {
 	int kind, sel, placed, col, row;
-	char name[256], key[300], path[512], exec[256], glyph[8];
+	char name[256], key[300], path[512], exec[256], glyph[8], icon[128];
 	int terminal;
 };
 
@@ -748,6 +749,44 @@ static int in_rect(fl_rect a, int x0, int y0, int x1, int y1)
 
 static void want_size(int *w, int *h);
 
+/* a rounded rectangle as a path (flui has no rounded fill): corners are quadratic curves */
+static fl_path *rrect_path(fl_rect r, int rad)
+{
+	fl_path *p = fl_path_new();
+	if (!p)
+		return NULL;
+	float x0 = (float)r.x, y0 = (float)r.y, x1 = (float)(r.x + r.w), y1 = (float)(r.y + r.h), k = (float)rad;
+	fl_path_move(p, x0 + k, y0);
+	fl_path_line(p, x1 - k, y0);
+	fl_path_quad(p, x1, y0, x1, y0 + k);
+	fl_path_line(p, x1, y1 - k);
+	fl_path_quad(p, x1, y1, x1 - k, y1);
+	fl_path_line(p, x0 + k, y1);
+	fl_path_quad(p, x0, y1, x0, y1 - k);
+	fl_path_line(p, x0, y0 + k);
+	fl_path_quad(p, x0, y0, x0 + k, y0);
+	fl_path_close(p);
+	return p;
+}
+
+static void rrect_fill(fl_canvas *cv, fl_rect r, int rad, fl_color c)
+{
+	fl_path *p = rrect_path(r, rad);
+	if (p) {
+		fl_path_fill(cv, p, c);
+		fl_path_free(p);
+	}
+}
+
+static void rrect_stroke(fl_canvas *cv, fl_rect r, int rad, fl_color c)
+{
+	fl_path *p = rrect_path(r, rad);
+	if (p) {
+		fl_path_stroke(cv, p, 1.0f, c);
+		fl_path_free(p);
+	}
+}
+
 static void desk_draw(fl_ui *ui, void *ud)
 {
 	(void)ud;
@@ -832,19 +871,28 @@ static void desk_draw(fl_ui *ui, void *ud)
 		fl_rect tile = fl_r(cell.x + (CELL_W - TILE) / 2, cell.y + 8, TILE, TILE);
 		fl_rect lab = fl_r(cell.x + 2, tile.y + TILE + 6, CELL_W - 4, 20);
 		int hot = i == hit;
-		fl_fill_rect(cv, tile, hot ? fl_th.select : fl_th.raised);
-		fl_stroke_rect(cv, tile, 1, it->sel ? fl_th.accent : fl_th.line);
+		/* no tile: the icon on the wallpaper; hover is a faint wash, selection the accent, both rounded round icon and label */
+		fl_rect hl = fl_r(cell.x + 4, cell.y + 2, CELL_W - 8, lab.y + lab.h + 2 - (cell.y + 2));
 		if (it->sel)
-			fl_fill_rect(cv, fl_r(tile.x, tile.y, TILE, 3), fl_th.accent);
-		fl_text_in(cv, D.f_glyph, tile, FL_CENTER, 0, fl_th.text, it->glyph);
-		/* the name sits on a solid flat box, so it reads on any wallpaper */
+			rrect_fill(cv, hl, 6, (fl_th.accent & 0x00ffffffu) | 0x66000000u);
+		else if (hot)
+			rrect_fill(cv, hl, 6, 0x28ffffffu);
+		if (it->sel)
+			rrect_stroke(cv, hl, 6, (fl_th.accent & 0x00ffffffu) | 0xb0000000u);
+		/* a program: its theme icon (Icon=); a folder: the folder icon; else the glyph on a small tile so it still shows */
+		const char *iname = it->kind == IT_APP ? it->icon : it->kind == IT_DIR ? "flfiles" : "text-x-generic";
+		if (!iname[0] || !icon_draw_name(cv, iname, tile.x, tile.y, TILE)) {
+			fl_fill_rect(cv, tile, fl_th.raised);
+			fl_stroke_rect(cv, tile, 1, it->sel ? fl_th.accent : fl_th.line);
+			fl_text_in(cv, D.f_glyph, tile, FL_CENTER, 0, fl_th.text, it->glyph);
+		}
+		/* the name: light text on a soft dark box behind the text only, so it reads on any wallpaper */
 		char fit[120];
 		fl_text_fit(D.p->f_small, it->name, lab.w - 10, fit, sizeof fit);
 		int tw = fl_text_width(D.p->f_small, fit, -1) + 10;
 		fl_rect box = fl_r(lab.x + (lab.w - tw) / 2, lab.y, tw, lab.h);
-		fl_fill_rect(cv, box, fl_th.panel);
-		fl_stroke_rect(cv, box, 1, it->sel ? fl_th.accent : fl_th.line);
-		fl_text_in(cv, D.p->f_small, box, FL_CENTER, 0, fl_th.text, fit);
+		rrect_fill(cv, box, 4, 0xb0101418u);
+		fl_text_in(cv, D.p->f_small, box, FL_CENTER, 0, 0xfff0f2f4u, fit);
 	}
 	if (D.rb) {
 		fl_rect r = fl_r(D.rbx < mx ? D.rbx : mx, D.rby < my ? D.rby : my, abs(mx - D.rbx), abs(my - D.rby));
@@ -877,6 +925,7 @@ static void apps_from_menu(struct panel *p)
 		snprintf(it->key, sizeof it->key, "app:%s", e->name);
 		snprintf(it->exec, sizeof it->exec, "%s", e->exec);
 		snprintf(it->glyph, sizeof it->glyph, "%s", e->glyph);
+		snprintf(it->icon, sizeof it->icon, "%s", e->icon);
 		it->terminal = e->terminal;
 	}
 }
@@ -964,12 +1013,8 @@ void desk_init(struct panel *p)
 	D.show = 1;
 	conf_load();
 	apps_from_menu(p);
-	/* the menu list is loaded again when the menu opens: do not keep it (about 100 KB of RSS) */
-	free(p->apps);
-	free(p->shown);
-	p->apps = NULL;
-	p->shown = NULL;
-	p->napps = p->nshown = 0;
+	/* the list stays (about 100 KB of RSS): the pinned programs of the taskbar (pins.c) are looked up in it. The menu loads it
+	 * again when it opens. */
 	mkdirs(D.dir);
 	fl_app_output_size(p->app, &D.ow, &D.oh);
 	grid_size();

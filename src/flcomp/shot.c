@@ -1,6 +1,7 @@
-/* Print: Snappel (the screenshot tool) when it is installed: Print takes the whole screen, Shift+Print asks
- * for a region, Super+Shift+S opens the Snappel window (screenshot_key; $FLCOMP_SNAPPEL names another program).
- * Without Snappel Print saves the whole screen itself, as described next, and the other two keys do nothing.
+/* Print: Snappel (the screenshot tool) when it is installed: Print opens Snappel's bar (region, window, whole
+ * screen, recording; pressed during a recording it stops it), Shift+Print takes the whole screen at once,
+ * Super+Shift+S opens the Snappel window (screenshot_key; $FLCOMP_SNAPPEL names another program).
+ * Without Snappel Print and Shift+Print save the whole screen themselves, as described next.
  *
  * Save the whole screen as ~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png.
  *
@@ -136,11 +137,11 @@ void screenshot_key(int mode)
 		prog = "snappel";
 	const char *exe = find_exe(prog, buf, sizeof buf);
 	if (!exe) {
-		if (mode == SHOT_FULL)
+		if (mode == SHOT_FULL || mode == SHOT_BAR)
 			screenshot_take();
 		return;
 	}
-	static const char *const arg[3] = { "--full", "--region", NULL };
+	static const char *const arg[4] = { "--full", "--region", NULL, "--bar" };
 	pid_t pid = fork();
 	if (pid != 0)
 		return;

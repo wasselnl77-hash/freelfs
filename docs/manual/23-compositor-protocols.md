@@ -9,7 +9,7 @@ screen, Xwayland and the clipboard history, and reads its settings from `desktop
 1. What flcomp is and how it is built
 2. How it starts (the session)
 3. Wayland globals and their versions
-4. The private protocol `fl_shell` (versions 1 to 9)
+4. The private protocol `fl_shell` (versions 1 to 10)
 5. The private protocol `fl_screencopy`
 6. Trusted clients: who may use the privileged requests
 7. Outputs, scale and night light
@@ -76,7 +76,7 @@ These are the globals flcomp creates (`wl_global_create` calls in `src/flcomp`):
 | `wl_shm` | libwayland's | `surface.c` (`wl_display_init_shm`) | shared-memory buffers |
 | `wl_output` | 3 | `main.c` | the primary output's logical size |
 | `wl_seat` | 5 | `seat.c` | pointer, keyboard, touch not offered |
-| `wl_data_device_manager` | 3 | `seat.c` | clipboard and drag offers (drag and drop not implemented) |
+| `wl_data_device_manager` | 3 | `seat.c` | clipboard and drag and drop (`start_drag`, enter, motion, drop, leave, copy / move, the icon surface; Esc cancels; Xwayland clients do not take part) |
 | `xdg_wm_base` | 3 | `xdg.c` | toplevels, popups |
 | `zxdg_decoration_manager_v1` | 1 | `xdg.c` | server-side decorations (round 19). A client that binds it and does not ask for client-side gets `server_side`: flcomp draws the same title bar and frame it draws for X windows (`xwdeco.c`: minimize, maximize, close, move, resize, right click opens the window menu, middle click closes). A client that sets `client_side` keeps its own. Clients that never bind it (GTK 3, Firefox, FreeLFS's own flui programs) are not touched. A window with a server-drawn frame is not animated on open and close. Test: `src/flcomp/tests/deco.sh` |
 | `zwp_linux_dmabuf_v1` | 3 | `dmabuf.c` | GPU buffers (section 15) |
@@ -91,7 +91,7 @@ section 19).
 Protocol errors and the close of a client follow the libwayland rules. A request that comes from a client which is not
 trusted is ignored, not answered with an error (section 6).
 
-## 4. The private protocol `fl_shell` (versions 1 to 9)
+## 4. The private protocol `fl_shell` (versions 1 to 10)
 
 The XML is `src/flcomp/protocol/fl-shell.xml` and is installed to `/usr/share/flcomp`. Its header says it is "private
 protocol between flcomp and the desktop programs (flpanel, flsettings)". Several clients may bind it; every event goes to
@@ -110,8 +110,14 @@ Each version adds requests and events. A client that binds version N gets what i
 | 7 | panel entry position | `set_window_entry(id, x, y, w, h)` | none |
 | 8 | maximize | `maximize(id)` | none |
 | 9 | several outputs | `output_configure(name, flags, w, h, refresh, scale, x, y, enabled, primary)`, `output_revert` | `output_info(name, flags, x, y, w, h, refresh, scale)`, `output_mode_info(w, h, refresh, flags)` |
+| 10 | the taskbar hover popup | `set_preview(surface, x)` | none |
 
 Details that matter when you write a client:
+
+- `set_preview` (version 10): the surface is shown directly above the panel, centred on x and kept on the screen,
+  above windows and the flyout. It gets the pointer but never the keyboard focus, a click elsewhere does not dismiss it,
+  and it does not animate: the client hides it by attaching no buffer. flpanel uses it for the window previews, with
+  `fl_screencopy` `capture_window` for the pictures.
 
 - `set_panel`: the surface sits at the bottom edge (the top with `panel_position=top`), always above ordinary windows,
   and the compositor keeps the height free when it maximizes windows. It gets pointer input but never keyboard focus.
@@ -338,8 +344,8 @@ From the README (and `seat.c`):
 | Ctrl+Alt+Backspace | end the session |
 | Ctrl+Alt+F1 to F12 | virtual terminals |
 | Alt+Tab, Alt+Shift+Tab | cycle windows |
-| Print | the whole screen: `snappel --full` when Snappel is installed, else flcomp saves it |
-| Shift+Print | `snappel --region` |
+| Print | `snappel --bar` (the bar; stops a running recording) when Snappel is installed, else flcomp saves the whole screen |
+| Shift+Print | `snappel --full` (else flcomp saves the whole screen) |
 | Super+Shift+S | the Snappel window (`FLCOMP_SNAPPEL` names another program) |
 | XF86 volume keys | volume, sent to the panel, with the on-screen indicator |
 | XF86 brightness keys | backlight in 5 % steps, at least 5 % (`media.c`); the indicator shows it |
@@ -456,7 +462,7 @@ connects the test client `tests/shmclient`, sends the fake input through the FIF
 
 ## 19. What is not implemented
 
-From the README and the tree: drag and drop, touch input, server-side decorations, `wl_drm`, GPU compositing (EGL is used
+From the README and the tree: drag and drop with X11 programs (XDND), touch input, server-side decorations, `wl_drm`, GPU compositing (EGL is used
 to import GPU buffers only), layer-shell (so there is no `zwlr_layer_shell`; the desktop uses `fl_shell` for panels,
 notifications and the desktop layer), `wp_viewporter`, fractional scale, Wayland primary selection, X cursor images,
 RandR, and XSettings. "Screen recording in Snappel" is listed as later in `docs/ROADMAP-NEXT.md`.

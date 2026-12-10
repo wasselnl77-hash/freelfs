@@ -9,14 +9,14 @@ the FreeLFS package manager
 
 ## Source files
 
-- [[docs/graph/files/flpkg/build.c|src/flpkg/build.c]] -- 629 lines -- 23 fn
+- [[docs/graph/files/flpkg/build.c|src/flpkg/build.c]] -- 636 lines -- 23 fn
 - [[docs/graph/files/flpkg/cmd_pkg.c|src/flpkg/cmd_pkg.c]] -- 578 lines -- 18 fn
 - [[docs/graph/files/flpkg/config.c|src/flpkg/config.c]] -- 145 lines -- 6 fn
 - [[docs/graph/files/flpkg/db.c|src/flpkg/db.c]] -- 449 lines -- 31 fn
 - [[docs/graph/files/flpkg/db.h|src/flpkg/db.h]] -- 54 lines
 - [[docs/graph/files/flpkg/flpkg.h|src/flpkg/flpkg.h]] -- 292 lines
 - [[docs/graph/files/flpkg/hash.c|src/flpkg/hash.c]] -- 89 lines -- 7 fn
-- [[docs/graph/files/flpkg/main.c|src/flpkg/main.c]] -- 253 lines -- 7 fn
+- [[docs/graph/files/flpkg/main.c|src/flpkg/main.c]] -- 264 lines -- 7 fn
 - [[docs/graph/files/flpkg/pack.c|src/flpkg/pack.c]] -- 256 lines -- 5 fn
 - [[docs/graph/files/flpkg/pkgfile.c|src/flpkg/pkgfile.c]] -- 84 lines -- 4 fn
 - [[docs/graph/files/flpkg/pkginfo.c|src/flpkg/pkginfo.c]] -- 366 lines -- 17 fn
@@ -58,6 +58,7 @@ the FreeLFS package manager
 - [[docs/manual/01-introduction|01-introduction]]
 - [[docs/manual/03-installing|03-installing]]
 - [[docs/manual/06-apps|06-apps]]
+- [[docs/manual/09-troubleshooting|09-troubleshooting]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/11-boot-process|11-boot-process]]
 - [[docs/manual/12-filesystem-layout|12-filesystem-layout]]

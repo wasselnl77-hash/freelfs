@@ -1,8 +1,8 @@
 # snappel, from src/snappel in the FreeLFS tree.
 pkgname=snappel
 version=0.1
-release=4
-summary="FreeLFS screenshot tool: full screen, window, region, timer, annotate, clipboard"
+release=7
+summary="FreeLFS screenshot and screen recording tool: full screen, window, region, timer, annotate, clipboard, MP4"
 license=(MIT)
 arch=(x86_64)
 groups=(desktop)

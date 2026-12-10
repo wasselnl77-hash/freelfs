@@ -22,7 +22,7 @@ flview [--rotate N] [--zoom PERCENT] [--no-strip] [FILE|FOLDER]
 
 ## Used by
 
-- [[docs/graph/components/snappel|snappel]] (cli)
+- nothing in the repo
 
 ## Installed by
 

@@ -484,7 +484,14 @@ int cmd_build(int argc, char **argv)
 	struct source *src = resolve_sources(&r, recipedir, &dirs, cachedir);
 	char *work = path_join(cfg.builddir, r.pkgbase);
 	char *srcdir = path_join(work, "src");
-	if (rmtree(work) < 0 || mkdirs(srcdir, 0755) < 0)
+	if (rmtree(work) < 0) {
+		/* a leftover tree that cannot be removed (overlayfs on the live system answers "Directory not empty"
+		 * after an earlier build there): build in a directory of its own instead */
+		work = xasprintf("%s.%d", work, (int)getpid());
+		srcdir = path_join(work, "src");
+		(void)rmtree(work);
+	}
+	if (mkdirs(srcdir, 0755) < 0)
 		die("cannot prepare %s: %s", work, strerror(errno));
 	umask(022);
 	unpack_sources(src, r.source.n, srcdir);

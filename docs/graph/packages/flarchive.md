@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 4. FreeLFS archive tool: browse and extract zip, tar.*, 7z, rar; create zip and tar.zst
+Version 0.1, release 5. FreeLFS archive tool: browse and extract zip, tar.*, 7z, rar; create zip and tar.zst
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

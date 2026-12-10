@@ -5,7 +5,7 @@ tags: [source]
 
 #source #generated
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 87 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 100 lines
 
 ## Includes
 

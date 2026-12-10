@@ -32,6 +32,7 @@ check: flpkg tests/test-core
 
 install: flpkg
 	install -Dm755 flpkg $(DESTDIR)$(PREFIX)/bin/flpkg
+	install -Dm755 fldev $(DESTDIR)$(PREFIX)/bin/fldev
 	install -Dm755 recipe.sh $(DESTDIR)$(PREFIX)/lib/flpkg/recipe.sh
 	install -Dm755 sources.sh $(DESTDIR)$(PREFIX)/lib/flpkg/sources.sh
 	install -Dm755 sources-nix.sh $(DESTDIR)$(PREFIX)/lib/flpkg/sources-nix.sh

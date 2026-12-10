@@ -1,0 +1,7 @@
+@desktop
+@wait 2
+grep -c panel_pinned /usr/bin/flpanel
+ls /usr/share/applications | head -30
+tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E "^PATH|^HOME|FLPANEL"
+cat /home/tester/.config/freelfs/desktop.conf | head -20
+ls -la /usr/bin/flpanel

@@ -11,7 +11,7 @@ DESTDIR ?=
 PROTO ?= ../flcomp/protocol/fl-screencopy.xml
 SCANNER ?= wayland-scanner
 
-OBJS = snappel.o img.o cap.o fl-screencopy-protocol.o
+OBJS = snappel.o img.o cap.o rec.o fl-screencopy-protocol.o
 
 all: snappel
 
@@ -23,7 +23,7 @@ fl-screencopy-client-protocol.h: $(PROTO)
 fl-screencopy-protocol.c: $(PROTO)
 	$(SCANNER) private-code $< $@
 
-%.o: %.c img.h cap.h fl-screencopy-client-protocol.h
+%.o: %.c img.h cap.h rec.h fl-screencopy-client-protocol.h
 	$(CC) $(CFLAGS) $$(pkg-config --cflags $(PKGS)) -c -o $@ $<
 
 # the annotation tools on in-memory pictures, no display

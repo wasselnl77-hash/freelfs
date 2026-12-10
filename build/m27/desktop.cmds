@@ -1,0 +1,19 @@
+# Round A2, desktop icons without a tile: normal, hover (faint wash), selected (accent, rounded), apps, a folder, a text file.
+@desktop
+@wait 2
+@ok a folder and a text file on the desktop :: su -s /bin/sh tester -c 'mkdir -p /home/tester/Desktop/Projects; echo hi > /home/tester/Desktop/notes.txt'
+@wait 4
+@mouse 640 400
+@wait 1
+@shot @OUT@/desk-normal.ppm
+@shotcolors @OUT@/desk-normal.ppm 40
+@mouse 76 56
+@wait 2
+@shot @OUT@/desk-hover.ppm
+@shotdiff @OUT@/desk-normal.ppm @OUT@/desk-hover.ppm 300 0 0 200 140
+@click
+@wait 1
+@mouse 640 400
+@wait 1
+@shot @OUT@/desk-selected.ppm
+@shotdiff @OUT@/desk-normal.ppm @OUT@/desk-selected.ppm 1500 0 0 200 140

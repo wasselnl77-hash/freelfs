@@ -2,7 +2,7 @@
 <protocol name="fl_shell">
   <copyright>SPDX-License-Identifier: MIT</copyright>
 
-  <interface name="fl_shell" version="9">
+  <interface name="fl_shell" version="10">
     <description summary="FreeLFS desktop shell protocol">
       Private protocol between flcomp and the desktop programs (flpanel,
       flsettings). The panel owns the bottom panel and the start menu; the
@@ -378,6 +378,21 @@
         Restores mode, scale, position, enabled and primary of every output and saves them.
         Without a remembered state it does nothing and sends output_failed.
       </description>
+    </request>
+
+    <!-- version 10: the taskbar hover popup -->
+
+    <request name="set_preview" since="10">
+      <description summary="make a surface the taskbar hover popup (window previews)">
+        Like set_flyout, but for a popup that appears while the pointer rests on a panel entry: the
+        surface is shown 6 px above the panel, horizontally centred on x (output pixels) and kept 6 px from the edges of
+        the output, above windows and the flyout. It gets pointer input but never keyboard
+        focus, a click elsewhere does not dismiss it (the client hides it itself by attaching no
+        buffer), and it does not animate. The thumbnails in it are the panel's business: it takes
+        them with fl_screencopy capture_window.
+      </description>
+      <arg name="surface" type="object" interface="wl_surface"/>
+      <arg name="x" type="int"/>
     </request>
   </interface>
 </protocol>

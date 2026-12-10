@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Software Store
-Icon=system-software-install
+Icon=flstore
 Comment=Find, install and update apps and packages
 Exec=flstore
 Categories=System;PackageManager;

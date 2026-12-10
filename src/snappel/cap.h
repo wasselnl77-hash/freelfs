@@ -19,6 +19,7 @@ int cap_open(void);
 void cap_close(void);
 int cap_output(img_t *out);			/* the whole desktop, without Snappel's own windows; 0 or -1 */
 int cap_window(uint32_t id, img_t *out);	/* one window, even when others cover it */
+int cap_region(int x, int y, int w, int h, img_t *out);	/* a rectangle of the desktop (logical pixels) */
 int cap_windows(struct capwin *w, int max);	/* the windows in view, topmost first */
 
 /* Put the picture on the clipboard as image/png. Forks a small server that holds it until

@@ -2,7 +2,7 @@
 
 This chapter sets the memory budget, shows what was measured and where the memory goes, explains why the system is small, and lists what an admin can switch off.
 
-Status: round 17 (2026-11-14). The numbers come from QEMU runs of the live ISO at 1 GB and 4 GB, as recorded in `docs/RAM-PROFILE.md` and `docs/ROADMAP-NEXT.md`. Nothing has been measured on the laptop with its real GPU and Wi-Fi driver yet.
+Status: updated 2026-12-10 for alpha round A2. The idle budget is about 90 MiB at 1 GB in QEMU. Round 17 (2026-11-14) numbers follow. The numbers come from QEMU runs of the live ISO at 1 GB and 4 GB, as recorded in `docs/RAM-PROFILE.md` and `docs/ROADMAP-NEXT.md`. Nothing has been measured on the laptop with its real GPU and Wi-Fi driver yet.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Status: round 17 (2026-11-14). The numbers come from QEMU runs of the live ISO a
 | Whole desktop on 1 GB of RAM | must work | `docs/PLAN.md`, `docs/ROADMAP-NEXT.md` |
 | Idle app memory | apps idle under about 25 MB RSS where possible | `docs/AGENT-RULES.md`, "Low end" |
 | Compositor | about 20 MB at 1080p (design figure); 11.6 MB PSS measured at idle | `src/flcomp/README`, `docs/RAM-PROFILE.md` |
-| Idle desktop, live ISO, 1 GB | 85 MB used (MemTotal minus MemAvailable) | `docs/ROADMAP-NEXT.md`, round 14 and 15 |
+| Idle desktop, live ISO, 1 GB | about 90 MiB used (MemTotal minus MemAvailable), alpha builds 2026-12 | QEMU; round 14 and 15: 85 MB (`docs/ROADMAP-NEXT.md`) |
 | Browser with one page | 263 to 355 MB PSS in total (FreeBWS, WebKit) | `docs/RAM-PROFILE.md` |
 
 The idle figure leaves room on 1 GB for the browser and a few apps. The browser is the big user: it is WebKit with several processes.

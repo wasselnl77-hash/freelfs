@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/snappel|snappel]] -- 28 lines
+Component: [[docs/graph/components/snappel|snappel]] -- 29 lines
 
 ## Includes
 

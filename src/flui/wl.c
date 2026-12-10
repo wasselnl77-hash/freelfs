@@ -58,6 +58,8 @@ struct fl_win {
 	uint32_t click_t;
 	int click_x, click_y;
 	int index;
+	fl_drop_cb drop_cb;
+	void *drop_ud;
 };
 
 struct src {
@@ -129,6 +131,22 @@ struct fl_app {
 	struct wl_data_offer *sel, *pending;
 	int pending_text, sel_text;
 	const char *sel_mime;
+
+	/* drag and drop: as the source (dsrc) and as the target (doffer) */
+	struct wl_data_source *dsrc;
+	char *dnd_data;
+	size_t dnd_len;
+	int dnd_action;
+	void (*dnd_end)(void *, int);
+	void *dnd_ud;
+	struct wl_surface *dnd_icon;
+	struct wl_buffer *dnd_icon_buf;
+	struct wl_data_offer *doffer;
+	int pending_uri, doffer_uri, doffer_text, doffer_act;
+	uint32_t pending_src, doffer_src, doffer_serial;
+	const char *doffer_mime;
+	fl_win *dwin;
+	int dx, dy;
 };
 
 static void noop(void) {}
@@ -1046,6 +1064,8 @@ static int is_text_mime(const char *m)
 static void offer_offer(void *data, struct wl_data_offer *o, const char *mime)
 {
 	fl_app *a = data;
+	if (o == a->pending && !strcmp(mime, "text/uri-list"))
+		a->pending_uri = 1;
 	if (o == a->pending && is_text_mime(mime)) {
 		/* prefer utf-8 */
 		if (!a->pending_text || !strcmp(mime, "text/plain;charset=utf-8"))
@@ -1055,8 +1075,24 @@ static void offer_offer(void *data, struct wl_data_offer *o, const char *mime)
 	}
 }
 
+static void offer_source_actions(void *data, struct wl_data_offer *o, uint32_t actions)
+{
+	fl_app *a = data;
+	if (o == a->doffer)
+		a->doffer_src = actions;
+	else if (o == a->pending)
+		a->pending_src = actions;
+}
+
+static void offer_action(void *data, struct wl_data_offer *o, uint32_t action)
+{
+	fl_app *a = data;
+	if (o == a->doffer)
+		a->doffer_act = (int)action;
+}
+
 static const struct wl_data_offer_listener offer_listener = {
-	.offer = offer_offer, .source_actions = NOOP, .action = NOOP,
+	.offer = offer_offer, .source_actions = offer_source_actions, .action = offer_action,
 };
 
 static void dd_data_offer(void *data, struct wl_data_device *d, struct wl_data_offer *o)
@@ -1066,6 +1102,8 @@ static void dd_data_offer(void *data, struct wl_data_device *d, struct wl_data_o
 		wl_data_offer_destroy(a->pending);
 	a->pending = o;
 	a->pending_text = 0;
+	a->pending_uri = 0;
+	a->pending_src = 0;
 	wl_data_offer_add_listener(o, &offer_listener, a);
 }
 
@@ -1080,10 +1118,296 @@ static void dd_selection(void *data, struct wl_data_device *d, struct wl_data_of
 		a->pending = NULL;
 }
 
+/* ---- drag and drop: the target ------------------------------------------------------------- */
+
+static char *read_offer(fl_app *a, struct wl_data_offer *o, const char *mime, size_t *len)
+{
+	int fds[2];
+	*len = 0;
+	if (pipe2(fds, O_CLOEXEC) < 0)
+		return NULL;
+	wl_data_offer_receive(o, mime, fds[1]);
+	close(fds[1]);
+	wl_display_flush(a->dpy);
+	size_t cap = 4096, n = 0;
+	char *buf = malloc(cap);
+	while (buf) {
+		struct pollfd p = {fds[0], POLLIN, 0};
+		if (poll(&p, 1, 1500) <= 0)
+			break;
+		if (n + 4096 > cap) {
+			if (cap >= (1u << 22))
+				break;
+			cap *= 2;
+			char *nb = realloc(buf, cap);
+			if (!nb)
+				break;
+			buf = nb;
+		}
+		ssize_t r = read(fds[0], buf + n, cap - n - 1);
+		if (r <= 0)
+			break;
+		n += (size_t)r;
+	}
+	close(fds[0]);
+	if (!buf)
+		return NULL;
+	buf[n] = 0;
+	*len = n;
+	return buf;
+}
+
+/* ask the window what it would do here; tell the compositor (and so the source) */
+static void dnd_eval(fl_app *a, int ev)
+{
+	struct wl_data_offer *o = a->doffer;
+	if (!o)
+		return;
+	int act = 0;
+	if (a->dwin && a->dwin->drop_cb && (a->doffer_uri || a->doffer_text))
+		act = a->dwin->drop_cb(a->dwin->drop_ud, ev, a->dx, a->dy, (int)(a->doffer_src & 3), NULL, 0) & 3;
+	const char *mime = a->doffer_uri ? "text/uri-list" : a->doffer_mime;
+	wl_data_offer_accept(o, a->doffer_serial, act ? mime : NULL);
+	if (wl_data_offer_get_version(o) >= 3)
+		wl_data_offer_set_actions(o, act ? 3 : 0, (uint32_t)act);
+	if (a->dwin)
+		a->dwin->dirty = 1;
+}
+
+static void dnd_drop_clear(fl_app *a)
+{
+	if (a->doffer)
+		wl_data_offer_destroy(a->doffer);
+	a->doffer = NULL;
+	if (a->dwin)
+		a->dwin->dirty = 1;
+	a->dwin = NULL;
+}
+
+static void dd_enter(void *data, struct wl_data_device *d, uint32_t serial, struct wl_surface *s, wl_fixed_t x,
+                     wl_fixed_t y, struct wl_data_offer *o)
+{
+	fl_app *a = data;
+	if (a->doffer)
+		dnd_drop_clear(a);
+	if (!o)
+		return;
+	a->doffer = o;
+	a->doffer_serial = serial;
+	a->doffer_uri = a->pending_uri;
+	a->doffer_text = a->pending_text;
+	a->doffer_mime = a->sel_mime;
+	a->doffer_src = a->pending_src;
+	a->doffer_act = 0;
+	if (o == a->pending)
+		a->pending = NULL;
+	fl_win *w = win_of(a, s);
+	a->dwin = w && w->drop_cb ? w : NULL;
+	a->dx = wl_fixed_to_int(x);
+	a->dy = wl_fixed_to_int(y);
+	dnd_eval(a, FL_DROP_ENTER);
+}
+
+static void dd_motion(void *data, struct wl_data_device *d, uint32_t time, wl_fixed_t x, wl_fixed_t y)
+{
+	fl_app *a = data;
+	a->dx = wl_fixed_to_int(x);
+	a->dy = wl_fixed_to_int(y);
+	dnd_eval(a, FL_DROP_MOVE);
+}
+
+static void dd_leave(void *data, struct wl_data_device *d)
+{
+	fl_app *a = data;
+	if (a->dwin && a->dwin->drop_cb)
+		a->dwin->drop_cb(a->dwin->drop_ud, FL_DROP_LEAVE, 0, 0, 0, NULL, 0);
+	dnd_drop_clear(a);
+}
+
+static void dd_drop(void *data, struct wl_data_device *d)
+{
+	fl_app *a = data;
+	struct wl_data_offer *o = a->doffer;
+	fl_win *w = a->dwin;
+	if (!o)
+		return;
+	int done = 0;
+	if (w && w->drop_cb && a->doffer_act) {
+		size_t len = 0;
+		char *text = NULL;
+		if (a->dsrc && a->dnd_data) {	/* our own drag: the data is here, and our loop could not answer a receive */
+			text = malloc(a->dnd_len + 1);
+			if (text) {
+				memcpy(text, a->dnd_data, a->dnd_len);
+				text[a->dnd_len] = 0;
+				len = a->dnd_len;
+			}
+		} else {
+			text = read_offer(a, o, a->doffer_uri ? "text/uri-list" : a->doffer_mime, &len);
+		}
+		if (text)
+			done = w->drop_cb(w->drop_ud, FL_DROP_DROP, a->dx, a->dy, a->doffer_act, text, len);
+		free(text);
+	}
+	if (done && wl_data_offer_get_version(o) >= 3)
+		wl_data_offer_finish(o);
+	wl_data_offer_destroy(o);
+	a->doffer = NULL;
+	a->dwin = NULL;
+	if (w)
+		w->dirty = 1;
+}
+
 static const struct wl_data_device_listener dd_listener = {
-	.data_offer = dd_data_offer, .enter = NOOP, .leave = NOOP, .motion = NOOP, .drop = NOOP,
+	.data_offer = dd_data_offer, .enter = dd_enter, .leave = dd_leave, .motion = dd_motion, .drop = dd_drop,
 	.selection = dd_selection,
 };
+
+void fl_win_set_drop(fl_win *w, fl_drop_cb cb, void *ud)
+{
+	w->drop_cb = cb;
+	w->drop_ud = ud;
+}
+
+/* ---- drag and drop: the source -------------------------------------------------------------- */
+
+static void dnd_cleanup(fl_app *a)
+{
+	if (a->dsrc)
+		wl_data_source_destroy(a->dsrc);
+	a->dsrc = NULL;
+	if (a->dnd_icon)
+		wl_surface_destroy(a->dnd_icon);
+	if (a->dnd_icon_buf)
+		wl_buffer_destroy(a->dnd_icon_buf);
+	a->dnd_icon = NULL;
+	a->dnd_icon_buf = NULL;
+	free(a->dnd_data);
+	a->dnd_data = NULL;
+	a->dnd_len = 0;
+}
+
+static void dnd_finish(fl_app *a, int action)
+{
+	void (*end)(void *, int) = a->dnd_end;
+	void *ud = a->dnd_ud;
+	a->dnd_end = NULL;
+	dnd_cleanup(a);
+	if (end)
+		end(ud, action);
+}
+
+static void dsrc_send(void *data, struct wl_data_source *s, const char *mime, int32_t fd)
+{
+	fl_app *a = data;
+	size_t off = 0;
+	while (a->dnd_data && off < a->dnd_len) {
+		ssize_t n = write(fd, a->dnd_data + off, a->dnd_len - off);
+		if (n < 0) {
+			if (errno == EINTR)
+				continue;
+			break;
+		}
+		off += (size_t)n;
+	}
+	close(fd);
+}
+
+static void dsrc_action(void *data, struct wl_data_source *s, uint32_t action)
+{
+	((fl_app *)data)->dnd_action = (int)action;
+}
+
+static void dsrc_cancelled(void *data, struct wl_data_source *s)
+{
+	dnd_finish(data, FL_DND_NONE);
+}
+
+static void dsrc_finished(void *data, struct wl_data_source *s)
+{
+	fl_app *a = data;
+	dnd_finish(a, a->dnd_action & 3);
+}
+
+static const struct wl_data_source_listener dsrc_listener = {
+	.target = NOOP, .send = dsrc_send, .cancelled = dsrc_cancelled, .dnd_drop_performed = NOOP,
+	.dnd_finished = dsrc_finished, .action = dsrc_action,
+};
+
+/* a small label that follows the pointer: the drag icon */
+static void dnd_make_icon(fl_app *a, const char *label)
+{
+	static fl_font *font;
+	if (!font)
+		font = fl_font_ui(500, 12);
+	if (!font || !a->shm)
+		return;
+	int w = fl_text_width(font, label, -1) + 24, h = 26;
+	size_t size = (size_t)w * h * 4;
+	int fd = memfd_create("flui-dnd", MFD_CLOEXEC);
+	if (fd < 0)
+		return;
+	if (ftruncate(fd, (off_t)size) < 0) {
+		close(fd);
+		return;
+	}
+	uint32_t *px = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (px == MAP_FAILED) {
+		close(fd);
+		return;
+	}
+	fl_canvas cv = {.px = px, .w = w, .h = h, .stride = w, .clip = {0, 0, w, h}};
+	fl_fill_rect(&cv, fl_r(0, 0, w, h), fl_th.raised | 0xff000000u);
+	fl_stroke_rect(&cv, fl_r(0, 0, w, h), 1, fl_th.accent | 0xff000000u);
+	fl_text_in(&cv, font, fl_r(0, 0, w, h), FL_CENTER, 0, fl_th.text | 0xff000000u, label);
+	munmap(px, size);
+	struct wl_shm_pool *pool = wl_shm_create_pool(a->shm, fd, (int32_t)size);
+	a->dnd_icon_buf = wl_shm_pool_create_buffer(pool, 0, w, h, w * 4, WL_SHM_FORMAT_ARGB8888);
+	wl_shm_pool_destroy(pool);
+	close(fd);
+	a->dnd_icon = wl_compositor_create_surface(a->comp);
+	wl_surface_attach(a->dnd_icon, a->dnd_icon_buf, 0, 0);
+	wl_surface_commit(a->dnd_icon);
+}
+
+int fl_drag_start(fl_win *w, const char *label, const char *mime, const char *data, size_t len, int actions,
+                  void (*end)(void *, int), void *ud)
+{
+	fl_app *a = w->app;
+	if (a->ppm || !a->ddm || !a->dd || a->dsrc || !(actions & 3))
+		return -1;
+	a->dnd_data = malloc(len + 1);
+	if (!a->dnd_data)
+		return -1;
+	memcpy(a->dnd_data, data, len);
+	a->dnd_data[len] = 0;
+	a->dnd_len = len;
+	a->dnd_action = 0;
+	a->dnd_end = end;
+	a->dnd_ud = ud;
+	a->dsrc = wl_data_device_manager_create_data_source(a->ddm);
+	wl_data_source_add_listener(a->dsrc, &dsrc_listener, a);
+	wl_data_source_offer(a->dsrc, mime);
+	if (strcmp(mime, "text/plain")) {
+		wl_data_source_offer(a->dsrc, "text/plain;charset=utf-8");
+		wl_data_source_offer(a->dsrc, "text/plain");
+	}
+	if (wl_data_source_get_version(a->dsrc) >= 3)
+		wl_data_source_set_actions(a->dsrc, (uint32_t)(actions & 3));
+	dnd_make_icon(a, label ? label : "");
+	/* the compositor takes the pointer from here on: this window sees no release */
+	a->btn_win = NULL;
+	w->ui.btn_held = 0;
+	w->ui.active = 0;
+	wl_data_device_start_drag(a->dd, a->dsrc, w->surf, a->dnd_icon, a->serial);
+	wl_display_flush(a->dpy);
+	return 0;
+}
+
+int fl_dragging(fl_app *a)
+{
+	return a->dsrc != NULL;
+}
 
 static void src_send(void *data, struct wl_data_source *s, const char *mime, int32_t fd)
 {
@@ -1306,6 +1630,7 @@ void fl_app_free(fl_app *a)
 		wl_display_disconnect(a->dpy);
 	}
 	free(a->clip);
+	free(a->dnd_data);
 	free(a->src);
 	free(a);
 }

@@ -26,7 +26,7 @@
 
 /* panel_height= in desktop.conf (36..64, default 44), live: libflui reads it into fl_lk */
 #define PANEL_H (fl_lk.panel_h)
-/* the icon size of the entries (panel_icon_size=, 16..28, default 20) */
+/* the icon size of the entries (panel_icon_size=, 16..32, default 28) */
 #define ICON_PX (fl_lk.panel_icon)
 
 enum { ID_START = 1, ID_KBD, ID_WIFI, ID_VOL, ID_BAT, ID_CLOCK, ID_WIN = 100, ID_WS = 2000 };
@@ -499,19 +499,29 @@ static void sh_window_ws(void *d, struct fl_shell *s, uint32_t id, uint32_t idx)
 	}
 }
 
+/* version 9 events (several outputs): the panel binds version 10 for set_preview and ignores them */
+static void sh_noop_info(void *d, struct fl_shell *s, const char *name, uint32_t flags, int32_t x, int32_t y,
+			 uint32_t w, uint32_t h, uint32_t refresh, uint32_t scale)
+{
+}
+static void sh_noop_mode_info(void *d, struct fl_shell *s, uint32_t w, uint32_t h, uint32_t refresh, uint32_t flags)
+{
+}
+
 static const struct fl_shell_listener shell_listener = {
 	.window_added = sh_added, .window_changed = sh_changed, .window_removed = sh_removed,
 	.menu_dismissed = sh_dismissed, .menu_toggle = sh_toggle, .keyboard_layout = sh_layout,
 	.flyout_dismissed = sh_flyout_dismissed, .volume_key = sh_volume_key,
 	.output_mode = sh_output_mode, .output_state = sh_output_state, .output_failed = sh_output_failed,
 	.lock_state = sh_lock_state, .workspaces = sh_workspaces, .window_workspace = sh_window_ws,
+	.output_info = sh_noop_info, .output_mode_info = sh_noop_mode_info,
 };
 
 static void on_global(void *ud, struct wl_registry *reg, uint32_t name, const char *iface, uint32_t ver)
 {
 	struct panel *p = ud;
 	if (!strcmp(iface, "fl_shell")) {
-		p->shell_ver = ver >= 7 ? 7 : ver >= 6 ? 6 : ver >= 5 ? 5 : ver >= 4 ? 4 : ver >= 3 ? 3 : ver >= 2 ? 2 : 1;
+		p->shell_ver = ver >= 10 ? 10 : ver >= 7 ? 7 : ver >= 6 ? 6 : ver >= 5 ? 5 : ver >= 4 ? 4 : ver >= 3 ? 3 : ver >= 2 ? 2 : 1;
 		p->shell = wl_registry_bind(reg, name, &fl_shell_interface, (uint32_t)p->shell_ver);
 		fl_shell_add_listener(p->shell, &shell_listener, p);
 	}
@@ -618,7 +628,7 @@ static void clock_tick(void *ud)
 
 /* ---- taskbar buttons: right-click menu (ctxmenu.c), middle click closes ----------------------- */
 
-enum { TK_MIN = 1, TK_CLOSE, TK_WS = 100 };
+enum { TK_MIN = 1, TK_CLOSE, TK_PIN, TK_UNPIN, TK_WS = 100 };
 
 static void task_pick(struct panel *p, uintptr_t ud, int code)
 {
@@ -636,6 +646,10 @@ static void task_pick(struct panel *p, uintptr_t ud, int code)
 			fl_shell_minimize(p->shell, id);
 	} else if (code == TK_CLOSE) {
 		fl_shell_close(p->shell, id);
+	} else if (code == TK_PIN || code == TK_UNPIN) {
+		for (int k = 0; k < p->nwins; k++)
+			if (p->wins[k].id == id)
+				pins_toggle(p, p->wins[k].app_id);
 	} else if (code >= TK_WS && p->shell_ver >= 5) {
 		fl_shell_move_window(p->shell, id, (uint32_t)(code - TK_WS));
 	}
@@ -643,7 +657,8 @@ static void task_pick(struct panel *p, uintptr_t ud, int code)
 
 static void task_menu(struct panel *p, struct win *w, int cx)
 {
-	struct ctx_item it[14];
+	preview_close(p);	/* the menu is on top: no popup over it */
+	struct ctx_item it[16];
 	char lab[8][40];
 	int n = 0, k = 0;
 	it[n++] = (struct ctx_item){w->minimized ? "Restore" : "Minimize", 1, TK_MIN};
@@ -659,8 +674,33 @@ static void task_menu(struct panel *p, struct win *w, int cx)
 		}
 	}
 	it[n++] = (struct ctx_item){NULL, 0, 0};
+	if (pins_app_known(p, w->app_id))
+		it[n++] = (struct ctx_item){pins_is(p, w->app_id) ? "Unpin from taskbar" : "Pin to taskbar", 1,
+					    pins_is(p, w->app_id) ? TK_UNPIN : TK_PIN};
 	it[n++] = (struct ctx_item){"Close", 1, TK_CLOSE};
 	ctx_open(p, cx, it, n, task_pick, (uintptr_t)w->id);
+}
+
+/* the right-click menu of a pinned program that is not running */
+static void pin_pick(struct panel *p, uintptr_t ud, int code)
+{
+	int k = (int)ud;
+	if (k < 0 || k >= pins_count(p))
+		return;
+	if (code == 1) {
+		const struct entry *e = pins_entry(p, k);
+		if (e)
+			launch(e->exec, e->terminal);
+	} else if (code == 2) {
+		pins_toggle(p, pins_id(p, k));
+	}
+}
+
+static void pin_menu(struct panel *p, int k, int cx)
+{
+	preview_close(p);
+	struct ctx_item it[3] = { { "Open", 1, 1 }, { NULL, 0, 0 }, { "Unpin from taskbar", 1, 2 } };
+	ctx_open(p, cx, it, 3, pin_pick, (uintptr_t)k);
 }
 
 static void draw_panel(fl_ui *ui, void *ud)
@@ -685,7 +725,7 @@ static void draw_panel(fl_ui *ui, void *ud)
 		fl_fill_rect(cv, r, bg);
 		if (res & FL_FOCUS)
 			fl_stroke_rect(cv, fl_inset(r, 3, 3), 1, fl_th.on_accent);
-		fl_icon_draw(cv, FL_ICON_MENU, r.x + (r.w - ICON_PX) / 2, r.y + (r.h - ICON_PX) / 2, ICON_PX, fl_th.on_accent);
+		fl_icon_draw(cv, FL_ICON_MENU, r.x + (r.w - 20) / 2, r.y + (r.h - 20) / 2, 20, fl_th.on_accent);	/* the start mark keeps its size */
 		if ((res & FL_CLICK) || ((res & FL_FOCUS) && (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_space))) {
 			ui->key = 0;
 			if (p->menu_open)
@@ -912,17 +952,42 @@ static void draw_panel(fl_ui *ui, void *ud)
 	}
 	int limit = x - 8;
 
-	/* windows */
+	/* pinned programs first (Files, Terminal, FreeBWS, Store by default), then the other windows. A pinned program that
+	 * is running has no second entry: its pin shows its (first) window; the rest of its windows follow as usual. */
+	struct slot { int pin, win; } slots[MAX_PINS + 64];
+	int nslots = 0;
+	char used[256] = { 0 };
+	int npin = pins_count(p);
+	for (int k = 0; k < npin && nslots < MAX_PINS; k++) {
+		int wi = -1;
+		for (int i = 0; i < p->nwins && i < 256; i++)
+			if (!used[i] && !strcmp(p->wins[i].app_id, pins_id(p, k))) {
+				wi = i;
+				break;
+			}
+		if (wi >= 0)
+			used[wi] = 1;
+		slots[nslots++] = (struct slot){ k, wi };
+	}
+	for (int i = 0; i < p->nwins && i < 256 && nslots < MAX_PINS + 64; i++)
+		if (!used[i])
+			slots[nslots++] = (struct slot){ -1, i };
 	int wx = 52 + 6;
 	const char *tip = NULL;	/* the title of the hovered entry (icon-only entries show no text) */
 	int tip_full = 0;
 	fl_rect tip_r = { 0, 0, 0, 0 };	/* where the hovered entry is: the tooltip is centred on it */
-	for (int i = 0; i < p->nwins; i++) {
-		struct win *w = &p->wins[i];
-		int focused = w->focused && !w->minimized && !p->menu_open;
-		const char *name = w->title[0] ? w->title : w->app_id;
-		int tw = labels ? fl_text_width(ui->f_reg, name, -1) : 0;
-		int ew = labels ? 12 + ICON_PX + 8 + tw + 12 : ICON_PX + 24;
+	uint32_t prev_id = 0;		/* the window under the pointer, for the hover popup (preview.c) */
+	int prev_cx = 0, prev_app = -1;	/* or the pinned program that is not running (its name and what it does) */
+	for (int i = 0; i < nslots; i++) {
+		int pin = slots[i].pin;
+		struct win *w = slots[i].win >= 0 ? &p->wins[slots[i].win] : NULL;
+		const struct entry *pe = pin >= 0 ? pins_entry(p, pin) : NULL;
+		const char *appid = w ? w->app_id : pins_id(p, pin);
+		int focused = w && w->focused && !w->minimized && !p->menu_open;
+		const char *name = w ? (w->title[0] ? w->title : w->app_id) : pe->name;
+		int lab = labels && pin < 0;	/* pins are icons only */
+		int tw = lab ? fl_text_width(ui->f_reg, name, -1) : 0;
+		int ew = lab ? 12 + ICON_PX + 8 + tw + 12 : (ICON_PX + 16 < 44 ? 44 : ICON_PX + 16);
 		if (ew < 36)
 			ew = 36;
 		if (ew > 180)
@@ -932,9 +997,14 @@ static void draw_panel(fl_ui *ui, void *ud)
 		fl_rect r = fl_r(wx, 1, ew, PANEL_H - 1);
 		int res = fl_widget(ui, ID_WIN + (uint32_t)i, r, FL_FOCUSABLE);
 		if (res & FL_HOVER) {
-			tip = name;
+			prev_cx = r.x + r.w / 2;
+			if (w)
+				prev_id = w->id;
+			else
+				prev_app = pins_app_index(p, pin);
+			tip = w ? name : NULL;
 			tip_r = r;
-			tip_full = labels && 12 + ICON_PX + 8 + fl_text_width(ui->f_reg, name, -1) + 12 <= ew;	/* the whole title shows already */
+			tip_full = lab && 12 + ICON_PX + 8 + fl_text_width(ui->f_reg, name, -1) + 12 <= ew;	/* the whole title shows already */
 		}
 		fl_color fg = focused ? fl_th.text : ((res & FL_HOVER) ? fl_th.text : fl_th.dim);
 		if (focused)
@@ -943,37 +1013,46 @@ static void draw_panel(fl_ui *ui, void *ud)
 			fl_fill_rect(cv, r, fl_mix(fl_th.panel, fl_th.raised, 150));
 		if (focused)
 			fl_fill_rect(cv, fl_r(r.x, r.y + r.h - 2, r.w, 2), fl_th.accent);
+		else if (w && !w->minimized)	/* running: a short line, the pinned ones that are not running have none */
+			fl_fill_rect(cv, fl_r(r.x + r.w / 2 - 6, r.y + r.h - 2, 12, 2), fl_th.dim);
 		else if (res & FL_FOCUS)
 			fl_fill_rect(cv, fl_r(r.x, r.y + r.h - 2, r.w, 2), fl_th.line);
 		/* centred in the part of the entry that is drawn: the 2 px accent underline (focused, or keyboard
 		 * focus) takes the bottom of the box; the hover and pressed fill covers all of it */
 		int under = (focused || (res & FL_FOCUS)) ? 2 : 0;
 		int iy = r.y + (r.h - under - ICON_PX) / 2;
-		if (labels) {
-			if (!icon_draw_app(cv, w->app_id, r.x + 12, iy, ICON_PX))
-				fl_icon_draw(cv, fl_icon_for_app(w->app_id), r.x + 12, iy, ICON_PX, fg);
+		if (lab) {
+			if (!icon_draw_app(cv, appid, r.x + 12, iy, ICON_PX))
+				fl_icon_draw(cv, fl_icon_for_app(appid), r.x + 12, iy, ICON_PX, fg);
 			char fit[160];
 			fl_text_fit(ui->f_reg, name, ew - 12 - ICON_PX - 8 - 12, fit, sizeof fit);
 			fl_text_in(cv, ui->f_reg, fl_r(r.x + 12 + ICON_PX + 8, r.y, ew - 12 - ICON_PX - 8, r.h - 2), FL_LEFT, 0, fg, fit);
 		} else {
-			if (!icon_draw_app(cv, w->app_id, r.x + (r.w - ICON_PX) / 2, iy, ICON_PX))
-				fl_icon_draw(cv, fl_icon_for_app(w->app_id), r.x + (r.w - ICON_PX) / 2, iy, ICON_PX, fg);
+			if (!icon_draw_app(cv, appid, r.x + (r.w - ICON_PX) / 2, iy, ICON_PX))
+				fl_icon_draw(cv, fl_icon_for_app(appid), r.x + (r.w - ICON_PX) / 2, iy, ICON_PX, fg);
 		}
-		/* tell the compositor where this entry is: minimise and restore move towards it (fl_shell 7) */
-		if (p->shell && p->shell_ver >= 7 && (w->ex != r.x || w->ew != r.w || w->eh != r.h)) {
-			w->ex = r.x;
-			w->ew = r.w;
-			w->eh = r.h;
-			fl_shell_set_window_entry(p->shell, w->id, r.x, r.y, r.w, r.h);
+		if (w) {
+			/* tell the compositor where this entry is: minimise and restore move towards it (fl_shell 7) */
+			if (p->shell && p->shell_ver >= 7 && (w->ex != r.x || w->ew != r.w || w->eh != r.h)) {
+				w->ex = r.x;
+				w->ew = r.w;
+				w->eh = r.h;
+				fl_shell_set_window_entry(p->shell, w->id, r.x, r.y, r.w, r.h);
+			}
+			/* middle click closes the window, right click opens its menu */
+			if ((res & FL_HOVER) && (ui->release & FL_BTN_M) && p->shell)
+				fl_shell_close(p->shell, w->id);
+			if (res & FL_RCLICK)
+				task_menu(p, w, r.x + r.w / 2);
+		} else if (res & FL_RCLICK) {
+			pin_menu(p, pin, r.x + r.w / 2);
 		}
-		/* middle click closes the window, right click opens its menu */
-		if ((res & FL_HOVER) && (ui->release & FL_BTN_M) && p->shell)
-			fl_shell_close(p->shell, w->id);
-		if (res & FL_RCLICK)
-			task_menu(p, w, r.x + r.w / 2);
 		if ((res & FL_CLICK) || ((res & FL_FOCUS) && (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_space))) {
 			ui->key = 0;
-			if (p->shell) {
+			preview_close(p);
+			if (!w) {
+				launch(pe->exec, pe->terminal);	/* a pinned program that is not running: start it */
+			} else if (p->shell) {
 				if (w->focused && !w->minimized)
 					fl_shell_minimize(p->shell, w->id);
 				else
@@ -982,11 +1061,13 @@ static void draw_panel(fl_ui *ui, void *ud)
 		}
 		wx += ew + 2;
 	}
+	preview_hover(p, prev_id, prev_cx);
+	preview_hover_app(p, prev_app, prev_cx);
 	/* the tooltip: a flat box with the hovered window's title, centred on that entry. The panel is one strip, so
 	 * the box is drawn in it (over the neighbours, last) instead of in a surface of its own, which would take the
 	 * click away from the entry. Clamped to the strip: a long title is cut to the screen width, and an entry near
 	 * an edge moves the box in, so it is never cut off and never skipped for lack of room after the last entry. */
-	if (tip && tip[0] && !tip_full) {
+	if (tip && tip[0] && !tip_full && !preview_shown() && !ctx_is_open()) {
 		char fit[200];
 		int room = W - 8;				/* the screen width less a margin on each side */
 		if (room > 360)
@@ -1031,7 +1112,7 @@ static void conf_changed(void *ud)
 int main(int argc, char **argv)
 {
 	struct panel p = {0};
-	int open_menu = 0, open_fly = 0, open_ws = 0, show_cards = 0, show_center = 0, show_bat = 0;
+	int open_menu = 0, open_fly = 0, open_ws = 0, show_cards = 0, show_center = 0, show_bat = 0, show_preview = 0, prev_n = 2, prev_media = 0;
 	int open_bt = 0, open_qs = 0;
 	const char *props_path = NULL;
 	for (int i = 1; i < argc; i++) {
@@ -1051,13 +1132,19 @@ int main(int argc, char **argv)
 			open_ws = p.demo = 1;
 		else if (!strcmp(argv[i], "--bluetooth"))
 			open_bt = p.demo = 1;
+		else if (!strcmp(argv[i], "--preview"))
+			show_preview = p.demo = 1;
+		else if (!strcmp(argv[i], "--preview-windows") && i + 1 < argc)
+			prev_n = atoi(argv[++i]), show_preview = p.demo = 1;
+		else if (!strcmp(argv[i], "--preview-media"))
+			prev_media = show_preview = p.demo = 1;
 		else if (!strcmp(argv[i], "--quick"))
 			open_qs = p.demo = 1;
 		else if (!strcmp(argv[i], "--properties") && i + 1 < argc)
 			props_path = argv[++i], p.demo = 1;
 		else {
 			fprintf(stderr, "usage: flpanel [--demo] [--menu] [--volume] [--workspaces] [--cards] [--center] [--battery]\n"
-			                "               [--bluetooth] [--quick]\n"
+			                "               [--bluetooth] [--quick] [--preview]\n"
 			                "  --demo  fake windows and a fixed clock (for screenshots)\n"
 			                "  --menu  start with the menu open\n"
 			                "  --volume  start with the volume flyout open\n"
@@ -1121,8 +1208,11 @@ int main(int argc, char **argv)
 	notify_init(&p);
 	battery_init(&p);
 	desk_init(&p);
+	fl_win_redraw(p.pw);	/* the programs are known now: the pinned ones are drawn (pins.c) */
 	wsmenu_init(&p); /* the other windows keep their numbers in FLUI_PPM file names */
 	quick_init(&p);  /* after them: the Bluetooth and quick settings flyouts */
+	if (!fl_app_ppm(p.app) || show_preview)
+		preview_init(&p);
 
 	if (p.demo) {
 		struct win demo[2] = {
@@ -1135,6 +1225,8 @@ int main(int argc, char **argv)
 		snprintf(p.layout, sizeof p.layout, "de");
 		p.ws_cols = p.ws_rows = 2;
 		quick_demo(&p, open_bt, open_qs);
+		if (show_preview)
+			preview_demo(&p, prev_n, prev_media, 80);
 		if (props_path) {
 			struct stat st;
 			int dir = stat(props_path, &st) == 0 && S_ISDIR(st.st_mode);

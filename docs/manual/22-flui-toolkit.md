@@ -160,6 +160,18 @@ The `fl_ui` you get in the callback is the window's state (`fl_win_ui(w)` gives 
 - `ui->cursor`: set to `FL_CURSOR_IBEAM` by a text field; reset each pass.
 - `ui->f_reg`, `ui->f_med`, `ui->f_semi`: the window's UI fonts (weights 400, 500, 600).
 
+### Drag and drop
+
+`fl_drag_start(win, label, mime, data, len, actions, end, ud)` starts a drag from the press that is
+held now (call it after the pointer moved far enough; the toolkit does not decide that): `data` goes
+out as `mime` (usually `text/uri-list`; `text/plain` is offered with it), `label` is drawn at the
+pointer, `actions` is `FL_DND_COPY | FL_DND_MOVE`, and `end(ud, action)` runs when it is over with
+the action the target did (`FL_DND_NONE`: cancelled or refused). `fl_win_set_drop(win, cb, ud)` makes a
+window a target: `cb(ud, ev, x, y, actions, data, len)` gets `FL_DROP_ENTER` and `FL_DROP_MOVE` (return
+the action it would take, `FL_DND_NONE` to refuse), `FL_DROP_LEAVE`, and `FL_DROP_DROP` with the data
+(return the action done). `fl_dragging(app)` tells that a drag started here is running. Files uses
+this (src/flfiles).
+
 ## 6. The canvas and drawing
 
 `fl_canvas` holds ARGB8888 pixels. Colours are `fl_color` values, `0xAARRGGBB` with straight (not premultiplied)
@@ -253,7 +265,7 @@ corner radius token. The project's look rules (flat, no gradients, no shadows, n
 `extern FL_API fl_look fl_lk;` holds the settings that are not colours: `ui_font`, `font_px`, `buttons_left`,
 `title_h` (34 normal, 28 compact), `panel_h`, `panel_top`, `panel_icon`, `anim` (0 off, 1 reduced, 2 on) and `anim_speed`.
 Defaults are in the comment of `flui.h`: font `IBM Plex Sans`, `font_size=13`, `buttons=right`, `titlebar=normal`,
-`panel_position=bottom`, `panel_height=44`, `panel_icon_size=20`, `animations=on`, `animation_speed=1.0`.
+`panel_position=bottom`, `panel_height=44`, `panel_icon_size=28`, `animations=on`, `animation_speed=1.0`.
 
 ### 9.3 Config helpers (`fl_conf_*`)
 

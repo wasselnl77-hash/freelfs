@@ -113,7 +113,7 @@ This is the main settings file. Almost every desktop option lives here.
 | `titlebar` | `normal` or `compact` | `normal` | Title bar height: 34 pixels for normal, 28 for compact. | `flui/conf.c`, `flcomp/config.c` |
 | `panel_position` | `bottom` or `top` | `bottom` | Edge where the panel sits. Windows get the room the panel leaves. | `flui/conf.c`, `flcomp/config.c` |
 | `panel_height` | Whole number from 36 to 64 (pixels) | `44` | Height of the panel. Clamped to the range. | `flui/conf.c`, `flcomp/config.c` |
-| `panel_icon_size` | Whole number from 16 to 28 (pixels) | `20` | Size of the icons on the panel. Clamped to the range. | `flui/conf.c` |
+| `panel_icon_size` | Whole number from 16 to 32 (pixels) | `28` | Size of the icons on the panel. Clamped to the range. | `flui/conf.c` |
 | `animations` | `on`, `reduced` (fades only), `off` (`0` also means off) | `on` | Window and interface animations. | `flui/conf.c`, `flcomp/config.c`, `flcomp/anim.c` |
 | `animation_speed` | Number from 0.1 to 4 (a factor) | `1` | `2` means twice as fast. Clamped. | `flui/conf.c`, `flcomp/config.c` |
 | `wallpaper` | `accent`, one of the six accent names, `user:NAME`, or `/absolute/path.flw` | `accent` | Desktop wallpaper. `accent` is the 3D F in the accent colour. `user:NAME` is a picture imported by Settings, kept under `~/.local/share/freelfs/wallpapers/NAME.flw`. A missing file falls back to the default wallpaper. | `flcomp/theme.c`, `flcomp/render.c`, `flsettings/wallpaper.c` |
@@ -134,6 +134,7 @@ The six accent names and their colours are in `src/flui/flpalette.h`.
 | --- | --- | --- | --- | --- |
 | `sounds` | `0` or `1` | `1` | System sounds (login, volume tick, screenshot, error). `0` turns all of them off. | `flcomp/theme.c`, `flcomp/sound.c`, `flsettings/flsettings.c` |
 | `notify_dnd` | `0` or `1` | `0` | Do not disturb. When `1`, low and normal notifications show no card. Critical ones are still shown (from the code comment in `notify.c`). | `flpanel/notify.c` |
+| `panel_pinned` | comma list of program ids | `flfiles,flterm,freebws,flstore` | Programs pinned to the taskbar, left of the window entries (the id is the .desktop file name without .desktop, which is also the window's app id). Right-click an entry: Pin to taskbar / Unpin from taskbar. | `flpanel/pins.c` |
 | `panel_labels` | `0` or `1` | `0` | Shows program names next to the panel icons. | `flpanel/panel.c`, `flsettings/flsettings.c` |
 | `clock_24h` | `1` or `0` | `1` | 24-hour clock (`0` gives 12-hour with AM/PM). | `flpanel/panel.c`, `flsettings/datetime.c` |
 | `tz_changed` | A Unix time (written by Settings) | not set | Changed each time the time zone changes, so the panel and other programs re-read the zone. Do not edit by hand. | `flsettings/datetime.c` (writes), `flpanel/panel.c` (reads) |

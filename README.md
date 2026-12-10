@@ -2,14 +2,15 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/prealpha-20261118b (pre-alpha, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261209-a1b (pre-alpha preview, not for real use; an A2 preview follows)
 
 Support: https://buymeacoffee.com/wassel
 
 > **Pre-alpha. Do not use this for anything real.**
 >
 > FreeLFS is an experiment in progress. It is tested in QEMU and on two real
-> laptops (AMD and Intel); many other machines are untested, and bugs are expected.
+> laptops (AMD and Intel); the newest alpha work (A1b, A2) is QEMU-tested only so
+> far. Many other machines are untested, and bugs are expected.
 > - **Things will break.** Expect crashes, missing features and incompatible
 >   changes without notice.
 > - **Nothing is stable yet:** not the package format, not the repo, not the
@@ -30,10 +31,50 @@ It has its own package manager, bootloader, shell, Wayland compositor and
 desktop, all in C: a clean traditional desktop in the spirit of Linux Mint's
 Cinnamon.
 
+<p align="center"><img src="docs/brand/captain-captain/waving.png" alt="Captain Captain, the FreeLFS mascot: a green pigeon pirate" width="160"></p>
+
+Captain Captain, the green pigeon pirate, is the FreeLFS mascot. He greets you in the welcome window.
+
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
 
 ## Status
 
+- **Stage: pre-alpha.** The release stages are pre-alpha (now), alpha (after
+  round A7, for testers), beta (features frozen, only fixes and polish) and
+  1.0 "stable" (ready for daily use). FreeLFS stays a rolling release after 1.0;
+  "stable" means that updates do not break the system. Criteria for 1.0: it works on
+  5 to 10 different real machines (AMD, Intel, NVIDIA; Wi-Fi, sound, suspend, battery);
+  weeks of daily use without data loss; safe updates (signed repository, snapshots);
+  a reliable installer, including dual boot with Windows; Secure Boot; no known
+  serious bugs (crashes, data loss, security); complete documentation.
+- **Latest public build:** the prerelease
+  [preview-20261209-a1b](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261209-a1b)
+  (alpha round A1b, `freelfs-live-a1b.iso`). The package repository was re-signed and
+  uploaded on 2026-12-09, so `flpkg` updates work again. A2 preview follows.
+- **Alpha track (in progress):**
+  - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
+    and the desktop; apt and Nix programs on the PATH; saving to exFAT sticks; clearer
+    Store errors with a log; Firefox maximize.
+  - A1b: a full terminal (`flterm`: true colour, mouse, tabs, search, zoom, links), the
+    official Claude Code and opencode installers, and the welcome window with Captain Captain.
+  - A2 (in the tree, QEMU only): drag and drop between Files windows and programs;
+    taskbar window previews with a close button and media buttons; pinned taskbar
+    programs (Files, Terminal, FreeBWS, Store); the Print key opens the Snappel bar
+    (region, window, full screen, screen recording, delay); dev mode (`fldev`, with git
+    in the base system); a new FreeLFS icon set.
+  - Next: A2b (desktop shortcuts from the start menu), A3 (suspend, battery, lid, VM
+    graphics), A4 (installer), A5 (translations and a Hardware app), A6 (Themes 2.0,
+    camera app, Lua scripting "hackable flde"), A7 (live-stick updates, Secure Boot
+    through MOK, then the alpha release). The full list is in
+    [docs/manual/28-roadmap.md](docs/manual/28-roadmap.md).
+- **Testing, honestly:** the A1b and A2 work has been tested in QEMU only so far. The
+  A1 fixes came from laptop reports. The user tests each round on real laptops (an AMD
+  HP 255 G10 and an Intel Acer); see [docs/HARDWARE.md](docs/HARDWARE.md). Nothing in A2
+  is verified on real hardware yet.
+- **Developer mode:** `fldev setup` installs git and the toolchain, clones the repository,
+  and `fldev build NAME` / `fldev install NAME` build and install one component from
+  your own sources (a snapshot is taken first). See the developer mode section in
+  [docs/manual/13-packages-flpkg.md](docs/manual/13-packages-flpkg.md).
 - M0 (project foundation): done.
 - M1 (cross toolchain and temporary tools): done.
 - M2 (chroot, base system, first boot): done.
@@ -55,6 +96,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
 - M6 (graphics and audio base): done. Mesa, Wayland, libinput, seatd, PipeWire,
   iwd and firmware; a normal user draws on the screen with EGL on KMS
   ([docs/m6-drawtest.png](docs/m6-drawtest.png)).
+- Alpha A1 and A1b (2026-12-09): see Status above.
 - M7 (our own desktop): compositor, toolkit, panel with start menu and a live
   tray (battery, network, volume), terminal, file manager, text editor, login
   screen, keyboard choice at first boot, settings, PipeWire in the session.
@@ -76,7 +118,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   and 1 GB; see [docs/ROADMAP-NEXT.md](docs/ROADMAP-NEXT.md) and
   [docs/INTEGRATION-TODO.md](docs/INTEGRATION-TODO.md) for what is open.
 - M9 (release), first part: a live ISO, `./build/53-iso.sh` (rootless,
-  843 MB). One file that boots as a CD, written to a stick with `dd`, or
+  about 1 GB for the A1b preview). One file that boots as a CD, written to a stick with `dd`, or
   copied to a Ventoy stick (UEFI only, Secure Boot off); user `tester`, no
   password; nothing is written to the computer's disks. The installer
   ("FreeLFS install", also an icon on the live desktop) did a whole-disk
@@ -85,7 +127,9 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   "Manual" and the Wi-Fi step are untested. The live session keeps
   everything in RAM, so the Store does not add Flathub there. See "The live
   ISO" in [docs/PLAN.md](docs/PLAN.md). Still to do: Secure Boot (flboot is
-  not signed), a public package repository, the laptop.
+  not signed). The package repository is public since 2026-12-09 (release
+  `repo-x86_64`, signed; its index has an expiry date, so it is re-signed
+  from time to time).
 - Architectures: x86_64 only. Nothing has been built for aarch64.
 
 ## Quick start

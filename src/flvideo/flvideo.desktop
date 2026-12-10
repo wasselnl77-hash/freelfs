@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Videos
-Icon=multimedia-video-player
+Icon=flvideo
 Comment=Play videos
 Exec=flvideo %f
 Categories=AudioVideo;Video;Player;

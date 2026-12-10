@@ -53,6 +53,11 @@ static int first_enabled(int from, int dir)
 	return -1;
 }
 
+int ctx_is_open(void)
+{
+	return C.open;
+}
+
 void ctx_close(struct panel *p)
 {
 	if (!C.open)

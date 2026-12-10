@@ -163,6 +163,7 @@ struct F {
 
 	/* drag and drop inside the window: 1 pressed, 2 dragging */
 	int dr_state, dr_x, dr_y;
+	int drop_hover;	/* a drag from another window is over this one (fl_win_set_drop) */
 	char dr_target[PATH_MAX];
 	fl_rect dr_rect;
 
@@ -3583,10 +3584,145 @@ static void draw_job(fl_ui *ui, struct F *f, fl_rect area)
 		job_stop(f);
 }
 
+/* ---- drag and drop between windows (text/uri-list through the compositor) ---------------------------- */
+
+static void uri_encode(char *out, size_t cap, const char *path)
+{
+	size_t n = 0;
+	n += (size_t)snprintf(out, cap, "file://");
+	for (const unsigned char *p = (const unsigned char *)path; *p && n + 4 < cap; p++) {
+		if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || strchr("/-_.~", *p))
+			out[n++] = (char)*p;
+		else
+			n += (size_t)snprintf(out + n, cap - n, "%%%02X", *p);
+	}
+	out[n] = 0;
+}
+
+/* "file:///a%20b" or "file://localhost/a" -> /a b; 0 when it is not a local file */
+static int uri_decode(const char *line, char *out, size_t cap)
+{
+	if (strncmp(line, "file://", 7))
+		return 0;
+	line += 7;
+	if (*line != '/') {
+		const char *slash = strchr(line, '/');
+		if (!slash || strncmp(line, "localhost", (size_t)(slash - line)))
+			return 0;
+		line = slash;
+	}
+	size_t n = 0;
+	for (; *line && *line != '\r' && *line != '\n' && n + 1 < cap; line++) {
+		if (*line == '%' && isxdigit((unsigned char)line[1]) && isxdigit((unsigned char)line[2])) {
+			char h[3] = { line[1], line[2], 0 };
+			out[n++] = (char)strtol(h, NULL, 16);
+			line += 2;
+		} else
+			out[n++] = *line;
+	}
+	out[n] = 0;
+	return n > 0;
+}
+
+static void drag_out_end(void *ud, int action)
+{
+	struct F *f = ud;
+	if (action == FL_DND_MOVE) {
+		refresh(f);
+		say(f, 0, "Moved");
+	} else if (action == FL_DND_COPY) {
+		say(f, 0, "Copied");
+	}
+	fl_win_redraw(f->win);
+}
+
+/* the selection leaves the window: a drag with the files as a uri list (other windows, other programs) */
+static void drag_out(struct F *f)
+{
+	size_t cap = (size_t)count_sel(f) * (PATH_MAX * 3 + 16) + 16, len = 0;
+	char *list = malloc(cap);
+	if (!list)
+		return;
+	list[0] = 0;
+	int c = 0;
+	for (int i = 0; i < f->n && len + PATH_MAX * 3 + 16 < cap; i++) {
+		if (!f->sel || !f->sel[i])
+			continue;
+		char p[PATH_MAX], u[PATH_MAX * 3 + 8];
+		join(p, sizeof p, f->cwd, f->ents[i].name);
+		uri_encode(u, sizeof u, p);
+		len += (size_t)snprintf(list + len, cap - len, "%s\r\n", u);
+		c++;
+	}
+	char lab[64];
+	snprintf(lab, sizeof lab, "%d item%s", c, c == 1 ? "" : "s");
+	if (c && fl_drag_start(f->win, lab, "text/uri-list", list, len, FL_DND_COPY | FL_DND_MOVE, drag_out_end, f) == 0)
+		f->dr_state = 0;
+	free(list);
+}
+
+/* a drag from elsewhere over this window: it lands in the folder shown */
+static int drop_cb(void *ud, int ev, int x, int y, int actions, const char *data, size_t len)
+{
+	struct F *f = ud;
+	if (ev == FL_DROP_LEAVE) {
+		f->drop_hover = 0;
+		fl_win_redraw(f->win);
+		return 0;
+	}
+	if (in_trash(f))
+		return 0;
+	if (ev == FL_DROP_ENTER || ev == FL_DROP_MOVE) {
+		f->drop_hover = 1;
+		fl_win_redraw(f->win);
+		int copy = (fl_app_mods(f->app) & FL_MOD_CTRL) != 0 || !(actions & FL_DND_MOVE);
+		return copy ? FL_DND_COPY : FL_DND_MOVE;
+	}
+	f->drop_hover = 0;
+	int move = actions == FL_DND_MOVE;
+	int lines = 1;
+	for (const char *c = data; *c; c++)
+		lines += *c == '\n';
+	struct jitem *it = calloc((size_t)lines, sizeof *it);
+	char *copy = strdup(data), *save = NULL;
+	int k = 0;
+	for (char *line = it && copy ? strtok_r(copy, "\n", &save) : NULL; line; line = strtok_r(NULL, "\n", &save)) {
+		char p[PATH_MAX], dst[PATH_MAX];
+		if (!uri_decode(line, p, sizeof p) || !path_exists(p))
+			continue;
+		char dir[PATH_MAX];
+		snprintf(dir, sizeof dir, "%s", p);
+		char *sl = strrchr(dir, '/');
+		if (sl && sl != dir)
+			*sl = 0;
+		if (!strcmp(dir, f->cwd))	/* dropped where it already is */
+			continue;
+		snprintf(it[k].name, sizeof it[k].name, "%s", base_name(p));
+		it[k].src = strdup(p);
+		join(dst, sizeof dst, f->cwd, it[k].name);
+		it[k].dst = strdup(dst);
+		k++;
+	}
+	free(copy);
+	if (!k) {
+		free(it);
+		return FL_DND_NONE;
+	}
+	request_job(f, move ? JOB_MOVE : JOB_COPY, f->cwd, it, k, 0);
+	return move ? FL_DND_MOVE : FL_DND_COPY;
+}
+
 /* the drag in progress: a label at the pointer, the target outlined, the drop on release */
 static void drag_update(fl_ui *ui, struct F *f)
 {
 	fl_canvas *cv = &ui->cv;
+	if (f->drop_hover)
+		fl_stroke_rect(cv, fl_r(0, 0, cv->w, cv->h), 3, fl_th.accent);
+	/* the pointer left the window with the button down: the files go to whoever is under it */
+	if (f->dr_state == 2 && (ui->mx < 0 || ui->my < 0 || ui->mx >= cv->w || ui->my >= cv->h) && (ui->btn_held & FL_BTN_L)) {
+		drag_out(f);
+		return;
+	}
 	if (f->dr_state == 2 && (ui->release & FL_BTN_L)) {
 		if (f->dr_target[0]) {
 			snprintf(f->act_path, sizeof f->act_path, "%s", f->dr_target);
@@ -3994,6 +4130,8 @@ int main(int argc, char **argv)
 		.decorated = 1, .resizable = 1, .draw = draw, .focus = on_focus, .ud = f,
 	};
 	f->win = fl_win_new(f->app, &o);
+	if (f->win)
+		fl_win_set_drop(f->win, drop_cb, f);
 	if (!f->win)
 		return 1;
 	if (f->ino_fd >= 0)

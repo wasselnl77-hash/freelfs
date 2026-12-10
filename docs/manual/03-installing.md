@@ -244,7 +244,6 @@ Screenshots of an installed system: `../m7/m10-install-installed-1-login.png`,
 - Hostname and auto-login fields
 - A swap choice (zram, a swap file, or none)
 - A hardware check before the install, an install log and a report button
-- A welcome app on the first login
 - App picks (Firefox, LibreOffice, VLC and others) installed after the install
 
 **Not tested:**

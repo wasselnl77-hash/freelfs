@@ -10,7 +10,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 ## Source files
 
 - [[docs/graph/files/flcomp/anim.c|src/flcomp/anim.c]] -- 942 lines -- 56 fn
-- [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]] -- 511 lines -- 3 fn
+- [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]] -- 516 lines -- 3 fn
 - [[docs/graph/files/flcomp/config.c|src/flcomp/config.c]] -- 337 lines -- 11 fn
 - [[docs/graph/files/flcomp/dmabuf.c|src/flcomp/dmabuf.c]] -- 338 lines -- 19 fn
 - [[docs/graph/files/flcomp/drm.c|src/flcomp/drm.c]] -- 1192 lines -- 50 fn
@@ -18,11 +18,11 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - [[docs/graph/files/flcomp/fl-screencopy-client-protocol.h|src/flcomp/fl-screencopy-client-protocol.h]] -- 366 lines (generated)
 - [[docs/graph/files/flcomp/fl-screencopy-protocol.c|src/flcomp/fl-screencopy-protocol.c]] -- 78 lines (generated)
 - [[docs/graph/files/flcomp/fl-screencopy-protocol.h|src/flcomp/fl-screencopy-protocol.h]] -- 312 lines (generated)
-- [[docs/graph/files/flcomp/fl-shell-client-protocol.c|src/flcomp/fl-shell-client-protocol.c]] -- 97 lines (generated)
-- [[docs/graph/files/flcomp/fl-shell-client-protocol.h|src/flcomp/fl-shell-client-protocol.h]] -- 809 lines (generated)
-- [[docs/graph/files/flcomp/fl-shell-protocol.c|src/flcomp/fl-shell-protocol.c]] -- 97 lines (generated)
-- [[docs/graph/files/flcomp/fl-shell-protocol.h|src/flcomp/fl-shell-protocol.h]] -- 760 lines (generated)
-- [[docs/graph/files/flcomp/flshell.c|src/flcomp/flshell.c]] -- 407 lines -- 53 fn
+- [[docs/graph/files/flcomp/fl-shell-client-protocol.c|src/flcomp/fl-shell-client-protocol.c]] -- 100 lines (generated)
+- [[docs/graph/files/flcomp/fl-shell-client-protocol.h|src/flcomp/fl-shell-client-protocol.h]] -- 831 lines (generated)
+- [[docs/graph/files/flcomp/fl-shell-protocol.c|src/flcomp/fl-shell-protocol.c]] -- 100 lines (generated)
+- [[docs/graph/files/flcomp/fl-shell-protocol.h|src/flcomp/fl-shell-protocol.h]] -- 782 lines (generated)
+- [[docs/graph/files/flcomp/flshell.c|src/flcomp/flshell.c]] -- 426 lines -- 54 fn
 - [[docs/graph/files/flcomp/gl.c|src/flcomp/gl.c]] -- 455 lines -- 9 fn
 - [[docs/graph/files/flcomp/linux-dmabuf-unstable-v1-client-protocol.c|src/flcomp/linux-dmabuf-unstable-v1-client-protocol.c]] -- 120 lines (generated)
 - [[docs/graph/files/flcomp/linux-dmabuf-unstable-v1-client-protocol.h|src/flcomp/linux-dmabuf-unstable-v1-client-protocol.h]] -- 1084 lines (generated)
@@ -39,12 +39,12 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - [[docs/graph/files/flcomp/perf.c|src/flcomp/perf.c]] -- 102 lines -- 6 fn
 - [[docs/graph/files/flcomp/popup.c|src/flcomp/popup.c]] -- 382 lines -- 22 fn
 - [[docs/graph/files/flcomp/power.c|src/flcomp/power.c]] -- 17 lines -- 2 fn
-- [[docs/graph/files/flcomp/render.c|src/flcomp/render.c]] -- 435 lines -- 25 fn
+- [[docs/graph/files/flcomp/render.c|src/flcomp/render.c]] -- 439 lines -- 25 fn
 - [[docs/graph/files/flcomp/screencopy.c|src/flcomp/screencopy.c]] -- 276 lines -- 16 fn
-- [[docs/graph/files/flcomp/seat.c|src/flcomp/seat.c]] -- 1413 lines -- 81 fn
-- [[docs/graph/files/flcomp/shot.c|src/flcomp/shot.c]] -- 187 lines -- 6 fn
+- [[docs/graph/files/flcomp/seat.c|src/flcomp/seat.c]] -- 1718 lines -- 94 fn
+- [[docs/graph/files/flcomp/shot.c|src/flcomp/shot.c]] -- 188 lines -- 6 fn
 - [[docs/graph/files/flcomp/sound.c|src/flcomp/sound.c]] -- 39 lines -- 1 fn
-- [[docs/graph/files/flcomp/surface.c|src/flcomp/surface.c]] -- 823 lines -- 54 fn
+- [[docs/graph/files/flcomp/surface.c|src/flcomp/surface.c]] -- 845 lines -- 55 fn
 - [[docs/graph/files/flcomp/switcher.c|src/flcomp/switcher.c]] -- 182 lines -- 9 fn
 - [[docs/graph/files/flcomp/theme.c|src/flcomp/theme.c]] -- 171 lines -- 9 fn
 - [[docs/graph/files/flcomp/tools/genlockfont.c|src/flcomp/tools/genlockfont.c]] -- 74 lines -- 2 fn
@@ -77,6 +77,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 ## Used by
 
 - [[docs/graph/components/flgreet|flgreet]] (cli)
+- [[docs/graph/components/flpanel|flpanel]] (hdr)
 - [[docs/graph/components/freebws|freebws]] (hdr)
 
 ## Installed by

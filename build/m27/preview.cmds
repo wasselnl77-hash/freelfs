@@ -1,0 +1,66 @@
+# Round A2, taskbar previews: resting on a window's entry opens a card above it (the program's icon and title, an x, the live picture, and for
+# a media player previous / play-pause / next); one card per window of the program, side by side; centred on the entry, kept on the screen.
+# Real mouse. The panel is the bottom strip (entries at x = 58 + 46 * n, 44 wide; the four pins first: Files, Terminal, FreeBWS, Store, so
+# the first terminal is the Terminal pin (centre 126) and the next windows start at n = 4, centre 264); screenshots stay in @OUT@ (pv-*.ppm).
+@desktop
+@wait 1
+@ok the compositor and the panel speak fl_shell 10 :: grep -q set_preview /usr/share/flcomp/fl-shell.xml
+@key ctrl-alt-t
+@waitok 30 first terminal :: test "$(pgrep -u tester -x flterm | wc -l)" -ge 1
+@wait 2
+@shot @OUT@/pv-base.ppm
+# one window: hover the Terminal pin (its window)
+@mouse 126 780
+@wait 3
+@shot @OUT@/pv-1win.ppm
+@shotdiff @OUT@/pv-base.ppm @OUT@/pv-1win.ppm 8000 0 560 400 756
+@shotcolors @OUT@/pv-1win.ppm 40
+@mouse 600 400
+@wait 2
+@shot @OUT@/pv-gone.ppm
+@shotsame @OUT@/pv-base.ppm @OUT@/pv-gone.ppm 6000 0 500 600 740
+# the x on the card closes that window (title row, right end of the card)
+@mouse 126 780
+@wait 3
+@shot @OUT@/pv-x.ppm
+@mouse 183 607
+@wait 1
+@click
+@waitok 15 the x closed the terminal :: test "$(pgrep -u tester -x flterm | wc -l)" = 0
+@wait 1
+# two windows of one program: two cards side by side
+@key ctrl-alt-t
+@wait 3
+@key ctrl-alt-t
+@wait 3
+@ok two terminals :: test "$(pgrep -u tester -x flterm | wc -l)" = 2
+@mouse 126 780
+@wait 3
+@shot @OUT@/pv-2win.ppm
+@shotdiff @OUT@/pv-base.ppm @OUT@/pv-2win.ppm 12000 0 500 600 756
+@mouse 600 400
+@wait 1
+@ok close both terminals :: pkill -u tester -x flterm; sleep 2; test "$(pgrep -u tester -x flterm | wc -l)" = 0
+# a media player: flmusic is on D-Bus (MPRIS); its card has the three buttons
+@ok flmusic starts and is on the bus :: su -s /bin/sh tester -c '@ENV@ cd; setsid flmusic >/dev/null 2>&1 </dev/null &'; sleep 6; su -s /bin/sh tester -c '@ENV@ dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.ListNames' | grep -q org.mpris.MediaPlayer2.flmusic
+@wait 2
+@shot @OUT@/pv-base2.ppm
+@mouse 264 780
+@wait 3
+@shot @OUT@/pv-media.ppm
+@shotdiff @OUT@/pv-base2.ppm @OUT@/pv-media.ppm 8000 0 540 400 756
+@ok the player answers PlaybackStatus :: su -s /bin/sh tester -c '@ENV@ dbus-send --session --print-reply --dest=org.mpris.MediaPlayer2.flmusic /org/mpris/MediaPlayer2 org.freedesktop.DBus.Properties.Get string:org.mpris.MediaPlayer2.Player string:PlaybackStatus' | grep -q string
+@mouse 600 400
+@wait 1
+@ok close flmusic :: pkill -u tester -x flmusic; sleep 2; ! pgrep -u tester -x flmusic
+# the right end of the taskbar: 15 terminals (the pin and 14 entries, the last at x 840..884): five cards and "+10", kept inside the screen
+@ok 15 terminals :: su -s /bin/sh tester -c '@ENV@ cd; for i in $(seq 15); do setsid flterm >/dev/null 2>&1 </dev/null & sleep 0.8; done'; sleep 4; test "$(pgrep -u tester -x flterm | wc -l)" = 15
+@wait 3
+@shot @OUT@/pv-base3.ppm
+@mouse 862 780
+@wait 4
+@shot @OUT@/pv-right.ppm
+@shotdiff @OUT@/pv-base3.ppm @OUT@/pv-right.ppm 20000 0 540 1280 756
+@ok the compositor is not growing from the thumbnails (RSS under 120 MB) :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flcomp | head -1)/status)" -lt 120000
+@ok flpanel stays small (RSS under 40 MB) :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flpanel | head -1)/status)" -lt 40000
+@ok the panel did not crash :: pgrep -u tester -x flpanel

@@ -39,7 +39,7 @@
 #define WANT_MAX 48
 #define SRC_MAX 256 /* a source PNG larger than this is skipped (memory) */
 
-static const int theme_sizes[] = {16, 22, 24, 32, 48, 64, 128, 256};
+static const int theme_sizes[] = {16, 22, 24, 28, 32, 40, 48, 64, 128, 256};
 static const char *const contexts[] = {"apps", "categories", "places", "mimetypes", "devices"};
 static const char *const default_theme = "Papirus";
 
@@ -221,7 +221,8 @@ static int icon_file(const char *name, int want, char *out, size_t n)
 	return 0;
 }
 
-/* Decodes a PNG to want x want ARGB (straight alpha), nearest-neighbour. NULL on any error. */
+/* Decodes a PNG to want x want ARGB (straight alpha). Scaled down: the average of the source pixels each one covers
+ * (area filter, alpha weighted), so a 64 px icon at 28 px is smooth; scaled up or equal: nearest. NULL on any error. */
 static uint32_t *load_png(const char *path, int want)
 {
 	FILE *f = fopen(path, "rb");
@@ -271,13 +272,39 @@ static uint32_t *load_png(const char *path, int want)
 	out = malloc((size_t)want * want * sizeof *out);
 	if (!out)
 		goto done;
-	for (int y = 0; y < want; y++) {
-		size_t sy = (size_t)y * ph / (size_t)want;
-		for (int x = 0; x < want; x++) {
-			size_t sx = (size_t)x * pw / (size_t)want;
-			const uint8_t *p = src + sy * rb + sx * 4;
-			out[(size_t)y * want + x] = (uint32_t)p[3] << 24 | (uint32_t)p[0] << 16 |
-						    (uint32_t)p[1] << 8 | p[2];
+	if ((size_t)want < pw || (size_t)want < ph) {	/* down: area average */
+		for (int y = 0; y < want; y++) {
+			size_t sy0 = (size_t)y * ph / (size_t)want, sy1 = (size_t)(y + 1) * ph / (size_t)want;
+			if (sy1 <= sy0)
+				sy1 = sy0 + 1;
+			for (int x = 0; x < want; x++) {
+				size_t sx0 = (size_t)x * pw / (size_t)want, sx1 = (size_t)(x + 1) * pw / (size_t)want;
+				if (sx1 <= sx0)
+					sx1 = sx0 + 1;
+				uint64_t sa = 0, sr = 0, sg = 0, sb = 0, n = 0;
+				for (size_t yy = sy0; yy < sy1 && yy < ph; yy++)
+					for (size_t xx = sx0; xx < sx1 && xx < pw; xx++) {
+						const uint8_t *p = src + yy * rb + xx * 4;
+						sa += p[3];
+						sr += (uint64_t)p[0] * p[3];
+						sg += (uint64_t)p[1] * p[3];
+						sb += (uint64_t)p[2] * p[3];
+						n++;
+					}
+				uint32_t a8 = n ? (uint32_t)(sa / n) : 0;
+				uint32_t r8 = sa ? (uint32_t)(sr / sa) : 0, g8 = sa ? (uint32_t)(sg / sa) : 0, b8 = sa ? (uint32_t)(sb / sa) : 0;
+				out[(size_t)y * want + x] = a8 << 24 | r8 << 16 | g8 << 8 | b8;
+			}
+		}
+	} else {
+		for (int y = 0; y < want; y++) {
+			size_t sy = (size_t)y * ph / (size_t)want;
+			for (int x = 0; x < want; x++) {
+				size_t sx = (size_t)x * pw / (size_t)want;
+				const uint8_t *p = src + sy * rb + sx * 4;
+				out[(size_t)y * want + x] = (uint32_t)p[3] << 24 | (uint32_t)p[0] << 16 |
+							    (uint32_t)p[1] << 8 | p[2];
+			}
 		}
 	}
 done:

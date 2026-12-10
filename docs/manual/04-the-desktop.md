@@ -217,6 +217,34 @@ Not yet: dragging a file from the Files app onto the desktop, the "Open with" an
 
 The icons' positions are kept in `~/.config/freelfs/desktop-icons.conf`.
 
+## Pinned programs
+
+Four programs are pinned to the taskbar at the left of the window entries: **Files, Terminal, FreeBWS and
+the Software Store**. A click starts one; while it runs, its pin is its window entry (underlined, one entry, no
+second icon) and a click minimises or raises the window as for any entry; further windows of the same program get
+entries of their own. Resting the pointer on a pin whose program is **not running** shows a card with its name and
+what it does (the Comment= line of its .desktop file). Right-click an entry: **Pin to taskbar** or **Unpin from
+taskbar** (on a pin that is not running: **Open** and **Unpin**). The list is `panel_pinned=` in `desktop.conf`
+(`flfiles,flterm,freebws,flstore`); a pin whose program is not installed is skipped.
+
+## Window previews on the taskbar
+
+Rest the pointer on a window's entry in the panel for a third of a second and a popup appears above
+it: a live picture of the window, its title and a small **x** that closes that window. A program
+with several windows shows one row per window (up to four); a click on a row raises that window.
+Minimised windows show their icon instead of a picture. The pictures refresh once a second while
+the popup is open; it goes when the pointer leaves the entry and the popup. If the program is on
+D-Bus as a media player (MPRIS: the music player, a browser playing sound), the popup has a strip
+at the bottom with its track and **previous**, **play / pause** and **next**.
+
+## Drag and drop
+
+Files can be dragged between windows: select files in Files and drag them out of the window onto
+another Files window (they are moved, or copied when Ctrl is held) or onto a program that takes
+a file list. A label with the number of items follows the pointer; Esc cancels the drag. Dragging
+inside one Files window onto a folder works as before. Drag and drop between Wayland programs uses
+the standard `wl_data_device`; programs that use X11 (through Xwayland) do not take part yet.
+
 ## Notifications
 
 Notifications are small cards in the top right corner. The panel is the

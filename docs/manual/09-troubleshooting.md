@@ -35,7 +35,8 @@
 | Wi-Fi on the laptop (Realtek rtw89) | Worked on the tested laptop. Other chips are untested | See [Wi-Fi](#wi-fi) |
 | Intel machines (graphics, Wi-Fi, sound) | Untested on real hardware | Report with the information in [Testing new hardware](#testing-new-hardware) |
 | The installer on a real disk | Not tested on a real disk | Try it in a virtual machine first. See [03-installing.md](03-installing.md) |
-| The public FreeLFS package repository | Not published yet | Use Flathub in the Store |
+| The FreeLFS package repository | Public since 2026-12-09 (release `repo-x86_64`, signed). Its index expires, and an expired index is refused | Run `flpkg upgrade --sync`. If it still says the index expired, send `flreport` |
+| Alpha A2: window previews, drag and drop, pinned taskbar programs, the Print bar and screen recording | QEMU only; not yet run on the laptops | See [TROUBLESHOOTING.md section 16](../TROUBLESHOOTING.md#16-alpha-a1-a1b-and-a2-december-2026) and report with `flreport` |
 | Secure Boot | Not supported | Turn Secure Boot off in the firmware |
 
 ## Where the logs are

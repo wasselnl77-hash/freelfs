@@ -288,8 +288,12 @@ static void composite_rect(struct rect clip)
 		draw_tree(C.menu, clip);
 	if (flyout_visible() && (still || !anim_draw_surface(C.flyout, clip)))
 		draw_tree(C.flyout, clip);
+	if (preview_visible())
+		draw_tree(C.preview, clip);
 	if (notify_visible() && (still || !anim_draw_surface(C.notify, clip)))
 		draw_tree(C.notify, clip);
+	if (seat_drag_icon() && seat_drag_icon()->px)
+		draw_tree(seat_drag_icon(), clip);
 	if (clean)
 		return;
 	anim_draw_surf_ghosts(clip);	/* a menu or card that was just put away, fading */

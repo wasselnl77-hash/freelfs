@@ -5,7 +5,7 @@ tags: [package-group]
 
 #package-group
 
-185 packages:
+187 packages:
 
 - [[docs/graph/packages/alsa-lib|pkg/alsa-lib]]
 - [[docs/graph/packages/appstream|pkg/appstream]]
@@ -60,12 +60,14 @@ tags: [package-group]
 - [[docs/graph/packages/flwelcome|pkg/flwelcome]]
 - [[docs/graph/packages/fontconfig|pkg/fontconfig]]
 - [[docs/graph/packages/freebws|pkg/freebws]]
+- [[docs/graph/packages/freelfs-icons|pkg/freelfs-icons]]
 - [[docs/graph/packages/freetype|pkg/freetype]]
 - [[docs/graph/packages/fribidi|pkg/fribidi]]
 - [[docs/graph/packages/fuse-overlayfs|pkg/fuse-overlayfs]]
 - [[docs/graph/packages/fuse3|pkg/fuse3]]
 - [[docs/graph/packages/gaming-config|pkg/gaming-config]]
 - [[docs/graph/packages/gdk-pixbuf|pkg/gdk-pixbuf]]
+- [[docs/graph/packages/git|pkg/git]]
 - [[docs/graph/packages/glib|pkg/glib]]
 - [[docs/graph/packages/glib-networking|pkg/glib-networking]]
 - [[docs/graph/packages/glslang|pkg/glslang]]

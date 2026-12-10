@@ -351,12 +351,28 @@ menu.
 
 **Snappel: take and mark up screenshots.**
 
-- **Print** saves the whole screen to `~/pictures/screenshots`, with a notification.
-  Click the notification to open the picture.
-- **Shift+Print** lets you select a region. Then Save (Enter), Copy, Edit or Esc.
+- **Print** ("Druck") opens a small bar at the top of the screen: **Region** (the default: drag an
+  area at once), **Window**, **Full screen**, **Record** (red dot), a delay of 0, 3, 5 or 10 seconds,
+  and **Save** or **Copy**. Region: after the drag press Enter (or the Save / Copy / Edit button);
+  Window: click a window; Full screen: one click. Esc closes the bar.
+- **Shift+Print** takes the whole screen at once, saved to `~/pictures/screenshots`, with a
+  notification. Click the notification to open the picture.
 - **Super+Shift+S** opens the Snappel window: Full screen, Window, Region, with a
   delay of none, 3, 5 or 10 seconds.
 - Capturing a single window (`snappel --window`) gives the window alone, even when it is covered.
+
+**Screen recording.** In the Print bar press **Record**: the buttons now start a recording of a
+region (drag, then Enter or the Record button), a window (click it; it is recorded even when
+covered) or the full screen. With **Audio** you can add the microphone or the system sound; it is
+off by default, and only the sources that exist on this system are offered. While it records a
+**red dot** shows in the tray: click it to stop, or press **Print** again. The video is saved as
+MP4 (or WebM when no MP4 encoder is installed) to `~/videos/snappel-DATE.mp4`, and a
+notification says so (a click opens it in the video player). It records at 30 frames per second at
+most (`snappel --record --fps N` for less). The file is fragmented MP4, so a crash or a power cut
+leaves it playable. From the command line: `snappel --record [--full|--region|--window] [--audio
+mic|system] [--fps N] [--duration SECONDS] [--output FILE]` and `snappel --stop`.
+The encoder is whatever ffmpeg has: libx264 when it is installed, else MPEG-4 part 2 (plays
+everywhere, bigger files).
 
 **The editor** has Arrow, Box, Text, Highlight, Blur, Pixelate and Crop. Six colours and
 widths from 1 to 6. Undo takes back the last mark exactly. From the editor you can

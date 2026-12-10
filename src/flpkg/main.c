@@ -25,6 +25,7 @@ static void usage(FILE *f)
 	      "  verify [PKG]        (-Qk)  check installed files\n"
 	      "Building:\n"
 	      "  build [DIR]                build the recipe in DIR\n"
+	      "  build --local NAME         build recipes/NAME of ~/src/freelfs with your sources (see fldev)\n"
 	      "  repo add REPO FILE...      add packages to a repo\n"
 	      "  key generate PATH          create a signing key pair (PATH.key and PATH.pub)\n"
 	      "  key introduce --key OLD.key --new NEW.pub DIR   rotation statement (see docs/SECURITY.md)\n"
@@ -215,8 +216,18 @@ int main(int argc, char **argv)
 		printf("flpkg %s\n", FLPKG_VERSION);
 		return 0;
 	}
-	if (!strcmp(cmd, "build"))
+	if (!strcmp(cmd, "build")) {
+		/* flpkg build --local NAME: the developer mode (fldev): the recipe in ~/src/freelfs, local sources */
+		for (int k = 1; k < argc; k++)
+			if (!strcmp(argv[k], "--local")) {
+				const char *name = k + 1 < argc ? argv[k + 1] : (k > 1 ? argv[k - 1] : NULL);
+				if (!name || name[0] == '-')
+					die("usage: flpkg build --local NAME");
+				execlp("fldev", "fldev", "build", name, (char *)NULL);
+				die("fldev not found");
+			}
 		return cmd_build(argc, argv);
+	}
 	if (!strcmp(cmd, "info"))
 		return file_query(argc, argv, false);
 	if (!strcmp(cmd, "files"))

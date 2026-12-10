@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Music
-Icon=applications-multimedia
+Icon=flmusic
 Comment=Play your music library
 Exec=flmusic %F
 Categories=Audio;Music;Player;AudioVideo;

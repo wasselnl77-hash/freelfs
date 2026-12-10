@@ -9,9 +9,10 @@ PREFIX ?= /usr
 DESTDIR ?=
 # the protocol is flcomp's; the recipe copies it here
 PROTO ?= ../flcomp/protocol/fl-shell.xml
+SC_PROTO ?= ../flcomp/protocol/fl-screencopy.xml
 
 OBJS = panel.o menu.o flyout.o notify.o battery.o perfmode.o deskicons.o wsmenu.o fl-shell-protocol.o dialog.o ctxmenu.o \
-	fileinfo.o quick.o icons.o
+	fileinfo.o quick.o icons.o preview.o thumb.o pins.o fl-screencopy-protocol.o
 
 all: flpanel flnotify flpower
 
@@ -24,7 +25,13 @@ fl-shell-client-protocol.h: $(PROTO)
 fl-shell-protocol.c: $(PROTO)
 	wayland-scanner private-code $< $@
 
-%.o: %.c flpanel.h sound.h fl-shell-client-protocol.h
+fl-screencopy-client-protocol.h: $(SC_PROTO)
+	wayland-scanner client-header $< $@
+
+fl-screencopy-protocol.c: $(SC_PROTO)
+	wayland-scanner private-code $< $@
+
+%.o: %.c flpanel.h sound.h fl-shell-client-protocol.h fl-screencopy-client-protocol.h
 	$(CC) $(CFLAGS) $$(pkg-config --cflags $(PKGS)) -c -o $@ $<
 
 # the notification command line tool: libdbus only
@@ -49,7 +56,7 @@ check: all
 	./tests/pager.sh
 
 clean:
-	rm -f flpanel flnotify flpower $(OBJS) fl-shell-client-protocol.h fl-shell-protocol.c tests/icons_test
+	rm -f flpanel flnotify flpower $(OBJS) fl-shell-client-protocol.h fl-shell-protocol.c fl-screencopy-client-protocol.h fl-screencopy-protocol.c tests/icons_test
 
 # the icon lookup against a fake tree (tests/icons_test.c): built against the rootfs sysroot and run
 # through its loader; ICON_SYSROOT names another sysroot, ICON_SCRATCH the scratch tree the test writes

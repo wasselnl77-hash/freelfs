@@ -3,6 +3,6 @@ Type=Application
 Name=Files
 Comment=Browse folders and drives
 Exec=flfiles
-Icon=system-file-manager
+Icon=flfiles
 Categories=System;FileManager;
 X-FreeLFS-Glyph=▤

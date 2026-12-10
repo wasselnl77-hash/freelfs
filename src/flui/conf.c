@@ -22,7 +22,7 @@ fl_theme fl_th = {
 /* the look settings that are not colours: see flui.h (fl_look) */
 fl_look fl_lk = {
 	.ui_font = "IBM Plex Sans", .font_px = 13, .buttons_left = 0, .title_h = 34, .panel_h = 44,
-	.panel_top = 0, .panel_icon = 20, .anim = 2, .anim_speed = 1.0f,
+	.panel_top = 0, .panel_icon = 28, .anim = 2, .anim_speed = 1.0f,
 };
 
 /* ---- accent colour ---------------------------------------------------------------------
@@ -169,7 +169,7 @@ static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v;
 
 static void look_apply(void)
 {
-	fl_look l = {.font_px = 13, .title_h = 34, .panel_h = 44, .panel_icon = 20, .anim = 2, .anim_speed = 1.0f};
+	fl_look l = {.font_px = 13, .title_h = 34, .panel_h = 44, .panel_icon = 28, .anim = 2, .anim_speed = 1.0f};
 	const char *v = fl_conf_get("font", "");
 	snprintf(l.ui_font, sizeof l.ui_font, "%s", *v ? v : "IBM Plex Sans");
 	l.font_px = (float)clampi(fl_conf_int("font_size", 13), 10, 18);
@@ -177,7 +177,7 @@ static void look_apply(void)
 	l.title_h = !strcmp(fl_conf_get("titlebar", "normal"), "compact") ? 28 : 34;
 	l.panel_h = clampi(fl_conf_int("panel_height", 44), 36, 64);
 	l.panel_top = !strcmp(fl_conf_get("panel_position", "bottom"), "top");
-	l.panel_icon = clampi(fl_conf_int("panel_icon_size", 20), 16, 28);
+	l.panel_icon = clampi(fl_conf_int("panel_icon_size", 28), 16, 32);
 	v = fl_conf_get("animations", "on");
 	l.anim = !strcmp(v, "off") || !strcmp(v, "0") ? 0 : !strcmp(v, "reduced") ? 1 : 2;
 	float sp = (float)atof(fl_conf_get("animation_speed", "1"));

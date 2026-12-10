@@ -75,7 +75,7 @@ FL_API int fl_conf_unset(const char *key);
 /* The look that is not a colour, from desktop.conf (fl_conf_load and fl_conf_set refresh it; apps
  * that fl_app_watch_conf follow live). Keys and defaults:
  *   font=IBM Plex Sans   font_size=13 (10..18)   buttons=right|left   titlebar=normal|compact
- *   panel_position=bottom|top   panel_height=44 (36..64)   panel_icon_size=20 (16..28)
+ *   panel_position=bottom|top   panel_height=44 (36..64)   panel_icon_size=28 (16..32)
  *   animations=on|reduced|off   animation_speed=1.0 (0.1..4)
  * font_size scales every fl_font_ui font (13 is 1.0), the family replaces IBM Plex Sans in all of
  * them; the monospace font is not touched. Corners are always square, there is no setting. */
@@ -293,6 +293,24 @@ FL_API void fl_timer_free(fl_timer *t);
 /* Clipboard (wl_data_device). get returns malloc'ed text or NULL. */
 FL_API void fl_clipboard_set(fl_app *a, const char *text, size_t len);
 FL_API char *fl_clipboard_get(fl_app *a, size_t *len);
+
+/* ---- Drag and drop (wl_data_device) ---------------------------------------------------------
+ * Source: after a press and a move far enough (the toolkit does not decide that), fl_drag_start puts the
+ * data (mime, usually "text/uri-list"; text/plain is offered with it) on a drag that follows the pointer
+ * with a small label; end(ud, action) runs when it is over: FL_DND_COPY or FL_DND_MOVE (the target did
+ * that), FL_DND_NONE (cancelled or refused). The press that started it is over for this window: it gets no
+ * release. Target: fl_win_set_drop; the callback gets FL_DROP_ENTER and FL_DROP_MOVE with the pointer
+ * position and the actions the source allows (FL_DND_* bits) and returns the action it would take (or
+ * FL_DND_NONE to refuse here), FL_DROP_LEAVE, and FL_DROP_DROP with the data (NUL terminated, len bytes) and
+ * the action the compositor settled on (Ctrl: copy, else move when the source allows it); it returns the
+ * action it did (FL_DND_NONE: it failed). It takes text/uri-list, or text/plain. */
+enum { FL_DND_NONE = 0, FL_DND_COPY = 1, FL_DND_MOVE = 2 };
+enum { FL_DROP_ENTER, FL_DROP_MOVE, FL_DROP_LEAVE, FL_DROP_DROP };
+typedef int (*fl_drop_cb)(void *ud, int ev, int x, int y, int actions, const char *data, size_t len);
+FL_API void fl_win_set_drop(fl_win *w, fl_drop_cb cb, void *ud);
+FL_API int fl_drag_start(fl_win *w, const char *label, const char *mime, const char *data, size_t len, int actions,
+                         void (*end)(void *ud, int action), void *ud); /* 0, or -1 (no compositor support) */
+FL_API int fl_dragging(fl_app *a); /* a drag started here is running */
 
 /* ---- widgets ---------------------------------------------------------------- */
 

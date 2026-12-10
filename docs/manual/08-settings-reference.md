@@ -253,7 +253,7 @@ chapter.
 |---|---|---|
 | `panel_position` | `bottom`, `top` [bottom] | the panel, the compositor |
 | `panel_height` | 36 to 64 [44] | the panel, the compositor |
-| `panel_icon_size` | 16 to 28 [20] | the panel |
+| `panel_icon_size` | 16 to 32 [28] | the panel |
 | `panel_labels` | `0`, `1` | the panel |
 | `clock_24h` | `1`, `0` [1] | the panel |
 | `tz_changed` | written by Settings after a time zone change | the panel |

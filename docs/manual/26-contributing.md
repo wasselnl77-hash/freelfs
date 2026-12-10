@@ -76,6 +76,8 @@ git switch main            # the development branch is main
 ```
 
 The tree is a git repository. Build it as chapter 20 describes, without root. The first build takes hours (chapter 20, section 9).
+On an installed FreeLFS, the developer mode does the clone and the toolchain for you: `fldev setup` clones the tree to `~/src/freelfs`, and
+`fldev build NAME` builds one component from it (chapter 13, the developer mode section).
 Build one program at a time while you work on it, with its own Makefile (`cd src/flview && make && make check`). Read the
 program's `README` first.
 

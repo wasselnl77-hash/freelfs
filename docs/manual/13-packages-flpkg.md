@@ -145,6 +145,19 @@ The FreeLFS build scripts that drive flpkg (in the build tree, not on an install
 | `build/70-repo.sh` | makes the signed static repo directory and the key |
 | `build/gentle.sh` | runs a command with low CPU and I/O priority |
 
+### Developer mode: `fldev` and `flpkg build --local`
+
+`fldev setup` installs `git` and the toolchain packages that are missing (through flpkg, so the
+password comes from the flauth dialog), clones https://github.com/wasselnl77-hash/freelfs to
+`~/src/freelfs` (shallow, 50 commits; `FLDEV_SHALLOW=0` for all of it) and prints how to go on.
+`fldev build NAME` (the same as `flpkg build --local NAME`) builds `recipes/NAME` of that tree: the
+recipes copy `../../src/NAME`, so the package is made from your sources, into `~/src/freelfs/out`.
+`fldev install NAME` installs the package it made: as root `flpkg install -y` takes the btrfs
+snapshot first (`flpkg snapshots`; roll back with flsnap); as a person it runs that through `su`
+(a package file is never installed through the password-free `flpkg-seat`, which takes repo names
+only). `FLDEV_DIR`, `FLDEV_REPO` and `FLDEV_TOOLS` change the folder, the clone URL and the package
+list. Example: `cd ~/src/freelfs && edit src/snappel/snappel.c && fldev build snappel && fldev install snappel`.
+
 ## 13.6 Groups
 
 Each recipe names one group in `groups=(...)`. Counted from `recipes/*/recipe` at round 17:

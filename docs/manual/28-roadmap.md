@@ -15,10 +15,11 @@ promise, and nothing planned has been built unless it says so.
 7. The welcome app (planned)
 8. The tester website and the community (planned)
 9. Hardware support: Intel and AMD (prepared, not tested)
-10. The build machine, about mid-January 2027 (planned)
+10. The build machine (planned)
 11. Architectures: 32-bit is not planned; aarch64 has not started
 12. Security work that is planned
 13. The "Later" list and the suggested order
+14. The alpha and 1.0 plan (2026-12)
 
 ---
 
@@ -54,7 +55,7 @@ agent work), M (a few days) or L (a week or more). The status column below is fr
 | B2 | Music player (`flmusic`, "Music") | built (round notes: built into the image) |
 | B3 | Video player (`flvideo`, "Videos") | built on libmpv, with a file picker through the portal; hardware decoding on a real GPU not verified |
 | B4 | PDF viewer (`flpdf`, "Documents") | built |
-| B5 | Snappel (screenshot tool) | built; Print saves, Shift+Print region, Super+Shift+S the window; screen recording is "Later" |
+| B5 | Snappel (screenshot tool) | built; Print opens the bar (region, window, full screen, record, delay), Shift+Print the full screen at once, Super+Shift+S the window; screen recording built in A2 (QEMU only) |
 | B6 | Archives (`flarchive`) | built |
 | B7 | General Manager (task manager, `flgm`) | built |
 | B8 | Text editor (`fledit`) | built, with tabs and syntax colours |
@@ -66,7 +67,7 @@ agent work), M (a few days) or L (a week or more). The status column below is fr
 | C6 | Search engine choice | built (FreeBWS) |
 | D1 | Update notifier (`flupdate`) | built |
 | D2 | Snapshots before updates (btrfs, `flsnap`, "Start an earlier state") | built; rollback tested in QEMU (round M10) |
-| D3 | Online package repository | **the signed repository is built locally** (`70-repo.sh`, index with serial and expiry, `flpkg sync`). Hosting it publicly is **planned**: `docs/SECURITY.md` speaks of the repo "once it is hosted". The tree has no `config/flpkg/` directory yet. |
+| D3 | Online package repository | **public since 2026-12-09**: the signed repository (`70-repo.sh`, index with serial and expiry, `flpkg sync`) is uploaded as the GitHub release `repo-x86_64`. It must be re-signed before its index expires. |
 | E1 | Installer (`flinstall`, "FreeLFS install") | built; whole-disk install tested in QEMU (M10). **Not tested**: "next to existing partitions" and "Manual" disk modes. Dual boot, encryption and manual partitioning are in the installer plan (section 4). |
 | E2 | Gaming (kernel options, udev rules, `flgaming`, performance mode, Xwayland) | built in parts: performance mode, Xwayland (`check-x`), the kernel options. **Not done**: Steam via Flatpak was not tested through the portals; gamepad support is listed as part of E2. |
 
@@ -84,7 +85,7 @@ From the round notes (`docs/ROADMAP-NEXT.md`, `docs/INTEGRATION-TODO.md`, `docs/
 - **USB sticks**: a partitioned stick (`sdX1`), a `dd`-written stick and eject on real hardware: not yet verified.
 - **Night light** on a real panel and a fractional scale on real hardware: not yet verified. Its tray switch did not flip under QEMU input
   (round 17 commit notes).
-- **Files to desktop drag**: not implemented (`Known gaps` in round 17).
+- **Drag and drop**: built in A2 (Files and the desktop, between Wayland programs). QEMU only. X11 programs (Xwayland) do not take part yet.
 - **FreeBWS** on the real laptop: sign-in with Google and Cloudflare's check were not verified (chapter 27, section 14).
 - **Hardware round of 2026-11-12** (kernel 7.3.4 and LTS 6.18.63, firmware, microcode, Intel media driver): built, QEMU only. Nothing
   of it has run on an Intel or AMD machine yet (`docs/HARDWARE.md`).
@@ -163,8 +164,8 @@ Not in the tree.
 
 - The public pages are in the repository: `site/index.html`, `site/download.html`, `site/testers.html` and `site/docs.html`. The tester
   page says what to test and how to report (run `flreport`, open a GitHub issue, use the report template).
-- **Planned**: publish the site on GitHub Pages, and later on its own domain (`docs/PLAN-installer.md`). Whether the pages are published
-  today: not verified.
+- The site is published on GitHub Pages (`https://wasselnl77-hash.github.io/freelfs/`, from the `site/` folder). A proper domain is
+  planned for later.
 - **Planned**: "help wanted" and "good first issue" labels on FreeBWS issues, and `docs/CONTRIBUTING-freebws.md` (chapter 26, section 11).
 - FreeBWS stays a community project inside the main repository. Firefox (Flatpak) is the recommended browser.
 - App names: the real name big in the menu, with the generic name small under it (`GenericName=`, planned for every `.desktop` file;
@@ -191,16 +192,15 @@ at build time, and linking clang needs about 8 GB of RAM. The recipes `llvm` (re
 xe), software OpenGL (llvmpipe) and lavapipe, and hardware video decoding through `intel-media-driver`.
 
 The wanted testers (`docs/HARDWARE.md`): an Intel laptop with VMD or RST NVMe, one with SOF audio, one with Wi-Fi 7 (BE200), an AMD laptop
-with MT7922 or MT7925 Wi-Fi, and a Ryzen 7040 or 8040 (Phoenix) machine such as the planned NucBox M6 Ultra.
+with MT7922 or MT7925 Wi-Fi, and a Ryzen 7040 or 8040 (Phoenix) machine.
 
-## 10. The build machine, about mid-January 2027 (planned)
+## 10. The build machine (planned)
 
-The plan is a new build machine with 16 GB of RAM, a NucBox M6 Ultra, expected around mid-January 2027. `docs/HARDWARE.md`
-gives the date as "about January 2027" and the 16 GB, and names the NucBox M6 Ultra as a planned Phoenix-class machine for
-testers. The owner's plan is to use it as the build machine. It is planned, not bought or set up in the tree.
+The plan is a new build PC: a Ryzen 7 5700X with an RX 6600 XT and 16 GB of RAM, expected in a few months (the owner's note of
+2026-12-09). It is planned, not set up in the tree.
 
 When it arrives, the job limits of the build (`FLFS_JOBS`, chapter 20, section 3) are to be raised, and the Intel 3D drivers
-(section 9) can be built there, because linking clang needs about 8 GB.
+(section 9) can be built there, because linking clang needs about 8 GB. Heavy builds (clang, Rust, Mesa's Intel drivers, KDE) wait for it.
 
 ## 11. Architectures: 32-bit is not planned; aarch64 has not started
 
@@ -212,8 +212,8 @@ When it arrives, the job limits of the build (`FLFS_JOBS`, chapter 20, section 3
 
 From `docs/SECURITY.md` and the round notes:
 
-- The signed repository: publishing it, and re-signing at least every 10 days once it is hosted (the index expires after 14 days by default,
-  `FLFS_REPO_VALID_DAYS`).
+- The signed repository is public since 2026-12-09 (GitHub release `repo-x86_64`, index signed for 14 days). It must be re-signed and
+  uploaded again before the index expires (`FLFS_REPO_VALID_DAYS`), or updates are refused.
 - A second signing key, introduced with a transition period: the mechanism exists (`flpkg key introduce`), and its use is planned.
 - A CVE cadence: `build/cve-check.py` weekly, and before each release; WebKit security releases within 14 days, or 7 days for an exploited
   advisory (proposal in `docs/SECURITY.md`; not yet a written process of the project).
@@ -226,9 +226,37 @@ From `docs/SECURITY.md` and the round notes:
 
 - Bluetooth (BlueZ, the panel flyout, pairing in Settings): **built in round 17**. Pairing uses a default agent for one-shot pairing.
 - Printers (CUPS, driverless IPP Everywhere first): **built in round 17**, started on demand through `flsocketd`.
-- Screen recording in Snappel: planned.
+- Screen recording in Snappel: built in A2 (QEMU only; see section 14).
 - Light theme: the roadmap said "not asked for yet"; a light scheme has been built since round 13 (`fltheme`, `flpalette.h`).
 
 The suggested order in the roadmap was: A2 notifications, the named apps (Snappel, General Manager, editor), the image viewer, PDF, video and
 archives, the ad blocker and the browser features, the repository, the notifier and the snapshots, the Software Store, then the installer
 and gaming. The rounds followed it roughly. The next open items are the ones in section 3 and the installer plan (section 4).
+
+## 14. The alpha and 1.0 plan (2026-12)
+
+Written from `CLAUDE.md` and `docs/ROADMAP-NEXT.md` on 2026-12-10. Everything here is planned unless the status says built.
+
+**Stages:** pre-alpha (now), then alpha (after round A7, for testers), beta (features frozen, only fixes and polish), then 1.0 "stable".
+FreeLFS stays a rolling release after 1.0. "Stable" means that updates do not break the system.
+
+**1.0 needs:** works on 5 to 10 different real machines (AMD, Intel and NVIDIA; Wi-Fi, sound, suspend, battery); weeks of daily use without data
+loss; safe updates (the repository always signed and current, snapshots); a reliable installer, including dual boot with Windows; Secure Boot;
+no known serious bugs (crashes, data loss, security); complete documentation (manual, FAQ, hardware list). The honest timeline: the alpha in
+weeks, 1.0 in months, because it needs testers with real hardware.
+
+| Round | Status (2026-12-10) | Content |
+|---|---|---|
+| A1 | built, QEMU; laptop reports drove it | clipboard, PATH for apt and Nix programs, exFAT saves, Store errors, Firefox maximize |
+| A1b | built, QEMU; released as a preview | full terminal (`flterm`), Claude Code and opencode installers, the welcome window with Captain Captain |
+| A2 | in progress, QEMU only | drag and drop; taskbar previews with a close button and media buttons; pinned taskbar programs; the Print bar with screen recording; dev mode (`fldev`); the new icon set |
+| A2b | planned | "Add to desktop" and "Pin to taskbar" in the start menu; desktop shortcuts for apps |
+| A3 | planned | suspend and resume, battery and lid; VirtualBox and VMware graphics; the old Intel case; Bluetooth firmware |
+| A4 | planned | installer: world map, many keyboard layouts with a test field, hostname and auto-login, zram and swappiness, hardware check, install log and report, welcome app |
+| A5 | planned | translations (the 12 installer languages) and the Hardware app |
+| A6 | planned | Themes 2.0 (Flat, Glass, Rounded, user theme files), a camera app, and "hackable flde": Lua scripting with a FreeLFS API, `flpkg source` and `flpkg build --local` |
+| A7 | planned | live-stick self-update, Secure Boot through MOK enrollment, the security leftovers, then the alpha release |
+
+**After 1.0:** FreeLFS Plasma (KDE, built on the new build machine) and FreeLFS Legacy (32-bit, i686; a smaller package set without Flathub,
+Nix and Distrobox; security fixes only later). For the alpha, only a 32-bit UEFI boot loader is planned, for devices with a 64-bit CPU and
+32-bit UEFI. A FreeLFS scripting language of its own is "maybe someday"; Lua is the choice for hackable flde.

@@ -37,6 +37,7 @@ the password prompt for root actions (setuid helper + flui dialog)
 - [[docs/manual/07-files-drives-usb|07-files-drives-usb]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/12-filesystem-layout|12-filesystem-layout]]
+- [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
 - [[docs/manual/15-users-security|15-users-security]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/25-testing|25-testing]]

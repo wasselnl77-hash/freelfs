@@ -41,6 +41,7 @@ hardware notes and the five laptop reports (the last one is from 17 November).
 - [13. FAQ](#13-faq)
 - [14. Open questions](#14-open-questions)
 - [15. Login, root, passwords and the firewall (round 23)](#15-login-root-passwords-and-the-firewall-round-23)
+- [16. Alpha A1, A1b and A2 (December 2026)](#16-alpha-a1-a1b-and-a2-december-2026)
 
 ## How to read this guide
 
@@ -885,7 +886,7 @@ notifications go through FreeLFS's own services.
    tail -40 ~/.local/state/freelfs/log/flportal.log
    ```
 
-**Send in a bug report**: a screenshot (Print, see [section 12](#12-making-a-good-bug-report)),
+**Send in a bug report**: a screenshot (Shift+Print, see [section 12](#12-making-a-good-bug-report)),
 the exact button you pressed, and `flportal.log`.
 
 Status: the chooser bugs are **fixed in code** and tested in QEMU. Not verified on a
@@ -1171,9 +1172,10 @@ and **the logs**.
 
 ### Screenshots
 
-- **Print**: the whole screen. The picture is saved under `~/pictures`.
-- **Shift+Print**: a region you select.
-- **Super+Shift+S**: the screenshot tool (Snappel) for the active window.
+- **Print**: opens the Snappel bar (Region, Window, Full screen, Record, delay). A picture is saved under `~/pictures/screenshots`.
+  While a recording runs, Print stops it.
+- **Shift+Print**: the whole screen at once, saved under `~/pictures/screenshots`.
+- **Super+Shift+S**: the Snappel window.
 
 Attach the picture file, not a photo of the screen, when you can.
 
@@ -1294,7 +1296,7 @@ The notes do not settle these. If you see one, send a report:
 5. **NVIDIA phase 1.** Not run on a real NVIDIA card.
 8. **Intel Wi-Fi, MediaTek and Atheros Wi-Fi.** The drivers are in the image. No real card
    is recorded as working.
-9. **Trash on a stick and drag and drop from Files.** Not done (round 21 notes). Not verified.
+9. **Trash on a stick.** Not verified. Drag and drop between Files windows and programs was added in alpha A2 (QEMU only, see section 16).
 
 ## 15. Login, root, passwords and the firewall (round 23)
 
@@ -1348,3 +1350,49 @@ nix downloads the nixpkgs flake (from the registry) the first time, and evaluate
 ### 12.5 Nix takes RAM on a live system
 Nix's store is in RAM (no persistence): the install warning gives the size. nix-daemon stops 60 s after the last Nix command; `rc nix stop` stops it at once.
 
+## 16. Alpha A1, A1b and A2 (December 2026)
+
+Status on 2026-12-10. The A1 fixes came from laptop reports. A1b and A2 were tested in QEMU only; a report from a real laptop is the next proof.
+
+**Clipboard (A1).** Ctrl+C, Ctrl+X and Ctrl+V in FreeBWS now use the desktop clipboard, so text copied in the browser can be pasted in
+the terminal or Files, and the other way round. In the terminal, selecting text copies it (middle click pastes); Ctrl+C with a selection
+copies it, and right click copies or pastes. A Ctrl+V held for more than 450 ms opens the clipboard history (text only, 20
+entries) instead of pasting; a quick Ctrl+V pastes.
+
+**Programs from apt or Nix not found (A1).** `~/.local/bin` and `~/.nix-profile/bin` are on the PATH for new terminals. A program installed
+in the same terminal is found at once. If a terminal opened before that change, open a new one.
+
+**Saving to an exFAT stick (A1).** Files and the editor save to exFAT sticks again. If a save fails, the text stays in the editor, and
+the editor offers "Save to Home" and "Save as...".
+
+**Store errors (A1).** The Store says in plain words when Flathub runs out of room in the live system's RAM, and writes the full output of
+a failed change to `~/.local/state/freelfs/log/flstore-changes.log` (flreport collects it).
+
+**Firefox maximize (A1).** Firefox gets its window buttons from the desktop settings, so its maximize button works.
+
+**Terminal and installers (A1b).** flterm is a full terminal: 256 and true colours, mouse, tabs, search, zoom, clickable links, and
+bracketed paste. Claude Code and opencode install with their official one-liners (see [COMMANDS.md](COMMANDS.md), "Claude Code and
+opencode"). If an installer says a command is missing, open a new terminal and run it again.
+
+**Welcome window (A1b).** `flwelcome` starts at login with Captain Captain. Close it, or open it again from the start menu.
+
+**Taskbar (A2).**
+- Pinned programs: Files, Terminal, FreeBWS and the Store sit at the left of the taskbar. A pin that is not running shows its name and
+  description when you rest the pointer on it. Right click an entry to pin or unpin it.
+- Window previews: rest the pointer on a window's entry for about a third of a second. A picture of each window opens; its **x** closes
+  that window. A music player or browser that plays sound shows previous, play/pause and next. Minimised windows show their icon.
+
+**Drag and drop (A2).** Select files in Files, drag them to another Files window (moved, or copied with Ctrl) or onto a program that takes
+a file list. Esc cancels. Programs that run through X11 (Xwayland) do not take part yet.
+
+**Print and screen recording (A2).** Print opens the bar. Pick Region (drag, then Enter), Window, Full screen or Record, and a delay.
+Recordings go to `~/videos/snappel-DATE.mp4`. A red dot in the tray shows that a recording runs; click it or press Print to stop. System
+sound needs PipeWire or PulseAudio. If a recording stops at once, send `flreport` with the
+description of the steps.
+
+**Developer mode (A2).** `git` is in the base system. `fldev setup` installs what is missing (it asks for the root password) and clones the
+FreeLFS sources to `~/src/freelfs`. `fldev build NAME` builds one component from your copy, and `fldev install NAME` installs it, with a
+snapshot first. See [COMMANDS.md](COMMANDS.md), "fldev".
+
+**Send in a bug report** for any of these: the steps, what you expected, and `flreport`. For drag and drop or previews, also say which
+programs were open.

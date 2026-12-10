@@ -13,6 +13,24 @@
 #include <xkbcommon/xkbcommon.h>
 
 static struct wl_list pointers, keyboards, data_devices;	/* struct reslink */
+struct dsource;
+struct doffer;
+/* drag and drop: one drag at a time, started by wl_data_device.start_drag while a button is held. The pointer
+ * belongs to the drag until the last button goes up (no pointer events to clients); the target surface under it
+ * gets enter, motion, then drop or leave. The icon surface is drawn at the pointer (render.c). */
+static struct {
+	bool active;
+	struct dsource *src;
+	struct surface *origin, *focus;
+	struct surface *icon;
+	struct doffer *offer;			/* the offer the focus client holds, or NULL */
+	uint32_t action;			/* chosen from the source's and the receiver's masks */
+	bool accepted;
+	uint32_t finished_wait;			/* dropped: waiting for finish (version 3 sources) */
+} drag;
+static bool drag_dropped;			/* a drop was performed: keep the source until finish or cancel */
+static void dnd_motion(uint32_t ms);
+static bool dnd_button(uint32_t button, bool pressed);
 
 /* ---- keymap ------------------------------------------------------------ */
 
@@ -329,6 +347,8 @@ static void send_motion(uint32_t ms)
  * surface that got the press keeps the pointer). */
 void seat_refocus(void)
 {
+	if (drag.active)
+		return;
 	if (grab_active()) {
 		seat_set_ptr_focus(NULL, 0, 0);
 		return;
@@ -343,6 +363,10 @@ void seat_refocus(void)
 static void motion_common(uint32_t ms)
 {
 	cursor_damage();
+	if (drag.active) {	/* drag and drop: the pointer belongs to the drag */
+		dnd_motion(ms);
+		return;
+	}
 	if (pmenu_active()) {	/* the compositor's popup (popup.c) owns the pointer */
 		pmenu_motion();
 		return;
@@ -407,6 +431,8 @@ static void press_outside(struct surface *t)
 
 void seat_button(uint32_t ms, uint32_t button, bool pressed)
 {
+	if (dnd_button(button, pressed))
+		return;
 	if (pmenu_button(button, pressed))
 		return;
 	if (button == 272 && overview_button(pressed))	/* BTN_LEFT on the workspace overview */
@@ -503,12 +529,16 @@ struct dsource {
 	bool foreign;
 	const struct fsel_ops *fops;
 	void *fdata;
+	uint32_t actions;			/* wl_data_device_manager.dnd_action bits the source allows (DnD) */
 };
 struct doffer {
 	struct wl_resource *res;
 	struct dsource *src;
 	struct wl_list link;
+	uint32_t o_actions, o_pref;		/* what the receiver said in set_actions */
+	bool dnd;				/* made for the drag in progress */
 };
+
 
 static struct dsource *selection;
 static void (*sel_watch)(void);		/* xwsel.c: told when a Wayland client owns the selection, or nobody does */
@@ -539,7 +569,12 @@ static void ds_destroy_req(struct wl_client *c, struct wl_resource *r)
 	wl_resource_destroy(r);
 }
 
-static void ds_set_actions(struct wl_client *c, struct wl_resource *r, uint32_t a) { }
+static void ds_set_actions(struct wl_client *c, struct wl_resource *r, uint32_t a)
+{
+	struct dsource *s = wl_resource_get_user_data(r);
+	if (s)
+		s->actions = a & 7;
+}
 
 static const struct wl_data_source_interface dsource_impl = {
 	.offer = ds_offer, .destroy = ds_destroy_req, .set_actions = ds_set_actions,
@@ -558,9 +593,15 @@ static void selection_broadcast(void)
 			send_selection_to(d->res);
 }
 
+static void dnd_end(bool cancel);
+
 static void dsource_destroy(struct wl_resource *res)
 {
 	struct dsource *s = wl_resource_get_user_data(res);
+	if (drag.active && drag.src == s) {
+		drag.src = NULL;	/* no cancelled event for a source that is gone */
+		dnd_end(true);
+	}
 	struct doffer *o;
 	wl_list_for_each(o, &s->offers, link)
 		o->src = NULL;
@@ -578,11 +619,73 @@ static void dsource_destroy(struct wl_resource *res)
 	free(s);
 }
 
+/* the action both sides can live with: the receiver's preferred one when the source allows it, else the first of
+ * copy, move, ask they have in common */
+static uint32_t dnd_pick_action(uint32_t src, uint32_t dst, uint32_t pref)
+{
+	uint32_t common = src & dst & 7;
+	if (pref && (common & pref))
+		return pref;
+	for (uint32_t b = 1; b <= 4; b <<= 1)
+		if (common & b)
+			return b;
+	return 0;
+}
+
+static bool mod_active(const char *name);
+
+/* The modifier keys decide first, as on every desktop: Ctrl copies, Shift moves (when both sides allow it); else the
+ * receiver's preferred action. Called when the receiver speaks, on motion and when a modifier changes. */
+static void dnd_offer_action_changed(struct doffer *o)
+{
+	if (!drag.active || drag.offer != o || !o->src || !o->src->res)
+		return;
+	uint32_t src = o->src->actions ? o->src->actions : 1;	/* a version 1 or 2 source: copy only */
+	uint32_t common = src & o->o_actions & 7;
+	uint32_t act = dnd_pick_action(src, o->o_actions, o->o_pref);
+	if (mod_active(XKB_MOD_NAME_CTRL) && (common & 1))
+		act = 1;
+	else if (mod_active(XKB_MOD_NAME_SHIFT) && (common & 2))
+		act = 2;
+	if (act == drag.action)
+		return;
+	drag.action = act;
+	if (wl_resource_get_version(o->res) >= 3)
+		wl_data_offer_send_action(o->res, act);
+	if (wl_resource_get_version(o->src->res) >= 3)
+		wl_data_source_send_action(o->src->res, act);
+}
+
 static void offer_accept(struct wl_client *c, struct wl_resource *r, uint32_t serial,
-			 const char *mime) { }
-static void offer_finish(struct wl_client *c, struct wl_resource *r) { }
+			 const char *mime)
+{
+	struct doffer *o = wl_resource_get_user_data(r);
+	if (!o || !o->dnd || !drag.active || drag.offer != o || !o->src || !o->src->res)
+		return;
+	drag.accepted = mime != NULL;
+	wl_data_source_send_target(o->src->res, mime);
+}
+
+static void offer_finish(struct wl_client *c, struct wl_resource *r)
+{
+	struct doffer *o = wl_resource_get_user_data(r);
+	if (!o || !o->dnd || !drag_dropped || !o->src || !o->src->res)
+		return;
+	if (wl_resource_get_version(o->src->res) >= 3)
+		wl_data_source_send_dnd_finished(o->src->res);
+	drag_dropped = false;
+}
+
 static void offer_set_actions(struct wl_client *c, struct wl_resource *r, uint32_t a,
-			      uint32_t p) { }
+			      uint32_t p)
+{
+	struct doffer *o = wl_resource_get_user_data(r);
+	if (!o || !o->dnd)
+		return;
+	o->o_actions = a & 7;
+	o->o_pref = p & 7;
+	dnd_offer_action_changed(o);
+}
 
 static void offer_receive(struct wl_client *c, struct wl_resource *r, const char *mime, int32_t fd)
 {
@@ -905,10 +1008,198 @@ void cliphist_paste(int i)
 	synth_paste();
 }
 
+/* ---- drag and drop ---------------------------------------------------------------------------- */
+
+static void dnd_icon_damage(void)
+{
+	if (drag.icon && drag.icon->px)
+		damage_tree(drag.icon);
+}
+
+static void dnd_leave_focus(void)
+{
+	if (!drag.focus)
+		return;
+	struct wl_client *cl = wl_resource_get_client(drag.focus->res);
+	struct reslink *d;
+	wl_list_for_each(d, &data_devices, link)
+		if (wl_resource_get_client(d->res) == cl)
+			wl_data_device_send_leave(d->res);
+	drag.focus = NULL;
+	drag.offer = NULL;	/* the client destroys its offer */
+	drag.action = 0;
+	drag.accepted = false;
+	if (drag.src && drag.src->res && !drag_dropped)
+		wl_data_source_send_target(drag.src->res, NULL);
+}
+
+static void dnd_enter(struct surface *t, double sx, double sy)
+{
+	dnd_leave_focus();
+	if (!t || !drag.src)
+		return;
+	struct wl_client *cl = wl_resource_get_client(t->res);
+	struct reslink *d;
+	uint32_t serial = wl_display_next_serial(C.dpy);
+	wl_list_for_each(d, &data_devices, link) {
+		if (wl_resource_get_client(d->res) != cl)
+			continue;
+		struct doffer *o = calloc(1, sizeof(*o));
+		if (!o)
+			return;
+		o->res = wl_resource_create(cl, &wl_data_offer_interface, wl_resource_get_version(d->res), 0);
+		if (!o->res) {
+			free(o);
+			return;
+		}
+		o->src = drag.src;
+		o->dnd = true;
+		wl_list_insert(&drag.src->offers, &o->link);
+		wl_resource_set_implementation(o->res, &offer_impl, o, offer_destroy);
+		wl_data_device_send_data_offer(d->res, o->res);
+		struct mime *m;
+		wl_list_for_each(m, &drag.src->mimes, link)
+			wl_data_offer_send_offer(o->res, m->s);
+		if (wl_resource_get_version(o->res) >= 3)
+			wl_data_offer_send_source_actions(o->res, drag.src->actions ? drag.src->actions : 1);
+		wl_data_device_send_enter(d->res, serial, t->res, wl_fixed_from_double(sx), wl_fixed_from_double(sy), o->res);
+		drag.offer = o;
+		drag.focus = t;
+		return;
+	}
+}
+
+static void dnd_motion(uint32_t ms)
+{
+	dnd_icon_damage();
+	int lx, ly;
+	struct surface *t = pick((int)C.px, (int)C.py, &lx, &ly);
+	if (t && t == drag.icon)
+		t = NULL;
+	if (t != drag.focus)
+		dnd_enter(t, lx, ly);
+	else if (drag.focus) {
+		if (drag.offer)
+			dnd_offer_action_changed(drag.offer);
+		struct wl_client *cl = wl_resource_get_client(drag.focus->res);
+		int ox, oy;
+		surface_origin(drag.focus, &ox, &oy);
+		struct reslink *d;
+		wl_list_for_each(d, &data_devices, link)
+			if (wl_resource_get_client(d->res) == cl)
+				wl_data_device_send_motion(d->res, ms, wl_fixed_from_double(C.px - ox), wl_fixed_from_double(C.py - oy));
+	}
+	dnd_icon_damage();
+}
+
+static void dnd_end(bool cancel)
+{
+	if (!drag.active)
+		return;
+	drag.active = false;
+	dnd_icon_damage();
+	struct dsource *src = drag.src;
+	if (cancel) {
+		dnd_leave_focus();
+		if (src && src->res)
+			wl_data_source_send_cancelled(src->res);
+	}
+	drag.src = NULL;
+	if (drag.icon) {
+		drag.icon->role = ROLE_NONE;
+		drag.icon = NULL;
+	}
+	drag.origin = NULL;
+	seat_refocus();
+}
+
+static void dnd_drop(void)
+{
+	bool ok = drag.focus && drag.offer && drag.src && drag.src->res && drag.accepted && drag.action != 0;
+	if (!ok) {
+		dnd_end(true);
+		return;
+	}
+	struct wl_client *cl = wl_resource_get_client(drag.focus->res);
+	struct reslink *d;
+	wl_list_for_each(d, &data_devices, link)
+		if (wl_resource_get_client(d->res) == cl)
+			wl_data_device_send_drop(d->res);
+	if (wl_resource_get_version(drag.src->res) >= 3)
+		wl_data_source_send_dnd_drop_performed(drag.src->res);
+	drag_dropped = true;
+	drag.focus = NULL;
+	drag.offer = NULL;
+	dnd_end(false);
+}
+
+static bool dnd_button(uint32_t button, bool pressed)
+{
+	if (!drag.active)
+		return false;
+	if (pressed) {
+		C.btn_down++;
+		return true;
+	}
+	if (C.btn_down > 0)
+		C.btn_down--;
+	if (C.btn_down == 0)
+		dnd_drop();
+	return true;
+}
+
+struct surface *seat_drag_icon(void)
+{
+	return drag.active ? drag.icon : NULL;
+}
+
+bool seat_drag_active(void)
+{
+	return drag.active;
+}
+
+void seat_drag_cancel(void)
+{
+	dnd_end(true);
+}
+
+/* the icon follows the pointer: surface_origin asks */
+void seat_drag_icon_origin(int *x, int *y)
+{
+	*x = (int)C.px + 1;
+	*y = (int)C.py + 1;
+}
+
 static void dd_start_drag(struct wl_client *c, struct wl_resource *r, struct wl_resource *src,
 			  struct wl_resource *origin, struct wl_resource *icon, uint32_t serial)
 {
-	/* drag and drop is not supported yet */
+	struct surface *o = origin ? wl_resource_get_user_data(origin) : NULL;
+	struct dsource *s = src ? wl_resource_get_user_data(src) : NULL;
+	/* a button must be held, over the surface that asks (a stale request is ignored, as the protocol allows) */
+	if (drag.active || !o || !s || s->foreign || C.btn_down <= 0 || C.ptr_focus != o || C.locked) {
+		if (s && s->res)
+			wl_data_source_send_cancelled(s->res);
+		return;
+	}
+	drag.active = true;
+	drag.src = s;
+	drag.origin = o;
+	drag.focus = NULL;
+	drag.offer = NULL;
+	drag.action = 0;
+	drag.accepted = false;
+	drag.icon = NULL;
+	drag_dropped = false;
+	if (icon) {
+		struct surface *is = wl_resource_get_user_data(icon);
+		if (is && (is->role == ROLE_NONE || is->role == ROLE_DNDICON)) {
+			is->role = ROLE_DNDICON;
+			drag.icon = is;
+		}
+	}
+	/* the origin loses the pointer for the length of the drag */
+	seat_set_ptr_focus(NULL, 0, 0);
+	dnd_motion(0);
 }
 
 static void dd_set_selection(struct wl_client *c, struct wl_resource *r, struct wl_resource *src,
@@ -1021,6 +1312,14 @@ void seat_set_kb_focus(struct surface *s)
 
 void seat_surface_gone(struct surface *s)
 {
+	if (drag.active && (drag.origin == s))
+		dnd_end(true);
+	if (drag.focus == s) {
+		drag.focus = NULL;
+		drag.offer = NULL;
+	}
+	if (drag.icon == s)
+		drag.icon = NULL;
 	if (C.ptr_focus == s)
 		C.ptr_focus = NULL;
 	if (C.kb_focus == s)
@@ -1063,8 +1362,12 @@ static bool handle_binding(xkb_keysym_t sym, bool pressed)
 	bool alt = mod_active(XKB_MOD_NAME_ALT), ctrl = mod_active(XKB_MOD_NAME_CTRL);
 	bool shift = mod_active(XKB_MOD_NAME_SHIFT), logo = mod_active(XKB_MOD_NAME_LOGO);
 	xkb_keysym_t low = xkb_keysym_to_lower(sym);
+	if (drag.active && sym == XKB_KEY_Escape) {	/* Esc cancels a drag */
+		dnd_end(true);
+		return true;
+	}
 	if (sym == XKB_KEY_Print && !C.locked && !alt && !ctrl && !logo) {	/* Snappel, or the whole screen to ~/pictures (shot.c) */
-		screenshot_key(shift ? SHOT_REGION : SHOT_FULL);
+		screenshot_key(shift ? SHOT_FULL : SHOT_BAR);	/* Print: the bar; Shift+Print: the whole screen at once */
 		return true;
 	}
 	if (alt && !ctrl && !logo && (sym == XKB_KEY_Tab || sym == XKB_KEY_ISO_Left_Tab)) {
@@ -1289,6 +1592,8 @@ void seat_key(uint32_t ms, uint32_t key, bool pressed)
 		for_focus_keyboards(send_modifiers_to);
 		update_leds();
 	}
+	if (drag.active && drag.offer)	/* Ctrl or Shift pressed during a drag: copy or move */
+		dnd_offer_action_changed(drag.offer);
 }
 
 /* desktop.conf: key repeat for every client, Num Lock on or off when the setting changes */

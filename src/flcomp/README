@@ -34,10 +34,11 @@ Keys
   Super+Up             maximize;  Super+Down  restore, or minimize
   Super+E              flfiles;  Super+T or Ctrl-Alt-T  flterm
   Super+L              locks the screen at once and starts fllock (if /usr/bin/fllock exists), see "Lock screen"
-  Print                the whole screen: Snappel (snappel --full: saved to ~/pictures/screenshots, with a
-                       notification) when it is installed, else flcomp saves it itself to
-                       ~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png (shot.c, libpng) and shows the indicator
-  Shift+Print          snappel --region;  Super+Shift+S  the Snappel window ($FLCOMP_SNAPPEL names another program)
+  Print                Snappel's bar (snappel --bar: Region, Window, Full screen, Record, delay, Copy / Save);
+                       Print again during a recording stops it. Without Snappel flcomp saves the whole screen
+                       itself to ~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png (shot.c, libpng) and shows the indicator
+  Shift+Print          the whole screen at once (snappel --full, saved with a notification)
+  Super+Shift+S        the Snappel window ($FLCOMP_SNAPPEL names another program)
   Super+Ctrl+arrows    switch workspace (along the grid, no wrap)
   Super+Shift+arrows   move the focused window (and its dialogs) to the next workspace; the view follows
   Super+Tab            the workspace overview (see "Workspaces"); Tab, arrows, 1-9, Enter, Esc inside
@@ -51,8 +52,17 @@ Keys
 
 Windows draw their own title bars. flcomp handles stacking, click to focus,
 move and resize (xdg_toplevel.move/resize), maximize, fullscreen, minimize,
-popups, clipboard (wl_data_device). Drag and drop, touch and server-side
-decorations are not implemented.
+popups, clipboard and drag and drop (wl_data_device; touch and server-side
+decorations are not implemented).
+
+Drag and drop (seat.c, A2): wl_data_device.start_drag while a button is held over the asking surface. The pointer belongs
+to the drag until the last button is up (no pointer events for clients; the origin gets a leave); the surface under it
+gets data_offer (the source's mime types, source_actions), enter, motion, then drop or leave. The receiver's accept and
+set_actions give the source target and action (copy, move, ask: the receiver's preferred one when the source allows it);
+a drop needs an accepted mime and an action, else the source is cancelled; version 3 sources get dnd_drop_performed and,
+on the receiver's finish, dnd_finished. The icon surface (role ROLE_DNDICON) is drawn at the pointer; Esc cancels. Not
+done: Xwayland (XDND) drags. Test: tests/dnd.sh with tests/dndclient (make check-dnd).
+fl_shell version 10 set_preview (ROLE_PREVIEW): the panel's taskbar hover popup, see src/flpanel/README.
 
 dmabuf (dmabuf.c, gl.c): zwp_linux_dmabuf_v1 version 3, single-plane ARGB8888,
 XRGB8888, ABGR8888, XBGR8888. A dmabuf is read when the client commits and

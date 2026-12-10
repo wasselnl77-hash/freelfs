@@ -11,14 +11,14 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 - [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 335 lines -- 19 fn
 - [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 150 lines -- 8 fn
-- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 418 lines -- 3 fn
+- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 436 lines -- 3 fn
 - [[docs/graph/files/flui/gfx.c|src/flui/gfx.c]] -- 755 lines -- 32 fn
 - [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 39 lines -- 1 fn
 - [[docs/graph/files/flui/kbd.c|src/flui/kbd.c]] -- 230 lines -- 9 fn
 - [[docs/graph/files/flui/test-scroll.c|src/flui/test-scroll.c]] -- 200 lines -- 16 fn
 - [[docs/graph/files/flui/text.c|src/flui/text.c]] -- 546 lines -- 25 fn
 - [[docs/graph/files/flui/ui.c|src/flui/ui.c]] -- 643 lines -- 20 fn
-- [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1554 lines -- 81 fn
+- [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1879 lines -- 100 fn
 - [[docs/graph/files/flui/worldmap.c|src/flui/worldmap.c]] -- 1067 lines -- 48 fn
 - [[docs/graph/files/flui/worldmap_data.c|src/flui/worldmap_data.c]] -- 840 lines
 - [[docs/graph/files/flui/xdg-shell-client-protocol.h|src/flui/xdg-shell-client-protocol.h]] -- 2392 lines (generated)

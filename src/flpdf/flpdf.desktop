@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Documents
-Icon=application-pdf
+Icon=flpdf
 Comment=Read PDF and e-book files
 Exec=flpdf %f
 Categories=Office;Viewer;

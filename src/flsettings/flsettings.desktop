@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Settings
-Icon=preferences-system
+Icon=flsettings
 Comment=Display, Wi-Fi, sound, keyboard
 Exec=flsettings
 Categories=Settings;

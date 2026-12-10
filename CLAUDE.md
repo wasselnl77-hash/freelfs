@@ -48,6 +48,10 @@ Keep this file current: update the "State" and "Next" sections after every round
 - Never shorten or remove visuals (boot splash, animations) without asking. Ask before UX changes.
 - Report stalls at once: a sleeping PC, a dead agent, hit limits.
 - Be honest: say what is untested on real hardware.
+- **The coordinator itself looks at every UI screenshot an agent produces before a round is accepted**
+  (user rule, 2026-12-09, after oversized taskbar previews slipped through). A test PASS is not enough:
+  check size, spacing, alignment, overlap, empty space, cut-off text and consistency with the other apps.
+  Agents must list every screenshot path in their report.
 - TikTok edits: keep them minimal, no promo text, and wait for the full idea before starting.
 
 ## State (2026-12-09)
@@ -58,11 +62,17 @@ Keep this file current: update the "State" and "Next" sections after every round
   - clearer Store errors plus a log
   - Firefox maximize (flportal answers the wm button settings)
 - Not reproduced in QEMU: curl "https" as a host, and the Firefox "+" picker. Both need laptop logs.
-- ISO ~/freelfs-work/freelfs-live-a1.iso (twin: -a1-twin.iso). NOT published, not laptop-tested yet.
-  Latest public release: prealpha-20261118b (round 23).
-- **The package repo index on GitHub (release `repo-x86_64`) EXPIRED on 2026-12-02**, so installed
-  systems refuse updates. Re-sign with `build/70-repo.sh` + `build/70-publish-repo.sh`, then upload
-  (the coordinator does this with curl and the GitHub API) at the alpha release.
+- A1b committed (d0d0ff7): full flterm, Claude Code/opencode installers, new flwelcome.
+- PUBLISHED 2026-12-09: prerelease `preview-20261209-a1b` (ISO freelfs-live-a1b.iso + .sha256), and the
+  repo `repo-x86_64` re-signed and uploaded (index signed 2026-12-09, valid 14 days: re-sign before
+  ~2026-12-23 with build/70-repo.sh + build/70-publish-repo.sh, then upload with curl/GitHub API).
+- A2 committed 2026-12-10: DnD, taskbar previews (+N card), pinned apps with tooltips, Snappel Print bar
+  + recording, dev mode (git, fldev, flpkg build --local), icon set (taskbar 28 px, menu 40), desktop icons
+  without tiles, docs refresh. ISO ~/freelfs-work/freelfs-live-a2.iso. QEMU only. m10-features can't run:
+  vm-run.py logs in as root on ttyS0, which is locked since r23 (harness fix needed).
+  Small: start-menu descriptions are cut without an ellipsis ("...rar archi").
+- Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
+  limits (QEMU <= 2G, ulimit -v, timeouts, check free -m first).
 - Ctrl+V held >450 ms opens the clipboard history: the user wants to KEEP it. History is text only (20 entries); images in history = a wish.
 - Known test failures: m22 host-flpkg-native (2 "layout change" checks, also on clean HEAD); the m21
   negative control needs an r20 twin.
@@ -79,13 +89,46 @@ Keep this file current: update the "State" and "Next" sections after every round
   a stolen RAM stick in the beak). Sheet: `docs/brand/captain-captain-sheet.webp` (made by the user
   with ChatGPT).
 - flwelcome (src/flwelcome, new, untracked): the user wants it professional, like openSUSE's welcome
-  window: "Thanks for trying FreeLFS!" instead of the RAM greeting and the joke list.
+  window: "Thanks for trying FreeLFS!" instead of the RAM greeting and the joke list (done in A1b).
+- Mascot use (user's pick): welcome app, website, GitHub (repo image/README), empty states. Nothing else.
+- New boot splash idea (user): a random Captain Captain pose as light-grey/white OUTLINES only (no
+  fill) in the centre instead of the stylized F, "FreeLFS" in clean modern text under it, tiny
+  "flde-0.1" at the bottom. Auto edge-detection from the PNGs looks messy; get clean line-art
+  versions from the user (ChatGPT). Keep the splash >= 3 s. DONE: line art in
+  docs/brand/captain-captain/lineart/*.png (6 poses, light grey on transparent); mockup approved idea.
+- Meme pose wanted: Napoleon-style, back turned, wings behind the back, small text
+  "there's nothing we can do.." (user will generate it).
+
+## Icons (2026-12-09)
+- Own flat icon set drawn by the coordinator: docs/brand/icons/svg/*.svg (17: flde, flpkg, flstore,
+  flterm, flfiles, flsettings, freebws, snappel, flgm, fledit, fltheme, flinstall, flmusic, flvideo,
+  flview, flpdf, flarchive) + PNGs in docs/brand/icons/hicolor/<size>/apps (16-256). flpanel only
+  decodes PNG (no SVG renderer in the system). Integrated (uncommitted, built with A2): recipes/freelfs-icons (groups=desktop,
+  flpanel depends on it), Icon= lines in 16 .desktop files switched, app releases bumped.
+
+## Release stages (decided 2026-12-09)
+- Pre-alpha (now) → **Alpha** (after A7, for testers) → **Beta** (features frozen, only fixes and
+  polish) → **1.0 "stable"** (ready for daily use). It stays rolling after 1.0; "stable" means updates
+  don't break the system.
+- 1.0 needs: works on 5–10 different real machines (AMD, Intel, NVIDIA; Wi-Fi, sound, suspend,
+  battery); weeks of daily use without data loss (user + testers); safe updates (repo always signed
+  and current, snapshots); reliable installer incl. dual boot with Windows; Secure Boot; no known
+  serious bugs (crashes, data loss, security); complete docs (manual, FAQ, hardware list).
+- Honest timeline: alpha in weeks, 1.0 in months (needs real-hardware testers).
+
+## Later (after 1.0)
+- **FreeLFS Plasma** edition (KDE), built on the new PC.
+- **FreeLFS Legacy** edition (i686, 32-bit), decided 2026-12-09: smaller package set (no Flathub, Nix,
+  Distrobox), built on the new PC, then almost frozen: security patches only.
+  For the alpha itself: only a 32-bit UEFI bootloader (flboot as bootia32.efi) for Bay Trail-style
+  devices with a 64-bit CPU but 32-bit UEFI (fits A3 or A7).
+- Our own scripting language: "maybe someday" (Lua is the choice for hackable flde).
 
 ## Next: alpha plan (everything except heavy compiling)
 - **A1:** done (see State)
-- **A1b (next Sonnet):** flterm with everything a terminal needs (so Claude Code and opencode TUIs work);
+- **A1b (done, released as preview):** flterm with everything a terminal needs (so Claude Code and opencode TUIs work);
   curl|bash installers work (Claude Code, opencode); the professional flwelcome with Captain Captain
-- **A2:** drag and drop; taskbar previews with ✕ and media buttons (MPRIS); PLUS (user, 2026-12-09):
+- **A2:** drag and drop; taskbar previews with ✕ and media buttons (MPRIS); pinned taskbar apps (Files, Terminal, FreeBWS, Store; tooltip name+description when not running); PLUS (user, 2026-12-09):
   **dev mode** (git in the base system, one command that clones the repo and sets up the toolchain, so
   Claude Code running ON FreeLFS can change, build and test the system on real hardware) and
   **snappel screen recording** (openSUSE-tool style but simpler: full/region/window, optional audio,
@@ -93,6 +136,17 @@ Keep this file current: update the "State" and "Next" sections after every round
   full/region/window shots, delay and an editor. The user wants Print ("Druck") to OPEN the tool and ask
   (Full/Window/Region/Record + delay) instead of saving silently; the instant full-screen shot moves to
   Shift+Print (region select moves into the Print menu).
+- **Before the A2 preview release:** a docs refresh (Haiku, after Sonnet's report): README, manual,
+  COMMANDS, CONFIG, ROADMAP, website text, all brought up to A2 (pins, previews, DnD, Snappel
+  recording/Print menu, dev mode/fldev, icons, flterm, welcome, mascot). Icons: taskbar 28 px, menu 40.
+- **A2b (small, after A2):** "Add to desktop" and "Pin to taskbar" in the start menu's right-click
+  menu; drag apps from the start menu onto the desktop/taskbar; app shortcuts on the desktop with the
+  right icon/name, double click launches, "Remove from desktop". (Files in ~/Desktop already show.)
+- **Plouk** (user's own music player, github.com/wasselnl77-hash/plouk, MIT, Tauri = Rust + WebKitGTK,
+  ~350 MB idle): optional flpkg package, NOT preinstalled, shown in the Store. FreeLFS has no GTK3 /
+  WebKitGTK, so first repackage the official x86_64 AppImage (extracted, no FUSE needed) with a
+  wrapper, .desktop and its ORIGINAL icon (user: keep it); a native build against our own GTK3 + WebKitGTK waits for the new PC.
+  Do it with A2b.
 - **A3:** suspend/resume, battery and lid; VirtualBox/VMware graphics; the old Intel case; Bluetooth
   firmware
 - **A4:** installer: world map, many keyboard layouts plus a test field, hostname and auto-login,

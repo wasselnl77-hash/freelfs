@@ -9,7 +9,7 @@ flfiles [FOLDER]
 
 ## Source files
 
-- [[docs/graph/files/flfiles/flfiles.c|src/flfiles/flfiles.c]] -- 4026 lines -- 139 fn
+- [[docs/graph/files/flfiles/flfiles.c|src/flfiles/flfiles.c]] -- 4164 lines -- 144 fn
 
 ## Uses
 
@@ -35,6 +35,7 @@ flfiles [FOLDER]
 ## Docs
 
 - [[docs/manual/01-introduction|01-introduction]]
+- [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
@@ -54,4 +55,4 @@ flfiles [FOLDER]
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website
 
-See also: [src/flfiles/README](../../../src/flfiles/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flfiles/README](../../../src/flfiles/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

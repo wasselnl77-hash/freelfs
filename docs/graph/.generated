@@ -164,8 +164,11 @@ files/flpanel/notify.c.md
 files/flpanel/panel.c.md
 files/flpanel/perfmode.c.md
 files/flpanel/perfmode.h.md
+files/flpanel/pins.c.md
+files/flpanel/preview.c.md
 files/flpanel/quick.c.md
 files/flpanel/sound.h.md
+files/flpanel/thumb.c.md
 files/flpanel/wsmenu.c.md
 files/flpdf/flpdf.c.md
 files/flpkg/build.c.md
@@ -324,6 +327,8 @@ files/snappel/fl-screencopy-client-protocol.h.md
 files/snappel/fl-screencopy-protocol.c.md
 files/snappel/img.c.md
 files/snappel/img.h.md
+files/snappel/rec.c.md
+files/snappel/rec.h.md
 files/snappel/snappel.c.md
 groups/base.md
 groups/buildtool.md
@@ -417,6 +422,7 @@ packages/flview.md
 packages/flwelcome.md
 packages/fontconfig.md
 packages/freebws.md
+packages/freelfs-icons.md
 packages/freetype.md
 packages/fribidi.md
 packages/fuse-overlayfs.md
@@ -427,6 +433,7 @@ packages/gcc.md
 packages/gdbm.md
 packages/gdk-pixbuf.md
 packages/gettext.md
+packages/git.md
 packages/glib-networking.md
 packages/glib.md
 packages/glibc.md

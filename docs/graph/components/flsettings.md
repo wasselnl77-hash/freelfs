@@ -19,8 +19,8 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 - [[docs/graph/files/flsettings/datetime.h|src/flsettings/datetime.h]] -- 18 lines
 - [[docs/graph/files/flsettings/display.c|src/flsettings/display.c]] -- 862 lines -- 34 fn
 - [[docs/graph/files/flsettings/display.h|src/flsettings/display.h]] -- 19 lines
-- [[docs/graph/files/flsettings/fl-shell-client-protocol.h|src/flsettings/fl-shell-client-protocol.h]] -- 699 lines (generated)
-- [[docs/graph/files/flsettings/fl-shell-protocol.c|src/flsettings/fl-shell-protocol.c]] -- 87 lines (generated)
+- [[docs/graph/files/flsettings/fl-shell-client-protocol.h|src/flsettings/fl-shell-client-protocol.h]] -- 831 lines (generated)
+- [[docs/graph/files/flsettings/fl-shell-protocol.c|src/flsettings/fl-shell-protocol.c]] -- 100 lines (generated)
 - [[docs/graph/files/flsettings/flsettings.c|src/flsettings/flsettings.c]] -- 500 lines -- 19 fn
 - [[docs/graph/files/flsettings/pages.c|src/flsettings/pages.c]] -- 623 lines -- 39 fn
 - [[docs/graph/files/flsettings/pages.h|src/flsettings/pages.h]] -- 48 lines

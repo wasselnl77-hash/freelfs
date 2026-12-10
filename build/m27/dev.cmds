@@ -1,0 +1,24 @@
+# Round A2, dev mode: git is in the base system, `fldev setup` clones the tree, `fldev build` / `flpkg build --local` make a package
+# from the local sources, `fldev install` installs it. The "repository" is a local one made here (no network needed), and the
+# recipe copies a shell script, so no compiler is needed either. Real commands as the live user "tester" (and root for the install).
+@desktop
+@wait 1
+@ok git is installed and runs :: git --version | grep -q '^git version 2\.'
+@ok git has HTTPS (curl) :: ldd /usr/lib/git-core/git-remote-https | grep -q libcurl || ls /usr/libexec/git-core/git-remote-https
+@ok fldev and the shim are installed :: test -x /usr/bin/fldev && flpkg help 2>&1 | grep -q -- 'build --local'
+@ok fldev where :: su -s /bin/sh tester -c 'cd; fldev where' | grep -q '/src/freelfs$'
+@ok fldev with nothing to do prints its usage :: fldev 2>&1 | grep -q 'fldev setup'
+@ok flpkg build --local without a name is an error :: flpkg build --local 2>&1 | grep -q 'usage: flpkg build --local'
+# a repository to clone: recipes/fldevtest (a package that installs one script) and src/fldevtest
+@ok a local repository :: su -s /bin/sh tester -c 'set -e; cd; rm -rf mk repo.git; mkdir -p mk/recipes/fldevtest mk/src/fldevtest; cd mk; git init -q; git config user.email t@t; git config user.name t; printf "#!/bin/sh\necho fldevtest-v1\n" > src/fldevtest/fldevtest; printf "pkgname=fldevtest\nversion=1\nrelease=1\nsummary=\"fldev test\"\nlicense=(MIT)\narch=(any)\ndepends=()\nsource=()\nsha256=()\nbuild() { cp -r \"\$startdir/../../src/fldevtest\" \"\$srcdir/fldevtest\"; }\npackage() { install -Dm755 \"\$srcdir/fldevtest/fldevtest\" \"\$pkgdir/usr/bin/fldevtest\"; }\n" > recipes/fldevtest/recipe; git add -A; git commit -q -m init; git clone -q --bare . ../repo.git'
+@ok fldev setup clones it (FLDEV_TOOLS empty: nothing to install) :: su -s /bin/sh tester -c 'cd; FLDEV_TOOLS= FLDEV_REPO=/home/tester/repo.git FLDEV_SHALLOW=0 fldev setup' > /tmp/setup.out 2>&1; grep -q 'Ready:' /tmp/setup.out && test -f /home/tester/src/freelfs/recipes/fldevtest/recipe
+@ok setup tells how to build and undo :: grep -q 'fldev build NAME' /tmp/setup.out && grep -q 'flpkg snapshots' /tmp/setup.out
+@ok a second setup fetches instead of cloning :: su -s /bin/sh tester -c 'cd; FLDEV_TOOLS= FLDEV_REPO=/home/tester/repo.git fldev setup' 2>&1 | grep -q 'exists; fetching'
+@ok fldev build makes the package from the local sources :: su -s /bin/sh tester -c 'cd; fldev build fldevtest' 2>&1 | tee /tmp/build.out | grep -q 'built'; ls /home/tester/src/freelfs/out/fldevtest-1-1-*.flpkg
+# edit the source in the clone, build again with the flpkg spelling: the package has the edit
+@ok an edit in the tree ends up in the package (flpkg build --local) :: su -s /bin/sh tester -c 'cd; printf "#!/bin/sh\necho fldevtest-v2\n" > src/freelfs/src/fldevtest/fldevtest; flpkg build --local fldevtest' >/tmp/build2.out 2>&1; cd /tmp && rm -rf pk && mkdir pk && cd pk && tar -xf $(ls -t /home/tester/src/freelfs/out/fldevtest-*.flpkg | head -1) 2>/dev/null; grep -rq fldevtest-v2 /tmp/pk || { cat /tmp/build2.out; ls -la /home/tester/src/freelfs/out; false; }
+@ok a bad name is refused :: ! su -s /bin/sh tester -c 'cd; fldev build "../x"' >/dev/null 2>&1
+@ok install as root (a snapshot first where the system has btrfs) :: FLDEV_DIR=/home/tester/src/freelfs fldev install fldevtest > /tmp/inst.out 2>&1; cat /tmp/inst.out; test -x /usr/bin/fldevtest && test "$(fldevtest)" = fldevtest-v2
+@ok the package is in the database :: flpkg list | grep -q '^fldevtest '
+@ok and it can be removed again :: flpkg remove -y fldevtest && test ! -e /usr/bin/fldevtest
+@ok git works for the tester: clone, commit, log :: su -s /bin/sh tester -c 'cd; rm -rf c2; git clone -q repo.git c2; cd c2; echo x >> a; git add a; git -c user.email=t@t -c user.name=t commit -qm second; git log --oneline | wc -l' | grep -qx 2

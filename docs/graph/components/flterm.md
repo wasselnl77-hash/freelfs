@@ -37,6 +37,7 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 ## Docs
 
 - [[docs/manual/01-introduction|01-introduction]]
+- [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
@@ -44,13 +45,15 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 - [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
 - [[docs/manual/24-writing-an-app|24-writing-an-app]]
+- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `2c2183d` Round 14: security updates, kernel 7.3.4 (rolling), WebKit sandbox; Intel/AMD prep
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/flterm/README](../../../src/flterm/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flterm/README](../../../src/flterm/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

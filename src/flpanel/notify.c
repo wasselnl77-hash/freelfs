@@ -26,7 +26,7 @@
  * stripped), sound, the "inline-reply" and "x-canonical-*" extensions.
  *
  * Extra D-Bus interface org.freelfs.Notifications on the same object, for flnotify and
- * scripts: SetDoNotDisturb(b), GetDoNotDisturb() -> b, ClearAll(), ToggleCenter(),
+ * scripts: SetDoNotDisturb(b), GetDoNotDisturb() -> b, ClearAll(), ToggleCenter(), HideCards(app),
  * GetCount() -> u.
  */
 #include <dbus/dbus.h>
@@ -1050,6 +1050,7 @@ static const char introspect_xml[] =
 	"  <method name=\"GetDoNotDisturb\"><arg type=\"b\" direction=\"out\"/></method>\n"
 	"  <method name=\"ClearAll\"/>\n"
 	"  <method name=\"ToggleCenter\"/>\n"
+	"  <method name=\"HideCards\"><arg type=\"s\" direction=\"in\"/></method>\n"
 	"  <method name=\"GetCount\"><arg type=\"u\" direction=\"out\"/></method>\n"
 	" </interface>\n"
 	" <interface name=\"org.freedesktop.DBus.Introspectable\">\n"
@@ -1264,6 +1265,17 @@ static DBusHandlerResult on_message(DBusConnection *c, DBusMessage *msg, void *u
 				dbus_message_append_args(rep, DBUS_TYPE_BOOLEAN, &b, DBUS_TYPE_INVALID);
 		} else if (!strcmp(member, "ClearAll")) {
 			center_clear_all(nt);
+			rep = dbus_message_new_method_return(msg);
+		} else if (!strcmp(member, "HideCards")) {
+			/* the cards of one program go away at once (they stay in the history): Snappel clears the screen
+			 * before it takes the frozen picture, so a "saved" card does not hide its bar or end up in the picture */
+			const char *app = "";
+			dbus_message_get_args(msg, NULL, DBUS_TYPE_STRING, &app, DBUS_TYPE_INVALID);
+			for (int i = 0; i < nt->n; i++)
+				if (nt->h[i].card && !strcmp(nt->h[i].app, app))
+					card_drop(nt, &nt->h[i], 2, 1);
+			cards_layout(nt);
+			fl_win_redraw(nt->p->pw);
 			rep = dbus_message_new_method_return(msg);
 		} else if (!strcmp(member, "ToggleCenter")) {
 			notify_center_toggle(nt->p);

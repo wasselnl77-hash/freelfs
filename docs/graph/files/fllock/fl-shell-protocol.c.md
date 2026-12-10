@@ -5,7 +5,7 @@ tags: [source]
 
 #source #generated
 
-Component: [[docs/graph/components/fllock|fllock]] -- 85 lines
+Component: [[docs/graph/components/fllock|fllock]] -- 100 lines
 
 ## Includes
 

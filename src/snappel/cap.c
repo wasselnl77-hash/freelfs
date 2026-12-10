@@ -76,6 +76,7 @@ struct cap {
 	int fd;
 	uint32_t *map;
 	size_t size;
+	struct wl_buffer *buf;
 };
 
 static void fr_buffer(void *d, struct fl_screencopy_frame *f, uint32_t fmt, uint32_t w, uint32_t h, uint32_t stride)
@@ -100,6 +101,7 @@ static void fr_buffer(void *d, struct fl_screencopy_frame *f, uint32_t fmt, uint
 	struct wl_shm_pool *pool = wl_shm_create_pool(shm, c->fd, (int32_t)c->size);
 	struct wl_buffer *b = wl_shm_pool_create_buffer(pool, 0, (int32_t)w, (int32_t)h, (int32_t)stride, fmt);
 	wl_shm_pool_destroy(pool);
+	c->buf = b;
 	fl_screencopy_frame_copy(f, b);
 }
 static void fr_ready(void *d, struct fl_screencopy_frame *f) { ((struct cap *)d)->state = 1; }
@@ -134,11 +136,14 @@ static int run_frame(struct fl_screencopy_frame *f, img_t *out)
 			rc = 0;
 		}
 	}
+	if (c.buf)
+		wl_buffer_destroy(c.buf);
 	if (c.map)
 		munmap(c.map, c.size);
 	if (c.fd >= 0)
 		close(c.fd);
 	fl_screencopy_frame_destroy(f);
+	wl_display_flush(dpy);
 	return rc;
 }
 
@@ -147,6 +152,13 @@ int cap_output(img_t *out)
 	if (cap_open() < 0)
 		return -1;
 	return run_frame(fl_screencopy_manager_capture_output(mgr), out);
+}
+
+int cap_region(int x, int y, int w, int h, img_t *out)
+{
+	if (cap_open() < 0)
+		return -1;
+	return run_frame(fl_screencopy_manager_capture_region(mgr, x, y, w, h), out);
 }
 
 int cap_window(uint32_t id, img_t *out)

@@ -279,6 +279,7 @@ fl_shell_add_listener(struct fl_shell *fl_shell,
 #define FL_SHELL_MAXIMIZE 21
 #define FL_SHELL_OUTPUT_CONFIGURE 22
 #define FL_SHELL_OUTPUT_REVERT 23
+#define FL_SHELL_SET_PREVIEW 24
 
 /**
  * @ingroup iface_fl_shell
@@ -441,6 +442,10 @@ fl_shell_add_listener(struct fl_shell *fl_shell,
  * @ingroup iface_fl_shell
  */
 #define FL_SHELL_OUTPUT_REVERT_SINCE_VERSION 9
+/**
+ * @ingroup iface_fl_shell
+ */
+#define FL_SHELL_SET_PREVIEW_SINCE_VERSION 10
 
 /** @ingroup iface_fl_shell */
 static inline void
@@ -800,6 +805,23 @@ fl_shell_output_revert(struct fl_shell *fl_shell)
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) fl_shell,
 			 FL_SHELL_OUTPUT_REVERT, NULL, wl_proxy_get_version((struct wl_proxy *) fl_shell), 0);
+}
+
+/**
+ * @ingroup iface_fl_shell
+ *
+ * Like set_flyout, but for a popup that appears while the pointer rests on a panel entry: the
+ * surface is shown 6 px above the panel, horizontally centred on x (output pixels) and kept 6 px from the edges of
+ * the output, above windows and the flyout. It gets pointer input but never keyboard
+ * focus, a click elsewhere does not dismiss it (the client hides it itself by attaching no
+ * buffer), and it does not animate. The thumbnails in it are the panel's business: it takes
+ * them with fl_screencopy capture_window.
+ */
+static inline void
+fl_shell_set_preview(struct fl_shell *fl_shell, struct wl_surface *surface, int32_t x)
+{
+	wl_proxy_marshal_flags((struct wl_proxy *) fl_shell,
+			 FL_SHELL_SET_PREVIEW, NULL, wl_proxy_get_version((struct wl_proxy *) fl_shell), 0, surface, x);
 }
 
 #ifdef  __cplusplus

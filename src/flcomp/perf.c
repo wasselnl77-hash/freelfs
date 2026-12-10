@@ -80,7 +80,7 @@ static struct window *unredirected(void)
 	surface_origin(s, &ox, &oy);
 	if (ox > 0 || oy > 0 || ox + s->w < C.w || oy + s->h < C.h)
 		return NULL;	/* a buffer smaller than the screen: the desktop shows around it */
-	if (menu_visible() || flyout_visible() || notify_visible() || xwm_or_visible())
+	if (menu_visible() || flyout_visible() || notify_visible() || preview_visible() || xwm_or_visible())
 		return NULL;
 	struct popup *p;
 	wl_list_for_each(p, &C.popups, link)

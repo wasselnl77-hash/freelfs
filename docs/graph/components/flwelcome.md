@@ -30,10 +30,11 @@ Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the 
 
 ## Docs
 
-- no manual chapter names it
+- [[docs/manual/01-introduction|01-introduction]]
+- [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
-- none
+- `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
 
-See also: [src/flwelcome/README](../../../src/flwelcome/README) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flwelcome/README](../../../src/flwelcome/README) · [01-introduction](../../manual/01-introduction.md) · [29-glossary](../../manual/29-glossary.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

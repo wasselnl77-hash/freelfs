@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 5. FreeLFS document viewer: PDF, XPS, EPUB, CBZ; contents, search, zoom
+Version 0.1, release 6. FreeLFS document viewer: PDF, XPS, EPUB, CBZ; contents, search, zoom
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

@@ -6,6 +6,10 @@
  *   snappel --region        pick an area (Print + Shift): the screen freezes under a selection
  *                           rectangle; Save, Copy, Edit or Esc
  *   snappel --window        click a window
+ *   snappel --bar           the Print bar: Region (drag at once), Window, Full screen, Record, delay, Copy / Save
+ *   snappel --record        record the screen (--full, --region or --window; --audio mic|system, --fps N,
+ *                           --duration S, --output FILE); stop with Print, the red tray dot or `snappel --stop`
+ *   snappel --stop          stop a running recording
  *     --delay N             wait N seconds first (the compositor leaves Snappel itself out)
  *     --edit                open the editor instead of saving at once
  *     --output FILE         write the PNG to FILE (no notification, no ~/pictures); exit 0 when it
@@ -20,6 +24,8 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <flui.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +37,7 @@
 
 #include "cap.h"
 #include "img.h"
+#include "rec.h"
 
 #define MAX_OPS 256
 #define BAR_H 48
@@ -45,7 +52,7 @@ static const int tool_op[TOOL_COUNT] = { OP_ARROW, OP_BOX, OP_TEXT, OP_HILITE, O
 static const uint32_t palette[6] = { 0xe5484d, 0xf5c542, 0x3f9b63, 0x3e8bff, 0xffffff, 0x111111 };
 
 enum { ID_TOOL = 10, ID_COL = 30, ID_WMINUS = 40, ID_WPLUS, ID_UNDO, ID_NEW, ID_OPEN, ID_COPY, ID_SAVE,
-       ID_MODE = 60, ID_DELAY = 70, ID_CANCEL = 80, ID_MENU = 90, ID_OV = 120 };
+       ID_MODE = 60, ID_DELAY = 70, ID_CANCEL = 80, ID_MENU = 90, ID_OV = 120, ID_BAR = 140 };
 
 struct app {
 	fl_app *app;
@@ -74,7 +81,20 @@ struct app {
 	struct capwin wins[48];
 	int nwins;
 	uint32_t hover_id;
+	/* the Print bar and recording */
+	int bar;		/* --bar: the bar is drawn on the overlay */
+	int rec;		/* the action is a recording, not a picture */
+	int to_clip;		/* Copy instead of Save */
+	int audio, fps, duration;
+	int hold;		/* the overlay is gone but the program has more to do: do not quit */
+	int after_active;	/* a capture or recording waits for the delay */
+	struct { int kind, x, y, w, h; uint32_t id; } after;
+	fl_timer *rec_timer;
+	int recording, sigp[2];
+	long rec_t0;
 };
+
+#define FLOW (A.bar || A.rec)
 
 static struct app A;
 
@@ -172,6 +192,7 @@ static int make_path(char *out, size_t cap)
 }
 
 /* a card in the notification centre; a click on it opens the picture (flnotify waits for that) */
+static int notify_ms = 5000;
 static void notify(const char *summary, const char *body, const char *file)
 {
 	char fn[600];
@@ -213,13 +234,17 @@ static void notify(const char *summary, const char *body, const char *file)
 			(void)n;
 			if (strstr(buf, "action default")) {
 				char vw[600];
-				if (on_path("flview", vw, sizeof vw))
-					execlp("flview", "flview", file, (char *)NULL);
+				const char *dot = strrchr(file, '.');
+				const char *viewer = dot && (!strcmp(dot, ".mp4") || !strcmp(dot, ".webm")) ? "flvideo" : "flview";
+				if (on_path(viewer, vw, sizeof vw))
+					execlp(viewer, viewer, file, (char *)NULL);
 			}
 		}
 		_exit(0);
 	}
-	execlp("flnotify", "flnotify", "-a", "Snappel", "-i", "snappel", "-t", "5000", summary, body, (char *)NULL);
+	char ms[16];
+	snprintf(ms, sizeof ms, "%d", notify_ms);
+	execlp("flnotify", "flnotify", "-a", "Snappel", "-i", "snappel", "-t", ms, summary, body, (char *)NULL);
 	_exit(127);
 }
 
@@ -415,7 +440,7 @@ static void draw_hint(fl_ui *ui, const char *text)
 {
 	fl_canvas *cv = &ui->cv;
 	int tw = fl_text_width(ui->f_med, text, -1);
-	fl_rect r = fl_r((cv->w - tw - 40) / 2, 20, tw + 40, 36);
+	fl_rect r = fl_r((cv->w - tw - 40) / 2, A.bar ? 88 : 20, tw + 40, 36);
 	fl_fill_rect(cv, r, fl_th.panel);
 	fl_stroke_rect(cv, r, 1, fl_th.line);
 	fl_text_in(cv, ui->f_med, r, FL_CENTER, 0, fl_th.text, text);
@@ -431,11 +456,12 @@ static void ov_close(void)
 	}
 	img_free(&A.frozen);
 	img_free(&A.dim);
-	if (!A.main)
+	if (!A.main && !A.hold)
 		fl_app_quit(A.app);
 }
 
 static void editor_show(void);
+static void shot_done(img_t im);
 
 /* a finished picture: save and tell, or open the editor */
 static void captured(img_t im, int notify_it)
@@ -444,6 +470,12 @@ static void captured(img_t im, int notify_it)
 		doc_set(im);
 		editor_show();
 		set_status("%d x %d  -  annotate, then Save or Copy", A.cur.w, A.cur.h);
+		return;
+	}
+	if (A.bar && A.to_clip) {
+		shot_done(im);
+		if (!A.main)
+			fl_app_quit(A.app);
 		return;
 	}
 	doc_set(im);
@@ -461,9 +493,196 @@ static void captured(img_t im, int notify_it)
 
 static void open_overlay(int kind);
 
+/* ---- recording and the delayed capture (the Print bar, --record) -------------------------------- */
+
+static void quit_if_idle(void)
+{
+	if (!A.main && !A.ov && !A.recording && !A.after_active)
+		fl_app_quit(A.app);
+}
+
+static void rec_finish(void)
+{
+	char path[600];
+	if (!A.recording)
+		return;
+	A.recording = 0;
+	fl_timer_arm(A.rec_timer, 0, 0);
+	rec_pid_remove();	/* the red dot goes, and Print opens the bar again */
+	int rc = rec_stop(path, sizeof path);
+	if (rc == 0) {
+		fprintf(stderr, "snappel: recorded %s\n", path);
+		A.done = 1;
+		notify("Recording saved", base_name(path), path);
+	} else {
+		notify("Recording failed", "Nothing was written (is there room in ~/videos?)", NULL);
+	}
+	if (!A.main)
+		fl_app_quit(A.app);
+}
+
+static void rec_tick(void *ud)
+{
+	if (!A.recording)
+		return;
+	if (rec_frame() < 0 || (A.duration > 0 && (long)time(NULL) - A.rec_t0 >= A.duration))
+		rec_finish();
+}
+
+static void on_sig(int sig)
+{
+	char c = 's';
+	ssize_t n = A.sigp[1] > 0 ? write(A.sigp[1], &c, 1) : 0;
+	(void)n;
+}
+
+static void sig_cb(void *ud, int fd, short rev)
+{
+	char b[16];
+	ssize_t n = read(fd, b, sizeof b);
+	(void)n;
+	if (A.recording)
+		rec_finish();
+	else if (A.after_active) {	/* stopped during the delay */
+		A.after_active = 0;
+		fl_timer_arm(A.timer, 0, 0);
+		quit_if_idle();
+	}
+}
+
+static void rec_begin(int kind, int x, int y, int w, int h, uint32_t id)
+{
+	struct rec_opts o = { .kind = kind, .x = x, .y = y, .w = w, .h = h, .win = id, .fps = A.fps ? A.fps : 30,
+			      .audio = A.audio, .out = A.output };
+	char err[200] = "";
+	if (rec_start(&o, err, sizeof err) < 0) {
+		fprintf(stderr, "snappel: cannot record: %s\n", err);
+		notify("Recording failed", err, NULL);
+		set_status("Cannot record: %s", err);
+		A.hold = 0;
+		quit_if_idle();
+		return;
+	}
+	rec_pid_write();
+	A.recording = 1;
+	A.rec_t0 = (long)time(NULL);
+	if (A.sigp[0] <= 0 && pipe(A.sigp) == 0) {
+		fcntl(A.sigp[0], F_SETFL, O_NONBLOCK);
+		fcntl(A.sigp[1], F_SETFL, O_NONBLOCK);
+		fl_fd_add(A.app, A.sigp[0], POLLIN, sig_cb, NULL);
+	}
+	struct sigaction sa = { .sa_handler = on_sig };
+	sigemptyset(&sa.sa_mask);
+	sigaction(SIGUSR1, &sa, NULL);
+	sigaction(SIGTERM, &sa, NULL);
+	sigaction(SIGINT, &sa, NULL);
+	if (!A.rec_timer)
+		A.rec_timer = fl_timer_new(A.app, rec_tick, NULL);
+	int ms = 1000 / (o.fps > 0 ? o.fps : 30);
+	fl_timer_arm(A.rec_timer, ms, ms);
+	fprintf(stderr, "snappel: recording (%s)\n", rec_caps()->enc);
+}
+
+/* a picture, now: kind 0 full, 1 region (x, y, w, h), 2 window id; saved or copied */
+static void shot_done(img_t im)
+{
+	doc_set(im);
+	if (A.to_clip) {
+		if (clip_copy(&A.cur) == 0) {
+			A.done = 1;
+			notify("Screenshot copied", "The picture is on the clipboard", NULL);
+		}
+	} else if (doc_save() == 0) {
+		fprintf(stderr, "snappel: saved %s\n", A.saved);
+		notify("Screenshot saved", base_name(A.saved), A.saved);
+	} else {
+		notify("Screenshot failed", "Could not write to ~/pictures/screenshots", NULL);
+	}
+}
+
+static void do_after(void)
+{
+	A.after_active = 0;
+	if (A.rec) {
+		rec_begin(A.after.kind, A.after.x, A.after.y, A.after.w, A.after.h, A.after.id);
+		if (!A.recording)
+			return;
+		A.hold = 0;
+		return;
+	}
+	img_t im = { 0, 0, NULL };
+	int rc;
+	if (A.after.kind == REC_WINDOW) {
+		rc = cap_window(A.after.id, &im);
+	} else {
+		rc = cap_output(&im);
+		if (rc == 0 && A.after.kind == REC_REGION) {
+			img_t part = img_crop(&im, A.after.x, A.after.y, A.after.w, A.after.h);
+			img_free(&im);
+			im = part;
+			if (!im.px)
+				rc = -1;
+		}
+	}
+	if (rc == 0)
+		shot_done(im);
+	else
+		notify("Screenshot failed", "The compositor could not take the picture", NULL);
+	A.hold = 0;
+	quit_if_idle();
+}
+
+/* the target is chosen: take it now, or after the delay (the overlay is closed already) */
+static void bar_commit(int kind, int x, int y, int w, int h, uint32_t id)
+{
+	A.after.kind = kind;
+	A.after.x = x;
+	A.after.y = y;
+	A.after.w = w;
+	A.after.h = h;
+	A.after.id = id;
+	A.hold = 1;
+	A.after_active = 1;
+	if (A.delay > 0) {
+		A.count = A.delay;
+		A.pending_mode = -1;
+		fl_timer_arm(A.timer, 1000, 1000);
+		notify_ms = 1200;	/* gone before the picture is taken */
+		char t[40];
+		snprintf(t, sizeof t, "%s in %d s", A.rec ? "Recording" : "Capturing", A.delay);
+		notify("Snappel", t, NULL);
+		notify_ms = 5000;
+		return;
+	}
+	do_after();
+}
+
+/* the cards of earlier Snappel notifications ("saved ...") would cover the bar and be in the frozen picture */
+static void hide_cards(void)
+{
+	char fn[600];
+	if (!on_path("flnotify", fn, sizeof fn))
+		return;
+	pid_t pid = fork();
+	if (pid == 0) {
+		int nul = open("/dev/null", O_RDWR);
+		if (nul >= 0) {
+			dup2(nul, 1);
+			dup2(nul, 2);
+		}
+		execlp("flnotify", "flnotify", "--hide-cards", "Snappel", (char *)NULL);
+		_exit(127);
+	}
+	if (pid > 0)
+		waitpid(pid, NULL, 0);
+	usleep(150000);	/* the compositor draws the screen without them */
+}
+
 static void run_capture(int mode)
 {
 	img_t im = { 0, 0, NULL };
+	if (A.bar)
+		hide_cards();
 	if (mode == M_FULL) {
 		if (cap_output(&im) < 0) {
 			fprintf(stderr, "snappel: no screen capture here (is this flcomp?)\n");
@@ -482,7 +701,7 @@ static void run_capture(int mode)
 		return;
 	}
 	make_dim();
-	A.nwins = mode == M_WINDOW ? cap_windows(A.wins, 48) : 0;
+	A.nwins = mode == M_WINDOW || A.bar ? cap_windows(A.wins, 48) : 0;
 	open_overlay(mode);
 }
 
@@ -496,6 +715,10 @@ static void count_tick(void *ud)
 	fl_timer_arm(A.timer, 0, 0);
 	if (A.main)
 		fl_win_redraw(A.main);
+	if (A.after_active) {
+		do_after();
+		return;
+	}
 	run_capture(A.pending_mode);
 }
 
@@ -514,9 +737,32 @@ static void start_capture(int mode)
 
 /* ---- the overlay: a frozen screen, a selection or a window to click ---------------------------- */
 
-static void ov_finish_region(int action)	/* 0 save, 1 copy, 2 edit */
+static void ov_finish_region(int action)	/* 0 save (record), 1 copy, 2 edit */
 {
 	fl_rect r = norm_rect(A.rx1, A.ry1, A.rx2, A.ry2);
+	r = fl_intersect(r, fl_r(0, 0, A.frozen.w, A.frozen.h));
+	if (FLOW && action != 2) {
+		if (!A.rec)
+			A.to_clip = action == 1;
+		img_t pic = { 0, 0, NULL };
+		int ok = r.w >= 4 && r.h >= 4;
+		int instant = ok && !A.rec && A.delay <= 0;	/* what was on the screen when it froze */
+		if (instant)
+			pic = img_crop(&A.frozen, r.x, r.y, r.w, r.h);
+		A.hold = 1;
+		ov_close();
+		if (instant) {
+			shot_done(pic);
+			A.hold = 0;
+			quit_if_idle();
+		} else if (!ok) {
+			A.hold = 0;
+			quit_if_idle();
+		} else {
+			bar_commit(REC_REGION, r.x, r.y, r.w, r.h, 0);
+		}
+		return;
+	}
 	img_t im = img_crop(&A.frozen, r.x, r.y, r.w, r.h);
 	if (!im.px) {
 		ov_close();
@@ -544,6 +790,12 @@ static void ov_finish_region(int action)	/* 0 save, 1 copy, 2 edit */
 static void ov_pick_window(uint32_t id)
 {
 	img_t im = { 0, 0, NULL };
+	if (FLOW && (A.rec || A.delay > 0)) {
+		A.hold = 1;
+		ov_close();
+		bar_commit(REC_WINDOW, 0, 0, 0, 0, id);
+		return;
+	}
 	if (cap_window(id, &im) < 0) {
 		ov_close();
 		set_status("That window is gone");
@@ -551,6 +803,121 @@ static void ov_pick_window(uint32_t id)
 	}
 	ov_close();
 	captured(im, 1);
+}
+
+static void ov_full(void)
+{
+	if (A.rec || A.delay > 0) {
+		A.hold = 1;
+		ov_close();
+		bar_commit(REC_FULL, 0, 0, 0, 0, 0);
+		return;
+	}
+	img_t im = img_copy(&A.frozen);
+	A.hold = 1;
+	ov_close();
+	shot_done(im);
+	A.hold = 0;
+	quit_if_idle();
+}
+
+/* ---- the Print bar, at the top of the overlay ------------------------------------------------------ */
+
+static int bar_audio_w(void)	/* "Audio", Off and the sources there are, up to the last button's edge */
+{
+	const struct rec_caps *c = rec_caps();
+	return 48 + 44 + (c->mic ? 4 + 52 : 0) + (c->system ? 4 + 68 : 0);
+}
+
+static fl_rect bar_rect(int cw)
+{
+	int total = 648 + (A.rec ? bar_audio_w() : 128) + 16;
+	return fl_r((cw - total) / 2, 12, total, 48);
+}
+
+static void draw_dot(fl_canvas *cv, int x, int y, int d, fl_color c)
+{
+	fl_path *p = fl_path_new();
+	if (!p)
+		return;
+	float s = (float)d / 24.0f;
+	if (fl_path_svg(p, "M12 2a10 10 0 1 0 .001 0z", s, s, (float)x, (float)y) == 0)
+		fl_path_fill(cv, p, c);
+	fl_path_free(p);
+}
+
+/* Region, Window, Full screen | Record | Delay | Audio (recording) or Save, Copy. 1 when Full screen was clicked. */
+static int draw_bar(fl_ui *ui)
+{
+	fl_canvas *cv = &ui->cv;
+	const struct rec_caps *rc = rec_caps();
+	fl_rect b = bar_rect(cv->w);
+	int go = 0, x = b.x + 8, y = b.y + 8;
+	fl_fill_rect(cv, b, fl_th.panel);
+	fl_stroke_rect(cv, b, 1, fl_th.line);
+	static const char *const tn[3] = { "Region", "Window", "Full screen" };
+	static const int tw[3] = { 82, 82, 100 };
+	for (int i = 0; i < 3; i++) {
+		int sel = i == 0 ? A.ov_kind == M_REGION : i == 1 ? A.ov_kind == M_WINDOW : 0;
+		if (fl_button(ui, ID_BAR + (uint32_t)i, fl_r(x, y, tw[i], 32), tn[i], sel ? FL_BTN_ACCENT : FL_BTN_OUTLINE)) {
+			if (i == 0) {
+				A.ov_kind = M_REGION;
+				A.rstate = R_IDLE;
+			} else if (i == 1) {
+				A.ov_kind = M_WINDOW;
+			} else
+				go = 1;
+		}
+		x += tw[i] + (i < 2 ? 0 : 0) + 4;
+	}
+	x += 12;
+	/* Record: a red dot; lit while the action is a recording */
+	{
+		fl_rect r = fl_r(x, y, 100, 32);
+		int res = fl_widget(ui, ID_BAR + 4, r, FL_FOCUSABLE);
+		fl_color red = fl_th.err;
+		fl_fill_rect(cv, r, A.rec ? fl_mix(fl_th.panel, red, 70) : (res & (FL_HOVER | FL_DOWN)) ? fl_th.raised : fl_th.panel);
+		fl_stroke_rect(cv, r, 1, A.rec ? red : (res & FL_FOCUS) ? fl_th.accent : fl_th.line);
+		draw_dot(cv, r.x + 10, r.y + 9, 14, rc->enc[0] ? red : fl_th.dim);
+		fl_text_in(cv, ui->f_semi, fl_r(r.x + 28, r.y, r.w - 28, r.h), FL_CENTER, 0, rc->enc[0] ? fl_th.text : fl_th.dim, "Record");
+		if (res & FL_CLICK) {
+			if (rc->enc[0])
+				A.rec = !A.rec;
+			else
+				set_status("ffmpeg has no video encoder here");
+		}
+		x += 100 + 16;
+	}
+	fl_text_in(cv, ui->f_reg, fl_r(x, y, 48, 32), FL_LEFT, 0, fl_th.dim, "Delay");
+	x += 48;
+	static const char *const dl[4] = { "0", "3 s", "5 s", "10 s" };
+	static const int dv[4] = { 0, 3, 5, 10 };
+	for (int i = 0; i < 4; i++, x += 46)
+		if (fl_button(ui, ID_BAR + 10 + (uint32_t)i, fl_r(x, y, 42, 32), dl[i], A.delay == dv[i] ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+			A.delay = dv[i];
+	x += 12;
+	if (A.rec) {
+		fl_text_in(cv, ui->f_reg, fl_r(x, y, 48, 32), FL_LEFT, 0, fl_th.dim, "Audio");
+		x += 48;
+		if (fl_button(ui, ID_BAR + 20, fl_r(x, y, 44, 32), "Off", A.audio == REC_AUDIO_OFF ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+			A.audio = REC_AUDIO_OFF;
+		x += 48;
+		if (rc->mic) {
+			if (fl_button(ui, ID_BAR + 21, fl_r(x, y, 52, 32), "Mic", A.audio == REC_AUDIO_MIC ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+				A.audio = REC_AUDIO_MIC;
+			x += 56;
+		}
+		if (rc->system)
+			if (fl_button(ui, ID_BAR + 22, fl_r(x, y, 68, 32), "System", A.audio == REC_AUDIO_SYSTEM ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+				A.audio = REC_AUDIO_SYSTEM;
+	} else {
+		if (fl_button(ui, ID_BAR + 30, fl_r(x, y, 62, 32), "Save", !A.to_clip ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+			A.to_clip = 0;
+		x += 66;
+		if (fl_button(ui, ID_BAR + 31, fl_r(x, y, 62, 32), "Copy", A.to_clip ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+			A.to_clip = 1;
+	}
+	return go;
 }
 
 static void ov_draw(fl_ui *ui, void *ud)
@@ -565,14 +932,16 @@ static void ov_draw(fl_ui *ui, void *ud)
 	int mx = ui->mx, my = ui->my;
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
+		A.hold = 0;
 		ov_close();
 		return;
 	}
+	int in_bar = A.bar && fl_in(bar_rect(cv->w), mx, my);
 	if (A.ov_kind == M_REGION) {
 		fl_rect toolbar = fl_r(0, 0, 0, 0);
 		if (A.rstate == R_DONE) {
 			fl_rect s = norm_rect(A.rx1, A.ry1, A.rx2, A.ry2);
-			int bw = 4 * 76 + 3 * 4 + 12, bh = 44;
+			int nbtn = A.rec ? 2 : 4, bw = nbtn * 76 + (nbtn - 1) * 4 + 12, bh = 44;
 			int bx = s.x + s.w - bw, by = s.y + s.h + 8;
 			if (by + bh > cv->h)
 				by = s.y - bh - 8;
@@ -585,7 +954,7 @@ static void ov_draw(fl_ui *ui, void *ud)
 			toolbar = fl_r(bx, by, bw, bh);
 		}
 		int in_tb = toolbar.w && fl_in(toolbar, mx, my);
-		if ((ui->press & FL_BTN_L) && !in_tb) {
+		if ((ui->press & FL_BTN_L) && !in_tb && !in_bar) {
 			A.rstate = R_DRAG;
 			A.rx1 = A.rx2 = mx;
 			A.ry1 = A.ry2 = my;
@@ -611,26 +980,30 @@ static void ov_draw(fl_ui *ui, void *ud)
 			fl_text_in(cv, ui->f_med, lr, FL_CENTER, 0, fl_th.on_accent, lab);
 		}
 		if (A.rstate == R_IDLE)
-			draw_hint(ui, "Drag to select an area      Esc to cancel");
+			draw_hint(ui, A.rec ? "Drag the area to record      Esc to cancel" : "Drag to select an area      Esc to cancel");
 		else if (A.rstate == R_DONE) {
 			fl_fill_rect(cv, toolbar, fl_th.panel);
 			fl_stroke_rect(cv, toolbar, 1, fl_th.line);
 			static const char *const lbl[4] = { "Save", "Copy", "Edit", "Cancel" };
-			int act = -1;
-			for (int i = 0; i < 4; i++)
-				if (fl_button(ui, ID_OV + (uint32_t)i, fl_r(toolbar.x + 6 + i * 80, toolbar.y + 6, 76, 32), lbl[i],
-					      i == 0 ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
-					act = i;
+			static const char *const rlbl[2] = { "Record", "Cancel" };
+			int act = -1, nb = A.rec ? 2 : 4, def = A.to_clip && !A.rec ? 1 : 0;
+			for (int i = 0; i < nb; i++)
+				if (fl_button(ui, ID_OV + (uint32_t)i, fl_r(toolbar.x + 6 + i * 80, toolbar.y + 6, 76, 32), A.rec ? rlbl[i] : lbl[i],
+					      i == def ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+					act = A.rec && i == 1 ? 3 : i;
 			if (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_KP_Enter) {
 				ui->key = 0;
-				act = 0;
+				act = def;
 			}
 			if (ui->clicks >= 2 && (ui->press & FL_BTN_L) && fl_in(norm_rect(A.rx1, A.ry1, A.rx2, A.ry2), mx, my))
-				act = 0;
-			if (act == 3)
+				act = def;
+			if (act == 3) {
+				A.hold = 0;
 				ov_close();
-			else if (act >= 0)
+			} else if (act >= 0) {
 				ov_finish_region(act);
+				return;
+			}
 		}
 	} else {
 		/* a window: the topmost one under the pointer is lit */
@@ -638,7 +1011,7 @@ static void ov_draw(fl_ui *ui, void *ud)
 		for (int i = 0; i < A.nwins && !hit; i++)
 			if (mx >= A.wins[i].x && my >= A.wins[i].y && mx < A.wins[i].x + A.wins[i].w && my < A.wins[i].y + A.wins[i].h)
 				hit = &A.wins[i];
-		if (hit) {
+		if (hit && !in_bar) {
 			fl_rect c = fl_intersect(fl_r(hit->x, hit->y, hit->w, hit->h), fl_r(0, 0, A.frozen.w, A.frozen.h));
 			for (int y = c.y; y < c.y + c.h; y++)
 				memcpy(cv->px + (size_t)y * cv->stride + c.x, A.frozen.px + (size_t)y * A.frozen.w + c.x, (size_t)c.w * 4);
@@ -649,13 +1022,15 @@ static void ov_draw(fl_ui *ui, void *ud)
 			fl_rect lr = fl_r(hit->x - 2, hit->y - 28 >= 0 ? hit->y - 28 : hit->y + 4, lw, 26);
 			fl_fill_rect(cv, lr, fl_th.accent);
 			fl_text_in(cv, ui->f_med, lr, FL_CENTER, 0, fl_th.on_accent, lab);
-			if (ui->release & FL_BTN_L) {
+			if ((ui->release & FL_BTN_L) && !in_bar) {
 				ov_pick_window(hit->id);
 				return;
 			}
 		}
 		draw_hint(ui, A.nwins ? "Click a window      Esc to cancel" : "No window to pick      Esc to cancel");
 	}
+	if (A.bar && draw_bar(ui))
+		ov_full();
 }
 
 static void ov_closed(fl_win *w, void *ud)
@@ -1060,7 +1435,11 @@ static void usage(void)
 			"  --full     the whole screen, saved to ~/pictures/screenshots with a notification\n"
 			"  --region   select an area on the frozen screen\n"
 			"  --window   click a window\n"
-			"  --edit     open the editor with the picture instead of saving it at once\n");
+			"  --edit     open the editor with the picture instead of saving it at once\n"
+			"  --bar      the Print bar (Region, Window, Full screen, Record, delay, Copy / Save)\n"
+			"  --record   record: with --full (default), --region or --window; --audio mic|system, --fps N,\n"
+			"             --duration SECONDS, --output FILE; Print again, --stop or the red dot ends it\n"
+			"  --stop     stop a running recording\n");
 }
 
 static void sigchld_ignore(void) {}
@@ -1068,6 +1447,7 @@ static void sigchld_ignore(void) {}
 int main(int argc, char **argv)
 {
 	const char *demo = NULL;
+	int stop = 0;
 	A.mode = M_GUI;
 	A.tool = TOOL_ARROW;
 	A.color = palette[0];
@@ -1079,7 +1459,21 @@ int main(int argc, char **argv)
 			A.mode = M_REGION;
 		else if (!strcmp(argv[i], "--window"))
 			A.mode = M_WINDOW;
-		else if (!strcmp(argv[i], "--edit"))
+		else if (!strcmp(argv[i], "--bar")) {
+			A.bar = 1;
+			A.mode = M_REGION;
+		} else if (!strcmp(argv[i], "--record"))
+			A.rec = 1;
+		else if (!strcmp(argv[i], "--stop"))
+			stop = 1;
+		else if (!strcmp(argv[i], "--fps") && i + 1 < argc)
+			A.fps = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--duration") && i + 1 < argc)
+			A.duration = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--audio") && i + 1 < argc) {
+			i++;
+			A.audio = !strcmp(argv[i], "mic") ? REC_AUDIO_MIC : !strcmp(argv[i], "system") ? REC_AUDIO_SYSTEM : REC_AUDIO_OFF;
+		} else if (!strcmp(argv[i], "--edit"))
 			A.then = T_EDIT;
 		else if (!strcmp(argv[i], "--output") && i + 1 < argc)
 			A.output = argv[++i];
@@ -1095,13 +1489,26 @@ int main(int argc, char **argv)
 	(void)sigchld_ignore;
 	if (A.delay < 0 || A.delay > 60)
 		A.delay = 0;
+	if (A.fps < 0 || A.fps > 60)
+		A.fps = 30;
+	if (stop || (A.bar && !demo)) {	/* Print again, or --stop, ends a running recording */
+		int pid = rec_pid_running();
+		if (pid > 0) {
+			kill(pid, SIGUSR1);
+			return 0;
+		}
+		if (stop)
+			return 1;
+	}
+	if (A.rec && A.mode == M_GUI)
+		A.mode = M_FULL;
 
 	/* the plain screenshot needs no window at all */
 	if (A.output && A.mode == M_GUI) {
 		usage();
 		return 2;
 	}
-	if (A.mode == M_FULL && !A.then && !demo) {
+	if (A.mode == M_FULL && !A.then && !demo && !A.rec) {
 		if (A.delay)
 			sleep((unsigned)A.delay);
 		img_t im;
@@ -1129,6 +1536,12 @@ int main(int argc, char **argv)
 	A.timer = fl_timer_new(A.app, count_tick, NULL);
 	fl_app_watch_conf(A.app, NULL, NULL);
 
+	if (A.rec && A.mode == M_FULL && !demo) {	/* --record --full: no overlay, straight to the encoder */
+		bar_commit(REC_FULL, 0, 0, 0, 0, 0);
+		fl_app_run(A.app);
+		fl_app_free(A.app);
+		return A.done ? 0 : 1;
+	}
 	if (demo) {
 		int w = 1280, h = 800;
 		img_t im;
@@ -1144,6 +1557,14 @@ int main(int argc, char **argv)
 			editor_show();
 			A.menu_open = !strcmp(demo, "menu");
 			set_status("%d x %d  -  %d annotations", A.cur.w, A.cur.h, A.nops);
+		} else if (!strcmp(demo, "bar") || !strcmp(demo, "bar-rec")) {
+			A.bar = 1;
+			A.rec = !strcmp(demo, "bar-rec");
+			A.frozen = im;
+			make_dim();
+			A.rx1 = 300; A.ry1 = 220; A.rx2 = 900; A.ry2 = 580;
+			open_overlay(M_REGION);
+			A.rstate = A.rec ? R_DONE : R_IDLE;
 		} else if (!strcmp(demo, "region") || !strcmp(demo, "window")) {
 			A.frozen = im;
 			make_dim();
@@ -1166,7 +1587,7 @@ int main(int argc, char **argv)
 	if (A.mode == M_GUI) {
 		start_show();
 	} else {
-		if (A.delay)
+		if (A.delay && !FLOW)
 			sleep((unsigned)A.delay);
 		run_capture(A.mode);
 		if (!A.ov && !A.main) {
@@ -1176,5 +1597,5 @@ int main(int argc, char **argv)
 	}
 	fl_app_run(A.app);
 	fl_app_free(A.app);
-	return A.output && !A.done ? 1 : 0;
+	return (A.output || A.rec) && !A.done ? 1 : 0;
 }

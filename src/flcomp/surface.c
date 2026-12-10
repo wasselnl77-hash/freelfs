@@ -114,6 +114,17 @@ void surface_origin(struct surface *s, int *x, int *y)
 			px = C.prim.x1;
 		py = CF.panel_top ? C.prim.y1 + C.panel_h : C.prim.y2 - C.panel_h - s->h;
 		break;
+	case ROLE_DNDICON:
+		seat_drag_icon_origin(&px, &py);
+		break;
+	case ROLE_PREVIEW:	/* like the flyout: above the panel, centred on x, kept on the screen; no focus, no dismissing */
+		px = C.preview_x - s->w / 2;
+		if (px > C.prim.x2 - s->w - 6)	/* 6 px from the screen edges */
+			px = C.prim.x2 - s->w - 6;
+		if (px < C.prim.x1 + 6)
+			px = C.prim.x1 + 6;
+		py = CF.panel_top ? C.prim.y1 + C.panel_h + 6 : C.prim.y2 - C.panel_h - s->h - 6;	/* 6 px of air above the panel */
+		break;
 	case ROLE_NOTIFY:
 		px = C.prim.x2 - s->w - 16;
 		py = C.prim.y1 + 16 + (CF.panel_top ? C.panel_h : 0);
@@ -199,6 +210,11 @@ bool popup_visible(struct popup *p)
 	return !w || w->ws == C.ws_cur;
 }
 
+bool preview_visible(void)
+{
+	return C.preview && C.preview->px && !C.locked;
+}
+
 bool notify_visible(void)
 {
 	return C.notify && C.notify->px && !C.locked;
@@ -248,6 +264,8 @@ struct surface *pick(int x, int y, int *lx, int *ly)
 	if (C.locked)	/* nothing but the lock screen gets the pointer */
 		return C.lock_surf && C.lock_surf->px ? tree_pick(C.lock_surf, x, y, lx, ly) : NULL;
 	if (notify_visible() && (r = tree_pick(C.notify, x, y, lx, ly)))
+		return r;
+	if (preview_visible() && (r = tree_pick(C.preview, x, y, lx, ly)))
 		return r;
 	if (flyout_visible() && (r = tree_pick(C.flyout, x, y, lx, ly)))
 		return r;
@@ -522,6 +540,8 @@ static void surf_commit(struct wl_client *c, struct wl_resource *r)
 	case ROLE_MENU:
 	case ROLE_FLYOUT:
 	case ROLE_NOTIFY:
+	case ROLE_PREVIEW:
+	case ROLE_DNDICON:
 	case ROLE_DESKTOP:
 		shell_surface_commit(s, was_mapped, attached);
 		break;
@@ -621,6 +641,8 @@ static void surface_destroy(struct wl_resource *res)
 		C.flyout = NULL;
 	if (C.notify == s)
 		C.notify = NULL;
+	if (C.preview == s)
+		C.preview = NULL;
 	if (C.desktop == s) {
 		damage_tree(s);
 		C.desktop = NULL;

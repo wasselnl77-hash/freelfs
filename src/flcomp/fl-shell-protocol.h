@@ -388,6 +388,24 @@ struct fl_shell_interface {
 	 */
 	void (*output_revert)(struct wl_client *client,
 			      struct wl_resource *resource);
+	/**
+	 * make a surface the taskbar hover popup (window previews)
+	 *
+	 * Like set_flyout, but for a popup that appears while the
+	 * pointer rests on a panel entry: the surface is shown 6 px above
+	 * the panel, horizontally centred on x (output pixels) and kept 6
+	 * px from the edges of the output, above windows and the flyout.
+	 * It gets pointer input but never keyboard focus, a click
+	 * elsewhere does not dismiss it (the client hides it itself by
+	 * attaching no buffer), and it does not animate. The thumbnails in
+	 * it are the panel's business: it takes them with fl_screencopy
+	 * capture_window.
+	 * @since 10
+	 */
+	void (*set_preview)(struct wl_client *client,
+			    struct wl_resource *resource,
+			    struct wl_resource *surface,
+			    int32_t x);
 };
 
 #define FL_SHELL_WINDOW_ADDED 0
@@ -568,6 +586,10 @@ struct fl_shell_interface {
  * @ingroup iface_fl_shell
  */
 #define FL_SHELL_OUTPUT_REVERT_SINCE_VERSION 9
+/**
+ * @ingroup iface_fl_shell
+ */
+#define FL_SHELL_SET_PREVIEW_SINCE_VERSION 10
 
 /**
  * @ingroup iface_fl_shell

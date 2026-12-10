@@ -73,13 +73,14 @@ $(OBJS): comp.h xwm.h xwm-int.h $(GEN)
 
 # Headless test: starts flcomp with no display, connects tests/shmclient and
 # checks the screenshot. No hardware needed.
-check: flcomp tests/shmclient tests/xclient
+check: flcomp tests/shmclient tests/xclient tests/dndclient
 	./tests/run.sh
 	./tests/perf.sh
 	./tests/anim.sh
 	./tests/x.sh
 	./tests/deco.sh
 	./tests/stride.sh
+	./tests/dnd.sh
 
 # animations: open, close, minimize, maximize, slide, overview, pacing, idleness (needs python3)
 check-anim: flcomp tests/shmclient
@@ -116,6 +117,14 @@ tests/shmclient: tests/shmclient.c fl-shell-client-protocol.h fl-shell-client-pr
 	$(CC) $(CFLAGS) -Wno-missing-field-initializers -I. $(shell pkg-config --cflags wayland-client libdrm) -o $@ $< \
 		fl-shell-client-protocol.c fl-screencopy-client-protocol.c xdg-shell-client-protocol.c linux-dmabuf-unstable-v1-client-protocol.c xdg-decoration-unstable-v1-client-protocol.c \
 		$(shell pkg-config --libs wayland-client)
+
+tests/dndclient: tests/dndclient.c xdg-shell-client-protocol.h xdg-shell-client-protocol.c
+	$(CC) $(CFLAGS) -Wno-unused-result -I. $(shell pkg-config --cflags wayland-client) -o $@ $< xdg-shell-client-protocol.c \
+		$(shell pkg-config --libs wayland-client)
+
+# drag and drop: start_drag, enter, motion, drop, leave, actions, cancel (needs python3)
+check-dnd: flcomp tests/dndclient
+	./tests/dnd.sh
 
 tests/csdclient: tests/csdclient.c xdg-shell-client-protocol.h xdg-shell-client-protocol.c
 	$(CC) $(CFLAGS) -I. $(shell pkg-config --cflags wayland-client) -o $@ $< xdg-shell-client-protocol.c \

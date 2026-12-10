@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/snappel|snappel]] -- 289 lines
+Component: [[docs/graph/components/snappel|snappel]] -- 301 lines
 
 ## Includes
 
@@ -15,6 +15,6 @@ Component: [[docs/graph/components/snappel|snappel]] -- 289 lines
 
 ## Functions (best effort)
 
-- `on_global`, `on_remove`, `connect_all`, `cap_open`, `cap_close`, `fr_buffer`, `fr_ready`, `fr_failed`, `run_frame`, `cap_output`, `cap_window`, `ls_window`, `ls_done`, `cap_windows`, `ds_target`, `ds_send`, `ds_cancelled`, `clip_child`, `clip_copy`
+- `on_global`, `on_remove`, `connect_all`, `cap_open`, `cap_close`, `fr_buffer`, `fr_ready`, `fr_failed`, `run_frame`, `cap_output`, `cap_region`, `cap_window`, `ls_window`, `ls_done`, `cap_windows`, `ds_target`, `ds_send`, `ds_cancelled`, `clip_child`, `clip_copy`
 
 See also: [snappel component](../../components/snappel.md) · [src/snappel/cap.c](../../../../src/snappel/cap.c)

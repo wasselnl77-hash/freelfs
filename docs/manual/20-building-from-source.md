@@ -104,7 +104,7 @@ Job counts are per package. A recipe with `jobs=heavy` gets `FLFS_JOBS_HEAVY`, a
 package gets `FLFS_JOBS_LIGHT`, about 400 MB per job, with zram swap counted at half its size. The variables override
 the formulas; `FLFS_JOBS` forces every package to one count. `./build/jobs-test.sh [PACKAGE...]` prints the counts
 without building. The formulas are written for the current 7 GB build host. A 16 GB build machine is planned for
-about mid-January 2027 (chapter 28); the limits will then be raised.
+in a few months (a Ryzen 7 5700X PC, chapter 28); the limits will then be raised.
 
 ## 4. The build stages in order
 
@@ -255,7 +255,7 @@ It needs the `live` packages in the build root: `./build/gentle.sh ./build/60-pa
 The squashfs and the ISO are made inside the chroot, with the root overlaid by overlayfs in the namespace, so
 the real root is never changed. Run it as `./build/gentle.sh ./build/53-iso.sh`.
 
-The top-level `README.md` says the M9 ISO was 843 MB at that time. The current size is not verified.
+The M9 ISO was 843 MB at that time, and the round 20 ISO was 995 520 512 bytes (949 MiB). The size of the alpha ISO is not checked in this chapter.
 
 ## 7. Locks: pinned sources, pinned packages, the ownership list, stamps
 
@@ -370,7 +370,7 @@ in the repository ("not yet verified").
 - The job defaults are conservative. If a link step runs out of memory, lower `FLFS_JOBS_HEAVY` (or `FLFS_JOBS_LIGHT`
   for ordinary packages); if the build is slow and memory is free, raise them.
 - The 7 GB build host cannot link clang (about 8 GB is needed). The Intel 3D drivers of Mesa therefore wait for the
-  16 GB build machine planned for about mid-January 2027 (chapter 28). The recipes `llvm`, `spirv-llvm-translator` and `libclc` are kept in the repository
+  16 GB build machine planned for in a few months (a Ryzen 7 5700X PC, chapter 28). The recipes `llvm`, `spirv-llvm-translator` and `libclc` are kept in the repository
   in the group `deferred` (`docs/HARDWARE.md`, chapter 28).
 - Re-running `./build/60-packages.sh` with no arguments rebuilds nothing that already has a stamp. A recipe that
   changed on disk still needs its stamp removed, or it is named on the command line.

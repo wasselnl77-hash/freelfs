@@ -168,6 +168,7 @@ static void scan_dir(struct panel *p, const char *dir, int *cap)
 		struct entry e;
 		if (load_file(path, &e) < 0)
 			continue;
+		snprintf(e.id, sizeof e.id, "%.*s", (int)(n - 8) < 63 ? (int)(n - 8) : 63, de->d_name);
 		int dup = 0;
 		for (int i = 0; i < p->napps; i++)
 			if (!strcmp(p->apps[i].name, e.name))
@@ -434,12 +435,12 @@ static void draw_item(fl_ui *ui, fl_rect r, int i, int hover, int selected, void
 	int hot = hover || selected;
 	if (hot)
 		fl_fill_rect(cv, row, fl_th.raised);
-	fl_rect tile = fl_r(row.x + 10, row.y + 10, 32, 32);
+	fl_rect tile = fl_r(row.x + 10, row.y + 6, 40, 40);
 	fl_fill_rect(cv, tile, hot ? fl_th.select : fl_th.raised);
-	if (!icon_draw_name(cv, e->icon, tile.x, tile.y, 32)) /* the theme's icon, else the glyph */
+	if (!icon_draw_name(cv, e->icon, tile.x, tile.y, 40)) /* the theme's icon, else the glyph */
 		fl_text_in(cv, p->f_mono, tile, FL_CENTER, 0, fl_th.text, e->glyph);
 	int nh = fl_font_height(ui->f_med), wh = fl_font_height(p->f_what);
-	int tx = row.x + 10 + 32 + 12, ty = row.y + (52 - nh - 1 - wh) / 2;
+	int tx = row.x + 10 + 40 + 12, ty = row.y + (52 - nh - 1 - wh) / 2;
 	fl_rect clip = fl_r(tx, row.y, row.x + row.w - tx - 8, 52);
 	fl_rect save = cv->clip;
 	fl_clip(cv, clip);

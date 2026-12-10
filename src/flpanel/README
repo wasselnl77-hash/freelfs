@@ -144,6 +144,23 @@ New text file, Open terminal here (flterm in ~/Desktop), Change wallpaper (flset
 wallpaper is on that page), Settings, Show or Hide desktop icons. Right click on an icon: Open, Rename,
 Move to Trash (freedesktop trash, ~/.local/share/Trash). Not done: drop from Files, Open with, Properties.
 
+Taskbar previews (A2, preview.c, thumb.c): resting on a window's entry for 350 ms opens a popup above it (fl_shell version 10
+set_preview: a surface above the panel, no keyboard focus, no dismiss-on-click): one row per window of that program (up to 4)
+with a live picture (thumb.c: fl_screencopy capture_window on a second connection, scaled by averaging to 168x105), the
+title, an x that closes the window, and a media strip (previous, play/pause, next, track) when the program is on D-Bus as
+org.mpris.MediaPlayer2.* (matched by DesktopEntry or the bus name; private session bus connection, 150 ms calls). Pictures
+and player state refresh once a second; the popup goes 150 ms ticks after the pointer left entry and popup. Demo for
+screenshots: FLUI_PPM=FILE flpanel --preview (the popup is FILE.N). The tray shows a red dot while snappel records (an
+inotify watch on $XDG_RUNTIME_DIR/snappel-rec.pid; a click runs snappel --stop).
+
 Taskbar tooltip (round 21): hovering a taskbar entry shows the window's title in a flat box right after the last entry (always in
 the default icon-only mode; with panel_labels=1 only when the title is cut). It is drawn in the panel strip itself: a popup surface
 would take the click away from the entry. Test: build/m21-features.sh taskbar-tip.
+
+Pinned programs (A2, pins.c): panel_pinned=flfiles,flterm,freebws,flstore (default) in desktop.conf; the ids are .desktop file names
+without .desktop = app ids. The pins are drawn left of the window entries, icons only; a running pinned program has no second entry
+(its pin is the entry of its first window, the other windows follow as usual), a pin that is not running starts it on a click and
+shows a card with Name= and Comment= (preview.c, PV_APP) after 400 ms; right-click: Open / Unpin (not running) or the window menu
+with Pin to taskbar / Unpin from taskbar. The program list stays loaded for it (desk_init no longer frees it, about 100 KB).
+Notification cards of one program can be taken off the screen with `flnotify --hide-cards APP` (org.freelfs.Notifications.HideCards):
+Snappel does that before the frozen picture of its bar.

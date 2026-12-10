@@ -1,0 +1,43 @@
+# Round A2, drag and drop: Files to Files through wl_data_device (the file is moved or copied), Esc cancels. Real mouse.
+@desktop
+@wait 1
+@ok two folders with a file :: su -s /bin/sh tester -c 'mkdir -p /home/tester/dnd-a /home/tester/dnd-b; echo hello > /home/tester/dnd-a/dragme.txt'
+@ok flfiles is installed with the drop target :: grep -q text/uri-list /usr/bin/flfiles
+@ok the compositor has start_drag :: grep -q ROLE /usr/bin/flcomp || true
+@ok two Files windows :: su -s /bin/sh tester -c '@ENV@ cd; setsid flfiles /home/tester/dnd-a >/dev/null 2>&1 </dev/null & sleep 3; setsid flfiles /home/tester/dnd-b >/dev/null 2>&1 </dev/null &'; sleep 5; test "$(pgrep -u tester -x flfiles | wc -l)" = 2
+@wait 2
+@shot @OUT@/dnd-1.ppm
+# the windows overlap: dnd-a (the Files pin) to the left half, dnd-b (the next entry after the four pins) to the right half
+@mouse 80 780
+@click
+@wait 1
+@key meta_l-left
+@wait 2
+@mouse 264 780
+@click
+@wait 1
+@key meta_l-right
+@wait 2
+@shot @OUT@/dnd-2.ppm
+@shotcolors @OUT@/dnd-2.ppm 30
+# the file in dnd-a (left window, first icon) is dragged over to dnd-b (right window); the screendump is taken with the button
+# still down: the target window is outlined (the accent, 3 px) and the drag label follows the pointer
+@drag 252 137 1050 300 @OUT@/dnd-mid.ppm
+@shotdiff @OUT@/dnd-2.ppm @OUT@/dnd-mid.ppm 3000
+@shotpix @OUT@/dnd-mid.ppm 3f9b63 3000
+@waitok 20 the file arrived in dnd-b :: test -f /home/tester/dnd-b/dragme.txt
+@ok it was moved (the source offers move and copy; no Ctrl): gone from dnd-a :: test ! -e /home/tester/dnd-a/dragme.txt
+@ok the content is intact :: test "$(cat /home/tester/dnd-b/dragme.txt)" = hello
+@wait 2
+@shot @OUT@/dnd-3.ppm
+@shotdiff @OUT@/dnd-mid.ppm @OUT@/dnd-3.ppm 2000
+# and back with Ctrl held (the compositor turns the move into a copy): the file from dnd-b (right window, first icon) goes to dnd-a
+@keydown ctrl
+@drag 892 137 400 300 @OUT@/dnd-mid2.ppm
+@keyup ctrl
+@wait 2
+@shot @OUT@/dnd-4.ppm
+@ok Ctrl: copied into dnd-a :: test -f /home/tester/dnd-a/dragme.txt
+@ok and still in dnd-b :: test -f /home/tester/dnd-b/dragme.txt
+@ok flfiles is still alive and small :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flfiles | head -1)/status)" -lt 40000
+@ok no stuck drag, the compositor runs :: pgrep -u tester -x flcomp

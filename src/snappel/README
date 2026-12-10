@@ -5,8 +5,11 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 and saves them to ~/pictures/screenshots (snappel-YYYY-MM-DD-HHMMSS.png) or the clipboard.
 
 Keys (handled by flcomp, which starts snappel)
-  Print                 whole screen, saved, with a notification (click it to open the picture)
-  Shift+Print           region: the screen freezes under a selection rectangle
+  Print                 the bar (snappel --bar): at the top of the frozen screen, Region (default: drag at once;
+                        Enter saves, Esc cancels), Window, Full screen, Record (red dot), Delay 0/3/5/10 s, Audio
+                        (when recording: Off, Mic, System, only what exists), Save / Copy. Print again while a
+                        recording runs stops it.
+  Shift+Print           the whole screen at once, saved, with a notification (click it to open the picture)
   Super+Shift+S         the Snappel window
   Without snappel installed, Print still saves the whole screen itself (flcomp/shot.c).
 
@@ -16,6 +19,12 @@ Command line
   snappel --region        select an area: drag, then Save (Enter), Copy, Edit or Esc
   snappel --window        click a window; the picture is that window alone, even when covered
     --delay N             wait N seconds first (flcomp leaves Snappel's own windows out)
+    --bar                 the Print bar (see above)
+    --record              record the screen: --full (default), --region (drag, then Enter) or --window (click);
+                          --audio mic|system, --fps N (1-60, default 30), --duration SECONDS, --output FILE
+                          (default ~/videos/snappel-DATE.mp4; WebM when ffmpeg has no MP4 encoder)
+    --stop                stop the running recording (the pid file $XDG_RUNTIME_DIR/snappel-rec.pid; the panel
+                          shows a red dot while it exists, a click on it runs snappel --stop)
     --edit                open the editor with the picture instead of saving at once
     --output FILE         write the PNG to FILE instead of ~/pictures (no notification);
                           exit 0 when written, 1 on cancel or failure. flportal uses this:
@@ -29,13 +38,20 @@ The editor
   something else is copied, like wl-copy), Open in (Image viewer, Files, Browser: whichever is
   installed), New (back to the start window).
 
+Recording (rec.c): frames come from fl_screencopy (capture_region; capture_window for a window, which keeps its
+  first size, padded or cut) every 1/fps s and go raw BGRA into the stdin of ffmpeg, which stamps them with the wall
+  clock and resamples (fps filter), so a slow frame never speeds the video up. Fragmented MP4 (frag_keyframe,
+  empty_moov): a crash leaves a playable file. The encoder is the first of libx264, libopenh264, mpeg4 (MP4), then
+  libvpx-vp9, libvpx (WebM) that ffmpeg lists. Audio is a gst-launch-1.0 writing a WAV (pipewiresrc, pulsesrc or
+  alsasrc; System needs a monitor, so pipewire or pulse), muxed in at the end with -shortest.
+
 Files
-  snappel.c  windows and the capture flow      img.c  pictures, PNG, the annotation tools
+  snappel.c  windows and the capture flow      rec.c  recording      img.c  pictures, PNG, the annotation tools
   cap.c      fl_screencopy client, clipboard    tests/ops_test.c, tests/run.sh
 
 Tests (make check)
   tests/ops_test   the tools on in-memory pictures
-  tests/run.sh     the real snappel against a headless flcomp (needs ../flcomp built, python3):
+  tests/run.sh     (also the bar and the recordings: full, stop, region, window, default place) the real snappel against a headless flcomp (needs ../flcomp built, python3):
                    --full, --output, --region with Save/Esc/Copy, --window, and the Snappel window
                    with the editor (Box, Save, Undo). SNAPPEL_OUT=DIR keeps the screenshots.
   snappel --demo start|editor|menu|region|window with FLUI_PPM=FILE renders a made-up screen,

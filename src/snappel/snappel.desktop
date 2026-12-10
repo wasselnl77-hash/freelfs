@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Snappel
-Icon=applets-screenshooter
-Comment=Take and annotate screenshots
+Icon=snappel
+Comment=Take and annotate screenshots, record the screen
 Exec=snappel
 Categories=Utility;Graphics;
 X-FreeLFS-Glyph=◎

@@ -1,0 +1,86 @@
+# Round A2, pinned apps on the taskbar: Files, Terminal, FreeBWS, Store by default, left of the window entries; a running pinned app has
+# one entry (its pin); hovering a pin that is not running shows its name and what it does; right-click: Pin / Unpin. Real mouse.
+# Pins are icons 44 px wide at x = 58 + 46 * n (Files 58, Terminal 104, FreeBWS 150, Store 196).
+@desktop
+@wait 2
+@ok no panel_pinned in the config yet (the default pins) :: ! grep -q panel_pinned /home/tester/.config/freelfs/desktop.conf 2>/dev/null
+@ok every program of ours has a Comment= line :: test -z "$(grep -L '^Comment=' /usr/share/applications/fl*.desktop /usr/share/applications/freebws.desktop /usr/share/applications/general-manager.desktop /usr/share/applications/snappel.desktop)"
+@shot @OUT@/pin-base.ppm
+@shotcolors @OUT@/pin-base.ppm 40
+# the start menu with the 40 px icons (tiles) and the desktop icon of the installer (a picture, not the arrow glyph)
+@mouse 26 778
+@click
+@wait 2
+@shot @OUT@/pin-startmenu.ppm
+@shotcolors @OUT@/pin-startmenu.ppm 200
+@key esc
+@wait 1
+@ok the panel icons are 28 px by default (no panel_icon_size set) :: ! grep -q panel_icon_size /home/tester/.config/freelfs/desktop.conf 2>/dev/null
+@ok the icon theme has the 28 and 40 px PNGs :: test -s /usr/share/icons/hicolor/28x28/apps/flfiles.png && test -s /usr/share/icons/hicolor/40x40/apps/flfiles.png
+# a pin that is not running (Store, the fourth): its name and what it does, centred on the icon, above the panel
+@mouse 218 780
+@wait 3
+@shot @OUT@/pin-tip.ppm
+@shotdiff @OUT@/pin-base.ppm @OUT@/pin-tip.ppm 3000 0 600 600 756
+@mouse 640 300
+@wait 2
+@shot @OUT@/pin-tip-gone.ppm
+@shotsame @OUT@/pin-base.ppm @OUT@/pin-tip-gone.ppm 400 0 600 600 756
+# a click on a pin starts the program; its pin becomes its window entry (no second entry)
+@mouse 80 780
+@click
+@waitok 30 Files started :: pgrep -u tester -x flfiles
+@wait 3
+@mouse 640 300
+@wait 2
+@shot @OUT@/pin-running.ppm
+@shotdiff @OUT@/pin-base.ppm @OUT@/pin-running.ppm 1000 40 756 520 800
+@mouse 80 780
+@wait 3
+@shot @OUT@/pin-preview.ppm
+@shotdiff @OUT@/pin-running.ppm @OUT@/pin-preview.ppm 6000 0 500 600 756
+# a second click on the running pin minimises its window (the pin is the entry: it behaves like one)
+@mouse 640 300
+@wait 1
+@mouse 80 780
+@click
+@wait 2
+@ok it does not start a second Files :: test "$(pgrep -u tester -x flfiles | wc -l)" = 1
+# right-click the running entry: Pin / Unpin is in its menu
+@click right
+@wait 1
+@shot @OUT@/pin-menu-running.ppm
+@shotdiff @OUT@/pin-running.ppm @OUT@/pin-menu-running.ppm 1500 0 500 400 756
+@key esc
+@wait 1
+# right-click a pin that is not running (Terminal): Open, Unpin; Unpin it by keyboard
+@mouse 126 780
+@wait 1
+@click right
+@wait 1
+@shot @OUT@/pin-menu.ppm
+@shotdiff @OUT@/pin-tip-gone.ppm @OUT@/pin-menu.ppm 1500 0 500 400 756
+@key down
+@key ret
+@wait 2
+@waitok 10 Unpin wrote the list :: grep -q '^panel_pinned=flfiles,freebws,flstore$' /home/tester/.config/freelfs/desktop.conf
+@shot @OUT@/pin-unpinned.ppm
+@shotdiff @OUT@/pin-base.ppm @OUT@/pin-unpinned.ppm 1000 40 756 520 800
+# an unpinned running program (a terminal) can be pinned again from its entry's menu
+@key ctrl-alt-t
+@waitok 30 a terminal :: pgrep -u tester -x flterm
+@wait 3
+@mouse 218 780
+@wait 1
+@click right
+@wait 1
+@shot @OUT@/pin-menu-pin.ppm
+@key down
+@key down
+@key down
+@key down
+@key ret
+@wait 2
+@waitok 10 Pin wrote the list :: grep -q '^panel_pinned=flfiles,freebws,flstore,flterm$' /home/tester/.config/freelfs/desktop.conf
+@ok flpanel did not crash :: pgrep -u tester -x flpanel
+@ok flpanel stays small (RSS under 40 MB) :: test "$(awk '/VmRSS/ {print $2}' /proc/$(pgrep -u tester -x flpanel | head -1)/status)" -lt 40000

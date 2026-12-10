@@ -56,7 +56,7 @@ su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=w
 @click
 @keys ctrl-a ctrl-c
 @wait 1
-@mouse 172 777
+@mouse 126 777
 @click
 @wait 1
 @keys ctrl-shift-c
@@ -76,7 +76,7 @@ su -s /bin/sh tester -c 'export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=w
 @click
 @keys ctrl-a ctrl-c
 @wait 1
-@mouse 172 777
+@mouse 126 777
 @click
 @wait 1
 @keys ctrl-c

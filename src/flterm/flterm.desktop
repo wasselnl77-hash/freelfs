@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Terminal
-Icon=utilities-terminal
+Icon=flterm
 Comment=Type commands in flsh
 Exec=flterm
 Categories=System;TerminalEmulator;

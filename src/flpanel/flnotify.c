@@ -14,6 +14,7 @@
  *   flnotify --dnd on|off|toggle|status    Do not disturb
  *   flnotify --clear                       empty the history
  *   flnotify --center                      open or close the notification centre
+ *   flnotify --hide-cards APP              take the cards of APP off the screen (they stay in the history)
  *   flnotify --count                       entries in the history
  * Prints the id of the new notification. Exit 0; 1 on errors (no session bus, no daemon);
  * 2 for bad usage.
@@ -59,7 +60,7 @@ static void usage(void)
 
 int main(int argc, char **argv)
 {
-	const char *app = "flnotify", *icon = "", *dnd = NULL;
+	const char *app = "flnotify", *icon = "", *dnd = NULL, *hide_app = NULL;
 	int urgency = 1, expire = -1, wait = 0, transient = 0, clear = 0, center = 0, count = 0;
 	dbus_uint32_t replace = 0;
 	const char *act_key[3], *act_label[3];
@@ -105,6 +106,8 @@ int main(int argc, char **argv)
 			clear = 1;
 		else if (!strcmp(a, "--center"))
 			center = 1;
+		else if (ARG("--hide-cards", "--hide-cards"))
+			hide_app = argv[++i];
 		else if (!strcmp(a, "--count"))
 			count = 1;
 		else if (!strcmp(a, "-h") || !strcmp(a, "--help")) {
@@ -117,7 +120,7 @@ int main(int argc, char **argv)
 			return 2;
 		}
 	}
-	int control = dnd || clear || center || count;
+	int control = dnd || clear || center || count || hide_app;
 	if (!control && npos < 1) {
 		usage();
 		return 2;
@@ -161,6 +164,14 @@ int main(int argc, char **argv)
 		}
 		if (clear) {
 			r = call(fl_method("ClearAll"), 3000);
+			if (!r)
+				return 1;
+			dbus_message_unref(r);
+		}
+		if (hide_app) {
+			DBusMessage *m = fl_method("HideCards");
+			dbus_message_append_args(m, DBUS_TYPE_STRING, &hide_app, DBUS_TYPE_INVALID);
+			r = call(m, 3000);
 			if (!r)
 				return 1;
 			dbus_message_unref(r);

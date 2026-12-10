@@ -9,13 +9,15 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 
 ## Source files
 
-- [[docs/graph/files/snappel/cap.c|src/snappel/cap.c]] -- 289 lines -- 19 fn
-- [[docs/graph/files/snappel/cap.h|src/snappel/cap.h]] -- 28 lines
+- [[docs/graph/files/snappel/cap.c|src/snappel/cap.c]] -- 301 lines -- 20 fn
+- [[docs/graph/files/snappel/cap.h|src/snappel/cap.h]] -- 29 lines
 - [[docs/graph/files/snappel/fl-screencopy-client-protocol.h|src/snappel/fl-screencopy-client-protocol.h]] -- 366 lines (generated)
 - [[docs/graph/files/snappel/fl-screencopy-protocol.c|src/snappel/fl-screencopy-protocol.c]] -- 78 lines (generated)
 - [[docs/graph/files/snappel/img.c|src/snappel/img.c]] -- 314 lines -- 19 fn
 - [[docs/graph/files/snappel/img.h|src/snappel/img.h]] -- 35 lines
-- [[docs/graph/files/snappel/snappel.c|src/snappel/snappel.c]] -- 1180 lines -- 47 fn
+- [[docs/graph/files/snappel/rec.c|src/snappel/rec.c]] -- 539 lines -- 21 fn
+- [[docs/graph/files/snappel/rec.h|src/snappel/rec.h]] -- 49 lines
+- [[docs/graph/files/snappel/snappel.c|src/snappel/snappel.c]] -- 1601 lines -- 62 fn
 
 ## Uses
 
@@ -25,12 +27,12 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 ## Talks to
 
 - CLI [[docs/graph/components/flpanel|flpanel]]: `flnotify`
-- CLI [[docs/graph/components/flview|flview]]: `flview`
 - Wayland: `fl_screencopy_frame`, `fl_screencopy_manager`, `wl_data_device_manager`, `wl_seat`, `wl_shm`
 
 ## Used by
 
 - [[docs/graph/components/flcomp|flcomp]] (cli)
+- [[docs/graph/components/flpanel|flpanel]] (hdr)
 
 ## Installed by
 
@@ -41,6 +43,7 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
+- [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
 - [[docs/manual/25-testing|25-testing]]
