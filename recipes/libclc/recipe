@@ -1,13 +1,14 @@
-# DEFERRED: not built yet. Only Mesa's Intel drivers need this, and they also need clang (recipe
-# llvm release 2), which waits for the 16 GB build machine (about January 2027). Group "deferred"
-# keeps it out of the image and out of ./build/60-packages.sh without names (named, it builds).
+# Needs the clang of recipe llvm release 2 (big machine: Colab, build/colab/README.md) and llvm-spirv
+# from spirv-llvm-translator.
+# Group "deferred": never in an image and skipped by ./build/60-packages.sh without names, but when named
+# the build also installs it into the build system (build/60-packages.sh), where mesa needs it.
 # OpenCL C library in SPIR-V form (libclc.spv for spirv-mesa3d- and spirv64-mesa3d-): built
 # only for Mesa's shader compiler (mesa_clc), which turns the Intel drivers' built-in OpenCL C
 # kernels into NIR when Mesa is built. Nothing uses it at run time. Taken from the LLVM
 # source tree, built with the clang of recipe llvm and llvm-spirv.
 pkgname=libclc
 version=22.1.8
-release=1
+release=2
 worksrc=llvm-project-$version.src
 summary="OpenCL C library for Mesa's build-time shader compiler"
 url=https://libclc.llvm.org/

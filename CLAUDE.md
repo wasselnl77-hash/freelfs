@@ -80,6 +80,13 @@ Keep this file current: update the "State" and "Next" sections after every round
   the stick is renamed r24-freelfs-live.iso.old. FIXED in A2.1 (build id = sha256 prefix of root.sfs in
   live/build-id + initramfs /build-id + flive.id=; fallback newest mtime; candidates logged; test m28).
   Old A2/r24 initramfs can't be fixed retroactively. Released as preview-20261210-a2.1.
+- **Colab heavy-build kit (C1, 2026-12-10):** build/colab/ (make-bundle.sh, notebook, colab-chroot.sh,
+  colab-build.sh, import-from-colab.sh, README). Bundle ~/freelfs-work/colab/freelfs-builder-20261210.tar.zst
+  (693 MB). Recipes ready: llvm r2 (clang), spirv-llvm-translator r2, libclc r2, mesa r5 (Intel). Not compiled
+  yet. User has Google AI Plus: 50 Colab CU/month, the G4 runtime (RTX PRO 6000, 48 cores, ~176 GB) IS
+  selectable (~10 CU/h). Next: user uploads bundle + notebook to Drive/freelfs-colab, CPU smoke test (cells
+  1-7), then the G4 build (est. 65-135 min). Later sessions: Rust (+librsvg, NVK, Firefox), GTK+WebKitGTK
+  (+Plouk native, Wine), full rebuild, Plasma, Legacy, LibreOffice (for a "FreeLFS Office" edition idea).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
   limits (QEMU <= 2G, ulimit -v, timeouts, check free -m first).
 - Ctrl+V held >450 ms opens the clipboard history: the user wants to KEEP it. History is text only (20 entries); images in history = a wish.

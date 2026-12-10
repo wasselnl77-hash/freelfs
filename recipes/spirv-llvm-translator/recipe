@@ -1,12 +1,15 @@
-# DEFERRED: not built yet. Only Mesa's Intel drivers need this, and they also need clang (recipe
-# llvm release 2), which waits for the 16 GB build machine (about January 2027). Group "deferred"
-# keeps it out of the image and out of ./build/60-packages.sh without names (named, it builds).
-# Translates between LLVM IR and SPIR-V: llvm-spirv and libLLVMSPIRVLib. Mesa's Intel drivers
-# need it at build time (shader compiler mesa_clc), libclc needs llvm-spirv. The version
-# must match LLVM (v22.1.x for LLVM 22.1.x).
+# Translates between LLVM IR and SPIR-V: llvm-spirv and libLLVMSPIRVLib. Mesa's Intel drivers need it at
+# build time (shader compiler mesa_clc), libclc needs llvm-spirv. The version must match LLVM (v22.1.x
+# for LLVM 22.1.x). Built on the big machine together with llvm (Colab, build/colab/README.md): it
+# links the new LLVM, so it comes after recipe llvm release 2.
+# It needs a newer SPIRV-Headers than the system's spirv-headers package (vulkan-sdk-1.4.357.0 lacks
+# SubgroupBitcastShuffleINTEL): the commit named in the translator's own spirv-headers-tag.conf is a
+# second source, used for this build only (found when the recipe was test-built on the laptop).
+# Group "deferred": never in an image and skipped by ./build/60-packages.sh without names, but when named
+# the build also installs it into the build system (build/60-packages.sh), where mesa needs it.
 pkgname=spirv-llvm-translator
 version=22.1.8
-release=1
+release=2
 jobs=heavy   # C++ giant: about 1 GB of RAM per job (see build/config.sh)
 worksrc=SPIRV-LLVM-Translator-$version
 summary="LLVM IR to SPIR-V translator"
@@ -16,9 +19,19 @@ arch=(x86_64)
 groups=(deferred)
 depends=(glibc gcc llvm spirv-tools)
 makedepends=(cmake ninja spirv-headers pkgconf)
-source=(spirv-llvm-translator-$version.tar.gz::https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v$version.tar.gz)
-sha256=(895bca0285fd4118800912a54527c0ae0d0c6e62591e807c3c96c6b342c4c5e2)
+headers_rev=cb42dec3830d3ac67fa449ecdc0c0f73d5e74498   # = spirv-headers-tag.conf of this version
+source=(spirv-llvm-translator-$version.tar.gz::https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v$version.tar.gz
+        SPIRV-Headers-$headers_rev.tar.gz::https://github.com/KhronosGroup/SPIRV-Headers/archive/$headers_rev.tar.gz)
+sha256=(895bca0285fd4118800912a54527c0ae0d0c6e62591e807c3c96c6b342c4c5e2
+        117010e525fe36b1ce006e0e58a6e0a3b415aabc9179d912b92737f41f3f994f)
 build_style=cmake
 configure_args=(-D LLVM_INCLUDE_TESTS=OFF -D BUILD_SHARED_LIBS=ON -D LLVM_SPIRV_INCLUDE_TESTS=OFF
-	-D LLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=/usr -D CMAKE_POLICY_VERSION_MINIMUM=3.5)
+	-D CMAKE_POLICY_VERSION_MINIMUM=3.5)
 check() { :; }
+
+build() {
+	cmake -S . -B build -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release \
+		-D CMAKE_SKIP_INSTALL_RPATH=ON "${configure_args[@]}" \
+		-D LLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="$srcdir/SPIRV-Headers-$headers_rev"
+	ninja -C build ${NINJAJOBS:+-j$NINJAJOBS}
+}

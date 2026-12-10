@@ -1,18 +1,18 @@
-# LLVM, for Mesa: radeonsi (AMD GPUs), llvmpipe (fast software rendering)
-# and lavapipe. Core libraries only, no clang (see DEFERRED below). Linking
-# runs one job at a time, so 8 GB of memory is enough.
-# DEFERRED (release 2, waits for the 16 GB build machine, about January 2027): clang for Mesa's
-# Intel drivers (iris, crocus, anv, hasvk compile built-in shaders with it at build time:
-# mesa_clc, with spirv-llvm-translator and libclc). The change: -D LLVM_ENABLE_PROJECTS=clang
-# -D CLANG_LINK_CLANG_DYLIB=ON -D CLANG_INCLUDE_TESTS=OFF -D CLANG_INCLUDE_DOCS=OFF, and in
-# package() rm -f "$pkgdir"/usr/lib/libclang*.a (Mesa links libclang-cpp.so). Linking clang
-# needs about 8 GB of RAM, more than the 7 GB build host has. See recipes/mesa and docs/HARDWARE.md.
+# LLVM with clang, for Mesa: radeonsi (AMD GPUs), llvmpipe (fast software rendering), lavapipe, and
+# (release 2) the build-time shader compiler of Mesa's Intel drivers (iris, crocus, anv, hasvk:
+# mesa_clc needs clang, libclang-cpp, spirv-llvm-translator and libclc; see recipes/mesa).
+# NEEDS THE BIG MACHINE: linking libclang-cpp and libLLVM needs more than the 7 GB laptop has. Build it
+# on the Google Colab G4 runtime (build/colab/README.md) or the 16 GB PC. On a small host the link job
+# count below stays 1 (about 10 GB of RAM per parallel link job); the laptop keeps its old release-1
+# package and its stamp, so a full ./build/60-packages.sh run does not try to rebuild this.
+# Release 2: -D LLVM_ENABLE_PROJECTS=clang, CLANG_LINK_CLANG_DYLIB=ON (clang and Mesa link the one
+# libclang-cpp.so), no clang tests or docs, no libclang*.a in the package (Mesa links the .so).
 pkgname=llvm
 version=22.1.8
-release=1
+release=2
 jobs=heavy   # C++ giant: about 1 GB of RAM per job (see build/config.sh)
 worksrc=llvm-project-$version.src
-summary="Compiler infrastructure (for Mesa's AMD and software drivers)"
+summary="Compiler infrastructure and clang (for Mesa's GPU drivers)"
 url=https://llvm.org/
 license=(Apache-2.0-WITH-LLVM-exception)
 arch=(x86_64)
@@ -30,7 +30,16 @@ prepare() {
 }
 
 build() {
+	# Link jobs: one per 10 GB of RAM (at least 1, at most 16). A 7 or 16 GB host gets 1 as before; the
+	# Colab G4 (about 176 GB) gets 16. Read here because flpkg builds in a clean environment.
+	local linkjobs
+	linkjobs=$(awk '/^MemTotal:/ {n = int($2 / 1048576 / 10); if (n < 1) n = 1; if (n > 16) n = 16; print n}' /proc/meminfo)
+	echo "llvm: $linkjobs parallel link jobs"
 	CC=gcc CXX=g++ cmake -S llvm -B build -G Ninja \
+		-D LLVM_ENABLE_PROJECTS=clang \
+		-D CLANG_LINK_CLANG_DYLIB=ON \
+		-D CLANG_INCLUDE_TESTS=OFF \
+		-D CLANG_INCLUDE_DOCS=OFF \
 		-D CMAKE_INSTALL_PREFIX=/usr \
 		-D CMAKE_BUILD_TYPE=Release \
 		-D CMAKE_SKIP_INSTALL_RPATH=ON \
@@ -44,10 +53,11 @@ build() {
 		-D LLVM_INCLUDE_EXAMPLES=OFF \
 		-D LLVM_INCLUDE_TESTS=OFF \
 		-D LLVM_BUILD_DOCS=OFF \
-		-D LLVM_PARALLEL_LINK_JOBS=1
+		-D LLVM_PARALLEL_LINK_JOBS="$linkjobs"
 	ninja -C build ${NINJAJOBS:+-j$NINJAJOBS}
 }
 
 package() {
 	DESTDIR="$pkgdir" ninja -C build install
+	rm -f "$pkgdir"/usr/lib/libclang*.a
 }

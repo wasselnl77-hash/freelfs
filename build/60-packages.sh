@@ -8,6 +8,9 @@
 #
 # usage: 60-packages.sh [RECIPE...]   (as your normal user, after M2)
 #   With RECIPE names, only rebuild those packages (and the repo and root).
+#   FLFS_PKG_ONLY=1: build the named recipes and stop before the repo, root and firstboot
+#   steps (p.9-*), which need every package in out/. With no names it only builds flpkg and writes
+#   its config (a "prepare" step). For the Colab build kit (build/colab/).
 
 set -euo pipefail
 . "$(dirname "$0")/config.sh"
@@ -73,8 +76,9 @@ build_one() {
 	flpkg build --nocheck --sources /sources -o "$OUT" "$FLFS_TOP/recipes/$1"
 	# The base system is the build system itself; from M6 on, desktop packages
 	# build on each other, so each one goes into it too (and so do the live ISO
-	# tools, group "live": build/53-iso.sh runs them in the chroot).
-	if recipe_list "$1" groups | grep -Eqx "desktop|live|buildtool"; then
+	# tools, group "live": build/53-iso.sh runs them in the chroot). Group "deferred" is only built
+	# when named (spirv-llvm-translator, libclc: tools of the Mesa build), so it goes in too.
+	if recipe_list "$1" groups | grep -Eqx "desktop|live|buildtool|deferred"; then
 		flpkg install -y --nodeps --unsigned "$OUT/$1"-[0-9]*.flpkg
 	fi
 }
@@ -118,7 +122,9 @@ run_step p.0-flpkg tool_step
 run_step p.1-setup setup_step
 
 recipes=("$@")
-if [ ${#recipes[@]} -eq 0 ]; then
+if [ ${#recipes[@]} -eq 0 ] && [ "${FLFS_PKG_ONLY:-0}" = 1 ]; then
+	: # prepare only: flpkg and its config, no packages
+elif [ ${#recipes[@]} -eq 0 ]; then
 	for r in "$FLFS_TOP"/recipes/*/; do
 		r=$(basename "$r")
 		# group "deferred": recipes kept for later that cannot build here yet (named, they still build)
@@ -138,6 +144,11 @@ mapfile -t recipes < <(order_recipes "${recipes[@]}")
 for r in "${recipes[@]}"; do
 	run_step "pkg-$r" build_one "$r"
 done
+
+if [ "${FLFS_PKG_ONLY:-0}" = 1 ]; then
+	msg "FLFS_PKG_ONLY=1: packages are in $OUT, repo/root/firstboot steps skipped"
+	exit 0
+fi
 
 run_step p.9-repo repo_step
 run_step p.9-root root_step
