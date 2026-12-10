@@ -97,7 +97,7 @@ File managers hide the system and the mount folders from the root view. The list
 ## 12.5 Homes and their folders
 
 - The home of a person is `/home/NAME` (`useradd` default `HOME=/home`, from `/etc/default/useradd`, `recipes/shadow`).
-- New users get the skeleton in `/etc/skel` (`recipes/base-files`): folders `desktop`, `documents`, `downloads`, `music`, `pictures`, `videos`, and `.config/user-dirs.dirs` which points the XDG folders at them. The folder names are lowercase.
+- New users get the skeleton in `/etc/skel` (`recipes/base-files`): folders `Desktop`, `Documents`, `Downloads`, `Music`, `Pictures`, `Videos` (one set, capitalized, like other Linux systems), and `.config/user-dirs.dirs` which points the XDG folders at them. Programs read that file first (the `fluserdir.h` helper of libflui), then `~/Name`, then a lowercase `~/name` of an older home. Nothing is renamed.
 - The default shell for new users is `/usr/bin/flsh`. The default groups are `seat`, `audio`, `video`, `render` (`/etc/default/useradd`). See [15](15-users-security.md) for what the groups allow.
 - Per-person files FreeLFS writes (all in the home folder):
 
@@ -110,7 +110,7 @@ File managers hide the system and the mount folders from the root view. The list
 | `~/.local/share/freelfs/wallpapers/` | imported wallpapers (converted once to `.flw`) |
 | `~/.local/share/flatpak/` | the person's Flatpak apps and runtimes (`flatpak --user`) |
 | `~/.local/state/freelfs/log/` | copies of the desktop log (`flcomp.log`) |
-| `~/pictures/screenshots/` | screenshots (Snappel) |
+| `~/Pictures/screenshots/` | screenshots (Snappel) |
 | `~/freelfs-report-*.tar.gz` | reports made by `flreport` |
 
 ## 12.6 Removable drives under /drives

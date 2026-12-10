@@ -18,7 +18,7 @@ Firefox goes in the repo as the fallback for DRM, video calls and extensions.
 
 ## Version 1
 Tabs (one row, flat, accent strip on the active tab; done, see "Tabs"), back, forward, reload,
-address bar that also searches, find in page, downloads to ~/downloads, zoom,
+address bar that also searches, find in page, downloads to ~/Downloads, zoom,
 bookmarks, history, private window, built-in ad blocker (WebKit content
 filters, EasyList converted at build time), Safari user agent by default with
 per-site overrides. Search default: DuckDuckGo.

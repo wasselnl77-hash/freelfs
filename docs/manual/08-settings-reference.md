@@ -313,7 +313,7 @@ FreeBWS has its own file, `~/.config/freebws/config`. Its settings page
 | `adblock_off` | a comma list of sites | Sites where the ad blocker is off (the shield's switch writes this) |
 | `dark` | `1` or `0` | Dark mode for light pages, by default |
 | `dark_on`, `dark_off` | comma lists of sites | Dark mode forced on or off for those sites |
-| `downloads_dir` | a folder (`~/downloads`) | Where downloads go |
+| `downloads_dir` | a folder (`~/Downloads`) | Where downloads go |
 | `bookmarks_bar` | `1` or `0` (`1`) | Shows the bookmarks bar |
 | `cookies` | `always` or `no-third-party` (`always`) | Which cookies are kept |
 | `useragent` | a text (a Safari-like string) | Replaces the browser's identity string |

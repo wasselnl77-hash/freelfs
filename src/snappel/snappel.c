@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *
  *   snappel                 the Snappel window: full screen, window, region, with an optional delay
- *   snappel --full          the whole screen, saved to ~/pictures/screenshots, with a notification
+ *   snappel --full          the whole screen, saved to ~/Pictures/screenshots, with a notification
  *   snappel --region        pick an area (Print + Shift): the screen freezes under a selection
  *                           rectangle; Save, Copy, Edit or Esc
  *   snappel --window        click a window
@@ -12,7 +12,7 @@
  *   snappel --stop          stop a running recording
  *     --delay N             wait N seconds first (the compositor leaves Snappel itself out)
  *     --edit                open the editor instead of saving at once
- *     --output FILE         write the PNG to FILE (no notification, no ~/pictures); exit 0 when it
+ *     --output FILE         write the PNG to FILE (no notification, no ~/Pictures); exit 0 when it
  *                           is written, 1 on cancel or failure (the portal backend uses this)
  *     --demo WHAT           (tests, screenshots) start, editor, menu, region, window: a made-up
  *                           screen; with FLUI_PPM=FILE nothing needs a compositor
@@ -24,6 +24,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <flui.h>
+#include <fluserdir.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -165,14 +166,16 @@ static int mkdirs(const char *dir)
 	return mkdir(tmp, 0755) < 0 && errno != EEXIST ? -1 : 0;
 }
 
-/* ~/pictures/screenshots/snappel-YYYY-MM-DD-HHMMSS.png ("-2", "-3" when the second is taken) */
+/* ~/Pictures/screenshots/snappel-YYYY-MM-DD-HHMMSS.png ("-2", "-3" when the second is taken) */
 static int make_path(char *out, size_t cap)
 {
 	const char *home = getenv("HOME");
 	if (!home || !*home)
 		return -1;
-	char dir[520];
-	snprintf(dir, sizeof dir, "%s/pictures/screenshots", home);
+	char dir[520], pic[480];
+	if (fl_user_dir("PICTURES", "Pictures", pic, sizeof pic) < 0)
+		return -1;
+	snprintf(dir, sizeof dir, "%s/screenshots", pic);
 	if (mkdirs(dir) < 0)
 		return -1;
 	time_t t = time(NULL);
@@ -303,7 +306,7 @@ static int doc_save(void)
 	if (A.output)
 		snprintf(path, sizeof path, "%s", A.output);
 	if ((!A.output && make_path(path, sizeof path) < 0) || img_save_png(&A.cur, path) < 0) {
-		set_status("Could not save the picture (is HOME set, is there room in ~/pictures?)");
+		set_status("Could not save the picture (is HOME set, is there room in ~/Pictures?)");
 		return -1;
 	}
 	snprintf(A.saved, sizeof A.saved, "%s", path);
@@ -484,7 +487,7 @@ static void captured(img_t im, int notify_it)
 		if (notify_it)
 			notify("Screenshot saved", base_name(A.saved), A.saved);
 	} else {
-		notify("Screenshot failed", "Could not write to ~/pictures/screenshots", NULL);
+		notify("Screenshot failed", "Could not write to ~/Pictures/screenshots", NULL);
 	}
 	if (A.main)
 		return;
@@ -596,7 +599,7 @@ static void shot_done(img_t im)
 		fprintf(stderr, "snappel: saved %s\n", A.saved);
 		notify("Screenshot saved", base_name(A.saved), A.saved);
 	} else {
-		notify("Screenshot failed", "Could not write to ~/pictures/screenshots", NULL);
+		notify("Screenshot failed", "Could not write to ~/Pictures/screenshots", NULL);
 	}
 }
 
@@ -1397,14 +1400,14 @@ static void demo_screen(img_t *im, int w, int h)
 		fl_stroke_rect(&cv, fl_r(win[i].x, win[i].y, win[i].w, win[i].h), 1, FL_HEX(0x3a4048));
 		fl_text(&cv, f, win[i].x + 12, win[i].y + 8, FL_HEX(0xd8dce0), win[i].title, -1);
 	}
-	const char *lines[] = { "$ ls ~/documents", "notes.txt  budget.ods  passwords.txt", "$ cat passwords.txt",
-				"mail: hunter2    bank: correct-horse", "$ snappel --region", "saved ~/pictures/screenshots/" };
+	const char *lines[] = { "$ ls ~/Documents", "notes.txt  budget.ods  passwords.txt", "$ cat passwords.txt",
+				"mail: hunter2    bank: correct-horse", "$ snappel --region", "saved ~/Pictures/screenshots/" };
 	for (int i = 0; i < 6; i++)
 		fl_text(&cv, fm, win[1].x + 16, win[1].y + 48 + i * 20, FL_HEX(i % 2 ? 0x8a9199 : 0xd8dce0), lines[i], -1);
 	for (int i = 0; i < 7; i++) {
 		fl_fill_rect(&cv, fl_r(win[0].x + 16, win[0].y + 48 + i * 30, 18, 14), FL_HEX(0x3f9b63));
 		fl_text(&cv, f, win[0].x + 44, win[0].y + 46 + i * 30, FL_HEX(0xd8dce0),
-			(const char *[]){ "documents", "music", "pictures", "downloads", "notes.txt", "budget.ods", "passwords.txt" }[i], -1);
+			(const char *[]){ "Documents", "Music", "Pictures", "Downloads", "notes.txt", "budget.ods", "passwords.txt" }[i], -1);
 	}
 }
 
@@ -1432,7 +1435,7 @@ static void usage(void)
 {
 	fprintf(stderr, "usage: snappel [--full | --region | --window] [--delay SECONDS] [--edit]\n"
 			"  no option  the Snappel window\n"
-			"  --full     the whole screen, saved to ~/pictures/screenshots with a notification\n"
+			"  --full     the whole screen, saved to ~/Pictures/screenshots with a notification\n"
 			"  --region   select an area on the frozen screen\n"
 			"  --window   click a window\n"
 			"  --edit     open the editor with the picture instead of saving it at once\n"
@@ -1518,7 +1521,7 @@ int main(int argc, char **argv)
 		}
 		doc_set(im);
 		if (doc_save() < 0) {
-			notify("Screenshot failed", "Could not write to ~/pictures/screenshots", NULL);
+			notify("Screenshot failed", "Could not write to ~/Pictures/screenshots", NULL);
 			return 1;
 		}
 		fprintf(stderr, "snappel: saved %s\n", A.saved);

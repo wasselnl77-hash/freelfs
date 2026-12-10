@@ -33,6 +33,7 @@
 #include <webp/demux.h>
 
 #include <flui.h>
+#include <fluserdir.h>
 
 #define TOOL_H 44
 #define STRIP_H 82
@@ -1655,13 +1656,8 @@ int main(int argc, char **argv)
 			}
 		}
 	} else {
-		const char *home = getenv("HOME");
-		struct stat st;
-		if (home && *home) {
-			snprintf(dir, sizeof dir, "%s/Pictures", home);
-			if (stat(dir, &st) < 0 || !S_ISDIR(st.st_mode))
-				dir[0] = 0;
-		}
+		if (fl_user_dir("PICTURES", "Pictures", dir, sizeof dir) != 1)
+			dir[0] = 0;
 		if (!dir[0] && !getcwd(dir, sizeof dir))
 			snprintf(dir, sizeof dir, "/");
 	}

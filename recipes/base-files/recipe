@@ -9,7 +9,7 @@
 # no package, so upgrades never drop users.
 pkgname=base-files
 version=0.1
-release=10
+release=11
 summary="FreeLFS file system layout, system accounts and basic /etc files"
 license=(MIT)
 arch=(any)
@@ -57,15 +57,16 @@ package() {
 	install -d -m 0700 .snapshots
 	install -d -m 1777 tmp var/tmp
 	install -m644 "$etc"/{fstab,hostname,hosts,inputrc,issue,os-release,profile,securetty,shells} etc/
-	# New users get lowercase folders (useradd copies skel)
-	install -d etc/skel/{desktop,documents,downloads,music,pictures,videos,.config}
+	# New users get ONE set of capitalized folders, like other Linux systems (useradd copies skel).
+	# Older homes with lowercase folders keep working: the apps look at user-dirs.dirs, then ~/Name, then ~/name.
+	install -d etc/skel/{Desktop,Documents,Downloads,Music,Pictures,Videos,.config}
 	cat > etc/skel/.config/user-dirs.dirs <<-'EOF'
-		XDG_DESKTOP_DIR="$HOME/desktop"
-		XDG_DOCUMENTS_DIR="$HOME/documents"
-		XDG_DOWNLOAD_DIR="$HOME/downloads"
-		XDG_MUSIC_DIR="$HOME/music"
-		XDG_PICTURES_DIR="$HOME/pictures"
-		XDG_VIDEOS_DIR="$HOME/videos"
+		XDG_DESKTOP_DIR="$HOME/Desktop"
+		XDG_DOCUMENTS_DIR="$HOME/Documents"
+		XDG_DOWNLOAD_DIR="$HOME/Downloads"
+		XDG_MUSIC_DIR="$HOME/Music"
+		XDG_PICTURES_DIR="$HOME/Pictures"
+		XDG_VIDEOS_DIR="$HOME/Videos"
 		XDG_TEMPLATES_DIR="$HOME"
 		XDG_PUBLICSHARE_DIR="$HOME"
 	EOF

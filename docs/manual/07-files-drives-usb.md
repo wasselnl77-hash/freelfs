@@ -206,16 +206,18 @@ Your home folder is `/home/NAME`. The usual folders are:
 |---|---|
 | `~/Desktop` | Files and folders on the desktop |
 | `~/Documents` | Documents |
-| `~/downloads` | Browser downloads (FreeBWS) |
-| `~/Music` or `~/music` | The music library (Music reads either) |
-| `~/Pictures` or `~/pictures` | Pictures. Screenshots (Snappel) go to `~/pictures/screenshots` |
+| `~/Downloads` | Browser downloads (FreeBWS) |
+| `~/Music` | The music library |
+| `~/Pictures` | Pictures. Screenshots (Snappel) go to `~/Pictures/screenshots` |
 | `~/Videos` | Videos |
 | `~/.local/share/Trash` | The Trash |
 | `~/.config/freelfs` | Settings (`desktop.conf`), the desktop's icon positions |
 
-The folder names follow the usual desktop names. Some programs use lower case
-names instead: FreeBWS saves to `~/downloads`, Snappel to `~/pictures`. Check the
-names in Files.
+New accounts have one set of folders, named like on other Linux systems (capital
+first letter). The file `~/.config/user-dirs.dirs` says where each one is, and every
+FreeLFS program follows it: FreeBWS saves to the Downloads folder, Snappel to Pictures
+and Videos. A home folder made before round A2c may have lower case names
+(`~/documents`, `~/downloads` ...); those keep working, nothing is renamed or moved.
 
 ## Files on the live system
 

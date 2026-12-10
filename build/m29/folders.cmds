@@ -1,0 +1,19 @@
+# Round A2c: ONE set of home folders (Desktop Documents Downloads Music Pictures Videos), user-dirs.dirs pointing at them, the apps
+# following it. As the live user on the real desktop. Every check can fail.
+@desktop
+@ok the capitalized folders exist :: for d in Desktop Documents Downloads Music Pictures Videos; do test -d /home/tester/$d || { echo missing $d; exit 1; }; done
+@ok no lower-case twins :: for d in desktop documents downloads music pictures videos; do test -e /home/tester/$d && { echo twin $d; exit 1; }; done; true
+@ok user-dirs.dirs points at the capitalized ones :: grep -q 'XDG_PICTURES_DIR="$HOME/Pictures"' /home/tester/.config/user-dirs.dirs && grep -q 'XDG_DESKTOP_DIR="$HOME/Desktop"' /home/tester/.config/user-dirs.dirs
+# Shift+Print: the whole screen, instantly, into the Pictures folder
+@mouse 640 400
+@key shift-print
+@waitok 20 Shift+Print saved into ~/Pictures/screenshots :: ls /home/tester/Pictures/screenshots/snappel-*.png
+@ok still no lower-case pictures folder :: ! test -e /home/tester/pictures
+# Files: the sidebar shows the six folders once each
+su -s /bin/sh tester -c '@ENV@ cd; setsid flfiles >/tmp/ffl.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/folders-files.ppm
+@ok Files did not make a lower-case folder either :: ! test -e /home/tester/documents -a -e /home/tester/downloads
+# a user-dirs.dirs of an older home (lowercase) keeps working: Snappel and the helper use it, nothing is created next to it
+su -s /bin/sh tester -c 'cd; mkdir -p /tmp/oldhome/.config /tmp/oldhome/pictures; printf "XDG_PICTURES_DIR=\"\$HOME/pictures\"\n" > /tmp/oldhome/.config/user-dirs.dirs; @ENV@ HOME=/tmp/oldhome XDG_CONFIG_HOME= snappel --full >/tmp/snap-old.log 2>&1'
+@ok an older home with lowercase folders: the screenshot goes into ~/pictures, no ~/Pictures is created :: ls /tmp/oldhome/pictures/screenshots/snappel-*.png && ! test -e /tmp/oldhome/Pictures

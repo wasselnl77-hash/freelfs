@@ -1,6 +1,6 @@
 #!/bin/sh
 # Headless flcomp test of the keyboard shortcuts: Super+Left/Right/Up/Down, the Alt-Tab
-# switcher (Alt-Shift-Tab), Super+E, Super+T and Ctrl-Alt-T, and Print (PNG in ~/pictures).
+# switcher (Alt-Shift-Tab), Super+E, Super+T and Ctrl-Alt-T, and Print (PNG in ~/Pictures).
 # Same harness as run.sh; HOME and PATH point into a scratch directory, nothing outside it is
 # touched. `make check-keys`; with KEYS_OUT=DIR it also keeps screenshots there (PPM).
 # SPDX-License-Identifier: MIT
@@ -149,8 +149,8 @@ send "move 500 150"
 chord "" $PRINT
 sleep 0.6
 shot printed
-png=$(ls "$dir"/pictures/screenshot-*.png 2>/dev/null | head -1)
-[ -n "$png" ] && ok "Print saved $(basename "$png")" || bad "Print: no file in $dir/pictures"
+png=$(ls "$dir"/Pictures/screenshot-*.png 2>/dev/null | head -1)
+[ -n "$png" ] && ok "Print saved $(basename "$png")" || bad "Print: no file in $dir/Pictures"
 case "$(basename "$png")" in
 	screenshot-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].png) ok "file name has the date and time" ;;
 	*) bad "file name: $png" ;;
@@ -200,7 +200,7 @@ set -- $res
 [ "$4" != "272c33" ] && ok "PNG has no indicator box" || bad "PNG contains the indicator"
 [ "$5" = "1d2125" ] && ok "PNG has no pointer" || bad "PNG pixel under the pointer: $5"
 [ "$6" = "1d2125" ] && ok "PNG shows the desktop" || bad "PNG desktop pixel $6"
-[ "$(ls "$dir"/pictures | grep -c '\.part$')" = 0 ] && ok "no half-written file left" || bad "left a .part file"
+[ "$(ls "$dir"/Pictures | grep -c '\.part$')" = 0 ] && ok "no half-written file left" || bad "left a .part file"
 
 kill $comp 2>/dev/null
 echo "flcomp log:"; sed 's/^/  /' "$dir/log"

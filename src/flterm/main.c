@@ -20,6 +20,7 @@
 #include <unistd.h>
 
 #include "flterm.h"
+#include "boxdraw.h"
 
 #define PADX 14
 #define PADY 12
@@ -220,7 +221,12 @@ static int spawn(struct tab *tb, char **cmd, const char *startdir)
 				execl(sh, sh, (char *)NULL);
 			execl("/bin/sh", "sh", (char *)NULL);
 		}
-		fprintf(stderr, "flterm: cannot run %s: %s\n", cmd ? cmd[0] : "flsh", strerror(errno));
+		/* the window would vanish with the message (the coordinator saw `flterm -e htop` "crash"): say what
+		 * went wrong and wait for Enter */
+		fprintf(stderr, "flterm: cannot run %s: %s\r\n\r\nPress Enter to close this window.\r\n",
+			cmd ? cmd[0] : "flsh", strerror(errno));
+		for (char ch = 0; read(0, &ch, 1) == 1 && ch != '\n' && ch != '\r';)
+			;
 		_exit(127);
 	}
 	tb->t->out_fd = tb->pty;
@@ -1055,6 +1061,21 @@ static void draw_tabbar(struct ft *f, fl_ui *ui, fl_rect c)
 	fl_text_in(cv, ui->f_reg, fl_r(c.x + tw * f->ntabs, c.y, 30, TABBAR_H), FL_CENTER, 0, FL_HEX(0x8a9199), "+");
 }
 
+/* boxdraw.c paints through this: alpha 255 is the foreground, less is mixed into the background */
+struct bxctx { fl_canvas *cv; fl_color fg, bg; };
+
+static void bx_fill_cb(void *ud, int x, int y, int w, int h, int alpha)
+{
+	struct bxctx *b = ud;
+	fl_fill_rect(b->cv, fl_r(x, y, w, h), alpha >= 255 ? b->fg : fl_mix(b->bg, b->fg, alpha));
+}
+
+static int special_glyph(fl_canvas *cv, int px, int y, int cw, int ch, uint32_t cp, fl_color fg, fl_color bg)
+{
+	struct bxctx b = {cv, fg, bg};
+	return boxdraw(cp, px, y, cw, ch, bx_fill_cb, &b);
+}
+
 static void draw(fl_ui *ui, void *ud)
 {
 	struct ft *f = ud;
@@ -1142,7 +1163,9 @@ static void draw(fl_ui *ui, void *ud)
 				fg = fl_mix(fg, bg, 110);
 			int px = ox + x * f->cw;
 			int cw2 = f->cw * (k->attr & A_WIDE ? 2 : 1);
-			if (k->cp > ' ' && !(k->attr & A_HIDDEN)) {
+			if (k->cp > ' ' && !(k->attr & A_HIDDEN) && special_glyph(cv, px, y, cw2, f->ch, k->cp, fg, bg)) {
+				/* drawn from the cell size */
+			} else if (k->cp > ' ' && !(k->attr & A_HIDDEN)) {
 				fl_font *font = (k->attr & A_BOLD) ? ((k->attr & A_ITALIC) ? f->bolditalic : f->bold)
 				                                    : (k->attr & A_ITALIC) ? f->italic : f->reg;
 				if (!font)
@@ -1172,7 +1195,8 @@ static void draw(fl_ui *ui, void *ud)
 				fl_fill_rect(cv, fl_r(x, y, 2, f->ch), dfg);
 			} else {
 				fl_fill_rect(cv, fl_r(x, y, w, f->ch), dfg);
-				if (k->cp > ' ')
+				if (k->cp > ' ' && special_glyph(cv, x, y, w, f->ch, k->cp, dbg, dfg)) {
+				} else if (k->cp > ' ')
 					fl_glyph(cv, (k->attr & A_BOLD) ? f->bold : f->reg, x, y + ty_off, dbg, k->cp);
 			}
 		} else {

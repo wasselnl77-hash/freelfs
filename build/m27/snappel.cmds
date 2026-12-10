@@ -4,11 +4,11 @@
 @wait 2
 @ok snappel knows --bar, --record and --stop :: snappel --help 2>&1 | grep -q -- --bar && snappel --help 2>&1 | grep -q -- --record && snappel --help 2>&1 | grep -q -- --stop
 @ok ffmpeg is there for the recording :: command -v ffmpeg
-@ok no screenshots yet :: ! ls /home/tester/pictures/screenshots/snappel-*.png
+@ok no screenshots yet :: ! ls /home/tester/Pictures/screenshots/snappel-*.png
 @shot @OUT@/sn-base.ppm
 # Shift+Print: the whole screen at once, no question asked
 @key shift-print
-@waitok 20 Shift+Print saved a picture without asking :: ls /home/tester/pictures/screenshots/snappel-*.png
+@waitok 20 Shift+Print saved a picture without asking :: ls /home/tester/Pictures/screenshots/snappel-*.png
 @ok and no bar was left on the screen :: ! pgrep -u tester -x snappel
 # Print: the bar (the "saved" card of Shift+Print is still on the screen: it must go, the bar must not be covered)
 @shot @OUT@/sn-notif-open.ppm
@@ -22,7 +22,7 @@
 # Esc closes it, nothing new is saved
 @key esc
 @waitok 10 Esc closed the bar :: ! pgrep -u tester -x snappel
-@ok still one picture :: test "$(ls /home/tester/pictures/screenshots/snappel-*.png | wc -l)" = 1
+@ok still one picture :: test "$(ls /home/tester/Pictures/screenshots/snappel-*.png | wc -l)" = 1
 # the same bar a while later, when no "saved" card is on the screen: the bar is identical (the card was hidden before, not covering it)
 @wait 12
 @key print
@@ -36,16 +36,16 @@
 @wait 2
 @mouse 470 36
 @click
-@waitok 20 the bar's Full screen saved a second picture :: test "$(ls /home/tester/pictures/screenshots/snappel-*.png | wc -l)" = 2
+@waitok 20 the bar's Full screen saved a second picture :: test "$(ls /home/tester/Pictures/screenshots/snappel-*.png | wc -l)" = 2
 # Print, drag a region right away, Enter
 @key print
 @wait 2
 @drag 300 200 700 500
 @key ret
-@waitok 20 the region was saved :: test "$(ls /home/tester/pictures/screenshots/snappel-*.png | wc -l)" = 3
-@ok the newest picture is the region, 400x300 :: f=$(ls -t /home/tester/pictures/screenshots/snappel-*.png | head -1); python3 -I -c "import struct,sys; b=open(sys.argv[1],'rb').read(32); sys.exit(0 if struct.unpack('>II',b[16:24])==(400,300) else 1)" $f
+@waitok 20 the region was saved :: test "$(ls /home/tester/Pictures/screenshots/snappel-*.png | wc -l)" = 3
+@ok the newest picture is the region, 400x300 :: f=$(ls -t /home/tester/Pictures/screenshots/snappel-*.png | head -1); python3 -I -c "import struct,sys; b=open(sys.argv[1],'rb').read(32); sys.exit(0 if struct.unpack('>II',b[16:24])==(400,300) else 1)" $f
 # Record: Print, the Record button (540..640), drag the region, Enter
-@ok no videos yet :: ! ls /home/tester/videos/snappel-*.mp4
+@ok no videos yet :: ! ls /home/tester/Videos/snappel-*.mp4
 @shot @OUT@/sn-base2.ppm
 @key print
 @wait 2
@@ -64,11 +64,11 @@
 @shotdiff @OUT@/sn-base2.ppm @OUT@/sn-recording.ppm 40 900 760 1280 800
 # Print again stops it
 @key print
-@waitok 30 Print stopped the recording and the file is there :: ls /home/tester/videos/snappel-*.mp4
+@waitok 30 Print stopped the recording and the file is there :: ls /home/tester/Videos/snappel-*.mp4
 @waitok 10 the pid file is gone :: test ! -e /run/user/1000/snappel-rec.pid
-@ok the video decodes and has frames :: f=$(ls -t /home/tester/videos/snappel-*.mp4 | head -1); n=$(ffmpeg -hide_banner -i $f -map 0:v:0 -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9); test "${n:-0}" -ge 40
-@ok it is the dragged area, 400x300 :: f=$(ls -t /home/tester/videos/snappel-*.mp4 | head -1); ffmpeg -hide_banner -i $f 2>&1 | grep -q ', 400x300'
-@ok it is an MP4 :: f=$(ls -t /home/tester/videos/snappel-*.mp4 | head -1); ffmpeg -hide_banner -i $f 2>&1 | grep -q 'mov,mp4'
+@ok the video decodes and has frames :: f=$(ls -t /home/tester/Videos/snappel-*.mp4 | head -1); n=$(ffmpeg -hide_banner -i $f -map 0:v:0 -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9); test "${n:-0}" -ge 40
+@ok it is the dragged area, 400x300 :: f=$(ls -t /home/tester/Videos/snappel-*.mp4 | head -1); ffmpeg -hide_banner -i $f 2>&1 | grep -q ', 400x300'
+@ok it is an MP4 :: f=$(ls -t /home/tester/Videos/snappel-*.mp4 | head -1); ffmpeg -hide_banner -i $f 2>&1 | grep -q 'mov,mp4'
 @shot @OUT@/sn-after.ppm
 @shotdiff @OUT@/sn-recording.ppm @OUT@/sn-after.ppm 40 900 760 1280 800
 @ok snappel is gone :: ! pgrep -u tester -x snappel

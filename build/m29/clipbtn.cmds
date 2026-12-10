@@ -1,0 +1,46 @@
+# Round A2c: "Copy" buttons in FreeBWS (navigator.clipboard.writeText, document.execCommand('copy')) must reach the desktop clipboard
+# (WPE keeps its own pasteboard; freebws forwards what the page copies). Checked the way a user does: paste into another app (fledit).
+@desktop
+@put @HERE@/clip-btn.html /home/tester/clip-btn.html
+chown 1000:999 /home/tester/clip-btn.html
+@key meta_l
+@wait 1
+@type web
+@key ret
+@wait 75
+@key ctrl-l
+@wait 1
+@type file:///home/tester/clip-btn.html
+@key ret
+@wait 10
+@shot @OUT@/clip-page.ppm
+# ---- button A: navigator.clipboard.writeText
+@mouse 300 200
+@click
+@wait 2
+@shot @OUT@/clip-a.ppm
+su -s /bin/sh tester -c '@ENV@ cd; rm -f a.txt; setsid fledit /home/tester/a.txt >/tmp/fa.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 400
+@click
+@keys ctrl-v
+@wait 1
+@keys ctrl-s
+@wait 2
+@ok button A (navigator.clipboard.writeText) -> desktop clipboard :: grep -q copytest-123 /home/tester/a.txt
+# ---- button B: document.execCommand('copy')
+su -s /bin/sh tester -c 'pkill -x fledit; true'
+@wait 2
+@mouse 300 400
+@click
+@wait 2
+@shot @OUT@/clip-b.ppm
+su -s /bin/sh tester -c '@ENV@ cd; rm -f b.txt; setsid fledit /home/tester/b.txt >/tmp/fb.log 2>&1 </dev/null &'
+@wait 4
+@mouse 640 400
+@click
+@keys ctrl-v
+@wait 1
+@keys ctrl-s
+@wait 2
+@ok button B (document.execCommand copy) -> desktop clipboard :: grep -q copytest-456 /home/tester/b.txt

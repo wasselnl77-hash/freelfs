@@ -19,6 +19,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <flui.h>
+#include <fluserdir.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1004,7 +1005,8 @@ void desk_init(struct panel *p)
 	D.p = p;
 	D.drag = -1;
 	const char *home = getenv("HOME") ? getenv("HOME") : "";
-	snprintf(D.dir, sizeof D.dir, "%s/Desktop", home);
+	if (fl_user_dir("DESKTOP", "Desktop", D.dir, sizeof D.dir) < 0)
+		snprintf(D.dir, sizeof D.dir, "%s/Desktop", home);
 	const char *xc = getenv("XDG_CONFIG_HOME");
 	if (xc && *xc)
 		snprintf(D.conf, sizeof D.conf, "%s/freelfs/desktop-icons.conf", xc);

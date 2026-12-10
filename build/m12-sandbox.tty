@@ -23,7 +23,7 @@ wait 1
 type @HOSTURL@/sample.bin\n
 wait 25
 shot @S@/download.ppm
-run ls -l /home/tester/downloads/ ; sha256sum /home/tester/downloads/sample.bin
+run ls -l /home/tester/Downloads/ ; sha256sum /home/tester/Downloads/sample.bin
 run tail -n 12 /home/tester/.local/state/freelfs/log/freebws.log | cut -c1-200; find /home/tester/.local/share/freebws /home/tester/.config/freebws -name 'downloads.json' -exec cat {} \; 2>/dev/null | cut -c1-300
 run dmesg | grep -ci 'out of memory\|oom-kill'; pgrep -a "freebws|WPEWebProcess" | cut -c1-110
 run grep -ia -E 'download|policy|WebKitPolicy|decide|interrupted' /tmp/freebws.err | tail -n 25 | cut -c1-200

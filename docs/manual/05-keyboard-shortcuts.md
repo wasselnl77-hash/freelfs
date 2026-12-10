@@ -57,7 +57,7 @@ you are using sees them.
 | Super+Shift+Left / Right / Up / Down | Move the focused window to the next workspace. The view follows |
 | Super+Tab | Show or hide the workspace overview |
 | Print | Open the Snappel bar: Region, Window, Full screen, Record, delay, Save / Copy. While a recording runs, Print stops it |
-| Shift+Print | Screenshot of the whole screen at once, saved to `~/pictures/screenshots` (see Snappel) |
+| Shift+Print | Screenshot of the whole screen at once, saved to `~/Pictures/screenshots` (see Snappel) |
 | Super+Shift+S | Open the Snappel window |
 | Ctrl+Shift+Esc | Open General Manager (the task manager) |
 | Ctrl+Alt+F1 to F12 | Switch to a text console |
@@ -337,7 +337,7 @@ The screenshot tool (`snappel`). Print and Shift+Print are handled by the deskto
 | Keys | What it does |
 |---|---|
 | Print | The bar: Region (drag at once; Enter saves, Esc cancels), Window, Full screen, Record, delay, Save / Copy. During a recording: stops it |
-| Shift+Print | Whole screen at once, saved to `~/pictures/screenshots`, with a notification |
+| Shift+Print | Whole screen at once, saved to `~/Pictures/screenshots`, with a notification |
 | Super+Shift+S | Opens the Snappel window |
 | Ctrl+Z | Undo the last annotation (in the editor) |
 | Ctrl+C | Copy the picture (in the editor) |

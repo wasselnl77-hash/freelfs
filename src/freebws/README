@@ -104,7 +104,7 @@ Features
             breaks a site), FREEBWS_ADB_LOG=1 logs it.
   Search    Brave Search, DuckDuckGo, Google, Startpage, Bing, Ecosia (freebws://settings); address bar and
             start page follow it. Config: ~/.config/freebws/config.
-  Downloads Saved to ~/downloads (changeable); toolbar button with a progress ring and a small panel
+  Downloads Saved to ~/Downloads (changeable); toolbar button with a progress ring and a small panel
             (cancel, retry, open, show in folder), freebws://downloads (Ctrl-J). The WPE API cannot
             pause or resume a download.
   Bookmarks Ctrl-D (again removes), bar under the address bar (Ctrl-Shift-B), folders (a dropdown),
@@ -127,7 +127,7 @@ Web process sandbox (docs/SECURITY.md)
   GStreamer data, and the paths added with webkit_web_context_add_path_to_sandbox: here
   /usr/share/freebws and $FREEBWS_SANDBOX_RO); the session bus only through xdg-dbus-proxy. The
   network process is not sandboxed by WebKit: it writes the cache, the cookies and the downloads
-  (~/downloads), so downloads need no extra rule. The Wayland link is a socket handed over the IPC
+  (~/Downloads), so downloads need no extra rule. The Wayland link is a socket handed over the IPC
   connection (not a path), so dmabuf and shm buffers need nothing but the render node.
   WebKit aborts the browser if bwrap cannot run, so freebws runs a probe bwrap first:
     sandbox=auto (default)  usable: on. Not usable (no user namespaces, bwrap or xdg-dbus-proxy

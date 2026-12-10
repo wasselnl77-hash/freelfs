@@ -1022,7 +1022,7 @@ FreeBWS is the web browser. It has its own settings file, separate from `desktop
 | Key | Type and allowed values | Default | What it does |
 | --- | --- | --- | --- |
 | `search` | `brave`, `duckduckgo`, `google`, `startpage`, `bing`, `ecosia` | `brave` | Search engine for the address bar and the start page. |
-| `downloads_dir` | Path (`~` is expanded) | `~/downloads` | Where downloads are saved. |
+| `downloads_dir` | Path (`~` is expanded) | `~/Downloads` | Where downloads are saved. |
 | `adblock` | `0` or `1` | `1` | Ad blocker on or off. |
 | `adblock_off` | Comma-separated host names | empty | Sites where the ad blocker is off (set by the Shield button). |
 | `bookmarks_bar` | `0` or `1` | `1` | Shows the bookmarks bar. |
@@ -1103,7 +1103,7 @@ These are environment variables. They are for testing and tuning; the common one
 | --- | --- |
 | Settings | `~/.config/freebws/config` |
 | Bookmarks | `~/.local/share/freebws/bookmarks.json` |
-| Downloads | `~/downloads` (or `downloads_dir`) |
+| Downloads | `~/Downloads` (or `downloads_dir`) |
 | Ad block lists and rules | `~/.local/share/freebws/adblock/` |
 
 ---

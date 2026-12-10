@@ -174,7 +174,7 @@ It is the light browser for computers with 1 GB of memory.
   loads again when you select them.
 - **Bookmarks.** Ctrl+D, the bookmarks bar (Ctrl+Shift+B), and the bookmarks page
   (`freebws://bookmarks`). You can import bookmarks from Firefox or Chromium HTML files.
-- **Downloads** go to `~/downloads`. The toolbar button shows the progress. The
+- **Downloads** go to `~/Downloads`. The toolbar button shows the progress. The
   downloads page is `freebws://downloads` (Ctrl+J).
 - **Ad blocker** is on by default, with a shield in the toolbar that shows the count
   and a switch for the site you are on.
@@ -283,7 +283,7 @@ delay.
 
 **Music: play your music.**
 
-- The library is `~/music`, or `~/Music` when that does not exist. It is read by the file tags.
+- The library is the Music folder (`~/Music`; an older home may have `~/music`). It is read by the file tags.
 - Three views: **Albums**, **Artists** and **Songs**. A search box filters all three.
 - **Queue.** Double click plays a song with the rest of the list as the queue. Add to
   queue appends it. The queue panel shows "Up next".
@@ -355,7 +355,7 @@ menu.
   area at once), **Window**, **Full screen**, **Record** (red dot), a delay of 0, 3, 5 or 10 seconds,
   and **Save** or **Copy**. Region: after the drag press Enter (or the Save / Copy / Edit button);
   Window: click a window; Full screen: one click. Esc closes the bar.
-- **Shift+Print** takes the whole screen at once, saved to `~/pictures/screenshots`, with a
+- **Shift+Print** takes the whole screen at once, saved to `~/Pictures/screenshots`, with a
   notification. Click the notification to open the picture.
 - **Super+Shift+S** opens the Snappel window: Full screen, Window, Region, with a
   delay of none, 3, 5 or 10 seconds.
@@ -366,7 +366,7 @@ region (drag, then Enter or the Record button), a window (click it; it is record
 covered) or the full screen. With **Audio** you can add the microphone or the system sound; it is
 off by default, and only the sources that exist on this system are offered. While it records a
 **red dot** shows in the tray: click it to stop, or press **Print** again. The video is saved as
-MP4 (or WebM when no MP4 encoder is installed) to `~/videos/snappel-DATE.mp4`, and a
+MP4 (or WebM when no MP4 encoder is installed) to `~/Videos/snappel-DATE.mp4`, and a
 notification says so (a click opens it in the video player). It records at 30 frames per second at
 most (`snappel --record --fps N` for less). The file is fragmented MP4, so a crash or a power cut
 leaves it playable. From the command line: `snappel --record [--full|--region|--window] [--audio

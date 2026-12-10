@@ -36,7 +36,7 @@ Keys
   Super+L              locks the screen at once and starts fllock (if /usr/bin/fllock exists), see "Lock screen"
   Print                Snappel's bar (snappel --bar: Region, Window, Full screen, Record, delay, Copy / Save);
                        Print again during a recording stops it. Without Snappel flcomp saves the whole screen
-                       itself to ~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png (shot.c, libpng) and shows the indicator
+                       itself to ~/Pictures/screenshot-YYYY-MM-DD-HHMMSS.png (shot.c, libpng) and shows the indicator
   Shift+Print          the whole screen at once (snappel --full, saved with a notification)
   Super+Shift+S        the Snappel window ($FLCOMP_SNAPPEL names another program)
   Super+Ctrl+arrows    switch workspace (along the grid, no wrap)

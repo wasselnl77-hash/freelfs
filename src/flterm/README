@@ -24,11 +24,16 @@ Emulation (term.c):
               queries, CSI ? 996 n colour scheme
   OSC         0/2 title, 7 working directory, 8 hyperlinks, 52 clipboard (set only; a read is answered
               "empty"), other OSC and DCS/APC (graphics) are ignored
+  drawing     box drawing (U+2500-257F: light, heavy, double, dashed, rounded as square, diagonals), block elements
+              (U+2580-259F), braille (U+2800-28FF) and the powerline arrows (E0B0-E0B3) are painted from the cell size
+              (boxdraw.c), not taken from the font: a font's glyphs leave gaps between rows and columns, which broke
+              every border and bar of a TUI
   not done    sixel and graphics, double-height lines, reflow of wrapped lines on resize, blinking text,
               VS16 emoji widening, a colour emoji font (the rootfs has none; symbols come from the fonts
               fontconfig finds)
 
 Window (main.c):
+  `flterm -e COMMAND` with a command that cannot start (not installed) keeps its window: it says why and waits for Enter.
   Scrollback 10000 lines (wheel, Shift+PageUp/PageDown, Shift+Home/End, a bar at the right edge you can drag).
   Select with the mouse (double click: word, triple click: line). A selection is copied at once (the mouse
   button up); Ctrl+Shift+C, Ctrl+Insert, or a plain Ctrl+C while text is selected (no interrupt then) copy it
@@ -46,7 +51,8 @@ the pty. The 16 ANSI colours are the boot-menu palette; the ground is #16191c in
 scrollback allocates rows as they fill and cuts blank cells off their ends.
 
 Test:
-  make check                      test-term.c: byte strings into the emulator and encoders, ASan + UBSan
+  make check                      test-term.c: byte strings into the emulator and encoders; test-box.c: boxdraw.c into a
+                                  pixel buffer (borders run edge to edge, blocks fill the cell); ASan + UBSan
   FLUI_PPM=out.ppm FLUI_PPM_DELAY=500 flterm -e COMMAND      a picture without a compositor
   build/m26-all.sh TWIN.iso       the real thing in QEMU (replies, keys, mouse, tabs, search, zoom, links)
 

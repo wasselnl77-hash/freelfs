@@ -183,6 +183,19 @@ sleep 0.6
 sleep 0.8
 grep -q "clip: hello flcomp" "$dir/cq.out" && ok "clipboard copy between clients" || bad "clipboard: $(cat "$dir/cq.out" | grep clip)"
 
+# a copy button (FreeBWS, Firefox) calls set_selection from a click handler, with whatever serial it has: a stale one
+# (1) and a made-up one must be taken too, not only the serial of the key event that gave the client focus
+SHM_CLIP_SERIAL=1 ./tests/shmclient -w 60 -h 40 -c 333333 -t clipsrc2 -P "stale serial text" -s 6 >"$dir/cp2.out" &
+sleep 0.6
+./tests/shmclient -w 60 -h 40 -c 444444 -t clipdst2 -Q -s 5 >"$dir/cq2.out" &
+sleep 0.8
+grep -q "clip: stale serial text" "$dir/cq2.out" && ok "clipboard: set_selection with a stale serial is accepted" || bad "clipboard stale serial: $(grep clip "$dir/cq2.out")"
+SHM_CLIP_SERIAL=4000000000 ./tests/shmclient -w 60 -h 40 -c 555555 -t clipsrc3 -P "made-up serial text" -s 6 >"$dir/cp3.out" &
+sleep 0.6
+./tests/shmclient -w 60 -h 40 -c 666666 -t clipdst3 -Q -s 5 >"$dir/cq3.out" &
+sleep 0.8
+grep -q "clip: made-up serial text" "$dir/cq3.out" && ok "clipboard: set_selection with a made-up serial is accepted" || bad "clipboard made-up serial: $(grep clip "$dir/cq3.out")"
+
 # dmabuf: a client sends its buffers through zwp_linux_dmabuf_v1 (a memfd stands
 # in for the dmabuf; the compositor reads linear buffers by mmap), as XRGB, ARGB
 # with alpha, and ABGR (red and blue swapped in memory)

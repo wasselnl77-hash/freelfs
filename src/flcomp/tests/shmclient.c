@@ -393,7 +393,10 @@ static void k_enter(void *d, struct wl_keyboard *k, uint32_t s, struct wl_surfac
 		dsrc = wl_data_device_manager_create_data_source(ddm);
 		wl_data_source_add_listener(dsrc, &ds_l, NULL);
 		wl_data_source_offer(dsrc, "text/plain");
-		wl_data_device_set_selection(ddev, dsrc, s);
+		/* SHM_CLIP_SERIAL: an old or foreign serial (a browser's Copy button sets the selection from a click handler,
+		 * well after the key event that gave focus): the compositor must still take it */
+		const char *es = getenv("SHM_CLIP_SERIAL");
+		wl_data_device_set_selection(ddev, dsrc, es ? (uint32_t)atoi(es) : s);
 	}
 }
 static void k_leave(void *d, struct wl_keyboard *k, uint32_t s, struct wl_surface *sf)

@@ -156,11 +156,19 @@ const char *fmt_pct(double p)
 	return o;
 }
 
+/* "29 s", "5 min", "1 h 5 min", "2 d 3 h": the two biggest units that are not zero */
 const char *fmt_uptime(double s)
 {
 	char *o = ring();
-	long t = (long)s;
-	snprintf(o, 40, "%ld:%02ld:%02ld:%02ld", t / 86400, t / 3600 % 24, t / 60 % 60, t % 60);
+	long t = s > 0 ? (long)s : 0, d = t / 86400, h = t / 3600 % 24, m = t / 60 % 60;
+	if (d > 0)
+		h ? snprintf(o, 40, "%ld d %ld h", d, h) : snprintf(o, 40, "%ld d", d);
+	else if (h > 0)
+		m ? snprintf(o, 40, "%ld h %ld min", h, m) : snprintf(o, 40, "%ld h", h);
+	else if (m > 0)
+		snprintf(o, 40, "%ld min", m);
+	else
+		snprintf(o, 40, "%ld s", t);
 	return o;
 }
 

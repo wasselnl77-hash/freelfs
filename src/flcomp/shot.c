@@ -3,7 +3,7 @@
  * Super+Shift+S opens the Snappel window (screenshot_key; $FLCOMP_SNAPPEL names another program).
  * Without Snappel Print and Shift+Print save the whole screen themselves, as described next.
  *
- * Save the whole screen as ~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png.
+ * Save the whole screen as ~/Pictures/screenshot-YYYY-MM-DD-HHMMSS.png.
  *
  * The windows are composited once more without the pointer and the on-screen
  * indicator (render.c: composite_clean), then flcomp forks: the child owns a frozen copy of
@@ -14,6 +14,7 @@
  * logical size, as the programs drew it.
  * SPDX-License-Identifier: MIT */
 #include "comp.h"
+#include "fluserdir.h"
 
 #include <errno.h>
 #include <png.h>
@@ -31,7 +32,7 @@ void composite_restore(void);
 
 static struct wl_event_source *pipe_src;
 
-/* ~/pictures/screenshot-DATE.png, and the pictures directory if it is not there yet; the name
+/* ~/Pictures/screenshot-DATE.png, and the pictures directory if it is not there yet; the name
  * gets -2, -3 ... when the same second already has one. 0 or -1. */
 static int make_path(char *out, size_t cap)
 {
@@ -39,8 +40,7 @@ static int make_path(char *out, size_t cap)
 	if (!home || !*home)
 		return -1;
 	char dir[512];
-	snprintf(dir, sizeof dir, "%s/pictures", home);
-	if (mkdir(dir, 0755) < 0 && errno != EEXIST)
+	if (fl_user_dir_make("PICTURES", "Pictures", dir, sizeof dir) < 0)
 		return -1;
 	time_t t = time(NULL);
 	struct tm tm;

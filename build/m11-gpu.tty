@@ -33,4 +33,4 @@ run echo printed-wiki
 run pgrep -a "freebws|WPEWebProcess" | cut -c1-120; dmesg | grep -ci 'out of memory\|oom-kill'
 run grep -c . /run/user/$(id -u tester)/flcomp.log; tail -n 15 /run/user/$(id -u tester)/flcomp.log
 # virgl scanouts cannot be screendumped by QEMU: the pictures are Snappel's, sent over the serial console as base64
-run cd /home/tester/pictures/screenshots && for f in *.png; do echo "BEGINPNG $f"; base64 "$f"; echo "ENDPNG"; done
+run cd /home/tester/Pictures/screenshots && for f in *.png; do echo "BEGINPNG $f"; base64 "$f"; echo "ENDPNG"; done

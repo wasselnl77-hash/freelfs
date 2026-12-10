@@ -243,7 +243,7 @@ that completes a shortcut (and its release) is not passed on. The same list is o
 | Super+E | `flfiles` |
 | Super+T, Ctrl+Alt+T | `flterm` |
 | Super+L | `fllock`, only if /usr/bin/fllock exists (the panel's Lock button has the same rule); there is no lock screen yet, so today the key does nothing and passes through |
-| Print | screenshot of the whole screen: ~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png (the pictures folder is created when missing; -2, -3 ... if the same second already has one; no pointer, no indicator, no switcher in it). shot.c composites the desktop once more without those, forks, and the child writes the PNG with libpng (level 3) and a `.part` file that is renamed at the end, so the compositor never waits. When the child reports, the indicator shows the viewfinder icon with a green bar (saved) or a red one (failed). At a scale above 100 % the picture is the desktop at its logical size |
+| Print | screenshot of the whole screen: ~/Pictures/screenshot-YYYY-MM-DD-HHMMSS.png (the pictures folder is created when missing; -2, -3 ... if the same second already has one; no pointer, no indicator, no switcher in it). shot.c composites the desktop once more without those, forks, and the child writes the PNG with libpng (level 3) and a `.part` file that is renamed at the end, so the compositor never waits. When the child reports, the indicator shows the viewfinder icon with a green bar (saved) or a red one (failed). At a scale above 100 % the picture is the desktop at its logical size |
 | XF86 volume, mute, brightness, microphone keys | see below |
 | Ctrl+Alt+Backspace | quit the session |
 | Ctrl+Alt+F1 ... F12 | switch virtual terminal |

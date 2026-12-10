@@ -194,6 +194,7 @@ static void bookmark_toggle(void);
 static void open_in_tab(const char *url, int new_tab);
 struct tab;
 static void on_count(WebKitUserContentManager *m, JSCValue *v, struct tab *t);
+static void on_clip_msg(WebKitUserContentManager *m, JSCValue *v, struct tab *t);
 
 static uint32_t now_ms(void)
 {
@@ -550,6 +551,27 @@ static void sync_ui(void)
 	fl_win_redraw(B.win);
 }
 
+/* "Copy" buttons: WPE keeps its own pasteboard inside the process, so a page that calls
+ * navigator.clipboard.writeText / write or document.execCommand('copy') never reached the desktop. This
+ * script (every frame, document start) reports the copied text to on_clip_msg, which hands it to flui's
+ * clipboard. Plain Ctrl-C is handled by copy_page_sel. */
+static const char CLIP_JS[] =
+"(function(){var h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.fbclip;if(!h)return;"
+"function send(s){try{if(typeof s==='string'&&s.length&&s.length<4194304)h.postMessage(s)}catch(e){}}"
+"function sel(){try{var a=document.activeElement,s='';"
+"if(a&&typeof a.selectionStart==='number'&&a.selectionEnd>a.selectionStart&&a.type!=='password')"
+"s=a.value.substring(a.selectionStart,a.selectionEnd);else s=String(window.getSelection());return s}catch(e){return ''}}"
+"var C=window.Clipboard&&Clipboard.prototype;"
+"if(C&&C.writeText){var wt=C.writeText;C.writeText=function(t){send(String(t));return wt.apply(this,arguments)}}"
+"if(C&&C.write){var wr=C.write;C.write=function(items){try{for(var i=0;i<items.length;i++){var it=items[i];"
+"if(it.types&&it.types.indexOf('text/plain')>=0){it.getType('text/plain').then(function(b){return b.text()}).then(send);break}}}"
+"catch(e){}return wr.apply(this,arguments)}}"
+"var ex=document.execCommand;document.execCommand=function(c){var r=ex.apply(this,arguments);"
+"if(r&&/^(copy|cut)$/i.test(c))send(sel());return r};"
+"function ev(e){var t='';try{t=e.clipboardData.getData('text/plain')}catch(x){}send(t||sel())}"
+"document.addEventListener('copy',ev,false);document.addEventListener('cut',ev,false);"
+"})();";
+
 /* create the web view and its backend; the tab must not be realized already.
  * With B.share_process every view is related to another live one, and WebKit puts
  * related views in one web process. */
@@ -576,6 +598,14 @@ static void tab_realize(struct tab *t, WebKitWebView *related)
 	pages_setup_view(t->ucm, t);
 	webkit_user_content_manager_register_script_message_handler(t->ucm, "fbcount", NULL);
 	g_signal_connect(t->ucm, "script-message-received::fbcount", G_CALLBACK(on_count), t);
+	{
+		WebKitUserScript *cs = webkit_user_script_new(CLIP_JS, WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES,
+							      WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, NULL, NULL);
+		webkit_user_content_manager_add_script(t->ucm, cs);
+		webkit_user_script_unref(cs);
+		webkit_user_content_manager_register_script_message_handler(t->ucm, "fbclip", NULL);
+		g_signal_connect(t->ucm, "script-message-received::fbclip", G_CALLBACK(on_clip_msg), t);
+	}
 	t->view = g_object_new(WEBKIT_TYPE_WEB_VIEW, "backend", wb, "web-context", B.ctx, "user-content-manager", t->ucm,
 			       "related-view", related, NULL);
 	/* WebKit features are applied to the finished view: set at construction they do not
@@ -868,6 +898,16 @@ static gboolean copy_page_sel(gpointer p)
 			"else s=String(window.getSelection());return s;})()",
 			-1, NULL, NULL, NULL, sel_done, NULL);
 	return G_SOURCE_REMOVE;
+}
+
+static void on_clip_msg(WebKitUserContentManager *m, JSCValue *v, struct tab *t)
+{
+	if (!jsc_value_is_string(v))
+		return;
+	char *str = jsc_value_to_string(v);
+	if (str && *str)
+		fl_clipboard_set(B.app, str, strlen(str));
+	g_free(str);
 }
 
 /* 1: pasted from the desktop clipboard (the key is not passed on) */
@@ -2636,6 +2676,7 @@ static void settings_apply(WebKitSettings *st)
 	/* window.open from a script (after an await, a few seconds after the click): WebKit drops it unless
 	 * this is set; the popup is then a tab (on_create) that keeps window.opener */
 	webkit_settings_set_javascript_can_open_windows_automatically(st, TRUE);
+	webkit_settings_set_javascript_can_access_clipboard(st, TRUE);	/* execCommand('copy') / the Clipboard API */
 	if (B.ua)
 		webkit_settings_set_user_agent(st, B.ua);
 	char **p = g_strsplit(B.features, ",", 0);

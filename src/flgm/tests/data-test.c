@@ -52,7 +52,10 @@ int main(void)
 	CHECK(!strcmp(fmt_pct(0), "0%") && !strcmp(fmt_pct(3.24), "3.2%") && !strcmp(fmt_pct(42.4), "42%"), "fmt_pct");
 	CHECK(!strcmp(fmt_mem(250 * 1024), "250.0 MB") && !strcmp(fmt_mem(2048 * 1024), "2.00 GB"), "fmt_mem");
 	CHECK(!strcmp(fmt_rate(0), "0 MB/s") && !strcmp(fmt_rate(3 * 1048576.0), "3.0 MB/s"), "fmt_rate");
-	CHECK(!strcmp(fmt_bits(12.5e6), "12.5 Mbps") && !strcmp(fmt_uptime(90061), "1:01:01:01"), "fmt_bits, fmt_uptime");
+	CHECK(!strcmp(fmt_bits(12.5e6), "12.5 Mbps") && !strcmp(fmt_uptime(90061), "1 d 1 h"), "fmt_bits, fmt_uptime");
+	CHECK(!strcmp(fmt_uptime(29), "29 s") && !strcmp(fmt_uptime(0), "0 s") && !strcmp(fmt_uptime(300), "5 min") &&
+	      !strcmp(fmt_uptime(3900), "1 h 5 min") && !strcmp(fmt_uptime(3600), "1 h") &&
+	      !strcmp(fmt_uptime(183600), "2 d 3 h") && !strcmp(fmt_uptime(172800), "2 d"), "fmt_uptime is human");
 	CHECK(nice_ceil(0.3) == 0.5 && nice_ceil(7) == 10 && nice_ceil(120) == 200, "nice_ceil");
 
 	/* machine numbers */

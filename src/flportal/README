@@ -29,7 +29,7 @@ Interfaces
                 the title bar actions (double click toggles maximize). Without them GTK takes the schema
                 default appmenu:close and Firefox's title bar has a close button only (round A1).
   Screenshot    runs `snappel --full --output FILE` (`--region` for interactive requests) and
-                answers with the file (~/pictures or XDG_PICTURES_DIR, screenshot-DATE.png).
+                answers with the file (~/Pictures or XDG_PICTURES_DIR, screenshot-DATE.png).
                 snappel not installed or failing: response 2 (the portal says "other").
                 PickColor answers 2.
 

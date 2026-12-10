@@ -14,6 +14,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <flui.h>
+#include <fluserdir.h>
 #include <limits.h>
 #include <poll.h>
 #include <pwd.h>
@@ -933,45 +934,6 @@ static int is_dir_path(const char *p)
 	return stat(p, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-/* XDG_xxx_DIR="$HOME/name" from user-dirs.dirs */
-static int user_dir(const char *key, char *out, size_t cap)
-{
-	const char *home = getenv("HOME");
-	if (!home)
-		return 0;
-	const char *cfg = getenv("XDG_CONFIG_HOME");
-	char p[PATH_MAX];
-	if (cfg && *cfg)
-		snprintf(p, sizeof p, "%s/user-dirs.dirs", cfg);
-	else
-		snprintf(p, sizeof p, "%s/.config/user-dirs.dirs", home);
-	FILE *fp = fopen(p, "r");
-	if (!fp)
-		return 0;
-	char line[PATH_MAX + 64];
-	size_t kl = strlen(key);
-	int found = 0;
-	while (fgets(line, sizeof line, fp)) {
-		char *s = line;
-		while (*s == ' ' || *s == '\t')
-			s++;
-		if (strncmp(s, key, kl) || s[kl] != '=')
-			continue;
-		s += kl + 1;
-		if (*s == '"')
-			s++;
-		char *e = s + strcspn(s, "\"\r\n");
-		*e = 0;
-		if (!strncmp(s, "$HOME", 5))
-			snprintf(out, cap, "%s%s", home, s + 5);
-		else
-			snprintf(out, cap, "%s", s);
-		found = 1;
-	}
-	fclose(fp);
-	return found;
-}
-
 /* the PLACES list; drives are drives_rebuild's */
 static void places_load(struct F *f)
 {
@@ -979,16 +941,13 @@ static void places_load(struct F *f)
 	const char *home = getenv("HOME");
 	if (home && *home && is_dir_path(home))
 		place_add(f, "Home", home, FL_ICON_HOME);
-	static const struct { const char *key, *label, *dflt; } ud[] = {
-		{"XDG_DESKTOP_DIR", "Desktop", "desktop"}, {"XDG_DOCUMENTS_DIR", "Documents", "documents"},
-		{"XDG_DOWNLOAD_DIR", "Downloads", "downloads"}, {"XDG_MUSIC_DIR", "Music", "music"},
-		{"XDG_PICTURES_DIR", "Pictures", "pictures"}, {"XDG_VIDEOS_DIR", "Videos", "videos"},
+	static const struct { const char *key, *label; } ud[] = {
+		{"DESKTOP", "Desktop"}, {"DOCUMENTS", "Documents"}, {"DOWNLOAD", "Downloads"},
+		{"MUSIC", "Music"}, {"PICTURES", "Pictures"}, {"VIDEOS", "Videos"},
 	};
 	for (size_t i = 0; i < sizeof ud / sizeof *ud && home; i++) {
 		char p[PATH_MAX];
-		if (!user_dir(ud[i].key, p, sizeof p))
-			snprintf(p, sizeof p, "%s/%s", home, ud[i].dflt);
-		if (!is_dir_path(p) || !strcmp(p, home))
+		if (fl_user_dir(ud[i].key, ud[i].label, p, sizeof p) <= 0 || !strcmp(p, home))
 			continue;
 		place_add(f, ud[i].label, p, FL_ICON_FOLDER);
 	}

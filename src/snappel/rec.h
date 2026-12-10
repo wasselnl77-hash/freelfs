@@ -22,7 +22,7 @@ struct rec_opts {
 	uint32_t win;		/* REC_WINDOW: the window id */
 	int fps;		/* 1..60, default 30 */
 	int audio;		/* REC_AUDIO_* */
-	const char *out;	/* the file; NULL: ~/videos/snappel-DATE.EXT */
+	const char *out;	/* the file; NULL: ~/Videos/snappel-DATE.EXT */
 };
 
 /* what this system can do (cached) */

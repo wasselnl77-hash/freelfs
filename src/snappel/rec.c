@@ -20,6 +20,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <fluserdir.h>
+
 #include "cap.h"
 
 static struct {
@@ -194,8 +196,7 @@ static int make_path(char *out, size_t cap, const char *ext)
 	if (!home || !*home)
 		return -1;
 	char dir[520];
-	snprintf(dir, sizeof dir, "%s/videos", home);
-	if (mkdirs(dir) < 0)
+	if (fl_user_dir("VIDEOS", "Videos", dir, sizeof dir) < 0 || mkdirs(dir) < 0)
 		return -1;
 	time_t t = time(NULL);
 	struct tm tm;
@@ -356,7 +357,7 @@ int rec_start(const struct rec_opts *o, char *err, size_t errcap)
 	if (o->out)
 		snprintf(R.final, sizeof R.final, "%s", o->out);
 	else if (make_path(R.final, sizeof R.final, c->ext) < 0) {
-		fail(err, errcap, "cannot create ~/videos");
+		fail(err, errcap, "cannot create ~/Videos");
 		return -1;
 	}
 	int with_audio = 0;

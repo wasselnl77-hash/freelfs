@@ -1,7 +1,7 @@
 /* flmusic -- the FreeLFS music player ("Music")
  * SPDX-License-Identifier: MIT
  *
- * A library of ~/music read by tags (albums, artists, songs), a queue, GStreamer
+ * A library of ~/Music read by tags (albums, artists, songs), a queue, GStreamer
  * playback (playbin) and an MPRIS service on the session bus so media keys and
  * panels can drive it. Tags come from GstDiscoverer, one file per timer tick, and
  * are cached in ~/.cache/flmusic/library.tsv, so the second start shows the library
@@ -26,6 +26,7 @@
 #include <gst/pbutils/pbutils.h>
 
 #include <flui.h>
+#include <fluserdir.h>
 
 #include "mpris.h"
 
@@ -1487,7 +1488,7 @@ static void usage(void)
 {
 	fprintf(stderr, "usage: flmusic [--tab albums|artists|songs] [--search TEXT] [FOLDER | FILE...]\n"
 	                "       flmusic --ctl play|pause|play-pause|stop|next|previous|status\n"
-	                "A library of ~/music (or FOLDER). Space plays and pauses. The --ctl form talks to a running\n"
+	                "A library of ~/Music (or FOLDER). Space plays and pauses. The --ctl form talks to a running\n"
 	                "player over MPRIS (for media keys).\n");
 }
 
@@ -1512,14 +1513,8 @@ int main(int argc, char **argv)
 	if (env && *env)
 		snprintf(m->root, sizeof m->root, "%s", env);
 	else if (home) {
-		snprintf(m->root, sizeof m->root, "%s/music", home);
-		struct stat st;
-		if (stat(m->root, &st) < 0 || !S_ISDIR(st.st_mode)) {
-			char alt[PATH_MAX];
-			snprintf(alt, sizeof alt, "%s/Music", home);
-			if (stat(alt, &st) == 0 && S_ISDIR(st.st_mode))
-				snprintf(m->root, sizeof m->root, "%s", alt);
-		}
+		if (fl_user_dir("MUSIC", "Music", m->root, sizeof m->root) < 0)
+			snprintf(m->root, sizeof m->root, "%s/Music", home);
 	}
 	int start_tab = TAB_ALBUMS;
 	for (int i = 1; i < argc; i++) {

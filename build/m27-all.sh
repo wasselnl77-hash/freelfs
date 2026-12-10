@@ -8,7 +8,7 @@
 #   host      flcomp tests/dnd.sh (the wl_data_device protocol: start_drag, enter, motion, drop, cancel, actions) and snappel
 #             tests/run.sh (the bar, recordings) against a headless flcomp, built against the rootfs by build/m27/host.sh
 #   snappel   Print opens the bar, Full screen / Region / Esc, Shift+Print, a recording of a region (red dot in the tray,
-#             Print stops it, the MP4 decodes), the default place ~/videos
+#             Print stops it, the MP4 decodes), the default place ~/Videos
 #   preview   hover on a taskbar entry: the popup with a picture and the x; the x closes the window; the media strip of
 #             flmusic (MPRIS) shows its buttons; play/pause really pauses the player
 #   pins      pinned apps on the taskbar: the four default pins, the tooltip of one that is not running, a running pin is the

@@ -7,6 +7,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <fluserdir.h>
+
 #include "config.h"
 
 #define KEEP 60
@@ -43,8 +45,11 @@ char *dl_dir(void)
 	char *d;
 	if (c && *c)
 		d = g_strdup(c);
-	else
-		d = g_build_filename(g_get_home_dir(), "downloads", NULL);
+	else {
+		char xd[PATH_MAX];
+		d = fl_user_dir("DOWNLOAD", "Downloads", xd, sizeof xd) < 0 ? g_build_filename(g_get_home_dir(), "Downloads", NULL)
+									  : g_strdup(xd);
+	}
 	if (d[0] == '~' && (d[1] == '/' || !d[1])) {
 		char *e = g_build_filename(g_get_home_dir(), d + (d[1] ? 2 : 1), NULL);
 		g_free(d);

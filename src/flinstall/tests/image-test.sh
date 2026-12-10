@@ -53,7 +53,7 @@ else
 	S=$src/usr
 	mkdir -p "$S"/{bin,sbin,lib,libexec,include,src,share/zoneinfo/Europe}
 	mkdir -p "$src"/{boot,dev,proc,sys,run,tmp,drives,.snapshots,lib64,home,root,opt,srv,var}
-	mkdir -p "$src"/etc/{skel/{desktop,documents,downloads,music,pictures,videos,.config},profile.d}
+	mkdir -p "$src"/etc/{skel/{Desktop,Documents,Downloads,Music,Pictures,Videos,.config},profile.d}
 	ln -s usr "$src/sysflfs"; ln -s usr/bin "$src/bin"; ln -s usr/lib "$src/lib"; ln -s usr/sbin "$src/sbin"
 	ln -s drives "$src/mnt"
 	zi=$(dirname "$(d share/zoneinfo/UTC)")
@@ -73,7 +73,7 @@ else
 		"written to the disks of this computer; changes are lost at shutdown." > "$s/issue"
 	printf '%s\n' "proc /proc proc nosuid 0 0" "tmpfs /tmp tmpfs defaults 0 0" > "$s/fstab"
 	echo freelfs > "$s/hostname"
-	printf 'XDG_DESKTOP_DIR="$HOME/desktop"\n' > "$s/skel/.config/user-dirs.dirs"
+	printf 'XDG_DESKTOP_DIR="$HOME/Desktop"\n' > "$s/skel/.config/user-dirs.dirs"
 	mkdir -p "$src/home/tester"; echo hi > "$src/home/tester/note"
 fi
 echo test-kernel > "$scratch/vmlinuz-test"
@@ -147,7 +147,7 @@ check "/boot is empty in @"                  bash -c "[ -z \"\$(ls -A '$scratch/
 check "/home is empty in @ (no live home)"   bash -c "[ -d '$scratch/out-root/home' ] && [ -z \"\$(ls -A '$scratch/out-root/home')\" ]"
 check "/sysflfs is a link to usr"            bash -c "[ \"\$(readlink '$scratch/out-root/sysflfs')\" = usr ]"
 extract_subvol "$img" 513 7679 "$scratch/out-home" 257
-check "@home: only anna's home"              bash -c "[ -d '$scratch/out-home/anna/documents' ] && [ \"\$(ls -A '$scratch/out-home')\" = anna ]"
+check "@home: only anna's home"              bash -c "[ -d '$scratch/out-home/anna/Documents' ] && [ \"\$(ls -A '$scratch/out-home')\" = anna ]"
 dd if="$img" of="$scratch/esp.part" bs=1M skip=1 count=512 status=none
 export MTOOLS_SKIP_CHECK=1 MTOOLSRC=/dev/null
 esp_ls=$(sub mdir -i "$scratch/esp.part" -/ ::/ 2>&1 || true)

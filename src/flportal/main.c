@@ -22,6 +22,7 @@
  * when FLPORTAL_TEST_ACCEPT is set).
  */
 #include "flportal.h"
+#include <fluserdir.h>
 
 #include <errno.h>
 #include <glib-unix.h>
@@ -674,8 +675,9 @@ static void note_signal(GDBusConnection *c, const char *sender, const char *path
 
 static char *shot_target(void)
 {
-	const char *dir = g_get_user_special_dir(G_USER_DIRECTORY_PICTURES);
-	char *d = dir ? g_strdup(dir) : g_build_filename(g_get_home_dir(), "pictures", NULL);
+	char xd[PATH_MAX];
+	char *d = fl_user_dir("PICTURES", "Pictures", xd, sizeof xd) < 0 ? g_build_filename(g_get_home_dir(), "Pictures", NULL)
+									: g_strdup(xd);
 	g_mkdir_with_parents(d, 0755);
 	char stamp[32];
 	time_t t = time(NULL);

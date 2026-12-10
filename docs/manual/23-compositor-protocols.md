@@ -352,7 +352,7 @@ From the README (and `seat.c`):
 | XF86AudioMicMute | toggles the microphone |
 | XF86AudioPlay, Stop, Next, Prev | `flmusic --ctl play-pause`, `stop`, `next`, `previous` |
 
-Without Snappel, Print saves the whole screen to `~/pictures/screenshot-YYYY-MM-DD-HHMMSS.png` (`shot.c`, libpng). The
+Without Snappel, Print saves the whole screen to `~/Pictures/screenshot-YYYY-MM-DD-HHMMSS.png` (`shot.c`, libpng). The
 picture is taken from a frozen copy in a forked child, so the compositor keeps drawing while the file is written. The
 on-screen indicator then shows saved or failed.
 

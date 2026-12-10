@@ -203,7 +203,7 @@ grep -q "capture_failed" "$dir/sc-bad.out" && ok "an unknown window id fails" ||
 # ---- Print, Shift+Print, Super+Shift+S ---------------------------------------------
 chord "" $PRINT
 sleep 0.6
-[ -n "$(ls "$dir"/pictures/screenshot-*.png 2>/dev/null)" ] && ok "without Snappel, Print saves the screen itself" || bad "Print fallback"
+[ -n "$(ls "$dir"/Pictures/screenshot-*.png 2>/dev/null)" ] && ok "without Snappel, Print saves the screen itself" || bad "Print fallback"
 kill $comp
 wait $comp 2>/dev/null
 # second run: Snappel on the PATH

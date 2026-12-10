@@ -75,7 +75,7 @@ Build: `make` in `src/freebws`. Its Makefile uses pkg-config for `flui`, `waylan
   `fl_app_dispatch`, chapter 22, section 13), so WebKit's signals and the toolkit's input share one thread.
 - Every tab is a `WebKitWebView` with its own view backend. All tabs share one `WebKitWebContext` and the one network process.
 - The **web processes** render the pages. They run in WebKit's bubblewrap sandbox when it is available (section 9).
-- The **network process** is not sandboxed by WebKit. It writes the cache, the cookies and the downloads (`~/downloads`).
+- The **network process** is not sandboxed by WebKit. It writes the cache, the cookies and the downloads (`~/Downloads`).
 - The page is drawn by WebKit into a private Wayland display that `wpebackend-fdo` runs inside `freebws`. The UI process takes
   each finished frame and hands it to flcomp (section 3).
 
@@ -178,7 +178,7 @@ the top frame. The pages' own scripts run in the main world and cannot reach the
 
 ## 8. Downloads, bookmarks, dark mode, search, errors
 
-- **Downloads.** Saved to `~/downloads` (`downloads_dir` in the config). A toolbar button with a progress ring, and a panel with cancel,
+- **Downloads.** Saved to `~/Downloads` (`downloads_dir` in the config). A toolbar button with a progress ring, and a panel with cancel,
   retry, open and "show in folder". `freebws://downloads` (Ctrl-J). The WPE API cannot pause or resume a download. A response becomes a
   download when its type is not supported or it carries `Content-Disposition: attachment` (the response policy, `on_policy`).
 - **Bookmarks.** Ctrl-D adds or removes the current page. A bar under the address bar (Ctrl-Shift-B; `bookmarks_bar` in the config),
@@ -249,7 +249,7 @@ The config file is `~/.config/freebws/config` (`XDG_CONFIG_HOME` is honoured). I
 | Key | Values (default) | Meaning |
 |---|---|---|
 | `search` | an engine name (Brave Search is the default) | the search engine for the address bar and the start page |
-| `downloads_dir` | path (`~/downloads`) | where downloads go |
+| `downloads_dir` | path (`~/Downloads`) | where downloads go |
 | `adblock` | 0/1 (1) | the ad blocker on or off |
 | `adblock_off` | comma-separated hosts | sites where the blocker is off |
 | `bookmarks_bar` | 0/1 (1) | the bookmarks bar |

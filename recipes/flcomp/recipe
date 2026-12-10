@@ -1,7 +1,7 @@
 # The FreeLFS Wayland compositor, from src/flcomp in the FreeLFS tree.
 pkgname=flcomp
 version=0.1
-release=27
+release=28
 summary="The FreeLFS Wayland compositor: CPU compositing, DRM/KMS, dmabuf clients, Xwayland window manager, no wlroots"
 license=(MIT)
 arch=(x86_64)
@@ -15,6 +15,7 @@ build() {
 	cp -r "$startdir/../../src/flcomp" "$srcdir/flcomp"
 	# the colour tokens are libflui's (src/flui/flpalette.h): one definition for the apps and the compositor
 	cp "$startdir/../../src/flui/flpalette.h" "$srcdir/flcomp/flpalette.h"
+	cp "$startdir/../../src/flui/fluserdir.h" "$srcdir/flcomp/fluserdir.h"
 	cd "$srcdir/flcomp"
 	make clean
 	make flcomp

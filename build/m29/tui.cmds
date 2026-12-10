@@ -1,0 +1,71 @@
+# Round A2c, flterm TUIs through the REAL UI as the live user: box-drawing borders and blocks must be drawn from the cell size
+# (a font leaves gaps between rows), vim / top / less / fastfetch work with the keyboard, a failing -e command stays readable.
+# Every check can fail (the C1 twin, with the old flterm, fails the pixel checks). Run: build/m29-all.sh TWIN.iso  (STEPS=tui)
+@desktop
+@put @HERE@/tuiscript.sh /home/tester/tuiscript.sh
+chown 1000:999 /home/tester/tuiscript.sh && chmod 755 /home/tester/tuiscript.sh
+# ---- 1. borders and blocks
+su -s /bin/sh tester -c '@ENV@ rm -f /tmp/tuiscript.ready; cd; setsid flterm -e bash /home/tester/tuiscript.sh >/tmp/ft1.log 2>&1 </dev/null &'
+@waitok 60 the frame is drawn :: test -e /tmp/tuiscript.ready
+@wait 3
+@shot @OUT@/tui-frame.ppm
+@shotpix @OUT@/tui-frame.ppm ff0000 @REDMIN@
+@shotpix @OUT@/tui-frame.ppm 00ff00 @GREENMIN@
+su -s /bin/sh tester -c 'pkill -f tuiscript.sh; true'
+@wait 2
+# ---- 2. vim, typed on the keyboard
+su -s /bin/sh tester -c '@ENV@ cd; rm -f /tmp/vimtest.txt; setsid flterm >/tmp/ft2.log 2>&1 </dev/null &'
+@wait 6
+@mouse 640 400
+@click
+@realtype vim -u NONE -N /tmp/vimtest.txt
+@key ret
+@wait 3
+@realtype i
+@realtype hello-from-vim
+@key esc
+@realtype :vsp
+@key ret
+@wait 2
+@shot @OUT@/tui-vim.ppm
+@realtype :wq
+@key ret
+@wait 1
+@realtype :wqa
+@key ret
+@wait 2
+@ok vim saved what was typed :: grep -q hello-from-vim /tmp/vimtest.txt
+# ---- 3. top
+@realtype top
+@key ret
+@wait 4
+@shot @OUT@/tui-top.ppm
+@realtype q
+@wait 1
+@realtype echo done-$((6*7)) > /tmp/after-top
+@key ret
+@wait 2
+@ok top quit with q and the shell is back :: grep -q done-42 /tmp/after-top
+# ---- 4. less and fastfetch
+@realtype less /etc/services
+@key ret
+@wait 2
+@key pgdn
+@key pgdn
+@wait 1
+@shot @OUT@/tui-less.ppm
+@realtype q
+@wait 1
+@realtype fastfetch
+@key ret
+@wait 5
+@shot @OUT@/tui-fastfetch.ppm
+@realtype echo done-fetch > /tmp/after-fetch
+@key ret
+@wait 2
+@ok fastfetch returned to the prompt :: grep -q done-fetch /tmp/after-fetch
+# ---- 5. a command that does not exist: the window stays and says why (it used to vanish at once)
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm -e nosuchprog-a2c >/tmp/ft3.log 2>&1 </dev/null &'
+@wait 8
+@shot @OUT@/tui-nocmd.ppm
+@ok the window of a failed -e command is still there :: pgrep -f 'flterm -e nosuchprog-a2c'

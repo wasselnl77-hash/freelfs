@@ -2,7 +2,7 @@
 # Snappel against a headless flcomp: no display, no root, HOME is a scratch directory.
 # Needs ../flcomp built (flcomp, tests/shmclient) and python3. `make check`;
 # SNAPPEL_OUT=DIR keeps the compositor's screenshots there (PPM).
-#   - snappel --full: the file, the notification, --output (exit 0, nothing in ~/pictures)
+#   - snappel --full: the file, the notification, --output (exit 0, nothing in ~/Pictures)
 #   - --region: the overlay, a selection, Save; Esc is exit 1 with --output; Copy puts image/png on
 #     the clipboard; --window: a click on a window gets that window alone
 #   - the Snappel window: Full screen, then Box in the editor, Save: the red box is in the file
@@ -93,7 +93,7 @@ sleep 0.6
 # ---- --full ---------------------------------------------------------------------------------
 snappel --full 2>"$dir/full.err"
 rc=$?
-f=$(ls "$dir"/pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
+f=$(ls "$dir"/Pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
 [ $rc = 0 ] && [ -n "$f" ] && ok "snappel --full saved $(basename "$f")" || bad "snappel --full: rc=$rc $(cat "$dir/full.err")"
 case "$(basename "$f")" in
 	snappel-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].png) ok "the name has the date and time" ;;
@@ -104,11 +104,11 @@ set -- $(png "$f")
 [ "$3" -gt 5000 ] && [ "$4" -gt 5000 ] && ok "both windows are in it ($3, $4 px)" || bad "windows in the picture: $3 $4"
 sleep 0.3
 grep -q "Screenshot saved" "$dir/notify.log" && ok "a notification was sent" || bad "notification: $(cat "$dir/notify.log" 2>/dev/null)"
-n=$(ls "$dir"/pictures/screenshots | wc -l)
+n=$(ls "$dir"/Pictures/screenshots | wc -l)
 snappel --full --output "$dir/out.png" 2>/dev/null
 rc=$?
 [ $rc = 0 ] && [ "$(png "$dir/out.png" | cut -d' ' -f1,2)" = "1280 800" ] && ok "--output FILE writes the png there, exit 0" || bad "--output: rc=$rc"
-[ "$(ls "$dir"/pictures/screenshots | wc -l)" = "$n" ] && ok "--output leaves ~/pictures alone" || bad "--output saved a second copy"
+[ "$(ls "$dir"/Pictures/screenshots | wc -l)" = "$n" ] && ok "--output leaves ~/Pictures alone" || bad "--output saved a second copy"
 [ "$(grep -c "Screenshot saved" "$dir/notify.log")" = 1 ] && ok "--output sends no notification" || bad "notification with --output"
 snappel --full --output /nonexistent/dir/x.png 2>/dev/null
 [ $? != 0 ] && ok "an unwritable --output is an error" || bad "unwritable output exit status"
@@ -222,20 +222,20 @@ sleep 0.3
 shot snappel-editor-box
 click 976 676
 sleep 0.5
-f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png | head -1)
+f=$(ls -t "$dir"/Pictures/screenshots/snappel-*.png | head -1)
 set -- $(png "$f")
-[ "$1 $2" = "1280 800" ] && [ "$5" -gt 200 ] && ok "editor: Box drawn and saved (red frame, $5 px, in a 1280x800 file)" || bad "editor save: $1 x $2, box px $5, $(ls "$dir"/pictures/screenshots)"
-n=$(ls "$dir"/pictures/screenshots | wc -l)
+[ "$1 $2" = "1280 800" ] && [ "$5" -gt 200 ] && ok "editor: Box drawn and saved (red frame, $5 px, in a 1280x800 file)" || bad "editor save: $1 x $2, box px $5, $(ls "$dir"/Pictures/screenshots)"
+n=$(ls "$dir"/Pictures/screenshots | wc -l)
 # Undo takes the box away again: Undo (top right), Save
 click 1060 59
 click 976 676
-f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png | head -1)
+f=$(ls -t "$dir"/Pictures/screenshots/snappel-*.png | head -1)
 set -- $(png "$f")
 [ "$5" = 0 ] && ok "Undo removes the annotation (no red left)" || bad "undo: $5 px"
 kill $gpid 2>/dev/null
 
 # ---- the Print bar: Region (default), Window, Full screen, Record, delay, Copy / Save -------------------------------
-n=$(ls "$dir"/pictures/screenshots | wc -l)
+n=$(ls "$dir"/Pictures/screenshots | wc -l)
 snappel --bar 2>"$dir/bar.err" &
 bpid=$!
 sleep 1.2
@@ -247,12 +247,12 @@ click 470 36
 sleep 1
 wait $bpid
 rc=$?
-f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
-[ $rc = 0 ] && [ "$(ls "$dir"/pictures/screenshots | wc -l)" = $((n + 1)) ] && ok "bar: Full screen saves a picture ($(basename "$f"))" || bad "bar Full screen: rc=$rc files $(ls "$dir"/pictures/screenshots | wc -l) (was $n) $(cat "$dir/bar.err")"
+f=$(ls -t "$dir"/Pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
+[ $rc = 0 ] && [ "$(ls "$dir"/Pictures/screenshots | wc -l)" = $((n + 1)) ] && ok "bar: Full screen saves a picture ($(basename "$f"))" || bad "bar Full screen: rc=$rc files $(ls "$dir"/Pictures/screenshots | wc -l) (was $n) $(cat "$dir/bar.err")"
 set -- $(png "$f")
 [ "$1 $2" = "1280 800" ] && ok "and it is the whole desktop" || bad "bar full: $1 x $2"
 # Region: the overlay takes a drag at once, Enter saves it
-n=$(ls "$dir"/pictures/screenshots | wc -l)
+n=$(ls "$dir"/Pictures/screenshots | wc -l)
 snappel --bar 2>"$dir/bar2.err" &
 bpid=$!
 sleep 1.2
@@ -266,11 +266,11 @@ send "key 28 1"
 send "key 28 0"
 sleep 0.8
 wait $bpid
-f=$(ls -t "$dir"/pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
+f=$(ls -t "$dir"/Pictures/screenshots/snappel-*.png 2>/dev/null | head -1)
 set -- $(png "$f")
-[ "$(ls "$dir"/pictures/screenshots | wc -l)" = $((n + 1)) ] && [ "$1 $2" = "200 120" ] && ok "bar: drag at once, Enter saves the region (200x120)" || bad "bar region: $1 x $2, files $(ls "$dir"/pictures/screenshots | wc -l)"
+[ "$(ls "$dir"/Pictures/screenshots | wc -l)" = $((n + 1)) ] && [ "$1 $2" = "200 120" ] && ok "bar: drag at once, Enter saves the region (200x120)" || bad "bar region: $1 x $2, files $(ls "$dir"/Pictures/screenshots | wc -l)"
 # Esc closes it without a file
-n=$(ls "$dir"/pictures/screenshots | wc -l)
+n=$(ls "$dir"/Pictures/screenshots | wc -l)
 snappel --bar 2>/dev/null &
 bpid=$!
 sleep 1
@@ -278,7 +278,7 @@ send "key 1 1"
 send "key 1 0"
 sleep 0.6
 wait $bpid
-[ "$(ls "$dir"/pictures/screenshots | wc -l)" = "$n" ] && ok "bar: Esc cancels, nothing saved" || bad "bar Esc saved a file"
+[ "$(ls "$dir"/Pictures/screenshots | wc -l)" = "$n" ] && ok "bar: Esc cancels, nothing saved" || bad "bar Esc saved a file"
 
 # ---- recording --------------------------------------------------------------------------------------------------------
 vframes() { ffmpeg -hide_banner -i "$1" -map 0:v:0 -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9; }
@@ -300,7 +300,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
 	snappel --bar 2>/dev/null	# Print while recording stops it
 	wait $rpid
 	rc=$?
-	rec2=$(ls -t "$dir"/videos/snappel-*.mp4 2>/dev/null | head -1)
+	rec2=$(ls -t "$dir"/Videos/snappel-*.mp4 2>/dev/null | head -1)
 	fr=$(vframes "$rec2")
 	[ $rc = 0 ] && [ "${fr:-0}" -ge 20 ] && ok "snappel --bar during a recording stops it; the file has $fr frames" || bad "stop by --bar: rc=$rc frames=$fr $(cat "$dir/rec2.err")"
 	grep -q "Recording saved" "$dir/notify.log" && ok "the end is announced" || bad "no 'Recording saved' notification"
@@ -329,9 +329,9 @@ if command -v ffmpeg >/dev/null 2>&1; then
 	wait $rpid
 	rc=$?
 	[ $rc = 0 ] && [ -n "$(vsize "$dir/rec4.mp4")" ] && [ "$(vsize "$dir/rec4.mp4")" != "1280x800" ] && ok "--record --window: an MP4 of the clicked window ($(vsize "$dir/rec4.mp4"))" || bad "record window: rc=$rc size=$(vsize "$dir/rec4.mp4") $(cat "$dir/rec4.err")"
-	# without a --output the file is ~/videos/snappel-DATE.mp4
+	# without a --output the file is ~/Videos/snappel-DATE.mp4
 	timeout 30 snappel --record --full --duration 2 2>/dev/null
-	ls "$dir"/videos/snappel-*.mp4 >/dev/null 2>&1 && ok "default place: ~/videos/snappel-DATE.mp4" || bad "no file in ~/videos: $(ls "$dir"/videos 2>&1)"
+	ls "$dir"/Videos/snappel-*.mp4 >/dev/null 2>&1 && ok "default place: ~/Videos/snappel-DATE.mp4" || bad "no file in ~/Videos: $(ls "$dir"/Videos 2>&1)"
 else
 	echo "skip no ffmpeg: recording tests"
 fi

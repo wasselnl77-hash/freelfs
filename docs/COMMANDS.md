@@ -812,7 +812,7 @@ Settings. It has one page for each area of the system. It opens on the page you 
   ```
   flsettings --page wifi
   flsettings --page snapshots
-  flsettings --set-wallpaper ~/pictures/hill.jpg
+  flsettings --set-wallpaper ~/Pictures/hill.jpg
   ```
 - **Needs:** A desktop session. Some pages make changes that need the group seat or a password (see the page itself).
 - **Logs:** `~/.local/state/freelfs/log/flsettings.log` when started from the panel. Settings are kept in `desktop.conf`.
@@ -935,7 +935,7 @@ The file manager (Files). It shows folders, drives in `/drives`, and opens files
 - **Options:** the folder to open first (default: your home folder).
 - **Examples:**
   ```
-  flfiles ~/downloads
+  flfiles ~/Downloads
   flfiles /drives
   ```
 - **Needs:** A desktop session. Drives appear through `flmount`.
@@ -950,7 +950,7 @@ A music player: a library of your music folder, with albums, artists and songs. 
   ```
   usage: flmusic [--tab albums|artists|songs] [--search TEXT] [FOLDER | FILE...]
          flmusic --ctl play|pause|play-pause|stop|next|previous|status
-  A library of ~/music (or FOLDER). Space plays and pauses. The --ctl form talks to a running
+  A library of ~/Music (or FOLDER). Space plays and pauses. The --ctl form talks to a running
   player over MPRIS (for media keys).
   ```
 - **Options:**
@@ -959,7 +959,7 @@ A music player: a library of your music folder, with albums, artists and songs. 
 |---|---|
 | `--tab albums\|artists\|songs` | the first tab to show |
 | `--search TEXT` | start with this search |
-| `FOLDER` | use this folder as the library (instead of `~/music` or `~/Music`) |
+| `FOLDER` | use this folder as the library (instead of the Music folder) |
 | `FILE...` | play these files (up to 64) |
 | `--ctl ACTION` | control a running player: `play`, `pause`, `play-pause`, `stop`, `next`, `previous`, `status` |
 
@@ -967,7 +967,7 @@ A music player: a library of your music folder, with albums, artists and songs. 
   ```
   flmusic
   flmusic --ctl next
-  flmusic --tab artists ~/music
+  flmusic --tab artists ~/Music
   ```
 - **Needs:** A desktop session for the window. `--ctl` needs a running player.
 - **Environment:** `FLMUSIC_DIR` (the library folder), `FLMUSIC_SINK` (the audio output).
@@ -1067,7 +1067,7 @@ Picture viewer: PNG, JPEG and WebP. Arrow keys go to the next and previous pictu
 
 - **Examples:**
   ```
-  flview ~/pictures
+  flview ~/Pictures
   flview --no-strip holiday.jpg
   ```
 - **Needs:** A desktop session.
@@ -1094,7 +1094,7 @@ Video player. Space pauses, F goes full screen, V and A switch subtitles and aud
 - **Environment:** `FLVIDEO_HWDEC` (hardware decoding mode), `FLVIDEO_AO` (audio output), `FLVIDEO_DEBUG` (more messages). See the flvideo README for values (not yet verified here).
 - **Examples:**
   ```
-  flvideo ~/videos/clip.mp4 --start 90
+  flvideo ~/Videos/clip.mp4 --start 90
   ```
 - **Needs:** A desktop session.
 - **Logs:** Player messages go to the terminal (warnings unless `FLVIDEO_DEBUG` is set).
@@ -1135,13 +1135,13 @@ Converts Adblock Plus filter lists into the files FreeBWS uses. The browser call
 
 ### snappel
 
-The screenshot tool. Full screen, a region, a window, with a timer and a small editor for drawing on the picture. Screenshots are saved in `~/pictures/screenshots` (named `snappel-YYYY-MM-DD-HHMMSS.png`).
+The screenshot tool. Full screen, a region, a window, with a timer and a small editor for drawing on the picture. Screenshots are saved in `~/Pictures/screenshots` (named `snappel-YYYY-MM-DD-HHMMSS.png`).
 
 - **Usage:**
   ```
   usage: snappel [--full | --region | --window] [--delay SECONDS] [--edit]
     no option  the Snappel window
-    --full     the whole screen, saved to ~/pictures/screenshots with a notification
+    --full     the whole screen, saved to ~/Pictures/screenshots with a notification
     --region   select an area on the frozen screen (drag, then Enter saves)
     --window   click a window
     --edit     open the editor with the picture instead of saving it at once
@@ -1175,7 +1175,7 @@ The screenshot tool. Full screen, a region, a window, with a timer and a small e
   snappel --record --region --audio system --duration 30
   snappel --stop
   ```
-- **Recordings:** saved as `~/videos/snappel-DATE.mp4` (WebM when ffmpeg has no MP4 encoder). The file is fragmented MP4, so a crash leaves it playable. Needs ffmpeg; system sound needs PipeWire or PulseAudio. Tested headless in the snappel test suite (A2), not yet on the laptops.
+- **Recordings:** saved as `~/Videos/snappel-DATE.mp4` (WebM when ffmpeg has no MP4 encoder). The file is fragmented MP4, so a crash leaves it playable. Needs ffmpeg; system sound needs PipeWire or PulseAudio. Tested headless in the snappel test suite (A2), not yet on the laptops.
 - **Needs:** Runs under the compositor (`flcomp`). Outside it, `--full` reports "no screen capture here".
 - **Logs:** Terminal, and a notification when the file is saved.
 
@@ -1622,7 +1622,7 @@ Set them in front of a command (`FLPANEL_ROOT=/tmp/x flpanel`), or export them i
 
 | Variable | Meaning |
 |---|---|
-| `FLMUSIC_DIR=DIR` | the music library folder (default `~/music`, or `~/Music`) |
+| `FLMUSIC_DIR=DIR` | the music library folder (default: the Music folder from `user-dirs.dirs`, else `~/Music`) |
 | `FLMUSIC_SINK=NAME` | the audio output to use |
 | `FLVIEW_KEYS=FILE` | a script of keys to replay (test) |
 | `FLVIDEO_HWDEC=MODE` | hardware decoding mode (see the flvideo README) |

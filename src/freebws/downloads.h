@@ -1,4 +1,4 @@
-/* downloads -- WebKitDownload handling for FreeBWS: files go to ~/downloads (or the folder in
+/* downloads -- WebKitDownload handling for FreeBWS: files go to ~/Downloads (or the folder in
  * the settings), a list the toolbar panel and freebws://downloads show, cancel, retry (the WPE
  * API cannot resume a download), open and show in folder. The list (names, addresses, state)
  * is kept in downloads.json in the data directory.

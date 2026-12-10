@@ -273,7 +273,7 @@ bool lock_hint_shown(void);
 void lock_lid(bool closed);			/* the lid switch */
 void lock_surface_committed(struct surface *s);
 
-/* shot.c: Print saves the screen as a PNG in ~/pictures */
+/* shot.c: Print saves the screen as a PNG in ~/Pictures */
 void screenshot_take(void);
 /* Print and friends hand over to Snappel when it is installed (mode: 0 whole screen, 1 region,
  * 2 the Snappel window); without it Print saves the whole screen itself and the others do nothing */

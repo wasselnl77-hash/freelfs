@@ -99,6 +99,15 @@ Keep this file current: update the "State" and "Next" sections after every round
   (2026-12-10, next to a2.1) with TODO-test-c1.txt (report-8; Acer: webglreport renderer, iris in maps).
   Not released. Later sessions: Rust (+librsvg, NVK, Firefox), GTK+WebKitGTK
   (+Plouk native, Wine), full rebuild, Plasma, Legacy, LibreOffice (for a "FreeLFS Office" edition idea).
+- **User test of A2.1/C1 (2026-12-10, both laptops, report-whatever on the stick, only a note):** "everything
+  works"; Intel 3D renderer NOT checked ("I'm sure it works"). Problems: web "copy" buttons don't copy (FreeBWS
+  AND Firefox, all sites); TUIs in flterm "really buggy" (all); Files, General Manager, Themes, Settings look
+  unpolished. **Round A2c** (user OK'd ALL fixes 2026-12-10): part 1 bugs (Sonnet running): copy buttons,
+  flterm TUIs, ONE set of capitalized home folders (Desktop/Documents/... + user-dirs.dirs; today both
+  Desktop and desktop + lowercase exist), GM uptime "0:00:00:29" -> "29 s". Part 2 look: Files (bigger
+  icons, list view, sizes/dates), Settings (sidebar icons in the new icon style, clearer switches), Themes
+  (one clean preview window, preset cards max 2 text lines), GM opens centred (was glued to the top edge),
+  all apps: new windows centred + app icon in the title bar.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory

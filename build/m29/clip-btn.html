@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>copy buttons</title>
+<style>body{margin:0;background:#fff;font:20px sans-serif}
+button{display:block;width:100%;height:150px;margin:0 0 20px;font-size:28px}
+#st{white-space:pre;padding:6px}</style>
+<button id=a onclick="navigator.clipboard.writeText('copytest-123').then(function(){st('A ok')},function(e){st('A rejected '+e)})">A: navigator.clipboard.writeText</button>
+<button id=b onclick="var t=document.getElementById('h');t.value='copytest-456';t.select();st('B '+document.execCommand('copy'))">B: document.execCommand copy</button>
+<textarea id=h style="position:absolute;left:-500px;top:0"></textarea>
+<div id=st>status</div>
+<script>function st(s){document.getElementById('st').textContent+='\n'+s}</script>

@@ -1172,9 +1172,9 @@ and **the logs**.
 
 ### Screenshots
 
-- **Print**: opens the Snappel bar (Region, Window, Full screen, Record, delay). A picture is saved under `~/pictures/screenshots`.
+- **Print**: opens the Snappel bar (Region, Window, Full screen, Record, delay). A picture is saved under `~/Pictures/screenshots`.
   While a recording runs, Print stops it.
-- **Shift+Print**: the whole screen at once, saved under `~/pictures/screenshots`.
+- **Shift+Print**: the whole screen at once, saved under `~/Pictures/screenshots`.
 - **Super+Shift+S**: the Snappel window.
 
 Attach the picture file, not a photo of the screen, when you can.
@@ -1386,7 +1386,7 @@ opencode"). If an installer says a command is missing, open a new terminal and r
 a file list. Esc cancels. Programs that run through X11 (Xwayland) do not take part yet.
 
 **Print and screen recording (A2).** Print opens the bar. Pick Region (drag, then Enter), Window, Full screen or Record, and a delay.
-Recordings go to `~/videos/snappel-DATE.mp4`. A red dot in the tray shows that a recording runs; click it or press Print to stop. System
+Recordings go to `~/Videos/snappel-DATE.mp4`. A red dot in the tray shows that a recording runs; click it or press Print to stop. System
 sound needs PipeWire or PulseAudio. If a recording stops at once, send `flreport` with the
 description of the steps.
 

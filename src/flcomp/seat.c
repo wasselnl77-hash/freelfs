@@ -1366,7 +1366,7 @@ static bool handle_binding(xkb_keysym_t sym, bool pressed)
 		dnd_end(true);
 		return true;
 	}
-	if (sym == XKB_KEY_Print && !C.locked && !alt && !ctrl && !logo) {	/* Snappel, or the whole screen to ~/pictures (shot.c) */
+	if (sym == XKB_KEY_Print && !C.locked && !alt && !ctrl && !logo) {	/* Snappel, or the whole screen to ~/Pictures (shot.c) */
 		screenshot_key(shift ? SHOT_FULL : SHOT_BAR);	/* Print: the bar; Shift+Print: the whole screen at once */
 		return true;
 	}
