@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2 (pre-alpha preview, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2.1 (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,8 +48,8 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261210-a2](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2)
-  (alpha round A2, `freelfs-live-a2.iso`). The package repository was re-signed and
+  [preview-20261210-a2.1](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2.1)
+  (alpha round A2.1, `freelfs-live-a2.1.iso`). The package repository was re-signed and
   uploaded on 2026-12-09, so `flpkg` updates work again.
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
