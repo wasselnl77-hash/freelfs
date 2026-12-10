@@ -1,6 +1,8 @@
 # FreeLFS: context for Claude (read this instead of old chats)
 
 Keep this file current: update the "State" and "Next" sections after every round.
+**Everything else (history, procedures, decisions, branding, working from FreeLFS itself) is in
+`docs/CONTEXT-FULL.md`: read it when starting fresh without the old chats.** Keep both current.
 
 ## What FreeLFS is
 - An independent Linux distro built from scratch (no parent distro), mostly in C. The repo is
@@ -66,6 +68,8 @@ Keep this file current: update the "State" and "Next" sections after every round
 - PUBLISHED 2026-12-09: prerelease `preview-20261209-a1b` (ISO freelfs-live-a1b.iso + .sha256), and the
   repo `repo-x86_64` re-signed and uploaded (index signed 2026-12-09, valid 14 days: re-sign before
   ~2026-12-23 with build/70-repo.sh + build/70-publish-repo.sh, then upload with curl/GitHub API).
+- PUBLISHED 2026-12-10: prerelease `preview-20261210-a2` (freelfs-live-a2.iso + .sha256); copied to the
+  Ventoy stick with TODO-test-a2.txt (report-7 expected).
 - A2 committed 2026-12-10: DnD, taskbar previews (+N card), pinned apps with tooltips, Snappel Print bar
   + recording, dev mode (git, fldev, flpkg build --local), icon set (taskbar 28 px, menu 40), desktop icons
   without tiles, docs refresh. ISO ~/freelfs-work/freelfs-live-a2.iso. QEMU only. m10-features can't run:
@@ -139,7 +143,8 @@ Keep this file current: update the "State" and "Next" sections after every round
 - **Before the A2 preview release:** a docs refresh (Haiku, after Sonnet's report): README, manual,
   COMMANDS, CONFIG, ROADMAP, website text, all brought up to A2 (pins, previews, DnD, Snappel
   recording/Print menu, dev mode/fldev, icons, flterm, welcome, mascot). Icons: taskbar 28 px, menu 40.
-- **A2b (small, after A2):** "Add to desktop" and "Pin to taskbar" in the start menu's right-click
+- **A2b (small, after A2):** desktop hover/selection back to SHARP corners (user, 2026-12-10); fix the
+  m10-features harness for the locked root serial login (user: yes); start-menu description ellipsis; "Add to desktop" and "Pin to taskbar" in the start menu's right-click
   menu; drag apps from the start menu onto the desktop/taskbar; app shortcuts on the desktop with the
   right icon/name, double click launches, "Remove from desktop". (Files in ~/Desktop already show.)
 - **Plouk** (user's own music player, github.com/wasselnl77-hash/plouk, MIT, Tauri = Rust + WebKitGTK,

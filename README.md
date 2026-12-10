@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261209-a1b (pre-alpha preview, not for real use; an A2 preview follows)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2 (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,9 +48,9 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261209-a1b](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261209-a1b)
-  (alpha round A1b, `freelfs-live-a1b.iso`). The package repository was re-signed and
-  uploaded on 2026-12-09, so `flpkg` updates work again. A2 preview follows.
+  [preview-20261210-a2](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2)
+  (alpha round A2, `freelfs-live-a2.iso`). The package repository was re-signed and
+  uploaded on 2026-12-09, so `flpkg` updates work again.
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
     and the desktop; apt and Nix programs on the PATH; saving to exFAT sticks; clearer
@@ -118,7 +118,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   and 1 GB; see [docs/ROADMAP-NEXT.md](docs/ROADMAP-NEXT.md) and
   [docs/INTEGRATION-TODO.md](docs/INTEGRATION-TODO.md) for what is open.
 - M9 (release), first part: a live ISO, `./build/53-iso.sh` (rootless,
-  about 1 GB for the A1b preview). One file that boots as a CD, written to a stick with `dd`, or
+  about 1 GB for the A2 preview). One file that boots as a CD, written to a stick with `dd`, or
   copied to a Ventoy stick (UEFI only, Secure Boot off); user `tester`, no
   password; nothing is written to the computer's disks. The installer
   ("FreeLFS install", also an icon on the live desktop) did a whole-disk

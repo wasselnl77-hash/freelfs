@@ -37,12 +37,12 @@ stick with nothing on it you need.
 
 ## Get the live image
 
-The release file is a single ISO image, `freelfs-live*.iso` (the latest preview is `freelfs-live-a1b.iso`, about 1 GB). It
+The release file is a single ISO image, `freelfs-live*.iso` (the latest preview is `freelfs-live-a2.iso`, about 1 GB). It
 boots as a CD, can be written to a USB stick with `dd`, and can be copied to a
 Ventoy stick as a file.
 
 The public preview is on the GitHub releases page, as the prerelease
-`preview-20261209-a1b`, with its sha256 file. The website has a download page
+`preview-20261210-a2`, with its sha256 file. The website has a download page
 too. You can also build the image yourself. The build is described in the developer chapters
 (20 to 29). In short, the image is made by `build/53-iso.sh` and ends up in
 `~/freelfs-work/freelfs-live.iso` on the build machine.

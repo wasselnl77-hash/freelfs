@@ -3,7 +3,7 @@
 > FreeLFS is an independent Linux distribution built from scratch, with its own
 > package manager, boot loader, shell, Wayland compositor and desktop. It is
 > **pre-alpha**: useful for trying things out, not for anything you care about.
-> The latest public build is the preview `preview-20261209-a1b` (alpha round A1b).
+> The latest public build is the preview `preview-20261210-a2` (alpha round A2).
 
 ## Contents
 
