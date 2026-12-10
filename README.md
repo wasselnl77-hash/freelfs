@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2.1 (pre-alpha preview, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2c (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,8 +48,8 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261210-a2.1](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2.1)
-  (alpha round A2.1, `freelfs-live-a2.1.iso`). The package repository was re-signed and
+  [preview-20261210-a2c](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2c)
+  (alpha round A2c, `freelfs-live-a2c.iso`). The package repository was re-signed and
   uploaded on 2026-12-09, so `flpkg` updates work again.
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
@@ -57,20 +57,25 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
     Store errors with a log; Firefox maximize.
   - A1b: a full terminal (`flterm`: true colour, mouse, tabs, search, zoom, links), the
     official Claude Code and opencode installers, and the welcome window with Captain Captain.
-  - A2 (in the tree, QEMU only): drag and drop between Files windows and programs;
+  - A2: drag and drop between Files windows and programs;
     taskbar window previews with a close button and media buttons; pinned taskbar
     programs (Files, Terminal, FreeBWS, Store); the Print key opens the Snappel bar
     (region, window, full screen, screen recording, delay); dev mode (`fldev`, with git
     in the base system); a new FreeLFS icon set.
+  - A2.1: boots the right ISO when a USB stick holds several FreeLFS ISOs.
+  - C1: Intel 3D graphics (Mesa with LLVM: iris, crocus, anv) and clang, built on Google Colab.
+  - A2c: copy buttons on web pages, solid frames in terminal programs (and htop), one set of
+    capitalized home folders, a list view in Files, clearer switches and icons in Settings,
+    windows open centred with the app icon in the title bar.
   - Next: A2b (desktop shortcuts from the start menu), A3 (suspend, battery, lid, VM
     graphics), A4 (installer), A5 (translations and a Hardware app), A6 (Themes 2.0,
     camera app, Lua scripting "hackable flde"), A7 (live-stick updates, Secure Boot
     through MOK, then the alpha release). The full list is in
     [docs/manual/28-roadmap.md](docs/manual/28-roadmap.md).
-- **Testing, honestly:** the A1b and A2 work has been tested in QEMU only so far. The
-  A1 fixes came from laptop reports. The user tests each round on real laptops (an AMD
-  HP 255 G10 and an Intel Acer); see [docs/HARDWARE.md](docs/HARDWARE.md). Nothing in A2
-  is verified on real hardware yet.
+- **Testing, honestly:** every round is tested in QEMU. A2.1 and C1 were also tried on
+  two laptops (an AMD HP 255 G10 and an Intel Acer); A2c is QEMU only. Previews are
+  published without a real-hardware round; the alpha release will be tested thoroughly
+  on real machines. See [docs/HARDWARE.md](docs/HARDWARE.md).
 - **Developer mode:** `fldev setup` installs git and the toolchain, clones the repository,
   and `fldev build NAME` / `fldev install NAME` build and install one component from
   your own sources (a snapshot is taken first). See the developer mode section in

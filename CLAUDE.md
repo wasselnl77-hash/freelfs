@@ -118,7 +118,7 @@ Keep this file current: update the "State" and "Next" sections after every round
   Leftovers: Themes + Files sidebar icons still thin line style (now inconsistent with Settings);
   Settings Display page has a big gap before Night light (old); flcomp's own frames (X11/SSD) have no icon.
   Release ISO ~/freelfs-work/freelfs-live-a2c.iso (1.12 GB, root locked, image root back in release state)
-  + TODO-test-a2c.txt (report-9) ready; stick was unplugged, copy pending. Not released.
+  PUBLISHED 2026-12-10 as prerelease preview-20261210-a2c (not laptop-tested).
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
@@ -134,6 +134,8 @@ Keep this file current: update the "State" and "Next" sections after every round
   (prereleases) once each round is done and verified. Only the release ISO (root locked), never the twin.
   Also OK: re-sign the package repo and upload it with the preview release (index expired 2026-12-02).
 - 2026-12-10: the user OK'd publishing the A2.1 hotfix ISO (multi-ISO Ventoy fix) as a fixed A2 preview.
+- 2026-12-10: the user OK'd publishing A2c as preview-20261210-a2c and said previews need no laptop test:
+  "only the final alpha will be tested. very. well." (QEMU + screenshot review is enough for a preview.)
 
 ## Mascot and welcome (2026-12-09)
 - Mascot: **Captain Captain**, a green pigeon pirate (tricorn hat with skull, red feather, eyepatch,
