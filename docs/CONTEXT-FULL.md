@@ -231,7 +231,7 @@ No systemd: sysvinit, rc scripts, seatd, udev. Podman 5.8 rootless + Distrobox, 
 | A1b | full flterm, Claude Code/opencode installers (+ POSIX `which`), flwelcome → released `preview-20261209-a1b` + repo re-signed |
 | A2 | drag and drop, taskbar previews, pinned apps, Snappel Print bar + recording, dev mode, icon set, docs refresh → `preview-20261210-a2` |
 | A2.1 | hotfix: with several freelfs-live*.iso on one Ventoy stick flinitrd took the FIRST (old) one; now a build id (sha256 prefix of root.sfs: live/build-id, initramfs /build-id, `flive.id=`), newest-mtime fallback, candidates logged, test m28 → `preview-20261210-a2.1` (A2 release marked superseded) |
-| C1 | Colab kit + the first Colab build (LLVM/clang 22.1.8, Intel Mesa 26.1.7-5), imported; ISO `freelfs-live-c1.iso` (1.12 GB) + twin; QEMU PASS (clang compiles and runs, drivers present, desktop OK). Not released, not on the stick, real Intel 3D untested |
+| C1 | Colab kit + the first Colab build (LLVM/clang 22.1.8, Intel Mesa 26.1.7-5), imported; ISO `freelfs-live-c1.iso` (1.12 GB) + twin; QEMU PASS (clang compiles and runs, drivers present, desktop OK). Not released; on the stick with TODO-test-c1.txt (report-8); real Intel 3D untested |
 
 Real-hardware results so far: r20 on the Acer "everything works" (Wi-Fi, splash); r21 on the HP:
 FreeBWS works (Google login, claude.ai), USB boot stick and Load into RAM work. r24 on the HP:

@@ -95,8 +95,9 @@ Keep this file current: update the "State" and "Next" sections after every round
   sees no serial output and times out). QEMU twin PASS: clang/llvm 22.1.8 compile+run, mesa 26.1.7-5,
   iris/crocus/anv present, desktop OK. NOT tested: real Intel 3D (no glxinfo/eglinfo/vulkaninfo packaged:
   mesa-demos + vulkan-tools recipes wanted). The image root is in TWIN state (dev root) since the twin
-  build: rerun 60-packages + 50-image without FLFS_DEV_ROOT before the next release ISO. Not on the stick
-  yet, not released. Later sessions: Rust (+librsvg, NVK, Firefox), GTK+WebKitGTK
+  build: rerun 60-packages + 50-image without FLFS_DEV_ROOT before the next release ISO. ON THE STICK
+  (2026-12-10, next to a2.1) with TODO-test-c1.txt (report-8; Acer: webglreport renderer, iris in maps).
+  Not released. Later sessions: Rust (+librsvg, NVK, Firefox), GTK+WebKitGTK
   (+Plouk native, Wine), full rebuild, Plasma, Legacy, LibreOffice (for a "FreeLFS Office" edition idea).
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
