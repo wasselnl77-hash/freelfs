@@ -5,7 +5,7 @@ when you start working on FreeLFS without the old chats: on the build laptop, or
 after `fldev setup` (then the tree is in `~/src/freelfs`). It is public, like the whole repo, so it
 holds no secrets, emails, tokens or network details.
 
-Last full update: 2026-12-10 (after alpha round A2, released as preview-20261210-a2). Keep it current together with CLAUDE.md.
+Last full update: 2026-12-10 (after A2.1 (preview-20261210-a2.1) and the first Colab build C1). Keep it current together with CLAUDE.md.
 
 ---
 
@@ -59,8 +59,12 @@ Last full update: 2026-12-10 (after alpha round A2, released as preview-20261210
   test clients in `timeout` and `ulimit -v 2000000`, never run two heavy things at once.
 - **Test laptops:** the HP above (AMD) and an Acer (Intel Ice Lake, Atheros QCA9377 / ath10k).
 - **Coming build PC (in a few months):** Ryzen 7 5700X, Radeon RX 6600 XT, 16 GB DDR4. Heavy builds
-  wait for it: clang/LLVM (Intel 3D Mesa needs mesa_clc), Rust (NVK, native Tauri apps), KDE,
-  WebKitGTK, 32-bit Legacy. It also becomes a third test machine. (A NucBox plan was cancelled.)
+  wait for it: Rust (NVK, native Tauri apps), KDE, WebKitGTK, 32-bit Legacy. It also becomes a
+  third test machine. (A NucBox plan was cancelled.) clang/LLVM + Intel Mesa no longer wait: they
+  were built on Google Colab on 2026-12-10 (see "Colab heavy builds" in section 4).
+- **Google Colab (the user's Google AI Plus plan):** 50 compute units (CU) a month. The Colab
+  account is the user's AI Plus Google account; the Drive folder `freelfs-colab` belongs to the
+  user's OTHER Google account and is shared to it (lesson: ASK which account before any upload).
 - **USB stick:** a Ventoy stick (exFAT, label "Ventoy"). ISOs are copied there with a
   `TODO-test-*.txt` list; the user's reports come back in `report-N/` folders (latest: report-6
   for r24; report-7 is for A2). On FreeLFS the stick is at `/drives/Ventoy`.
@@ -113,6 +117,46 @@ No systemd: sysvinit, rc scripts, seatd, udev. Podman 5.8 rootless + Distrobox, 
   named "rootfs owner" in its brief may run 60-packages, 50-image, 53-iso or QEMU tests.
 - **Release ISO vs serial twin:** the release ISO has root locked; the "twin" (`FLFS_DEV_ROOT=1`) is
   the same image with a root login on the serial console for tests. Never publish a twin.
+  A twin needs BOTH `FLFS_DEV_ROOT=1` for 60-packages, 50-image and 53-iso AND
+  `53-iso.sh --cmdline "console=ttyS0,115200"` (without it the console stays on tty0, the serial
+  port shows nothing after flboot and live-run.py times out after 300 s although the system boots).
+  Build the release ISO FIRST; after a twin build the image root is in dev state, so rerun
+  60-packages + 50-image without FLFS_DEV_ROOT before the next release ISO.
+- **Host tools missing:** no xorriso/unsquashfs/mtools/PIL on the host. Look into an ISO with
+  `7z l` / `7z e` (also works on root.sfs and on `[BOOT]/Boot-NoEmul.img`, the ESP); convert
+  screendumps with `magick x.ppm x.png`.
+
+### Colab heavy builds (kit C1, `build/colab/`)
+- Files: make-bundle.sh (packs the chroot build system + sources + recipes into
+  `~/freelfs-work/colab/freelfs-builder-DATE.tar.zst`, 693 MB for C1), FreeLFS-heavy-build.ipynb
+  (opened straight from GitHub in Colab), colab-chroot.sh, colab-build.sh, chroot-restore.sh,
+  configure-check.sh, import-from-colab.sh, README.md.
+- Notebook flow: cell 1 settings → machine info → mount Drive (the user clicks "Connect to Google
+  Drive" + Allow: an OAuth grant, never the coordinator; if the popup is slow the mount times out
+  with "mount failed": just rerun the cell) → unpack + sha256 → capability check (only
+  `mount -t proc` fails on Colab; there is a bind-mount fallback) → chroot check → smoke test
+  (spirv-headers) → the real build (background, nohup/setsid; packages go to
+  `MyDrive/freelfs-colab/out-DATE/` one by one, so a disconnect loses only the current one) →
+  watch → summary → DISCONNECT (the last cell; so NEVER "Run all"; use Runtime > "Run before" on the
+  real-build cell, then run that cell).
+- Colab quirks: `%%bash` output only appears when the cell ends (the watch cell runs MAX_MIN=50
+  minutes, then rerun it); the Colab terminal does not take typed text from the browser tool;
+  Ctrl+F8 sometimes doesn't register (use the Runtime menu); a "not authored by Google" warning is
+  normal for our notebook.
+- Runtime choice: the G4 (RTX PRO 6000, 48 cores, ~176 GB, ~10 CU/h) was "not available" twice on
+  2026-12-10 (Colab handed out an A100, then a T4; both disconnected at once). The coordinator may
+  switch to G4 without asking (user, 2026-12-10). Compiling needs no GPU: the **CPU High-RAM**
+  runtime (8 cores, 51 GB, a fraction of a CU per hour) did the whole C1 build. On a small runtime
+  set `JOBS_REAL` to the core count and `ALLOW_SMALL=1` in cell 1 (in the browser only).
+- C1 result (2026-12-10, CPU High-RAM, 8 jobs): llvm 22.1.8-2 with clang 1h49m (139 MB package),
+  spirv-llvm-translator 3m, libclc 34s, mesa 26.1.7-5 (iris, crocus, anv, hasvk) 13m; 2h05m total.
+- Import on the host: the user downloads `out-DATE` from Drive as a zip (~170 MB) to ~/Downloads;
+  unzip into `~/freelfs-work/colab/import-DATE/`; `sha256sum -c SHA256SUMS`; then
+  `build/colab/import-from-colab.sh DIR` (try `--dry-run` first). The script takes the rootfs lock
+  ITSELF: never wrap it in `flock` (that deadlocks; happened once). Then 60-packages, 50-image,
+  53-iso (these do need the outer flock).
+- Later Colab sessions (ideas): Rust (+librsvg, NVK, Firefox), GTK + WebKitGTK (+ native Plouk,
+  Wine), a full rebuild, Plasma, Legacy, LibreOffice.
 - **Host-side compiles** (for agents that are not rootfs owner): `gcc --sysroot=$HOME/freelfs-work/
   rootfs-x86_64 ...`, run via the rootfs ld.so like the `check` targets in src/*/Makefile.
 - **On FreeLFS itself:** `fldev setup` gives git, gcc, make, pkg-config and the flui headers. Our C
@@ -186,11 +230,13 @@ No systemd: sysvinit, rc scripts, seatd, udev. Podman 5.8 rootless + Distrobox, 
 | A1 | r24c laptop bugs: clipboard (FreeBWS bridge), flterm copy, PATH, exFAT saves (nixbld1 owner bug), Store errors, Firefox maximize |
 | A1b | full flterm, Claude Code/opencode installers (+ POSIX `which`), flwelcome → released `preview-20261209-a1b` + repo re-signed |
 | A2 | drag and drop, taskbar previews, pinned apps, Snappel Print bar + recording, dev mode, icon set, docs refresh → `preview-20261210-a2` |
+| A2.1 | hotfix: with several freelfs-live*.iso on one Ventoy stick flinitrd took the FIRST (old) one; now a build id (sha256 prefix of root.sfs: live/build-id, initramfs /build-id, `flive.id=`), newest-mtime fallback, candidates logged, test m28 → `preview-20261210-a2.1` (A2 release marked superseded) |
+| C1 | Colab kit + the first Colab build (LLVM/clang 22.1.8, Intel Mesa 26.1.7-5), imported; ISO `freelfs-live-c1.iso` (1.12 GB) + twin; QEMU PASS (clang compiles and runs, drivers present, desktop OK). Not released, not on the stick, real Intel 3D untested |
 
 Real-hardware results so far: r20 on the Acer "everything works" (Wi-Fi, splash); r21 on the HP:
 FreeBWS works (Google login, claude.ai), USB boot stick and Load into RAM work. r24 on the HP:
 fastfetch, root lock, USB, Wi-Fi, shutdown, FreeBWS OK; clipboard/PATH/fledit/Store broken → A1.
-A1b/A2 are not yet laptop-tested (TODO-test-a2.txt is on the stick).
+A1b/A2 are not yet laptop-tested (A2.1 + TODO-test-a2.txt are on the stick; report-7 expected).
 
 ## 8. Open bugs and items
 
@@ -204,6 +250,10 @@ A1b/A2 are not yet laptop-tested (TODO-test-a2.txt is on the stick).
 - No CJK or colour-emoji font. flterm: kitty keyboard flag 1 only, no reflow on resize, no sixel.
 - Clipboard history is text only (images = a wish).
 - No hicolor `index.theme` in freelfs-icons (GTK apps won't find our icons; ours do).
+- Intel 3D (iris/anv from the C1 build) is untested on real hardware: needs the Acer. No GL/Vulkan
+  info tools are packaged (glxinfo/eglinfo from mesa-demos, vulkaninfo from vulkan-tools): wanted
+  so a tester can see which driver runs.
+- The package repo index expires ~2026-12-23 (signed 2026-12-09): re-sign + upload before.
 
 ## 9. Decisions (keep these)
 
@@ -212,8 +262,11 @@ A1b/A2 are not yet laptop-tested (TODO-test-a2.txt is on the stick).
   Wi-Fi, sound, suspend, battery), weeks of daily use without data loss, safe updates, a reliable
   installer incl. dual boot, Secure Boot, no known serious bugs, complete docs. Alpha in weeks, 1.0
   in months.
-- **Standing release OKs:** the A1b and A2 previews (prerelease, release ISO only) and re-signing +
-  uploading the repo with them. Everything else needs a new OK.
+- **Standing release OKs:** the A1b, A2 and A2.1 previews (prerelease, release ISO only) and
+  re-signing + uploading the repo with them. Everything else (incl. a C1 ISO) needs a new OK.
+- **clang stays in the ISO** (user, 2026-12-10): llvm ships clang in one package, +~100 MB; no split.
+- **"FreeLFS Office" / "FreeLFS Work"** (user idea, 2026-12-10): a separate edition with the office
+  stuff (LibreOffice …) so the main ISO isn't bloated. Name not decided yet.
 - **Editions after 1.0:** FreeLFS (64-bit, rolling), **FreeLFS Plasma** (KDE, new PC),
   **FreeLFS Legacy** (i686, smaller package set without Flathub/Nix/Distrobox, almost frozen,
   security patches only). For the alpha only a 32-bit UEFI boot loader (bootia32.efi) for Bay
