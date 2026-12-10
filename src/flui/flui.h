@@ -137,6 +137,7 @@ typedef enum {
 	FL_ICON_FILE, FL_ICON_DOC, FL_ICON_DRIVE, FL_ICON_HOME, FL_ICON_TRASH, FL_ICON_MUTE,
 	FL_ICON_ETHERNET, FL_ICON_UP, FL_ICON_PLUS, FL_ICON_FOLDER_LG, FL_ICON_FILE_LG, FL_ICON_DOC_LG,
 	FL_ICON_DISPLAY, FL_ICON_MOUSE, FL_ICON_KEYBOARD, FL_ICON_CLOCK,
+	FL_ICON_VIEW_GRID, FL_ICON_VIEW_LIST,
 	FL_ICON_COUNT
 } fl_icon;
 
@@ -146,6 +147,9 @@ FL_API void fl_icon_draw(fl_canvas *cv, fl_icon ic, int x, int y, int size, fl_c
 FL_API void fl_icon_battery(fl_canvas *cv, int x, int y, int size, fl_color c, int pct);
 /* Icon for a Wayland app_id (flterm -> terminal), FL_ICON_WINDOW if unknown. */
 FL_API fl_icon fl_icon_for_app(const char *app_id);
+/* The theme icon of an app_id (its .desktop file's Icon=, PNG only), size 16..48 px, at (x, y).
+ * Returns 1 when drawn, 0 when the app has none (nothing is drawn). Cached. */
+FL_API int fl_icon_app_draw(fl_canvas *cv, const char *app_id, int x, int y, int size);
 
 /* ---- text ----------------------------------------------------------------- */
 
@@ -344,6 +348,9 @@ FL_API fl_rect fl_grid_cell(const fl_grid *g, int i);
 
 /* Window title bar: returns FL_ICON_MINIMIZE/MAXIMIZE/CLOSE when clicked, else -1. */
 FL_API int fl_titlebar(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized);
+/* The same with icon_w px kept free before the title (the caller draws the app icon there: at r.x + 14
+ * with the buttons at the right, after the buttons with them at the left). */
+FL_API int fl_titlebar_ex(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized, int icon_w);
 
 /* ---- keyboard layouts (flsetup, flsettings) ------------------------------- */
 

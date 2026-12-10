@@ -337,7 +337,14 @@ static void decorate(fl_win *w)
 	fl_rect tb = {b, top, w->w - 2 * b, fl_lk.title_h + 1 - top};
 	if (top == 0)
 		tb.h = fl_lk.title_h;
-	int hit = fl_titlebar(ui, tb, w->title ? w->title : "", w->activated, w->maximized);
+	/* the app's icon before the title (16 px in a compact bar); no icon, no gap */
+	int isz = fl_lk.title_h > 32 ? 20 : 16;
+	int icon_w = fl_icon_app_px(w->o.app_id, isz) ? isz : 0;
+	int hit = fl_titlebar_ex(ui, tb, w->title ? w->title : "", w->activated, w->maximized, icon_w);
+	if (icon_w) {
+		int ix = fl_lk.buttons_left ? tb.x + 6 + 90 + 8 : tb.x + 14;
+		fl_icon_app_draw(cv, w->o.app_id, ix, tb.y + (tb.h - isz) / 2, isz);
+	}
 	fl_fill_rect(cv, (fl_rect){b, tb.y + tb.h, tb.w, 1}, fl_th.line);
 	if (hit == FL_ICON_CLOSE) {
 		if (w->o.close)

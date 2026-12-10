@@ -1,12 +1,12 @@
 # libflui, the FreeLFS desktop toolkit, from src/flui in the FreeLFS tree.
 pkgname=flui
 version=0.1
-release=17
+release=18
 summary="FreeLFS desktop toolkit: drawing, text, widgets, Wayland client glue"
 license=(MIT)
 arch=(x86_64)
 groups=(desktop)
-depends=(glibc wayland libxkbcommon freetype harfbuzz fontconfig ibm-plex)
+depends=(glibc wayland libxkbcommon freetype harfbuzz fontconfig libpng ibm-plex)
 makedepends=(wayland-protocols)
 source=()
 sha256=()

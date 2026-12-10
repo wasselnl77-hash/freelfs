@@ -18,9 +18,9 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 - [[docs/graph/files/freebws/bookmarks.h|src/freebws/bookmarks.h]] -- 37 lines
 - [[docs/graph/files/freebws/config.c|src/freebws/config.c]] -- 150 lines -- 15 fn
 - [[docs/graph/files/freebws/config.h|src/freebws/config.h]] -- 30 lines
-- [[docs/graph/files/freebws/downloads.c|src/freebws/downloads.c]] -- 457 lines -- 30 fn
+- [[docs/graph/files/freebws/downloads.c|src/freebws/downloads.c]] -- 462 lines -- 30 fn
 - [[docs/graph/files/freebws/downloads.h|src/freebws/downloads.h]] -- 42 lines
-- [[docs/graph/files/freebws/freebws.c|src/freebws/freebws.c]] -- 3399 lines -- 142 fn
+- [[docs/graph/files/freebws/freebws.c|src/freebws/freebws.c]] -- 3440 lines -- 143 fn
 - [[docs/graph/files/freebws/pages.c|src/freebws/pages.c]] -- 458 lines -- 16 fn
 - [[docs/graph/files/freebws/pages.h|src/freebws/pages.h]] -- 44 lines
 - [[docs/graph/files/freebws/popup.c|src/freebws/popup.c]] -- 68 lines -- 7 fn
@@ -32,7 +32,7 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 ## Uses
 
 - component [[docs/graph/components/flcomp|flcomp]] (hdr:linux-dmabuf-unstable-v1-client-protocol.h)
-- component [[docs/graph/components/flui|flui]] (hdr:flui.h, pkg)
+- component [[docs/graph/components/flui|flui]] (hdr:flui.h, hdr:fluserdir.h, pkg)
 - component [[docs/graph/components/libdssl|libdssl]] (hdr:dssl.h)
 - libraries: `dssl`, `egl`, `gbm`, `glib-2.0`, `libsoup-3.0`, `wayland-client`, `wpe-webkit-2.0`, `wpebackend-fdo-1.0`
 
@@ -70,10 +70,10 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 
 See also: [src/freebws/README](../../../src/freebws/README) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

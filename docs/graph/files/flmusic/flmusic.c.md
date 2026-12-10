@@ -5,12 +5,13 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flmusic|flmusic]] -- 1642 lines
+Component: [[docs/graph/components/flmusic|flmusic]] -- 1637 lines
 
 ## Includes
 
 - [[docs/graph/files/flmusic/mpris.h|src/flmusic/mpris.h]]
 - [[docs/graph/files/flui/flui.h|src/flui/flui.h]]
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - 16 system or external headers (not linked)
 
 ## Functions (best effort)

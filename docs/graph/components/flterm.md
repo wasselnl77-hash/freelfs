@@ -9,10 +9,13 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 
 ## Source files
 
+- [[docs/graph/files/flterm/boxdraw.c|src/flterm/boxdraw.c]] -- 278 lines -- 8 fn
+- [[docs/graph/files/flterm/boxdraw.h|src/flterm/boxdraw.h]] -- 14 lines
 - [[docs/graph/files/flterm/flterm.h|src/flterm/flterm.h]] -- 123 lines
 - [[docs/graph/files/flterm/keys.c|src/flterm/keys.c]] -- 312 lines -- 7 fn
-- [[docs/graph/files/flterm/main.c|src/flterm/main.c]] -- 1277 lines -- 45 fn
+- [[docs/graph/files/flterm/main.c|src/flterm/main.c]] -- 1301 lines -- 47 fn
 - [[docs/graph/files/flterm/term.c|src/flterm/term.c]] -- 1475 lines -- 52 fn
+- [[docs/graph/files/flterm/test-box.c|src/flterm/test-box.c]] -- 208 lines -- 6 fn
 - [[docs/graph/files/flterm/test-term.c|src/flterm/test-term.c]] -- 535 lines -- 12 fn
 
 ## Uses
@@ -50,10 +53,10 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
-- `2c2183d` Round 14: security updates, kernel 7.3.4 (rolling), WebKit sandbox; Intel/AMD prep
 
 See also: [src/flterm/README](../../../src/flterm/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

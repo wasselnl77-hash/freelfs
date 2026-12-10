@@ -141,6 +141,43 @@ static void diag(bx_fill fill, void *ud, int px, int py, int cw, int ch, int lt,
 	}
 }
 
+
+/* the rounded corners U+256D..2570: a quarter circle of the cell's half width, anti-aliased (4 x 4 samples a pixel),
+ * with the line width of the light straight lines, joining their strips exactly at the cell edges. right/down: the
+ * directions of the two arms (U+256D is down and right). */
+static void rounded(bx_fill fill, void *ud, int px, int py, int cw, int ch, int lt, int right, int down)
+{
+	int ca = px + cw / 2, cb = py + ch / 2;
+	float xc = (float)(ca - lt / 2) + lt / 2.0f, yc = (float)(cb - lt / 2) + lt / 2.0f;	/* the centre lines */
+	float r = (float)(cw < ch ? cw : ch) / 2.0f, h = lt / 2.0f;
+	float sx = right ? 1.0f : -1.0f, sy = down ? 1.0f : -1.0f;
+	float ax = xc + sx * r, ay = yc + sy * r;						/* the arc's centre */
+	float in2 = (r - h) * (r - h), out2 = (r + h) * (r + h);
+	for (int y = 0; y < ch; y++)
+		for (int x = 0; x < cw; x++) {
+			int hit = 0;
+			for (int j = 0; j < 4; j++)
+				for (int i = 0; i < 4; i++) {
+					float u = px + x + (i + 0.5f) / 4, v = py + y + (j + 0.5f) / 4;
+					float du = (u - ax) * sx, dv = (v - ay) * sy;
+					int in;
+					if (du >= 0 && dv >= 0)
+						in = 0;
+					else if (du >= 0)								/* the horizontal arm */
+						in = v >= yc - h && v < yc + h;
+					else if (dv >= 0)								/* the vertical arm */
+						in = u >= xc - h && u < xc + h;
+					else {
+						float d2 = du * du + dv * dv;
+						in = d2 >= in2 && d2 <= out2;
+					}
+					hit += in;
+				}
+			if (hit)
+				fill(ud, px + x, py + y, 1, 1, hit * 255 / 16);
+		}
+}
+
 int boxdraw(uint32_t cp, int px, int py, int cw, int ch, bx_fill fill, void *ud)
 {
 	int lt = lw_of(ch);
@@ -150,6 +187,10 @@ int boxdraw(uint32_t cp, int px, int py, int cw, int ch, bx_fill fill, void *ud)
 				diag(fill, ud, px, py, cw, ch, lt, 0);
 			if (cp != 0x2571)
 				diag(fill, ud, px, py, cw, ch, lt, 1);
+			return 1;
+		}
+		if (cp >= 0x256d && cp <= 0x2570) {	/* down+right, down+left, up+left, up+right */
+			rounded(fill, ud, px, py, cw, ch, lt, cp == 0x256d || cp == 0x2570, cp == 0x256d || cp == 0x256e);
 			return 1;
 		}
 		uint8_t v = box_tab[cp - 0x2500];

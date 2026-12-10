@@ -43,6 +43,7 @@ flinitrd -- init of the FreeLFS live initramfs (src/flinitrd)
 
 ## Recent changes
 
+- `ed88ef4` Alpha A2.1: boot the right ISO when a stick holds several FreeLFS ISOs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)

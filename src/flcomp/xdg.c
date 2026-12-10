@@ -869,10 +869,37 @@ static void window_place(struct window *w)
 		w->x = w->parent->x + (geom_w(w->parent) - gw) / 2;
 		w->y = w->parent->y + (geom_h(w->parent) - gh) / 2;
 	} else {
-		static int cascade;
-		int off = (cascade++ % 6) * 24;
-		w->x = a.x1 + (rect_w(a) - gw) / 2 + off - 60;
-		w->y = a.y1 + (rect_h(a) - gh) / 2 + off - 60;
+		/* centred in the work area, frame included; when another window of the same app already sits exactly
+		 * there it is offset by 32 px (down and right) until it is visible, as long as it stays on screen */
+		int fw = gw + in.l + in.r, fh = gh + in.t + in.b;
+		int cx = a.x1 + (rect_w(a) - fw) / 2 + in.l, cy = a.y1 + (rect_h(a) - fh) / 2 + in.t;
+		if (cx < a.x1 + in.l)
+			cx = a.x1 + in.l;
+		if (cy < a.y1 + in.t)
+			cy = a.y1 + in.t;
+		int x = cx, y = cy;
+		for (int step = 0; step < 12; step++) {
+			bool taken = false;
+			struct window *o;
+			wl_list_for_each(o, &C.windows, link) {
+				if (o == w || !o->mapped || o->ws != C.ws_cur || o->minimized || o->maximized || o->fullscreen || o->snap || o->parent ||
+				    !o->app_id || !w->app_id || strcmp(o->app_id, w->app_id))
+					continue;
+				if (abs(o->x - x) < 8 && abs(o->y - y) < 8) {
+					taken = true;
+					break;
+				}
+			}
+			if (!taken)
+				break;
+			if (x + 32 + gw + in.r > a.x2 || y + 32 + gh + in.b > a.y2)
+				break;	/* no room to step further: stay where we are */
+			x += 32;
+			y += 32;
+		}
+		w->x = x;
+		w->y = y;
+		WLOG("%s placed at %d,%d (%dx%d, work area %d,%d %dx%d)\n", win_name(w), x, y, gw, gh, a.x1, a.y1, rect_w(a), rect_h(a));
 	}
 	if (w->x + gw + in.r > a.x2)
 		w->x = a.x2 - gw - in.r;

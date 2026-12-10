@@ -1,0 +1,73 @@
+# Round A2c part 2: the apps as the live user, on the real desktop. Window placement (centred, 32 px offset), the app icon in the
+# title bar, the Settings switches, Themes, General Manager, two terminals, rounded box corners and htop in flterm.
+# The same file runs against the old twin (NEG): its screenshots are the BEFORE pictures and its placement and icon checks must FAIL.
+@desktop
+@put @HERE@/placecheck.sh /tmp/placecheck.sh
+@put @HERE@/boxscript.sh /home/tester/boxscript.sh
+chown 1000:999 /home/tester/boxscript.sh
+# ---- Files: first window centred, second offset by 32 px
+su -s /bin/sh tester -c '@ENV@ cd; setsid flfiles >/tmp/p1.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-files-1.ppm
+@ok the first Files window is centred in the work area :: /tmp/placecheck.sh flfiles 1 centre
+su -s /bin/sh tester -c '@ENV@ cd; setsid flfiles >/tmp/p2.log 2>&1 </dev/null &'
+@wait 4
+@shot @OUT@/s-files-2.ppm
+@ok the second Files window is offset by 32 px, still inside the work area :: /tmp/placecheck.sh flfiles 2 offset
+su -s /bin/sh tester -c 'pkill -x flfiles; true'
+@wait 2
+# ---- Settings: the General page (one switch off, one on), the switch clicked, then the Display page
+su -s /bin/sh tester -c '@ENV@ cd; setsid flsettings >/tmp/p3.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-settings-1.ppm
+@ok Settings is centred :: /tmp/placecheck.sh flsettings 1 centre
+@mouse 981 394
+@click
+@wait 1
+@shot @OUT@/s-settings-2.ppm
+@waitok 10 clicking the switch wrote panel_labels=1 :: grep -q '^panel_labels=1' /home/tester/.config/freelfs/desktop.conf
+su -s /bin/sh tester -c '@ENV@ flsettings --page display >/dev/null 2>&1'
+@wait 2
+@shot @OUT@/s-settings-display.ppm
+su -s /bin/sh tester -c 'pkill -x flsettings; rm -f /home/tester/.config/freelfs/desktop.conf; true'
+@wait 2
+# ---- Themes
+su -s /bin/sh tester -c '@ENV@ cd; setsid fltheme >/tmp/p4.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-themes.ppm
+@ok Themes is centred :: /tmp/placecheck.sh fltheme 1 centre
+su -s /bin/sh tester -c 'pkill -x fltheme; true'
+@wait 2
+# ---- General Manager
+su -s /bin/sh tester -c '@ENV@ cd; setsid general-manager >/tmp/p5.log 2>&1 </dev/null &'
+@wait 6
+@shot @OUT@/s-gm.ppm
+@ok General Manager is centred and inside the work area :: /tmp/placecheck.sh general-manager 1 centre
+su -s /bin/sh tester -c 'pkill -x general-manager; true'
+@wait 2
+# ---- two terminals: the second must not land at an awkward spot over the first
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm >/tmp/p6.log 2>&1 </dev/null &'
+@wait 6
+@shot @OUT@/s-term-1.ppm
+@ok the first terminal is centred :: /tmp/placecheck.sh flterm 1 centre
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm >/tmp/p7.log 2>&1 </dev/null &'
+@wait 5
+@shot @OUT@/s-term-2.ppm
+@ok the second terminal is offset by 32 px :: /tmp/placecheck.sh flterm 2 offset
+su -s /bin/sh tester -c 'pkill -x flterm; true'
+@wait 2
+# ---- rounded and square box corners
+su -s /bin/sh tester -c '@ENV@ rm -f /tmp/boxscript.ready; cd; setsid flterm -e bash /home/tester/boxscript.sh >/tmp/p8.log 2>&1 </dev/null &'
+@waitok 60 the boxes are drawn :: test -e /tmp/boxscript.ready
+@wait 3
+@shot @OUT@/s-box.ppm
+su -s /bin/sh tester -c 'pkill -f boxscript.sh; pkill -x flterm; true'
+@wait 2
+# ---- htop in flterm
+@ok htop is installed :: command -v htop
+su -s /bin/sh tester -c '@ENV@ cd; setsid flterm -e htop >/tmp/p9.log 2>&1 </dev/null &'
+@wait 6
+@shot @OUT@/s-htop.ppm
+@ok htop is running :: pgrep -x htop
+su -s /bin/sh tester -c 'pkill -x flterm; true'
+@wait 2

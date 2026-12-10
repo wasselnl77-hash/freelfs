@@ -6,6 +6,6 @@ Name: flui
 Description: FreeLFS desktop toolkit
 Version: @VERSION@
 Requires: wayland-client xkbcommon
-Requires.private: freetype2 harfbuzz fontconfig
+Requires.private: freetype2 harfbuzz fontconfig libpng
 Libs: -L${libdir} -lflui
 Cflags: -I${includedir}

@@ -9,7 +9,7 @@ One window for everything about how the desktop looks. Each control writes ~/.co
 
 ## Source files
 
-- [[docs/graph/files/fltheme/fltheme.c|src/fltheme/fltheme.c]] -- 901 lines -- 28 fn
+- [[docs/graph/files/fltheme/fltheme.c|src/fltheme/fltheme.c]] -- 905 lines -- 28 fn
 - [[docs/graph/files/fltheme/fltheme.h|src/fltheme/fltheme.h]] -- 42 lines
 - [[docs/graph/files/fltheme/hints.c|src/fltheme/hints.c]] -- 133 lines -- 4 fn
 - [[docs/graph/files/fltheme/presets.c|src/fltheme/presets.c]] -- 271 lines -- 15 fn

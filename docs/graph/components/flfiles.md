@@ -9,11 +9,11 @@ flfiles [FOLDER]
 
 ## Source files
 
-- [[docs/graph/files/flfiles/flfiles.c|src/flfiles/flfiles.c]] -- 4164 lines -- 144 fn
+- [[docs/graph/files/flfiles/flfiles.c|src/flfiles/flfiles.c]] -- 4422 lines -- 153 fn
 
 ## Uses
 
-- component [[docs/graph/components/flui|flui]] (hdr:flui.h, pkg)
+- component [[docs/graph/components/flui|flui]] (hdr:flui.h, hdr:fluserdir.h, pkg)
 - libraries: none
 
 ## Talks to
@@ -49,10 +49,10 @@ flfiles [FOLDER]
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 
 See also: [src/flfiles/README](../../../src/flfiles/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

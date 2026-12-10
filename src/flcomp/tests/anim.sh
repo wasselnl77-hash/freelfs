@@ -77,8 +77,8 @@ untap() { send "key $1 0"; }
 chord() { for m in $1; do tap "$m"; done; tap "$2"; untap "$2"; for m in $1; do untap "$m"; done; }
 
 BG=1d2125
-CX=260	# the first window (200x100) opens at 160,90: this is its centre
-CY=140
+CX=320	# the first window (200x100) opens centred, at 220,150: this is its centre
+CY=200
 fresh() {	# a new compositor: the first window is always placed at the same spot
 	[ -n "$comp" ] && stop
 	start
@@ -92,11 +92,11 @@ w1=$!
 sleep 0.5
 shot open-mid
 expect_blend "opening: the window is part way faded in" $CX $CY $BG 3f9b63
-expect_px "opening: it starts a little smaller (the corner is not there yet)" 161 91 $BG
+expect_px "opening: it starts a little smaller (the corner is not there yet)" 221 151 $BG
 sleep 2.4
 shot open-end
 expect_px "opened: the window is fully there" $CX $CY 3f9b63
-expect_px "opened: and at full size" 161 91 3f9b63
+expect_px "opened: and at full size" 221 151 3f9b63
 kill $w1 2>/dev/null
 sleep 0.45
 shot close-mid
@@ -142,8 +142,8 @@ sleep 2.4
 chord "125 29" 106
 sleep 0.2
 shot ws-mid
-expect_px "workspace slide: the window has moved left (its old right part is bare)" 300 $CY $BG
-expect_px "workspace slide: ... and is on its way (a place it was not at)" 100 $CY 3f9b63
+expect_px "workspace slide: the window has moved left (its old right part is bare)" 360 $CY $BG
+expect_px "workspace slide: ... and is on its way (a place it was not at)" 160 $CY 3f9b63
 sleep 2.6
 shot ws-end
 expect_px "workspace 2 is empty" $CX $CY $BG
@@ -179,7 +179,7 @@ w5=$!
 sleep 0.3
 shot red-mid
 # the window keeps its size: the pixel next to its top left corner is faded in, not outside it as when scaled
-expect_blend "reduced: the corner is fading in already, no scaling" 161 91 $BG 3f9b63
+expect_blend "reduced: the corner is fading in already, no scaling" 221 151 $BG 3f9b63
 sleep 2.4
 shot red-end
 expect_px "reduced: fully there" $CX $CY 3f9b63

@@ -441,17 +441,18 @@ int fl_switch(fl_ui *ui, uint32_t id, fl_rect r, int *on)
 	int toggled = (res & FL_CLICK) || key_activate(ui, res);
 	if (toggled)
 		*on = !*on;
-	fl_rect t = {r.x, r.y + (r.h - 20) / 2, 40, 20};
+	/* 40 x 22, sharp: ON is the accent with the knob right, OFF is grey with the knob left */
+	fl_rect t = {r.x, r.y + (r.h - 22) / 2, 40, 22};
 	if (*on) {
 		fl_fill_rect(&ui->cv, t, fl_th.accent);
-		fl_fill_rect(&ui->cv, (fl_rect){t.x + 24, t.y + 4, 12, 12}, fl_th.on_accent);
+		fl_fill_rect(&ui->cv, (fl_rect){t.x + 21, t.y + 3, 16, 16}, 0xffffffffu);
 	} else {
-		fl_fill_rect(&ui->cv, t, (res & FL_HOVER) ? fl_th.raised : fl_th.bg);
-		fl_stroke_rect(&ui->cv, t, 1, fl_th.line);
-		fl_fill_rect(&ui->cv, (fl_rect){t.x + 4, t.y + 4, 12, 12}, fl_th.dim);
+		fl_fill_rect(&ui->cv, t, (res & FL_HOVER) ? fl_th.line : fl_th.raised);
+		fl_stroke_rect(&ui->cv, t, 1, fl_th.dim);
+		fl_fill_rect(&ui->cv, (fl_rect){t.x + 3, t.y + 3, 16, 16}, fl_th.dim);
 	}
 	if (res & FL_FOCUS)
-		fl_stroke_rect(&ui->cv, (fl_rect){t.x - 2, t.y - 2, t.w + 4, t.h + 4}, 1, fl_th.accent);
+		fl_stroke_rect(&ui->cv, (fl_rect){t.x - 3, t.y - 3, t.w + 6, t.h + 6}, 2, fl_th.strong);
 	return toggled;
 }
 
@@ -611,6 +612,11 @@ fl_rect fl_grid_cell(const fl_grid *g, int i)
 
 int fl_titlebar(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized)
 {
+	return fl_titlebar_ex(ui, r, title, focused, maximized, 0);
+}
+
+int fl_titlebar_ex(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized, int icon_w)
+{
 	fl_color fg = focused ? fl_th.text : fl_th.dim;
 	fl_fill_rect(&ui->cv, r, fl_th.panel);
 	int hit = -1;
@@ -635,6 +641,10 @@ int fl_titlebar(fl_ui *ui, fl_rect r, const char *title, int focused, int maximi
 	}
 	fl_rect tr = left ? (fl_rect){r.x + 6 + 90 + 8, r.y, r.w - 6 - 90 - 8 - 14, r.h}
 	                  : (fl_rect){r.x + 14, r.y, r.w - 14 - 96, r.h};
+	if (icon_w > 0) {
+		tr.x += icon_w + 8;
+		tr.w -= icon_w + 8;
+	}
 	char fit[256];
 	fl_font *f = focused ? ui->f_med : ui->f_reg;
 	fl_text_fit(f, title, tr.w, fit, sizeof fit);

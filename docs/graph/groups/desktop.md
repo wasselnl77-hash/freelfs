@@ -5,7 +5,7 @@ tags: [package-group]
 
 #package-group
 
-187 packages:
+188 packages:
 
 - [[docs/graph/packages/alsa-lib|pkg/alsa-lib]]
 - [[docs/graph/packages/appstream|pkg/appstream]]
@@ -80,6 +80,7 @@ tags: [package-group]
 - [[docs/graph/packages/gst-plugins-good|pkg/gst-plugins-good]]
 - [[docs/graph/packages/gstreamer|pkg/gstreamer]]
 - [[docs/graph/packages/harfbuzz|pkg/harfbuzz]]
+- [[docs/graph/packages/htop|pkg/htop]]
 - [[docs/graph/packages/ibm-plex|pkg/ibm-plex]]
 - [[docs/graph/packages/icu|pkg/icu]]
 - [[docs/graph/packages/intel-media-driver|pkg/intel-media-driver]]

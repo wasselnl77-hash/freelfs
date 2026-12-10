@@ -1558,8 +1558,8 @@ int main(int argc, char **argv)
 	boot_select = select_text;
 
 	fl_win_opts o = {
-		.title = "General Manager", .app_id = "general-manager", .w = g->width > 0 ? g->width : 1040,
-		.h = g->height > 0 ? g->height : 700, .min_w = 760, .min_h = 480,
+		.title = "General Manager", .app_id = "general-manager", .w = g->width > 0 ? g->width : 1000,
+		.h = g->height > 0 ? g->height : 640, .min_w = 760, .min_h = 480,
 		.decorated = 1, .resizable = 1, .draw = draw, .ud = g,
 	};
 	g->win = fl_win_new(g->app, &o);

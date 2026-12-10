@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 8. FreeLFS image viewer: folder browsing, zoom, rotate, trash, wallpaper
+Version 0.1, release 9. FreeLFS image viewer: folder browsing, zoom, rotate, trash, wallpaper
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

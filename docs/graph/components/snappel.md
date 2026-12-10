@@ -15,13 +15,13 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 - [[docs/graph/files/snappel/fl-screencopy-protocol.c|src/snappel/fl-screencopy-protocol.c]] -- 78 lines (generated)
 - [[docs/graph/files/snappel/img.c|src/snappel/img.c]] -- 314 lines -- 19 fn
 - [[docs/graph/files/snappel/img.h|src/snappel/img.h]] -- 35 lines
-- [[docs/graph/files/snappel/rec.c|src/snappel/rec.c]] -- 539 lines -- 21 fn
+- [[docs/graph/files/snappel/rec.c|src/snappel/rec.c]] -- 540 lines -- 21 fn
 - [[docs/graph/files/snappel/rec.h|src/snappel/rec.h]] -- 49 lines
-- [[docs/graph/files/snappel/snappel.c|src/snappel/snappel.c]] -- 1601 lines -- 62 fn
+- [[docs/graph/files/snappel/snappel.c|src/snappel/snappel.c]] -- 1604 lines -- 62 fn
 
 ## Uses
 
-- component [[docs/graph/components/flui|flui]] (hdr:flui.h, pkg)
+- component [[docs/graph/components/flui|flui]] (hdr:flui.h, hdr:fluserdir.h, pkg)
 - libraries: `libpng`, `wayland-client`
 
 ## Talks to
@@ -52,6 +52,7 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix

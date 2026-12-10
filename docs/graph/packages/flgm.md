@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 7. FreeLFS task manager: processes, performance graphs, startup apps, users, details (Ctrl+Shift+Esc)
+Version 0.1, release 9. FreeLFS task manager: processes, performance graphs, startup apps, users, details (Ctrl+Shift+Esc)
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

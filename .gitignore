@@ -35,3 +35,4 @@ repo-key/
 /src/flpkg/flpkg
 /src/flstore/flstore
 src/flterm/test-term
+src/flterm/test-box

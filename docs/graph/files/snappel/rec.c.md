@@ -5,10 +5,11 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/snappel|snappel]] -- 539 lines
+Component: [[docs/graph/components/snappel|snappel]] -- 540 lines
 
 ## Includes
 
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - [[docs/graph/files/snappel/cap.h|src/snappel/cap.h]]
 - [[docs/graph/files/snappel/rec.h|src/snappel/rec.h]]
 - 11 system or external headers (not linked)

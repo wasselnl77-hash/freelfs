@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 7. FreeLFS screenshot and screen recording tool: full screen, window, region, timer, annotate, clipboard, MP4
+Version 0.1, release 8. FreeLFS screenshot and screen recording tool: full screen, window, region, timer, annotate, clipboard, MP4
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

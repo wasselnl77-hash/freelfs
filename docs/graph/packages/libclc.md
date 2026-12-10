@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 22.1.8, release 1. OpenCL C library for Mesa's build-time shader compiler
+Version 22.1.8, release 2. OpenCL C library for Mesa's build-time shader compiler
 
 - License: Apache-2.0-WITH-LLVM-exception; URL: https://libclc.llvm.org/
 - Groups: [[docs/graph/groups/deferred|deferred]]

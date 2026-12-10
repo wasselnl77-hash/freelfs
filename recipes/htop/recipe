@@ -1,0 +1,14 @@
+pkgname=htop
+version=3.5.3
+release=1
+summary="Interactive process viewer"
+url=https://htop.dev
+license=(GPL-2.0-or-later)
+arch=(x86_64)
+groups=(desktop)
+depends=(glibc ncurses)
+source=(https://github.com/htop-dev/htop/releases/download/$version/htop-$version.tar.xz)
+sha256=(a8b164386494cb85bb255a415a3f5f80afe7a0c4491da5d113b3a0f951087e65)
+build_style=autotools
+# Linux only, no optional extras the base system lacks (sensors, libnl, hwloc, PCP)
+configure_args=(--enable-unicode --disable-pcp --disable-sensors --disable-hwloc --disable-delayacct --disable-static)

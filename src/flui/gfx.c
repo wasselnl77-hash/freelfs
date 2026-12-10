@@ -694,6 +694,8 @@ static const struct icon_def icons[FL_ICON_COUNT] = {
 	[FL_ICON_MOUSE] = {16, 16, {{"M4.5 6.5a3.5 3.5 0 0 1 7 0v3a3.5 3.5 0 0 1 -7 0zM8 3v4", 1.2f}}},
 	[FL_ICON_KEYBOARD] = {16, 16, {{"M1.5 4h13v8h-13zM4 6.8h1M7.5 6.8h1M11 6.8h1M4.5 9.5h7", 1.2f}}},
 	[FL_ICON_CLOCK] = {16, 16, {{"M2 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M8 4.5V8l2.5 1.6", 1.2f}}},
+	[FL_ICON_VIEW_GRID] = {16, 16, {{"M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z", 0}}},
+	[FL_ICON_VIEW_LIST] = {16, 16, {{"M2 2.5h12v2.4H2zM2 6.8h12v2.4H2zM2 11.1h12v2.4H2z", 0}}},
 };
 
 void fl_icon_draw(fl_canvas *cv, fl_icon ic, int x, int y, int size, fl_color c)

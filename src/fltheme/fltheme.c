@@ -228,11 +228,9 @@ static void draw_preview(fl_ui *ui, fl_rect r)
 	fl_rect pan = fl_lk.panel_top ? fl_r(r.x + 1, r.y + 1, r.w - 2, ph) : fl_r(r.x + 1, r.y + r.h - 1 - ph, r.w - 2, ph);
 	fl_rect area = fl_lk.panel_top ? fl_r(r.x + 1, r.y + 1 + ph, r.w - 2, r.h - 2 - ph) : fl_r(r.x + 1, r.y + 1, r.w - 2, r.h - 2 - ph);
 	fl_clip(cv, r);
-	fl_rect back = fl_r(area.x + area.w - 270, area.y + 12, 240, area.h - 34);
-	mini_window(ui, back, 0, "Files", 0);
-	fl_rect front = fl_r(area.x + 26, area.y + 20, 330, area.h - 34);
-	if (front.h < 90)
-		front.h = 90;
+	/* one window, centred in the area above the panel */
+	int fw = area.w - 60 < 360 ? area.w - 60 : 360, fh = area.h - 28 < 100 ? 100 : area.h - 28;
+	fl_rect front = fl_r(area.x + (area.w - fw) / 2, area.y + (area.h - fh) / 2, fw, fh);
 	mini_window(ui, front, 1, "Themes", 1);
 	/* the panel */
 	fl_fill_rect(cv, pan, fl_th.panel);
@@ -309,13 +307,13 @@ static void page_presets(fl_ui *ui, fl_rect c)
 		int res = fl_widget(ui, ID_PRESET + (uint32_t)i, r, FL_FOCUSABLE);
 		fl_fill_rect(&ui->cv, r, on ? fl_th.select : (res & FL_HOVER) ? fl_th.raised : 0);
 		fl_stroke_rect(&ui->cv, r, 1, on || (res & FL_FOCUS) ? fl_th.accent : fl_th.line);
-		preset_thumb(ui, fl_r(r.x + 1, r.y + 1, 96, r.h - 2), p);
+		preset_thumb(ui, fl_r(r.x + 1, r.y + 1, 84, r.h - 2), p);
 		char fit[96];
-		fl_text_fit(on ? ui->f_med : ui->f_reg, p->name, r.w - 96 - 22, fit, sizeof fit);
-		fl_text(&ui->cv, on ? ui->f_med : ui->f_reg, r.x + 108, r.y + 10, on ? fl_th.strong : fl_th.text, fit, -1);
+		fl_text_fit(on ? ui->f_med : ui->f_reg, p->name, r.w - 84 - 24, fit, sizeof fit);
+		fl_text(&ui->cv, on ? ui->f_med : ui->f_reg, r.x + 98, r.y + 10, on ? fl_th.strong : fl_th.text, fit, -1);
 		/* the blurb on two lines at most */
 		const char *b = p->blurb;
-		int lw = r.w - 96 - 22, ly = r.y + 10 + fl_font_height(ui->f_med) + 2;
+		int lw = r.w - 84 - 24, ly = r.y + 10 + fl_font_height(ui->f_med) + 2;
 		for (int line = 0; line < 2 && *b; line++) {
 			int n = (int)strlen(b), fitn = n;
 			while (fitn > 0 && fl_text_width(A.small, b, fitn) > lw)
@@ -327,7 +325,13 @@ static void page_presets(fl_ui *ui, fl_rect c)
 				if (k > 0)
 					fitn = k;
 			}
-			fl_text(&ui->cv, A.small, r.x + 108, ly, fl_th.dim, b, fitn);
+			if (line == 1 && fitn < n) {	/* more than two lines: end the second with an ellipsis */
+				char fit2[160];
+				fl_text_fit(A.small, b, lw, fit2, sizeof fit2);
+				fl_text(&ui->cv, A.small, r.x + 98, ly, fl_th.dim, fit2, -1);
+				break;
+			}
+			fl_text(&ui->cv, A.small, r.x + 98, ly, fl_th.dim, b, fitn);
 			ly += fl_font_height(A.small) + 1;
 			b += fitn;
 			while (*b == ' ')

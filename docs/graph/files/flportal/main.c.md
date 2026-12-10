@@ -5,11 +5,12 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flportal|flportal]] -- 1119 lines
+Component: [[docs/graph/components/flportal|flportal]] -- 1121 lines
 
 ## Includes
 
 - [[docs/graph/files/flportal/flportal.h|src/flportal/flportal.h]]
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - 12 system or external headers (not linked)
 
 ## Functions (best effort)

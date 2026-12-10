@@ -10,6 +10,7 @@ Component: [[docs/graph/components/flcomp|flcomp]] -- 188 lines
 ## Includes
 
 - [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]]
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - 9 system or external headers (not linked)
 
 ## Functions (best effort)

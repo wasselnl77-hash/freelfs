@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 22.1.8, release 1. Compiler infrastructure (for Mesa's AMD and software drivers)
+Version 22.1.8, release 2. Compiler infrastructure and clang (for Mesa's GPU drivers)
 
 - License: Apache-2.0-WITH-LLVM-exception; URL: https://llvm.org/
 - Groups: [[docs/graph/groups/desktop|desktop]]

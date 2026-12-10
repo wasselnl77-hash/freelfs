@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 22.1.8, release 1. LLVM IR to SPIR-V translator
+Version 22.1.8, release 2. LLVM IR to SPIR-V translator
 
 - License: Apache-2.0-WITH-LLVM-exception; URL: https://github.com/KhronosGroup/SPIRV-LLVM-Translator
 - Groups: [[docs/graph/groups/deferred|deferred]]

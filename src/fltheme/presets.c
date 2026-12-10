@@ -47,14 +47,14 @@ const char *theme_default(const char *key)
 	                 {"panel_icon_size", NULL}, {"animations", NULL}, {"animation_speed", NULL} }
 
 const struct preset builtin_presets[] = {
-	{ .name = "FreeLFS Dark", .blurb = "The default: dark, green, square", ALL_DEFAULT },
-	{ .name = "FreeLFS Light", .blurb = "Light colours, everything else as it was",
+	{ .name = "FreeLFS Dark", .blurb = "The default look: dark, green", ALL_DEFAULT },
+	{ .name = "FreeLFS Light", .blurb = "Light colours, the rest as is",
 	  .n = 11, .kv = { {"theme", "light"}, {"accent", NULL}, {"font", NULL}, {"font_size", NULL}, {"buttons", NULL},
 	                   {"titlebar", NULL}, {"panel_position", NULL}, {"panel_height", NULL},
 	                   {"panel_icon_size", NULL}, {"animations", NULL}, {"animation_speed", NULL} } },
-	{ .name = "Compact", .blurb = "Smaller text, bars and icons; keeps your colours",
+	{ .name = "Compact", .blurb = "Smaller text, bars and icons",
 	  .n = 4, .kv = { {"font_size", "12"}, {"titlebar", "compact"}, {"panel_height", "38"}, {"panel_icon_size", "18"} } },
-	{ .name = "Large", .blurb = "Bigger text, bars and icons; keeps your colours",
+	{ .name = "Large", .blurb = "Bigger text, bars and icons",
 	  .n = 4, .kv = { {"font_size", "15"}, {"titlebar", "normal"}, {"panel_height", "52"}, {"panel_icon_size", "24"} } },
 };
 const int n_builtin = (int)(sizeof builtin_presets / sizeof *builtin_presets);

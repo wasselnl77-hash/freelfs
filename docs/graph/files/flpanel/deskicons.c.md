@@ -5,13 +5,14 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 1039 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 1041 lines
 
 ## Includes
 
 - [[docs/graph/files/flpanel/flpanel.h|src/flpanel/flpanel.h]]
 - [[docs/graph/files/flpanel/icons.h|src/flpanel/icons.h]]
 - [[docs/graph/files/flui/flui.h|src/flui/flui.h]]
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - 13 system or external headers (not linked)
 
 ## Functions (best effort)

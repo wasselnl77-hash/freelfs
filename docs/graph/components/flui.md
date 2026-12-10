@@ -11,14 +11,16 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 - [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 335 lines -- 19 fn
 - [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 150 lines -- 8 fn
-- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 436 lines -- 3 fn
-- [[docs/graph/files/flui/gfx.c|src/flui/gfx.c]] -- 755 lines -- 32 fn
-- [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 39 lines -- 1 fn
+- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 443 lines -- 3 fn
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]] -- 107 lines -- 3 fn
+- [[docs/graph/files/flui/gfx.c|src/flui/gfx.c]] -- 757 lines -- 32 fn
+- [[docs/graph/files/flui/icons.c|src/flui/icons.c]] -- 388 lines -- 13 fn
+- [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 41 lines -- 1 fn
 - [[docs/graph/files/flui/kbd.c|src/flui/kbd.c]] -- 230 lines -- 9 fn
 - [[docs/graph/files/flui/test-scroll.c|src/flui/test-scroll.c]] -- 200 lines -- 16 fn
 - [[docs/graph/files/flui/text.c|src/flui/text.c]] -- 546 lines -- 25 fn
-- [[docs/graph/files/flui/ui.c|src/flui/ui.c]] -- 643 lines -- 20 fn
-- [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1879 lines -- 100 fn
+- [[docs/graph/files/flui/ui.c|src/flui/ui.c]] -- 653 lines -- 21 fn
+- [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1886 lines -- 100 fn
 - [[docs/graph/files/flui/worldmap.c|src/flui/worldmap.c]] -- 1067 lines -- 48 fn
 - [[docs/graph/files/flui/worldmap_data.c|src/flui/worldmap_data.c]] -- 840 lines
 - [[docs/graph/files/flui/xdg-shell-client-protocol.h|src/flui/xdg-shell-client-protocol.h]] -- 2392 lines (generated)
@@ -26,7 +28,7 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 ## Uses
 
-- libraries: `fontconfig`, `freetype2`, `harfbuzz`, `wayland-client`, `xkbcommon`
+- libraries: `fontconfig`, `freetype2`, `harfbuzz`, `libpng`, `wayland-client`, `xkbcommon`
 
 ## Talks to
 
@@ -82,10 +84,10 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
-- `b0715e7` Round 13: compositor animations, Themes app (fltheme), light scheme
 
 See also: [src/flui/README](../../../src/flui/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [20-building-from-source](../../manual/20-building-from-source.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

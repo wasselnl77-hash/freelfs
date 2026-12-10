@@ -238,6 +238,10 @@ X11 programs (xwm.c, xwsel.c, xwdeco.c; recipes xwayland and the X libraries)
   FLCOMP_NO_XWAYLAND=1 switches it all off; FLCOMP_XWAYLAND=/path names another binary (and
   switches X on in headless runs, which have none otherwise); FLCOMP_XDEBUG=1 logs what the
   window manager sees; Xwayland's own messages (and xkbcomp's) go to $XDG_RUNTIME_DIR/xwayland.log.
+  Placement (round A2c): a new toplevel window opens centred in the work area (above the panel; the frame of an
+  X window counts), a transient one centred over its parent. When another window of the same app (app_id) on this
+  workspace already sits exactly there (within 8 px) the new one steps 32 px right and down, again for a third,
+  as long as it stays on screen. The line "win APP placed at X,Y (WxH, work area ...)" goes to the log (tests/place.sh).
   Windows: X windows are matched to their wl_surface by WL_SURFACE_SERIAL and
   xwayland_surface_v1.set_serial. A managed X window is an ordinary struct window (xwm.c makes it
   when its surface has a buffer), so workspaces, Alt-Tab, the overview, snap and maximize,

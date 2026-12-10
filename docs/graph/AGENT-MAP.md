@@ -248,7 +248,7 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 - manual: 04-the-desktop, 06-apps, 10-architecture, 13-packages-flpkg (+4)
 ### flterm [app]
 flterm [-e COMMAND [ARGS...]] runs flsh, or the command
-- key files: term.c, main.c, test-term.c, keys.c, flterm.h
+- key files: term.c, main.c, test-term.c, keys.c, boxdraw.c, test-box.c (+2)
 - uses: flui (hdr, pkg); libs: none
 - used-by: flfiles (cli), flpanel (cli)
 - talks-to: cli flsh; cli freebws
@@ -272,8 +272,8 @@ Two small programs for Settings > Date & time. C17, MIT.
 - manual: 10-architecture, 12-filesystem-layout, 14-services-init, 15-users-security (+4)
 ### flui [library]
 Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel, flterm, flsetup, flsettings, flfiles, fledit and flgreet-ui are built on it. fl_app_mods() gives the modifiers held ri
-- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, ui.c, text.c (+6)
-- uses: none in repo; libs: fontconfig, freetype2, harfbuzz, wayland-client, xkbcommon
+- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, ui.c, text.c (+8)
+- uses: none in repo; libs: fontconfig, freetype2, harfbuzz, libpng, wayland-client, xkbcommon
 - used-by: flarchive (hdr, pkg), flauth (hdr, pkg), flcomp (hdr), flcrash (hdr, pkg), fledit (hdr, pkg), flfiles (hdr, pkg), flgm (hdr, pkg), flgreet (hdr, pkg), flinstall (hdr, pkg), fllock (hdr, pkg), flmusic (hdr, pkg), flpackages (hdr, pkg), flpanel (hdr, pkg), flpdf (hdr, pkg), flportal (hdr, pkg), flsettings (hdr, pkg), flsetup (hdr, pkg), flstore (hdr, pkg), flterm (hdr, pkg), fltheme (hdr, pkg), flvideo (hdr, pkg), flview (hdr, pkg), flwelcome (hdr, pkg), freebws (hdr, pkg), snappel (hdr, pkg)
 - talks-to: wayland fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, xdg_surface, xdg_toplevel, xdg_wm_base
 - recipe: recipes/flui/recipe (pkg flui)
@@ -312,7 +312,7 @@ Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the 
 - manual: 01-introduction, 29-glossary
 ### freebws [app]
 WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a toolbar with back, forward, reload and an address bar that also searches (Brave Search by default), star, ad blocker sh
-- key files: freebws.c, adblock.c, abp.c, pages.c, downloads.c, bookmarks.c (+13)
+- key files: freebws.c, adblock.c, abp.c, downloads.c, pages.c, bookmarks.c (+13)
 - uses: flcomp (hdr); flui (hdr, pkg); libdssl (hdr); libs: dssl, egl, gbm, glib-2.0, libsoup-3.0, wayland-client, wpe-webkit-2.0, wpebackend-fdo-1.0
 - used-by: flterm (cli)
 - talks-to: wayland wl_compositor, wl_seat, wl_shm, wl_subcompositor, zwp_linux_buffer_params_v1, zwp_linux_dmabuf_v1
@@ -342,6 +342,7 @@ Rebuild the listed components when the file changes (includes followed transitiv
 - src/flsettings/wifi.h (header): flinstall, flsettings
 - src/flui/flpalette.h (library header): flcomp, fltheme, flui
 - src/flui/flui.h (library header): flarchive, flauth, flcrash, fledit, flfiles, flgm, flgreet, flinstall, fllock, flmusic, flpackages, flpanel, flpdf, flportal, flsettings, flsetup, flstore, flterm, fltheme, flui, flvideo, flview, flwelcome, freebws, snappel
+- src/flui/fluserdir.h (library header): flcomp, flfiles, flmusic, flpanel, flportal, flui, flview, freebws, snappel
 - src/flui/internal.h (library header): flui
 - src/libdssl/dssl.h (library header): freebws, libdssl
 - src/libdssl/internal.h (library header): libdssl

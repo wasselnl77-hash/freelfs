@@ -260,10 +260,13 @@ files/flstore/img.c.md
 files/flstore/index.c.md
 files/flstore/store.h.md
 files/flstore/views.c.md
+files/flterm/boxdraw.c.md
+files/flterm/boxdraw.h.md
 files/flterm/flterm.h.md
 files/flterm/keys.c.md
 files/flterm/main.c.md
 files/flterm/term.c.md
+files/flterm/test-box.c.md
 files/flterm/test-term.c.md
 files/fltheme/fltheme.c.md
 files/fltheme/fltheme.h.md
@@ -275,7 +278,9 @@ files/fltime/fltime-set.c.md
 files/flui/conf.c.md
 files/flui/flpalette.h.md
 files/flui/flui.h.md
+files/flui/fluserdir.h.md
 files/flui/gfx.c.md
+files/flui/icons.c.md
 files/flui/internal.h.md
 files/flui/kbd.c.md
 files/flui/test-scroll.c.md
@@ -453,6 +458,7 @@ packages/gst-plugins-good.md
 packages/gstreamer.md
 packages/gzip.md
 packages/harfbuzz.md
+packages/htop.md
 packages/iana-etc.md
 packages/ibm-plex.md
 packages/icu.md

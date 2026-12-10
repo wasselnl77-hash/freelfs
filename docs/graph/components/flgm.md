@@ -16,7 +16,7 @@ general-manager [--tab processes|performance|startup|users|details]
 - [[docs/graph/files/flgm/proc.c|src/flgm/proc.c]] -- 765 lines -- 27 fn
 - [[docs/graph/files/flgm/rdr.c|src/flgm/rdr.c]] -- 263 lines -- 8 fn
 - [[docs/graph/files/flgm/startup.c|src/flgm/startup.c]] -- 275 lines -- 9 fn
-- [[docs/graph/files/flgm/sys.c|src/flgm/sys.c]] -- 869 lines -- 36 fn
+- [[docs/graph/files/flgm/sys.c|src/flgm/sys.c]] -- 877 lines -- 36 fn
 
 ## Uses
 
@@ -46,10 +46,10 @@ general-manager [--tab processes|performance|startup|users|details]
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 
 See also: [src/flgm/README](../../../src/flgm/README) · [01-introduction](../../manual/01-introduction.md) · [10-architecture](../../manual/10-architecture.md) · [23-compositor-protocols](../../manual/23-compositor-protocols.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

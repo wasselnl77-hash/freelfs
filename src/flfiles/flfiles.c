@@ -39,14 +39,16 @@ static void child_home(void)
 }
 
 enum {
-	ID_BACK = 1, ID_FWD, ID_UP, ID_PATH, ID_NEW, ID_GRID, ID_SCROLL,
+	ID_BACK = 1, ID_FWD, ID_UP, ID_PATH, ID_NEW, ID_GRID, ID_SCROLL, ID_VGRID, ID_VLIST, ID_HDR,	/* ID_HDR + column */
 	ID_SIDE = 100, ID_DRIVE = 200, ID_EJECT = 300, ID_CELL = 1000, ID_MENU = 0x40000, ID_DLG = 0x41000,
 	ID_JOB = 0x42000, ID_OW = 0x43000,
 };
 
 #define DRV_MAX 24 /* drives shown in the sidebar */
 
-enum { TOOL_H = 44, STATUS_H = 28, SIDE_W = 188, CELL_W = 108, CELL_H = 98, ICON = 40 };
+/* the grid: 64 px icons in 120 x 124 cells; the list: 30 px rows under a 28 px header with 22 px icons */
+enum { TOOL_H = 44, STATUS_H = 28, SIDE_W = 188, CELL_W = 120, CELL_H = 124, ICON = 64, ROW_H = 30, HEAD_H = 28, ROW_ICON = 22 };
+enum { COL_NAME, COL_SIZE, COL_MOD, COL_TYPE };
 
 enum { A_NONE, A_OPEN, A_NAV, A_BACK, A_FWD, A_UP, A_NEWDIR, A_RENAME, A_TRASH, A_COPY, A_CUT,
        A_PASTE, A_HIDDEN, A_REFRESH, A_SELALL, A_DO_MKDIR, A_DO_RENAME, A_DO_DELETE, A_FOCUS_PATH, A_EXTRACT, A_COMPRESS,
@@ -132,6 +134,9 @@ struct F {
 	char *sel; /* n flags */
 	int cur, anchor;
 	int scroll;
+	int list_view, sort_col, sort_desc;	/* the view (grid or list) and the order, kept in desktop.conf */
+	int cw, ch, pad;		/* the cell the view uses now: grid 120 x 124 with 8 px around, list rows of the full width */
+	char dbg_last[PATH_MAX + 200];	/* FLFILES_DEBUG: what was last written */
 	int show_hidden;
 	char **hidden_list;
 	int n_hidden;
@@ -660,13 +665,50 @@ static int trash_path(const char *path)
 
 /* ---- directory loading ----------------------------------------------------------------------- */
 
+static int sort_col, sort_desc;	/* set before qsort (the list view's header) */
+
+static const char *ext_of(const char *n)
+{
+	const char *d = strrchr(n, '.');
+	return d && d != n && d[1] ? d + 1 : "";
+}
+
+/* the Type column: "Folder", else the extension in capitals plus "file" ("PNG file"), or "File" */
+static void type_of(const struct entry *e, char *out, size_t cap)
+{
+	if (e->dir) {
+		snprintf(out, cap, "Folder");
+		return;
+	}
+	const char *x = ext_of(e->name);
+	if (!*x) {
+		snprintf(out, cap, "File");
+		return;
+	}
+	size_t i = 0;
+	for (; x[i] && i < 8 && i + 6 < cap; i++)
+		out[i] = (char)toupper((unsigned char)x[i]);
+	snprintf(out + i, cap - i, " file");
+}
+
+/* folders first always; then the column; ties by name */
 static int cmp_entry(const void *a, const void *b)
 {
 	const struct entry *x = a, *y = b;
 	if (x->dir != y->dir)
 		return y->dir - x->dir;
-	int c = strcasecmp(x->name, y->name);
-	return c ? c : strcmp(x->name, y->name);
+	int c = 0;
+	switch (sort_col) {
+	case COL_SIZE: c = (x->size > y->size) - (x->size < y->size); break;
+	case COL_MOD: c = (x->mtime > y->mtime) - (x->mtime < y->mtime); break;
+	case COL_TYPE: c = strcasecmp(ext_of(x->name), ext_of(y->name)); break;
+	}
+	if (c)
+		return sort_desc ? -c : c;
+	c = strcasecmp(x->name, y->name);
+	if (!c)
+		c = strcmp(x->name, y->name);
+	return sort_col == COL_NAME && sort_desc ? -c : c;
 }
 
 static void free_entries(struct F *f)
@@ -754,6 +796,8 @@ static int scan(struct F *f)
 		f->n++;
 	}
 	closedir(d);
+	sort_col = f->sort_col;
+	sort_desc = f->sort_desc;
 	qsort(f->ents, (size_t)f->n, sizeof *f->ents, cmp_entry);
 	return 0;
 }
@@ -3189,6 +3233,75 @@ static int fit_prefix(fl_font *fnt, const char *s, int w)
 	return best ? best : len > 0 ? 1 : 0;
 }
 
+/* ---- the file and folder icons: flat, filled, like the app icons (docs/brand/icons); drawn from paths so
+ * they scale from the 22 px list to the 64 px grid. Folder: the accent, a darker back with its tab. File: a
+ * light page with a folded corner; text files get lines, pictures a hill and a sun, the rest their extension
+ * on an accent label (the label only when the icon is big enough to read it). */
+static void path_fill(fl_canvas *cv, const char *d, float s, int x, int y, fl_color c)
+{
+	fl_path *p = fl_path_new();
+	if (!p)
+		return;
+	fl_path_svg(p, d, s, s, (float)x, (float)y);
+	fl_path_fill(cv, p, c);
+	fl_path_free(p);
+}
+
+static int is_image_name(const char *name)
+{
+	static const char *const ex[] = {"png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "tif", "tiff", NULL};
+	const char *x = ext_of(name);
+	for (int i = 0; ex[i]; i++)
+		if (!strcasecmp(x, ex[i]))
+			return 1;
+	return 0;
+}
+
+static void draw_item_icon(fl_canvas *cv, fl_font *small, const struct entry *e, int x, int y, int size, int selected)
+{
+	float s = size / 64.0f;
+	if (e->dir) {
+		fl_color acc = fl_th.accent;
+		path_fill(cv, "M4 12h22l6 7h28v35H4z", s, x, y, fl_mix(acc, 0xff000000u, 90));
+		path_fill(cv, "M4 24h56v30H4z", s, x, y, acc);
+		path_fill(cv, "M4 24h56v3H4z", s, x, y, fl_mix(acc, 0xffffffffu, 60));
+		return;
+	}
+	fl_color page = 0xffdfe3e7u, fold = 0xffaab2bau, ink = 0xff9aa3abu;
+	path_fill(cv, "M13 4h26l13 13v43H13z", s, x, y, page);
+	path_fill(cv, "M39 4v13h13z", s, x, y, fold);
+	if (is_image_name(e->name)) {
+		path_fill(cv, "M22 21a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z", s, x, y, fl_th.accent);
+		path_fill(cv, "M17 54l10-15 8 10 5-6 10 11z", s, x, y, fl_th.accent);
+	} else if (is_text_name(e->name) || !*ext_of(e->name)) {
+		path_fill(cv, "M20 28h24v3H20zM20 35h24v3H20zM20 42h24v3H20zM20 49h15v3H20z", s, x, y, ink);
+	} else {
+		path_fill(cv, "M20 18h14v3H20zM20 25h22v3H20z", s, x, y, ink);
+		if (size >= 48) {
+			char ext[8];
+			const char *xe = ext_of(e->name);
+			size_t n = 0;
+			for (; xe[n] && n < 4; n++)
+				ext[n] = (char)toupper((unsigned char)xe[n]);
+			ext[n] = 0;
+			fl_rect chip = fl_r(x + (int)(13 * s), y + (int)(38 * s), (int)(39 * s), (int)(15 * s));
+			fl_fill_rect(cv, chip, fl_th.accent);
+			fl_text_in(cv, small, chip, FL_CENTER, 0, 0xffffffffu, ext);
+		} else {
+			fl_fill_rect(cv, fl_r(x + (int)(13 * s), y + (int)(38 * s), (int)(39 * s), (int)(15 * s) < 4 ? 4 : (int)(15 * s)), fl_th.accent);
+		}
+	}
+	if (selected)
+		fl_stroke_rect(cv, fl_r(x + (int)(13 * s), y + (int)(4 * s), (int)(39 * s), (int)(56 * s)), 1, fl_th.accent);
+}
+
+static void draw_link_tab(fl_canvas *cv, int ix, int iy, int size, int sel)
+{
+	int t = size >= 48 ? 14 : 10;
+	fl_fill_rect(cv, fl_r(ix + size - t, iy + size - t, t, t), sel ? fl_th.select : fl_th.bg);
+	fl_icon_draw(cv, FL_ICON_FORWARD, ix + size - t + 1, iy + size - t + 1, t - 2, fl_th.text);
+}
+
 static void draw_cell(fl_ui *ui, struct F *f, fl_rect r, int i, int hover)
 {
 	fl_canvas *cv = &ui->cv;
@@ -3202,17 +3315,9 @@ static void draw_cell(fl_ui *ui, struct F *f, fl_rect r, int i, int hover)
 	if (cur || sel)
 		fl_stroke_rect(cv, cell, 1, cur ? fl_th.accent : fl_th.select);
 	int ix = r.x + (r.w - ICON) / 2, iy = r.y + 12;
-	if (e->dir) {
-		fl_icon_draw(cv, FL_ICON_FOLDER_LG, ix, iy, ICON, fl_th.accent);
-	} else if (is_text_name(e->name)) {
-		fl_icon_draw(cv, FL_ICON_DOC_LG, ix, iy, ICON, fl_th.dim);
-	} else {
-		fl_icon_draw(cv, FL_ICON_FILE_LG, ix, iy, ICON, fl_th.dim);
-	}
-	if (e->link) { /* a small arrow tab on the icon's corner */
-		fl_fill_rect(cv, fl_r(ix + ICON - 12, iy + ICON - 12, 12, 12), sel ? fl_th.select : fl_th.bg);
-		fl_icon_draw(cv, FL_ICON_FORWARD, ix + ICON - 11, iy + ICON - 11, 10, fl_th.text);
-	}
+	draw_item_icon(cv, f->small, e, ix, iy, ICON, 0);
+	if (e->link)
+		draw_link_tab(cv, ix, iy, ICON, sel);
 	int tw = r.w - 14;
 	int n1 = fit_prefix(f->small, e->name, tw);
 	int lh = fl_font_height(f->small);
@@ -3231,16 +3336,123 @@ static void draw_cell(fl_ui *ui, struct F *f, fl_rect r, int i, int hover)
 	cv->clip = save;
 }
 
+/* the list's columns for a width: x and width of each (w 0: hidden). Name takes what the others leave. */
+static void list_cols(int width, int x[4], int w[4])
+{
+	w[COL_SIZE] = 88;
+	w[COL_MOD] = width >= 460 ? 156 : 0;
+	w[COL_TYPE] = width >= 660 ? 120 : 0;
+	w[COL_NAME] = width - w[COL_SIZE] - w[COL_MOD] - w[COL_TYPE];
+	int cx = 0;
+	for (int c = 0; c < 4; c++) {
+		x[c] = cx;
+		cx += w[c];
+	}
+}
+
+static void draw_row(fl_ui *ui, struct F *f, fl_rect r, int i, int hover)
+{
+	fl_canvas *cv = &ui->cv;
+	struct entry *e = &f->ents[i];
+	int sel = f->sel[i], cur = i == f->cur && ui->focus == ID_GRID;
+	if (sel)
+		fl_fill_rect(cv, r, fl_th.select);
+	else if (hover)
+		fl_fill_rect(cv, r, fl_th.raised);
+	if (cur)
+		fl_stroke_rect(cv, r, 1, fl_th.accent);
+	int cx[4], cw[4];
+	list_cols(r.w, cx, cw);
+	int ix = r.x + 12, iy = r.y + (r.h - ROW_ICON) / 2;
+	draw_item_icon(cv, f->small, e, ix, iy, ROW_ICON, 0);
+	if (e->link)
+		draw_link_tab(cv, ix, iy, ROW_ICON, sel);
+	fl_color fg = sel ? fl_th.strong : fl_th.text, dim = sel ? fl_th.text : fl_th.dim;
+	fl_rect save = cv->clip;
+	int nx = r.x + 12 + ROW_ICON + 10;
+	fl_clip(cv, fl_intersect(save, fl_r(nx, r.y, cw[COL_NAME] - (nx - r.x) - 8, r.h)));
+	char fit[NAME_MAX + 8];
+	fl_text_fit(f->small, e->name, cw[COL_NAME] - (nx - r.x) - 8, fit, sizeof fit);
+	fl_text_in(cv, f->small, fl_r(nx, r.y, cw[COL_NAME] - (nx - r.x), r.h), FL_LEFT, 0, fg, fit);
+	cv->clip = save;
+	char buf[64];
+	buf[0] = 0;
+	if (!e->dir)
+		fmt_size(e->size, buf, sizeof buf);
+	else
+		snprintf(buf, sizeof buf, "-");
+	fl_text_in(cv, f->small, fl_r(r.x + cx[COL_SIZE], r.y, cw[COL_SIZE], r.h), FL_RIGHT, 12, dim, buf);
+	if (cw[COL_MOD]) {
+		struct tm tm;
+		localtime_r(&e->mtime, &tm);
+		strftime(buf, sizeof buf, "%-d %b %Y  %H:%M", &tm);
+		fl_text_in(cv, f->small, fl_r(r.x + cx[COL_MOD] + 12, r.y, cw[COL_MOD] - 12, r.h), FL_LEFT, 0, dim, buf);
+	}
+	if (cw[COL_TYPE]) {
+		type_of(e, buf, sizeof buf);
+		fl_text_in(cv, f->small, fl_r(r.x + cx[COL_TYPE] + 12, r.y, cw[COL_TYPE] - 12, r.h), FL_LEFT, 0, dim, buf);
+	}
+}
+
+/* the header: a click sorts by that column, a second click turns the order round */
+static void draw_list_header(fl_ui *ui, struct F *f, fl_rect h)
+{
+	fl_canvas *cv = &ui->cv;
+	fl_fill_rect(cv, h, fl_th.panel);
+	fl_fill_rect(cv, fl_r(h.x, h.y + h.h - 1, h.w, 1), fl_th.line);
+	int cx[4], cw[4];
+	list_cols(h.w, cx, cw);
+	static const char *const names[4] = {"Name", "Size", "Modified", "Type"};
+	for (int c = 0; c < 4; c++) {
+		if (!cw[c])
+			continue;
+		fl_rect r = fl_r(h.x + cx[c], h.y, cw[c], h.h - 1);
+		int res = fl_widget(ui, ID_HDR + (uint32_t)c, r, 0);
+		if (res & FL_HOVER)
+			fl_fill_rect(cv, r, fl_th.raised);
+		int on = f->sort_col == c;
+		int tx = c == COL_NAME ? r.x + 12 + ROW_ICON + 10 : c == COL_SIZE ? r.x : r.x + 12;
+		fl_rect tr = fl_r(tx, r.y, r.x + r.w - tx, r.h);
+		fl_text_in(cv, f->head, tr, c == COL_SIZE ? FL_RIGHT : FL_LEFT, c == COL_SIZE ? 12 : 0, on ? fl_th.strong : fl_th.dim, names[c]);
+		if (on) {	/* the arrow: up for A to Z, small to large, old to new */
+			int w = fl_text_width(f->head, names[c], -1);
+			int ax = c == COL_SIZE ? r.x + r.w - 12 - w - 14 : tx + w + 8, ay = r.y + r.h / 2;
+			int up = !f->sort_desc;
+			fl_path *p = fl_path_new();
+			if (p) {
+				fl_path_move(p, (float)ax, up ? ay + 2.5f : ay - 2.5f);
+				fl_path_line(p, ax + 8.0f, up ? ay + 2.5f : ay - 2.5f);
+				fl_path_line(p, ax + 4.0f, up ? ay - 2.5f : ay + 2.5f);
+				fl_path_close(p);
+				fl_path_fill(cv, p, fl_th.accent);
+				fl_path_free(p);
+			}
+		}
+		if (res & FL_CLICK) {
+			if (f->sort_col == c)
+				f->sort_desc = !f->sort_desc;
+			else {
+				f->sort_col = c;
+				f->sort_desc = c == COL_MOD;	/* newest first is what one wants by date */
+			}
+			static const char *const key[4] = {"name", "size", "modified", "type"};
+			fl_conf_set("files_sort", key[f->sort_col]);
+			fl_conf_set("files_sort_desc", f->sort_desc ? "1" : "0");
+			queue(f, A_REFRESH);
+		}
+	}
+}
+
 static void ensure_visible(struct F *f, int cols, int view_h)
 {
 	if (f->cur < 0)
 		return;
 	int row = f->cur / cols;
-	int top = 8 + row * CELL_H, bot = top + CELL_H;
+	int top = f->pad + row * f->ch, bot = top + f->ch;
 	if (top < f->scroll)
-		f->scroll = top - 8;
+		f->scroll = top - f->pad;
 	if (bot > f->scroll + view_h)
-		f->scroll = bot - view_h + 8;
+		f->scroll = bot - view_h + f->pad;
 	if (f->scroll < 0)
 		f->scroll = 0;
 }
@@ -3364,7 +3576,23 @@ static void draw_toolbar(fl_ui *ui, struct F *f, fl_rect tb)
 	}
 	x += 6;
 	fl_rect nr = fl_r(tb.x + tb.w - 8 - 32, y, 32, 32);
-	fl_rect pr = fl_r(x, y, nr.x - 8 - x, 32);
+	fl_rect vl = fl_r(nr.x - 8 - 32, y, 32, 32), vg = fl_r(vl.x - 2 - 32, y, 32, 32);	/* grid | list */
+	fl_rect pr = fl_r(x, y, vg.x - 8 - x, 32);
+	for (int k = 0; k < 2; k++) {
+		fl_rect vr = k ? vl : vg;
+		int active = f->list_view == k;
+		if (active) {
+			fl_fill_rect(cv, vr, fl_th.select);
+			fl_fill_rect(cv, fl_r(vr.x, vr.y + vr.h - 2, vr.w, 2), fl_th.accent);
+		}
+		if (fl_icon_button(ui, k ? ID_VLIST : ID_VGRID, vr, k ? FL_ICON_VIEW_LIST : FL_ICON_VIEW_GRID, 14,
+		                   active ? fl_th.strong : fl_th.text) && !active) {
+			f->list_view = k;
+			f->scroll = 0;
+			fl_conf_set("files_view", k ? "list" : "grid");
+			ui->focus = ID_GRID;
+		}
+	}
 	if (ui->focus != ID_PATH)
 		snprintf(f->pathbuf, sizeof f->pathbuf, "%s", f->cwd);
 	int r = fl_textfield(ui, ID_PATH, pr, f->pathbuf, sizeof f->pathbuf, "Path", ui->f_reg);
@@ -3711,6 +3939,32 @@ static void drag_update(fl_ui *ui, struct F *f)
 	fl_text_in(cv, f->small, g, FL_LEFT, 10, fl_th.text, lab);
 }
 
+/* FLFILES_DEBUG=FILE: the view, the sort and the status line, written when one changes (the tests read it) */
+static void debug_note(struct F *f, const char *status)
+{
+	static const char *path;
+	static int init;
+	if (!init) {
+		path = getenv("FLFILES_DEBUG");
+		init = 1;
+	}
+	if (!path || !*path)
+		return;
+	char now[sizeof f->dbg_last], order[400] = "";
+	for (int i = 0; i < f->n && i < 10 && strlen(order) < 300; i++)
+		snprintf(order + strlen(order), sizeof order - strlen(order), "%s%s", i ? "," : "", f->ents[i].name);
+	snprintf(now, sizeof now, "view=%s sort=%d desc=%d\norder=%s\nstatus=%s\n", f->list_view ? "list" : "grid", f->sort_col,
+	         f->sort_desc, order, status);
+	if (!strcmp(now, f->dbg_last))
+		return;
+	snprintf(f->dbg_last, sizeof f->dbg_last, "%s", now);
+	FILE *fp = fopen(path, "w");
+	if (fp) {
+		fputs(now, fp);
+		fclose(fp);
+	}
+}
+
 static void draw_status(fl_ui *ui, struct F *f, fl_rect st)
 {
 	fl_canvas *cv = &ui->cv;
@@ -3726,12 +3980,24 @@ static void draw_status(fl_ui *ui, struct F *f, fl_rect st)
 		strftime(when, sizeof when, "%-d %b %Y  %H:%M", &tm);
 		if (!e->dir)
 			fmt_size(e->size, sz, sizeof sz);
-		snprintf(s, sizeof s, "%s%s%s   %s", e->name, sz[0] ? "   " : "", sz, when);
+		else
+			snprintf(sz, sizeof sz, "Folder");
+		snprintf(s, sizeof s, "%s   %s   %s", e->name, sz, when);
 	} else if (c > 1) {
-		snprintf(s, sizeof s, "%d of %d items selected", c, f->n);
+		long long bytes = 0;
+		for (int i = 0; i < f->n; i++)
+			if (f->sel[i] && !f->ents[i].dir)
+				bytes += f->ents[i].size;
+		char tot[32];
+		fmt_size((off_t)bytes, tot, sizeof tot);
+		if (c < f->n)
+			snprintf(s, sizeof s, "%d items, %s   (of %d)", c, tot, f->n);
+		else
+			snprintf(s, sizeof s, "%d items, %s", c, tot);
 	} else {
 		snprintf(s, sizeof s, "%d item%s%s", f->n, f->n == 1 ? "" : "s", f->show_hidden ? "  (hidden files shown)" : "");
 	}
+	debug_note(f, s);
 	int mw = f->msg[0] ? fl_text_width(f->small, f->msg, -1) : 0;
 	int avail = st.w - 28 - (mw ? mw + 24 : 0);
 	char fit[PATH_MAX + 130];
@@ -3807,8 +4073,8 @@ static void band_update(fl_ui *ui, struct F *f, fl_rect g, int cols, int x0, int
 	int bx0 = f->band_ax < cx ? f->band_ax : cx, bx1 = f->band_ax < cx ? cx : f->band_ax;
 	int by0 = f->band_ay < cy ? f->band_ay : cy, by1 = f->band_ay < cy ? cy : f->band_ay;
 	for (int i = 0; i < f->n; i++) {
-		int ix = x0 - g.x + (i % cols) * CELL_W, iy = 8 + (i / cols) * CELL_H;
-		int touch = ix < bx1 && ix + CELL_W > bx0 && iy < by1 && iy + CELL_H > by0;
+		int ix = x0 - g.x + (i % cols) * f->cw, iy = f->pad + (i / cols) * f->ch;
+		int touch = ix < bx1 && ix + f->cw > bx0 && iy < by1 && iy + f->ch > by0;
 		f->sel[i] = (f->band_base && f->band_base[i]) || touch;
 	}
 	fl_rect br = fl_r(g.x + bx0, g.y + by0 - f->scroll, bx1 - bx0, by1 - by0);
@@ -3823,16 +4089,31 @@ static void draw_grid(fl_ui *ui, struct F *f, fl_rect g)
 {
 	fl_canvas *cv = &ui->cv;
 	fl_fill_rect(cv, g, fl_th.bg);
+	fl_rect hdr = {0, 0, 0, 0};
+	if (f->list_view)
+		hdr = fl_cut_top(&g, HEAD_H);
 	int res = fl_widget(ui, ID_GRID, g, FL_FOCUSABLE | FL_NO_FOCUS_RING);
-	int cols = (g.w - 16) / CELL_W;
-	if (cols < 1)
+	int cols, x0;
+	if (f->list_view) {
 		cols = 1;
+		f->cw = g.w;
+		f->ch = ROW_H;
+		f->pad = 0;
+		x0 = g.x;
+	} else {
+		cols = (g.w - 16) / CELL_W;
+		if (cols < 1)
+			cols = 1;
+		f->cw = CELL_W;
+		f->ch = CELL_H;
+		f->pad = 8;
+		x0 = g.x + (g.w - cols * CELL_W) / 2;
+		if (x0 < g.x + 8)
+			x0 = g.x + 8;
+	}
 	int rows = (f->n + cols - 1) / cols;
-	int content = rows * CELL_H + 16;
+	int content = rows * f->ch + 2 * f->pad;
 	int mods = fl_app_mods(f->app);
-	int x0 = g.x + (g.w - cols * CELL_W) / 2;
-	if (x0 < g.x + 8)
-		x0 = g.x + 8;
 
 	if ((res & FL_HOVER) && ui->wheel) {
 		f->scroll += ui->wheel * 48;
@@ -3842,7 +4123,7 @@ static void draw_grid(fl_ui *ui, struct F *f, fl_rect g)
 	if (ui->focus != ID_PATH && ui->key) {
 		uint32_t k = ui->key;
 		int shift = mods & FL_MOD_SHIFT, ctrl = mods & FL_MOD_CTRL, alt = mods & FL_MOD_ALT;
-		int page = (g.h / CELL_H) * cols;
+		int page = (g.h / f->ch) * cols;
 		int handled = 1;
 		if (ctrl) {
 			switch (k) {
@@ -3923,13 +4204,19 @@ static void draw_grid(fl_ui *ui, struct F *f, fl_rect g)
 	int grid_active = ui->active == ID_GRID;
 	if (grid_active)
 		ui->active = 0;
-	int first = f->scroll / CELL_H * cols;
-	int last = (f->scroll + g.h) / CELL_H * cols + cols;
+	int cells_in = ui->mouse_in;
+	if (hdr.h && fl_in(hdr, ui->mx, ui->my))
+		ui->mouse_in = 0;	/* a row scrolled under the header must not see the pointer */
+	int first = f->scroll / f->ch * cols;
+	int last = (f->scroll + g.h) / f->ch * cols + cols;
 	for (int i = first; i < last && i < f->n; i++) {
 		int col = i % cols, row = i / cols;
-		fl_rect r = fl_r(x0 + col * CELL_W, g.y + 8 + row * CELL_H - f->scroll, CELL_W, CELL_H);
+		fl_rect r = fl_r(x0 + col * f->cw, g.y + f->pad + row * f->ch - f->scroll, f->cw, f->ch);
 		int cr = fl_widget(ui, ID_CELL + (uint32_t)i, r, 0);
-		draw_cell(ui, f, r, i, cr & FL_HOVER);
+		if (f->list_view)
+			draw_row(ui, f, r, i, cr & FL_HOVER);
+		else
+			draw_cell(ui, f, r, i, cr & FL_HOVER);
 		if (cr & FL_HOVER) {
 			hit = i;
 			hit_r = r;
@@ -3947,6 +4234,7 @@ static void draw_grid(fl_ui *ui, struct F *f, fl_rect g)
 				rclick = i;
 		}
 	}
+	ui->mouse_in = cells_in;
 	band_update(ui, f, g, cols, x0, max, (ui->btn_held & FL_BTN_L) != 0);
 	cv->clip = save;
 	if (grid_active && !ui->active)
@@ -3972,6 +4260,8 @@ static void draw_grid(fl_ui *ui, struct F *f, fl_rect g)
 	}
 	if (f->n == 0)
 		fl_text_in(cv, ui->f_reg, g, FL_CENTER, 0, fl_th.dim, "This folder is empty");
+	if (f->list_view)
+		draw_list_header(ui, f, hdr);
 }
 
 static void draw(fl_ui *ui, void *ud)
@@ -4061,6 +4351,15 @@ int main(int argc, char **argv)
 	}
 	f->small = fl_font_ui(400, 12);
 	f->head = fl_font_ui(600, 10.5f);
+	f->list_view = !strcmp(fl_conf_get("files_view", "grid"), "list");
+	{
+		static const char *const key[4] = {"name", "size", "modified", "type"};
+		const char *sc = fl_conf_get("files_sort", "name");
+		for (int c = 0; c < 4; c++)
+			if (!strcmp(sc, key[c]))
+				f->sort_col = c;
+		f->sort_desc = fl_conf_int("files_sort_desc", 0) != 0;
+	}
 	f->hpos = -1;
 	f->cur = f->anchor = -1;
 	const char *home = getenv("HOME");

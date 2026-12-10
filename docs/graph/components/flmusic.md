@@ -9,13 +9,13 @@ flmusic [--tab albums|artists|songs] [--search TEXT] [FOLDER | FILE...] flmusic 
 
 ## Source files
 
-- [[docs/graph/files/flmusic/flmusic.c|src/flmusic/flmusic.c]] -- 1642 lines -- 72 fn
+- [[docs/graph/files/flmusic/flmusic.c|src/flmusic/flmusic.c]] -- 1637 lines -- 72 fn
 - [[docs/graph/files/flmusic/mpris.c|src/flmusic/mpris.c]] -- 539 lines -- 16 fn
 - [[docs/graph/files/flmusic/mpris.h|src/flmusic/mpris.h]] -- 58 lines
 
 ## Uses
 
-- component [[docs/graph/components/flui|flui]] (hdr:flui.h, pkg)
+- component [[docs/graph/components/flui|flui]] (hdr:flui.h, hdr:fluserdir.h, pkg)
 - libraries: `dbus-1`, `gstreamer-1.0`, `gstreamer-pbutils-1.0`
 
 ## Talks to
@@ -45,6 +45,7 @@ flmusic [--tab albums|artists|songs] [--search TEXT] [FOLDER | FILE...] flmusic 
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website

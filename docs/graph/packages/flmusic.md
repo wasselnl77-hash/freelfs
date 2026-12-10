@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 6. FreeLFS music player: tag library, queue, GStreamer playback, MPRIS
+Version 0.1, release 7. FreeLFS music player: tag library, queue, GStreamer playback, MPRIS
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

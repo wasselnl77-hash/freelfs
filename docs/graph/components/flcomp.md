@@ -54,7 +54,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - [[docs/graph/files/flcomp/xdg-shell-client-protocol.h|src/flcomp/xdg-shell-client-protocol.h]] -- 2392 lines (generated)
 - [[docs/graph/files/flcomp/xdg-shell-protocol.c|src/flcomp/xdg-shell-protocol.c]] -- 184 lines (generated)
 - [[docs/graph/files/flcomp/xdg-shell-protocol.h|src/flcomp/xdg-shell-protocol.h]] -- 2392 lines (generated)
-- [[docs/graph/files/flcomp/xdg.c|src/flcomp/xdg.c]] -- 1690 lines -- 112 fn
+- [[docs/graph/files/flcomp/xdg.c|src/flcomp/xdg.c]] -- 1717 lines -- 112 fn
 - [[docs/graph/files/flcomp/xwayland-shell-protocol.c|src/flcomp/xwayland-shell-protocol.c]] -- 72 lines (generated)
 - [[docs/graph/files/flcomp/xwayland-shell-protocol.h|src/flcomp/xwayland-shell-protocol.h]] -- 333 lines (generated)
 - [[docs/graph/files/flcomp/xwdeco.c|src/flcomp/xwdeco.c]] -- 400 lines -- 23 fn
@@ -65,7 +65,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 
 ## Uses
 
-- component [[docs/graph/components/flui|flui]] (hdr:flpalette.h)
+- component [[docs/graph/components/flui|flui]] (hdr:flpalette.h, hdr:fluserdir.h)
 - libraries: `--libs`, `-lm`, `-lz`, `egl`, `gbm`, `glesv2`, `libdrm`, `libinput`, `libpng`, `libseat`, `libudev`, `pkg-config`, `wayland-client`, `wayland-server`, `xcb`, `xcb-composite`, `xcb-res`, `xcb-xfixes`, `xkbcommon`
 
 ## Talks to
@@ -116,10 +116,10 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
-- `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 
 See also: [src/flcomp/README](../../../src/flcomp/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

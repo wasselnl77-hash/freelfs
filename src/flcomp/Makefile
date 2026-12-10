@@ -81,6 +81,7 @@ check: flcomp tests/shmclient tests/xclient tests/dndclient
 	./tests/deco.sh
 	./tests/stride.sh
 	./tests/dnd.sh
+	./tests/place.sh
 
 # animations: open, close, minimize, maximize, slide, overview, pacing, idleness (needs python3)
 check-anim: flcomp tests/shmclient

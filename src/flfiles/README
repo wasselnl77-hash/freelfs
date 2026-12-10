@@ -61,3 +61,11 @@ database (/usr/share/mime/globs2), the app from mimeapps.list ([Default Applicat
 /usr/share/applications/mimeapps.list: images -> Images, PDF/EPUB -> Documents, audio -> Music, video ->
 Videos, text -> fledit, archives -> Archives), else the first .desktop file that lists the type.
 Text files with no known name still open in fledit; a file with no app reports that.
+
+Views (round A2c): the toolbar has two buttons at the right of the path, grid and list; the choice is kept in
+desktop.conf (files_view=grid|list). The grid has 64 px flat icons (a folder in the accent, a page with a folded corner,
+lines for text, a hill and a sun for pictures, the extension on an accent label for the rest). The list has the columns Name,
+Size, Modified and Type (Type is dropped below 660 px of width, Modified below 460) under a header: a click on a header sorts
+by that column, a second click turns the order round (files_sort=name|size|modified|type, files_sort_desc=0|1 in desktop.conf);
+folders always come first. The status bar shows name, size and date for one selected item, and "N items, X MB" for several.
+FLFILES_DEBUG=FILE (tests): view, sort, the first ten names and the status line are written there whenever one changes.

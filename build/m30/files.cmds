@@ -1,0 +1,63 @@
+# Round A2c part 2, Files through the REAL UI as the live user: the list view (button in the toolbar), sorting by the column headers,
+# the status line for one item and for several, the choice remembered. Needs the new Files: FLFILES_DEBUG=FILE makes it write
+# "view=.. sort=.. desc=.. / order=.. / status=.." whenever one changes (the checks read that file: the text is not in the pixels).
+# Window geometry (centred, 860 x 560 on a 1280 x 800 screen with the 44 px panel): window at 210,98. Toolbar buttons at y=155: grid 971,
+# list 1005. Headers at y=191: Name 456, Size 775, Modified 825, Type 973. Rows start at y=206, 30 px each.
+@desktop
+su -s /bin/sh tester -c 'rm -rf /home/tester/ftest; mkdir -p /home/tester/ftest/adir /home/tester/ftest/zdir; cd /home/tester/ftest; head -c 100 /dev/zero > alpha.txt; head -c 3000000 /dev/zero > beta.bin; head -c 20480 /dev/zero > gamma.md; head -c 1024 /dev/zero > delta.png; touch -d "2026-01-03 10:00" alpha.txt; touch -d "2025-05-01 10:00" beta.bin; touch -d "2026-06-01 10:00" gamma.md; touch -d "2024-01-01 10:00" delta.png; rm -f /tmp/ffdbg; true'
+su -s /bin/sh tester -c '@ENV@ cd; FLFILES_DEBUG=/tmp/ffdbg setsid flfiles /home/tester/ftest >/tmp/f1.log 2>&1 </dev/null &'
+@waitok 30 Files wrote its debug file :: test -s /tmp/ffdbg
+@wait 2
+@shot @OUT@/f-grid.ppm
+@ok the grid view is the default, sorted by name, folders first :: grep -q '^view=grid sort=0 desc=0' /tmp/ffdbg && grep -q '^order=adir,zdir,alpha.txt,beta.bin,delta.png,gamma.md' /tmp/ffdbg
+# the list button
+@mouse 1005 155
+@click
+@waitok 10 the list view is on :: grep -q '^view=list' /tmp/ffdbg
+@wait 1
+@shot @OUT@/f-list.ppm
+@ok the choice is written to desktop.conf :: grep -q '^files_view=list' /home/tester/.config/freelfs/desktop.conf
+# sort by size: a click on the Size header, then again
+@mouse 775 191
+@click
+@waitok 10 sorted by size, small to large :: grep -q '^view=list sort=1 desc=0' /tmp/ffdbg && grep -q '^order=adir,zdir,alpha.txt,delta.png,gamma.md,beta.bin' /tmp/ffdbg
+@wait 1
+@shot @OUT@/f-list-size.ppm
+@click
+@waitok 10 a second click turns the order round :: grep -q '^view=list sort=1 desc=1' /tmp/ffdbg && grep -q '^order=adir,zdir,beta.bin,gamma.md,delta.png,alpha.txt' /tmp/ffdbg
+@mouse 825 191
+@click
+@waitok 10 sorted by date, newest first :: grep -q '^view=list sort=2 desc=1' /tmp/ffdbg && grep -q '^order=adir,zdir,gamma.md,alpha.txt,beta.bin,delta.png' /tmp/ffdbg
+@mouse 973 191
+@click
+@waitok 10 sorted by type :: grep -q '^view=list sort=3 desc=0' /tmp/ffdbg && grep -q '^order=adir,zdir,beta.bin,gamma.md,delta.png,alpha.txt' /tmp/ffdbg
+@mouse 456 191
+@click
+@waitok 10 sorted by name again :: grep -q '^view=list sort=0 desc=0' /tmp/ffdbg && grep -q '^order=adir,zdir,alpha.txt,beta.bin,delta.png,gamma.md' /tmp/ffdbg
+# the status line: one item (alpha.txt, row 3), then everything
+@mouse 510 281
+@click
+@waitok 10 one item: name, size and date :: grep -q '^status=alpha.txt   100 B   3 Jan 2026' /tmp/ffdbg
+@shot @OUT@/f-list-one.ppm
+@key ctrl-a
+@waitok 10 several items: the count and the total size :: grep -q '^status=6 items, 3.0 MB' /tmp/ffdbg
+@shot @OUT@/f-list-all.ppm
+# date order again so that the saved choice is the interesting one, then close and reopen
+@mouse 825 191
+@click
+@waitok 10 sorted by date again :: grep -q '^view=list sort=2 desc=1' /tmp/ffdbg
+@wait 1
+su -s /bin/sh tester -c 'pkill -x flfiles; rm -f /tmp/ffdbg; true'
+@wait 2
+su -s /bin/sh tester -c '@ENV@ cd; FLFILES_DEBUG=/tmp/ffdbg setsid flfiles /home/tester/ftest >/tmp/f2.log 2>&1 </dev/null &'
+@waitok 30 Files wrote its debug file again :: test -s /tmp/ffdbg
+@ok a new Files window remembers list view and date order :: grep -q '^view=list sort=2 desc=1' /tmp/ffdbg && grep -q '^order=adir,zdir,gamma.md,alpha.txt,beta.bin,delta.png' /tmp/ffdbg
+@wait 1
+@shot @OUT@/f-list-again.ppm
+# back to the grid with the other button
+@mouse 971 155
+@click
+@waitok 10 the grid button switches back :: grep -q '^view=grid' /tmp/ffdbg
+@wait 1
+@shot @OUT@/f-grid-again.ppm
+su -s /bin/sh tester -c 'pkill -x flfiles; true'

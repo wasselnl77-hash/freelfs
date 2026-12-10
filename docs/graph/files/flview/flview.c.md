@@ -5,11 +5,12 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flview|flview]] -- 1707 lines
+Component: [[docs/graph/components/flview|flview]] -- 1703 lines
 
 ## Includes
 
 - [[docs/graph/files/flui/flui.h|src/flui/flui.h]]
+- [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]]
 - 22 system or external headers (not linked)
 
 ## Functions (best effort)

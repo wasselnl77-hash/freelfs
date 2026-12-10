@@ -46,43 +46,43 @@ sleep 0.5
 shot
 expect_px "background" 5 5 1d2125
 expect_px "panel at bottom" 300 380 272c33
-# window one is centred with cascade offset: x=160..360 y=70..170
-expect_px "window one" 200 100 3f9b63
+# window one (200x100) is centred in the 640x360 work area: x=220..420 y=130..230
+expect_px "window one" 260 160 3f9b63
 expect_px "above panel, below window" 100 340 1d2125
 grep -q "window_added id=1 app_id=shmclient title=one" "$dir/listen.out" && ok "window_added" || bad "window_added"
 grep -q "window_changed id=1 title=one focused=1 minimized=0" "$dir/listen.out" && ok "window focused" || bad "window focused"
 grep -q "output 640x400" "$dir/w1.out" && ok "wl_output mode" || bad "wl_output mode"
 
 # popup with grab: opens at parent + (30,30), a click elsewhere dismisses it
-send "move 170 80"
+send "move 230 140"
 send "button 272 1"
 send "button 272 0"
 sleep 0.3
 shot
-expect_px "popup placed by anchor and gravity" 200 110 ff00ff
+expect_px "popup placed by anchor and gravity" 260 170 ff00ff
 grep -q "popup_configure 30 30 50 30" "$dir/w1.out" && ok "popup configure" || bad "popup configure"
 send "move 500 200"
 send "button 272 1"
 send "button 272 0"
 shot
-expect_px "popup dismissed by outside click" 200 110 3f9b63
+expect_px "popup dismissed by outside click" 260 170 3f9b63
 grep -q popup_done "$dir/w1.out" && ok "popup_done" || bad "popup_done"
 
 # second window over the first, via a second client
 ./tests/shmclient -w 150 -h 80 -c ff0000 -t two -s 10 >"$dir/w2.out" &
 sleep 0.5
 shot
-# cascade: window two at x=209..359 y=104..184
-expect_px "window two on top" 220 120 ff0000
-expect_px "window one still under" 350 100 3f9b63
+# window two (150x80) is centred as well: x=245..395 y=140..220, over window one (x=220..420 y=130..230)
+expect_px "window two on top" 256 156 ff0000
+expect_px "window one still under" 410 150 3f9b63
 
 # pointer: click window one's visible part -> raised + focused; client one gets button
-send "move 340 80"
+send "move 410 150"
 send "button 272 1"
 send "button 272 0"
 shot
 expect_px "click raises window one" 300 160 3f9b63
-grep -q "pointer_enter 180 10" "$dir/w1.out" && ok "pointer_enter coords" || bad "pointer_enter coords"
+grep -q "pointer_enter 190 20" "$dir/w1.out" && ok "pointer_enter coords" || bad "pointer_enter coords"
 grep -q "pointer_button 272 1" "$dir/w1.out" && ok "button delivered" || bad "button delivered"
 grep -q "window_changed id=1 title=one focused=1" "$dir/listen.out" && ok "focus event" || bad "focus event"
 
@@ -114,7 +114,7 @@ grep -q "window_changed id=2 title=two focused=1" "$dir/listen.out" && ok "alt-t
 ./tests/shmclient -w 60 -h 30 -c 0000ff -a 128 -t alpha -s 3 >"$dir/wa.out" &
 sleep 0.5
 shot
-got=$(pixel "$dir/shot.ppm" 290 160)
+got=$(pixel "$dir/shot.ppm" 320 180)
 r=$((0x$(echo $got | cut -c1-2))); b=$((0x$(echo $got | cut -c5-6)))
 [ $r -ge 125 ] && [ $r -le 130 ] && [ $b -ge 126 ] && [ $b -le 130 ] && ok "alpha blend ($got)" || bad "alpha blend: $got"
 sleep 3
@@ -123,29 +123,30 @@ sleep 3
 ./tests/shmclient -w 100 -h 60 -c 0000ff -t mover -M -s 8 >"$dir/wm.out" &
 sleep 0.5
 shot
-# newest window: cascade slot 4 -> x=(640-100)/2-60+96=306.. y=(360-60)/2-60+96=186..
-expect_px "mover mapped" 320 200 0000ff
-send "move 320 200"
+# the new window is centred: x=270..370 y=150..210
+expect_px "mover mapped" 290 170 0000ff
+send "move 290 170"
 send "button 272 1"
-send "move 340 190"
-send "move 370 180"
+send "move 310 160"
+send "move 340 150"
 send "button 272 0"
 shot
-expect_px "mover moved right/up" 390 190 0000ff
-expect_px "mover left behind" 310 245 1d2125
+expect_px "mover moved right/up" 354 154 0000ff
+got=$(pixel "$dir/shot.ppm" 275 205)
+[ "$got" != 0000ff ] && ok "mover left its old place ($got)" || bad "mover left behind: $got"
 
 # resize by bottom-right drag
 ./tests/shmclient -w 100 -h 60 -c ffff00 -t sizer -Z -s 6 >"$dir/wz.out" &
 sleep 0.5
 shot
-send "move 400 240"
+send "move 366 206"
 send "button 272 1"
-send "move 440 262"
-send "move 450 270"
+send "move 406 222"
+send "move 416 236"
 send "button 272 0"
 shot
 grep -q "configure 150x90 states: 4" "$dir/wz.out" && ok "resize configure 150x90" || bad "resize configure: $(grep configure "$dir/wz.out" | tail -2)"
-expect_px "sizer grew" 440 255 ffff00
+expect_px "sizer grew" 404 219 ffff00
 
 # maximized window fills the work area above the panel
 ./tests/shmclient -w 100 -h 60 -c 00ffff -t big -X -s 5 >"$dir/wx.out" &

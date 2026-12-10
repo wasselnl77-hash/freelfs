@@ -148,6 +148,45 @@ int main(void)
 	draw(0xe0b0);
 	CHECK("powerline arrow is full width in the middle row", P(0, cy) && P(CW - 1, cy) && P(CW - 1, 0) == 0);
 
+	/* rounded corners: arcs, not squares; the arms join the neighbours' lines at the cell edges */
+	{
+		int ok = 1, k;
+		static const uint32_t rc[4] = {0x256d, 0x256e, 0x256f, 0x2570};	/* down+right, down+left, up+left, up+right */
+		for (k = 0; k < 4; k++) {
+			int right = k == 0 || k == 3, down = k == 0 || k == 1;
+			draw(rc[k]);
+			int ex = right ? CW - 1 : 0, ey = down ? CH - 1 : 0;
+			
+			ok &= P(ex, cy) == 255 && P(cx, ey) == 255;		/* both arms reach the edge, full strength */
+			ok &= P(cx, cy) < 255;					/* the sharp corner is cut off */
+			ok &= !outside();
+			/* a pixel between full and empty: anti-aliased */
+			int part = 0;
+			for (int y = 0; y < CH; y++)
+				for (int x = 0; x < CW; x++)
+					part += P(x, y) > 0 && P(x, y) < 255;
+			ok &= part >= 3;
+			/* the arm pixels beside the lines stay empty at the edge */
+			ok &= P(ex, cy + (down ? 1 : -1)) == 0 && P(cx + (right ? 1 : -1), ey) == 0;
+		}
+		CHECK("rounded corners U+256D..2570: arms reach the edges, the corner is an anti-aliased arc", ok);
+	}
+	draw(0x256d);
+	{
+		int tot = 0;
+		for (int y = 0; y < CH; y++)
+			for (int x = 0; x < CW; x++)
+				tot += P(x, y);
+		draw(0x250c);
+		int sq = 0;
+		for (int y = 0; y < CH; y++)
+			for (int x = 0; x < CW; x++)
+				sq += P(x, y);
+		CHECK("a rounded corner has a similar weight to the square one (same stroke)", tot > sq * 8 / 10 && tot < sq * 12 / 10);
+	}
+	draw(0x256d);
+	CHECK("rounded corner is not the square one", P(cx, cy) != 255);
+
 	draw(0x2500);
 	CHECK("nothing leaks out of the cell", !outside());
 	draw(0x2554);

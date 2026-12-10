@@ -11,7 +11,7 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 
 - [[docs/graph/files/flpanel/battery.c|src/flpanel/battery.c]] -- 438 lines -- 17 fn
 - [[docs/graph/files/flpanel/ctxmenu.c|src/flpanel/ctxmenu.c]] -- 165 lines -- 7 fn
-- [[docs/graph/files/flpanel/deskicons.c|src/flpanel/deskicons.c]] -- 1039 lines -- 42 fn
+- [[docs/graph/files/flpanel/deskicons.c|src/flpanel/deskicons.c]] -- 1041 lines -- 42 fn
 - [[docs/graph/files/flpanel/dialog.c|src/flpanel/dialog.c]] -- 368 lines -- 14 fn
 - [[docs/graph/files/flpanel/fileinfo.c|src/flpanel/fileinfo.c]] -- 611 lines -- 21 fn
 - [[docs/graph/files/flpanel/fl-shell-client-protocol.h|src/flpanel/fl-shell-client-protocol.h]] -- 831 lines (generated)
@@ -37,7 +37,7 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 ## Uses
 
 - component [[docs/graph/components/flcomp|flcomp]] (hdr:fl-screencopy-client-protocol.h)
-- component [[docs/graph/components/flui|flui]] (hdr:flui.h, pkg)
+- component [[docs/graph/components/flui|flui]] (hdr:flui.h, hdr:fluserdir.h, pkg)
 - component [[docs/graph/components/snappel|snappel]] (hdr:fl-screencopy-client-protocol.h)
 - libraries: `dbus-1`, `libpng`, `wayland-client`
 
@@ -81,10 +81,10 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 
 ## Recent changes
 
+- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 
 See also: [src/flpanel/README](../../../src/flpanel/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
