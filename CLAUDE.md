@@ -82,11 +82,24 @@ Keep this file current: update the "State" and "Next" sections after every round
   Old A2/r24 initramfs can't be fixed retroactively. Released as preview-20261210-a2.1.
 - **Colab heavy-build kit (C1, 2026-12-10):** build/colab/ (make-bundle.sh, notebook, colab-chroot.sh,
   colab-build.sh, import-from-colab.sh, README). Bundle ~/freelfs-work/colab/freelfs-builder-20261210.tar.zst
-  (693 MB). Recipes ready: llvm r2 (clang), spirv-llvm-translator r2, libclc r2, mesa r5 (Intel). Not compiled
-  yet. User has Google AI Plus: 50 Colab CU/month, the G4 runtime (RTX PRO 6000, 48 cores, ~176 GB) IS
-  selectable (~10 CU/h). Next: user uploads bundle + notebook to Drive/freelfs-colab, CPU smoke test (cells
-  1-7), then the G4 build (est. 65-135 min). Later sessions: Rust (+librsvg, NVK, Firefox), GTK+WebKitGTK
+  (693 MB). User has Google AI Plus (Colab account = the AI Plus Google account; the Drive folder
+  freelfs-colab lives in the user's OTHER account and is shared to it). G4 was "not available" twice
+  (got A100/T4, disconnected at once). **BUILT 2026-12-10 on the CPU High-RAM runtime** (8 cores, 51 GB,
+  cheap; set JOBS_REAL=8 + ALLOW_SMALL=1 in cell 1 in the browser only): llvm 22.1.8-2 (clang) 1h49m,
+  spirv-llvm-translator 3m, libclc 34s, mesa 26.1.7-5 13m; total 2h05m. Drive out-20261210, downloaded and
+  imported with import-from-colab.sh (it takes the rootfs lock itself: never wrap it in flock = deadlock).
+  User decision: KEEP clang in the ISO (+~100 MB). Colab %%bash output only shows when a cell ends; the
+  Colab terminal does not take typed text from the browser tool. Drive mount times out if the OAuth popup
+  is slow: just rerun the cell. ISO rebuilt 2026-12-10: ~/freelfs-work/freelfs-live-c1.iso (release, 1.12 GB,
+  root.sfs 1.07 GB) + c1-twin (twins NEED `53-iso.sh --cmdline "console=ttyS0,115200"`, else live-run.py
+  sees no serial output and times out). QEMU twin PASS: clang/llvm 22.1.8 compile+run, mesa 26.1.7-5,
+  iris/crocus/anv present, desktop OK. NOT tested: real Intel 3D (no glxinfo/eglinfo/vulkaninfo packaged:
+  mesa-demos + vulkan-tools recipes wanted). The image root is in TWIN state (dev root) since the twin
+  build: rerun 60-packages + 50-image without FLFS_DEV_ROOT before the next release ISO. Not on the stick
+  yet, not released. Later sessions: Rust (+librsvg, NVK, Firefox), GTK+WebKitGTK
   (+Plouk native, Wine), full rebuild, Plasma, Legacy, LibreOffice (for a "FreeLFS Office" edition idea).
+- User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
+  disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
   limits (QEMU <= 2G, ulimit -v, timeouts, check free -m first).
 - Ctrl+V held >450 ms opens the clipboard history: the user wants to KEEP it. History is text only (20 entries); images in history = a wish.
