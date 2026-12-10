@@ -1,0 +1,8 @@
+@desktop
+@ok install :: sed -i 's|^repo freelfs .*|repo freelfs http://10.0.2.2:@PORT@|' /etc/flpkg.conf && flpkg sync >/dev/null 2>&1 && flpkg install -y plouk >/tmp/inst.log 2>&1
+@ok session environment :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && chmod 644 /tmp/sessenv
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid plouk </dev/null >/tmp/plouk.log 2>&1 &'
+@wait 30
+cat /tmp/plouk.log | head -40
+ps -u tester -o pid,rss,args | grep -E 'plouk|WebKit' | grep -v grep | cut -c1-150
+@shot @OUT@/d-1.ppm

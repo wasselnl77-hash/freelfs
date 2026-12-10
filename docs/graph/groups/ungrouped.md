@@ -5,9 +5,10 @@ tags: [package-group]
 
 #package-group
 
-2 packages:
+3 packages:
 
 - [[docs/graph/packages/flpackages|pkg/flpackages]]
 - [[docs/graph/packages/nix|pkg/nix]]
+- [[docs/graph/packages/plouk|pkg/plouk]]
 
 See also: [INDEX](../INDEX.md)

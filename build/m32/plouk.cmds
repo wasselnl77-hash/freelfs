@@ -1,0 +1,123 @@
+# Round A2b part 2: Plouk (the user's music player) as an OPTIONAL flpkg package, repackaged from the official AppImage.
+# Negative control = the steps before the install: no /usr/bin/plouk, no start-menu entry, the Store has nothing to run.
+@desktop
+@ok [neg] Plouk is not installed :: ! command -v plouk && ! test -e /opt/plouk && ! test -e /usr/share/applications/plouk.desktop
+@ok [neg] the live image does not ship Plouk (not in the ISO package set) :: ! flpkg list | grep -qx 'plouk.*'
+# ---- the start menu before the install: no Plouk
+@mouse 26 778
+@click
+@wait 2
+@type plouk
+@wait 2
+@shot @OUT@/p-menu-before.ppm
+@key esc
+@wait 1
+# ---- the repository (the host's local repo over HTTP) and the Store
+@ok test repo on the host's server, synced :: sed -i 's|^repo freelfs .*|repo freelfs http://10.0.2.2:@PORT@|' /etc/flpkg.conf && flpkg sync > /tmp/sync.log 2>&1; cat /tmp/sync.log; flpkg search plouk | grep -q '^freelfs/plouk '
+@ok session environment copied from the panel :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && grep -q WAYLAND_DISPLAY /tmp/sessenv && chmod 644 /tmp/sessenv
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flstore </dev/null >/tmp/store.log 2>&1 &'
+@waitok 40 the Store runs :: pgrep -u tester -x flstore
+@wait 10
+@shot @OUT@/p-store-0.ppm
+@mouse 222 527
+@click
+@wait 4
+@shot @OUT@/p-store-1-pkgs.ppm
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@wheel down 40
+@wait 1
+@mouse 844 653
+@click
+@wait 2
+@mouse 700 450
+@shot @OUT@/p-store-3-top.ppm
+@mouse 917 519
+@click
+@wait 4
+@shot @OUT@/p-store-4-page.ppm
+@mouse 574 269
+@click
+@wait 5
+@shot @OUT@/p-store-5-warning.ppm
+@mouse 479 458
+@click
+@wait 8
+@shot @OUT@/p-store-5b-installing.ppm
+@waitok 240 Plouk installed through the Store :: test -x /usr/bin/plouk && test -f /usr/share/applications/plouk.desktop && flpkg list | grep -q '^plouk '
+@wait 5
+@shot @OUT@/p-store-6-done.ppm
+@ok install log :: cat /tmp/store.log | tail -5; true
+@ok files are in place (wrapper, desktop file, original icon sizes, hicolor) :: test -x /opt/plouk/usr/bin/plouk && test -f /usr/share/icons/hicolor/128x128/apps/plouk.png && test -f /usr/share/icons/hicolor/512x512/apps/plouk.png && grep -q '^Name=Plouk' /usr/share/applications/plouk.desktop && grep -q 'Audio;Player;' /usr/share/applications/plouk.desktop
+@ok the icon is the original (sha256 of the 512 px file matches the AppImage's) :: echo 'da3589678fcf71687cd4df4b2c026c086a762c9330417b978050b43a4579ccec  /usr/share/icons/hicolor/512x512/apps/plouk.png' | sha256sum -c
+@ok test music in ~/Music :: su -s /bin/sh tester -c 'mkdir -p ~/Music; ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=20" -metadata title="Test Tone" -metadata artist="FreeLFS" ~/Music/testtone.mp3; ls -la ~/Music'
+@key esc
+@mouse 26 778
+@click
+@wait 2
+@type plouk
+@wait 3
+@shot @OUT@/p-menu-after.ppm
+@key ret
+@waitok 60 Plouk runs :: pgrep -u tester -f '/opt/plouk/usr/bin/plouk'
+@wait 50
+@shot @OUT@/p-plouk-1.ppm
+@ok Plouk process tree still up, no crash :: pgrep -u tester -f '/opt/plouk/usr/bin/plouk' && pgrep -u tester -f WebKitWebProcess
+ps -u tester -o pid,rss,args | grep -E 'opt/plouk' | grep -v grep | cut -c1-120
+ps -u tester -o rss=,args= | grep -E 'opt/plouk' | grep -v grep | awk '{s+=$1} END {print "RSS_SUM_KB=" s}'
+@ok Plouk keeps running 20 s later (no crash) :: sleep 20; pgrep -u tester -f '/opt/plouk/usr/bin/plouk' && pgrep -u tester -f WebKitWebProcess
+@shot @OUT@/p-plouk-2.ppm
+@shotcolors @OUT@/p-plouk-2.ppm 200

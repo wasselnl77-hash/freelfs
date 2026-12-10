@@ -1,0 +1,65 @@
+# Plouk 0.3.8: the user's own dark, minimal vinyl music player (MIT; Tauri = Rust + WebKitGTK).
+# OPTIONAL, not in the ISO (groups=()): shown in the Store, installed on demand.
+# FreeLFS has no GTK3 or WebKitGTK yet, so this repackages the official x86_64 AppImage. The AppImage
+# bundles GTK3, WebKitGTK 4.1, libsoup3, glib, ICU and more (an Ubuntu 22.04 set); it still takes glibc,
+# libstdc++, Mesa/EGL/GL, libdrm, ALSA, fontconfig, freetype, harfbuzz, X11/xcb and wayland-client
+# from the system. Audio is played by Plouk's own Rust engine (rodio/symphonia on ALSA), not GStreamer.
+# No FUSE at runtime: the squashfs inside the AppImage is unpacked at build time into /opt/plouk, and
+# /usr/bin/plouk is a wrapper that sets what the AppImage's AppRun sets. A native build against our own
+# GTK3 + WebKitGTK waits for the new PC.
+pkgname=plouk
+version=0.3.8
+release=1
+summary="Plouk: a dark, minimal vinyl music player (AppImage repackaged, optional)"
+url=https://github.com/wasselnl77-hash/plouk
+license=(MIT)
+arch=(x86_64)
+groups=()
+depends=(glibc gcc-libs alsa-lib mesa libdrm fontconfig freetype fribidi harfbuzz expat gmp libgpg-error e2fsprogs libxcb libX11 wayland zlib)
+makedepends=(squashfs-tools python)
+source=(https://github.com/wasselnl77-hash/plouk/releases/download/v$version/plouk-$version-linux-x86_64.AppImage)
+sha256=(9c93cf2013ddafb7443a9922e16bd7c8f12521eac754fa962a84709380d4ce6a)
+worksrc=
+options=(!strip)   # the bundled libraries are patched (relative WebKit helper paths): leave them as shipped
+
+build() {
+	# the squashfs starts right after the ELF runtime (end of the section header table)
+	local off
+	off=$(python3 -I - "$srcdir/plouk-$version-linux-x86_64.AppImage" <<'PY'
+import struct, sys
+f = open(sys.argv[1], "rb")
+h = f.read(64)
+shoff, = struct.unpack_from("<Q", h, 0x28)
+shentsize, shnum = struct.unpack_from("<HH", h, 0x3A)
+off = shoff + shentsize * shnum
+f.seek(off)
+if f.read(4) != b"hsqs":
+    sys.exit("no squashfs at offset %d" % off)
+print(off)
+PY
+)
+	unsquashfs -no-xattrs -o "$off" -d "$srcdir/appdir" "$srcdir/plouk-$version-linux-x86_64.AppImage"
+}
+
+package() {
+	local a=$srcdir/appdir
+	install -d "$pkgdir/opt"
+	cp -a "$a" "$pkgdir/opt/plouk"
+	# the launcher wrapper of the AppImage (AppRun, apprun-hooks, AppRun.wrapped) is replaced by ours
+	rm -rf "$pkgdir/opt/plouk/AppRun" "$pkgdir/opt/plouk/AppRun.wrapped" "$pkgdir/opt/plouk/apprun-hooks" \
+		"$pkgdir/opt/plouk/.DirIcon" "$pkgdir/opt/plouk/Plouk.desktop" \
+		"$pkgdir/opt/plouk/plouk.png" "$pkgdir/opt/plouk/Plouk.png" "$pkgdir/opt/plouk/usr/share/applications" \
+		"$pkgdir/opt/plouk/usr/share/doc"
+	chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/plouk"
+	chmod 755 "$pkgdir/opt/plouk/usr/bin/plouk" "$pkgdir"/opt/plouk/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKit*Process
+
+	install -Dm755 "$startdir/plouk.sh" "$pkgdir/usr/bin/plouk"
+	install -Dm644 "$startdir/plouk.desktop" "$pkgdir/usr/share/applications/plouk.desktop"
+
+	# the ORIGINAL icon in every hicolor size the AppImage ships (32, 128, 256@2 and 512)
+	local d
+	for d in 32x32 128x128 256x256@2 512x512; do
+		install -Dm644 "$a/usr/share/icons/hicolor/$d/apps/plouk.png" "$pkgdir/usr/share/icons/hicolor/$d/apps/plouk.png"
+	done
+	install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/plouk/LICENSE"
+}

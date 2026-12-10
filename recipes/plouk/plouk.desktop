@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Plouk
+GenericName=Music Player
+Comment=A dark, minimal vinyl music player
+Exec=plouk
+Icon=plouk
+Terminal=false
+StartupWMClass=plouk
+Categories=AudioVideo;Audio;Player;
