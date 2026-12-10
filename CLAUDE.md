@@ -108,6 +108,17 @@ Keep this file current: update the "State" and "Next" sections after every round
   icons, list view, sizes/dates), Settings (sidebar icons in the new icon style, clearer switches), Themes
   (one clean preview window, preset cards max 2 text lines), GM opens centred (was glued to the top edge),
   all apps: new windows centred + app icon in the title bar.
+  **A2c DONE 2026-12-10** (QEMU only): part 1 b678625 (FreeBWS copy buttons via user script + fbclip handler;
+  flterm paints box drawing/blocks/braille/powerline itself, was dashed from the font; capitalized home
+  folders + fl_user_dir helper src/flui/fluserdir.h; GM uptime; suite m29), part 2 e708042 (Files 64 px icons
+  + list view + status; flui switch 40x22 + title-bar app icon (src/flui/icons.c, libpng); Settings flat
+  sidebar icons; Themes one preview; GM centred; flcomp centres new windows (+32 px cascade per app,
+  tests/place.sh); flterm rounded corners; htop 3.5.3; suite m30). Firefox copy buttons NOT fixed:
+  flcomp ignores the serial, cause unknown -> laptop log `WAYLAND_DEBUG=1 flatpak run org.mozilla.firefox`.
+  Leftovers: Themes + Files sidebar icons still thin line style (now inconsistent with Settings);
+  Settings Display page has a big gap before Night light (old); flcomp's own frames (X11/SSD) have no icon.
+  Release ISO ~/freelfs-work/freelfs-live-a2c.iso (1.12 GB, root locked, image root back in release state)
+  + TODO-test-a2c.txt (report-9) ready; stick was unplugged, copy pending. Not released.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
