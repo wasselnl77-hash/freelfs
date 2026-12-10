@@ -119,6 +119,16 @@ Keep this file current: update the "State" and "Next" sections after every round
   Settings Display page has a big gap before Night light (old); flcomp's own frames (X11/SSD) have no icon.
   Release ISO ~/freelfs-work/freelfs-live-a2c.iso (1.12 GB, root locked, image root back in release state)
   PUBLISHED 2026-12-10 as prerelease preview-20261210-a2c (not laptop-tested).
+- **A2b part 1 DONE 2026-12-10** (ec089ae, QEMU only, suite m31 + negative control on the A2c twin):
+  start-menu right-click Add to desktop / Pin (Unpin), drag from the start menu to desktop/taskbar,
+  desktop app shortcuts (icon + Name=, double click, Remove from desktop), sharp desktop corners,
+  description ellipsis, shared flat sidebar icons src/flui/flflat.h (Settings, Themes, Files), Display
+  gap fixed, hicolor index.theme, m10-features harness fixed (needs a dev-root image; Flathub step fails
+  without network; the Print step changed to Shift+Print, not re-run). Release ISO
+  ~/freelfs-work/freelfs-live-a2b.iso (1.12 GB, root locked) + a2b-twin. NOT released.
+  Open: flcomp's own SSD/X11 frames still have no icon; the desktop right-click menu opens at the bottom
+  left above the start button instead of at the cursor (old, also in A2c); a double click about 7 s after
+  selecting, after using the start menu, loses one press (also in A2c, maybe QEMU only: check on a laptop).
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
@@ -192,7 +202,7 @@ Keep this file current: update the "State" and "Next" sections after every round
 - **Before the A2 preview release:** a docs refresh (Haiku, after Sonnet's report): README, manual,
   COMMANDS, CONFIG, ROADMAP, website text, all brought up to A2 (pins, previews, DnD, Snappel
   recording/Print menu, dev mode/fldev, icons, flterm, welcome, mascot). Icons: taskbar 28 px, menu 40.
-- **A2b (small, after A2):** desktop hover/selection back to SHARP corners (user, 2026-12-10); fix the
+- **A2b (part 1 done, see State; part 2 = Plouk):** desktop hover/selection back to SHARP corners (user, 2026-12-10); fix the
   m10-features harness for the locked root serial login (user: yes); start-menu description ellipsis; "Add to desktop" and "Pin to taskbar" in the start menu's right-click
   menu; drag apps from the start menu onto the desktop/taskbar; app shortcuts on the desktop with the
   right icon/name, double click launches, "Remove from desktop". (Files in ~/Desktop already show.)
