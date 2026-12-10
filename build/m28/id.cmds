@@ -1,0 +1,11 @@
+# A2.1: a Ventoy-style stick holds TWO FreeLFS ISOs: the old r24 one as freelfs-live.iso (first in the directory AND newer
+# by date: the trap), the A2.1 one as freelfs-live-a21.iso. The kernel and initramfs come from the A2.1 ISO: flinitrd must
+# boot the A2.1 system. 1 GB of RAM.
+@wait 2
+@ok the kernel command line carries the build id :: grep -q 'flive.id=[0-9a-f]\{24\}' /proc/cmdline
+@ok the system runs from the stick (exFAT, ISO as a file) :: grep -q '^/dev/sda1 /run/live/src exfat' /proc/mounts
+@ok the booted ISO is the A2.1 one (its live/build-id is the id of this boot) :: test "$(cat /run/live/iso/live/build-id)" = "$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^flive.id=//p')"
+@ok ... through the loop device of freelfs-live-a21.iso :: grep -l . /sys/block/loop*/loop/backing_file | xargs cat | grep -q 'freelfs-live-a21.iso'
+@ok the old r24 ISO is NOT what runs :: ! grep -h . /sys/block/loop*/loop/backing_file | grep -qx '/run/live/src/freelfs-live.iso'
+@ok this is an A2.1 system (fldev is installed, r24 has none) :: command -v fldev
+@ok both ISOs are still on the stick :: test -f /run/live/src/freelfs-live.iso && test -f /run/live/src/freelfs-live-a21.iso

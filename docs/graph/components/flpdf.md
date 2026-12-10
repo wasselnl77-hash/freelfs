@@ -41,6 +41,7 @@ flpdf [--page N] [--zoom PERCENT] [--find TEXT] [--no-contents] FILE
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `18b0ace` Round 17: Bluetooth, printing, display settings, night light, desktop QoL
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)

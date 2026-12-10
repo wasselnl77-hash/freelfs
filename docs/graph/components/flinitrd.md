@@ -9,7 +9,7 @@ flinitrd -- init of the FreeLFS live initramfs (src/flinitrd)
 
 ## Source files
 
-- [[docs/graph/files/flinitrd/flinitrd.c|src/flinitrd/flinitrd.c]] -- 844 lines -- 30 fn
+- [[docs/graph/files/flinitrd/flinitrd.c|src/flinitrd/flinitrd.c]] -- 904 lines -- 32 fn
 
 ## Uses
 

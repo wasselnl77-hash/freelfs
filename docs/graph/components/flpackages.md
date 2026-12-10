@@ -45,10 +45,10 @@ A window like flfiles: Installed and Available tabs, a search field, the package
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `4b7a9cc` Round 23: security hardening
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
-- `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
 See also: [src/flpackages/README](../../../src/flpackages/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [13-packages-flpkg](../../manual/13-packages-flpkg.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

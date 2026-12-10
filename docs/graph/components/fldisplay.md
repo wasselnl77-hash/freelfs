@@ -44,6 +44,7 @@ list and change display outputs through flcomp (fl_shell 9)
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `18b0ace` Round 17: Bluetooth, printing, display settings, night light, desktop QoL
 
 See also: [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [12-filesystem-layout](../../manual/12-filesystem-layout.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

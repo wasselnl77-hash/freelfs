@@ -1,0 +1,6 @@
+# A2.1 fallback: flive.id= (empty) switches the build-id match off (as an initramfs without an id would be). The stick holds
+# the r24 ISO (older by date) and the A2.1 ISO: flinitrd must take the NEWEST (A2.1) and LOG both candidates (build/m28-all.sh).
+@wait 2
+@ok no id is wanted on this boot :: tr ' ' '\n' < /proc/cmdline | grep -qx 'flive.id='
+@ok the system runs from the stick :: grep -q '^/dev/sda1 /run/live/src exfat' /proc/mounts
+@ok the newest ISO (freelfs-live-a21.iso) is the one that runs :: grep -h . /sys/block/loop*/loop/backing_file | grep -qx '/run/live/src/freelfs-live-a21.iso'

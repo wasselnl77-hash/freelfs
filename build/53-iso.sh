@@ -194,10 +194,16 @@ squash_step
 msg "root.sfs: $(du -h "$W/iso/live/root.sfs" | cut -f1)"
 
 # ---- 2. the initramfs ---------------------------------------------------------------
+# A build id that is unique to this ISO (the first 24 hex digits of the sha256 of root.sfs): in live/build-id
+# inside the ISO, in /build-id of the initramfs and as flive.id= on the kernel command line. flinitrd only
+# uses an ISO whose live/build-id matches, so a Ventoy stick with several FreeLFS ISOs boots the right one.
+build_id=$(sha256sum "$W/iso/live/root.sfs" | cut -c1-24)
+printf '%s\n' "$build_id" > "$W/iso/live/build-id"
+msg "build id: $build_id"
 msg "initramfs: flinitrd"
-python3 -I - /usr/lib/flinitrd/init "$W/initrd.cpio" <<'PY'
+python3 -I - /usr/lib/flinitrd/init "$W/initrd.cpio" "$build_id" <<'PY'
 import os, stat, struct, sys
-init, out = sys.argv[1], sys.argv[2]
+init, out, build_id = sys.argv[1], sys.argv[2], sys.argv[3]
 mtime = int(os.environ["SOURCE_DATE_EPOCH"])
 entries = [  # name, mode, data, rdev major, minor
     ("dev", stat.S_IFDIR | 0o755, b"", 0, 0),
@@ -208,6 +214,7 @@ entries = [  # name, mode, data, rdev major, minor
     ("run", stat.S_IFDIR | 0o755, b"", 0, 0),
     ("newroot", stat.S_IFDIR | 0o755, b"", 0, 0),
     ("init", stat.S_IFREG | 0o755, open(init, "rb").read(), 0, 0),
+    ("build-id", stat.S_IFREG | 0o644, (build_id + "\n").encode(), 0, 0),
 ]
 buf = bytearray()
 for ino, (name, mode, data, maj, mnr) in enumerate(entries, 1):
@@ -252,7 +259,7 @@ VT_COLORS="vt.default_red=29,224,63,216,111,198,86,216,122,239,95,232,143,215,12
 # console=tty0 last: it is /dev/console, so the keyboard and the screen of a
 # real machine work in flinitrd's prompt
 extra=$(cat "$FLFS_BOOTSTRAP/live/cmdline.extra" 2> /dev/null || true)
-base="initrd=\\initrd.img ro panic=30 console=ttyS0,115200 console=tty0 $VT_COLORS"
+base="initrd=\\initrd.img flive.id=$build_id ro panic=30 console=ttyS0,115200 console=tty0 $VT_COLORS"
 quiet="quiet"
 cat > "$W/flboot.conf" <<-EOF
 	# flboot.conf -- written by build/53-iso.sh for the live ISO

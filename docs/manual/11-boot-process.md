@@ -105,9 +105,11 @@ What flinitrd does, in order:
 5. If persistence exists (`freelfs-persist.img` next to the ISO on the stick, made by `flpersist`), it mounts that image as `/home`. Without it, everything stays in RAM. See [12](12-filesystem-layout.md).
 6. If nothing is found it says so and offers a small prompt: `r` retry, `l` list disks, `p` power off, `b` reboot.
 
-Options on the kernel command line for flinitrd: `flive.timeout=SECONDS`, `flive.iso=PATTERN` (default `freelfs-live*.iso`), `flive.debug`, `flive.toram=0|1`.
+Options on the kernel command line for flinitrd: `flive.timeout=SECONDS`, `flive.iso=PATTERN` (default `freelfs-live*.iso`), `flive.debug`, `flive.toram=0|1`, `flive.id=ID`.
 
 Round 21: an exFAT or FAT partition that holds the ISO (a Ventoy stick) is mounted with `uid=1000,gid=98,fmask=0133,dmask=0022` (the live user `tester`, group `seat`): those file systems keep no owner on disk, the owner is fixed at the first mount, and flmount's later remount-writable would otherwise leave every file root's. **Load into RAM** (`flive.toram=1`, the boot menu entry, or automatic when MemTotal is at least the image size plus 4 GiB and the stick has no persistence image): `root.sfs` is copied into a tmpfs at `/run/live/ram` (progress lines on the console), the system runs from the copy, then the ISO mount, its loop device and the stick's mount are released and the BLKROSET flags cleared; `/run/live/toram` marks it. The copy needs the image plus 1 GiB when forced; otherwise flinitrd says so and stays on the stick.
+
+**Several ISOs on one stick (A2.1).** Every ISO gets a build id (the first 24 hex digits of the sha256 of `root.sfs`), stored as `live/build-id` in the ISO, as `/build-id` in its initramfs and as `flive.id=` on its kernel command line. flinitrd collects every `freelfs-live*.iso` on the stick, loop-mounts the candidates newest first and only accepts the one whose `live/build-id` equals its own id, so an older ISO on the same Ventoy stick is skipped (and logged). An initramfs without an id (or `flive.id=` left out and no `/build-id`) takes the newest ISO that works, and logs all candidates ("flinitrd: found N ISOs ..."). A CD or a dd-written stick checks the id too; nothing else changes.
 
 ## 11.6 Stage 5 to 8: init, rc.sysinit, services, login
 

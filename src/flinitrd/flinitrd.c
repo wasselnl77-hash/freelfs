@@ -26,7 +26,8 @@
  *
  * Kernel command line: flive.timeout=SECONDS (default 20, how long to wait
  * for devices), flive.iso=PATTERN (default freelfs-live*.iso),
- * flive.toram=0|1, flive.debug (say what is tried).
+ * flive.toram=0|1, flive.debug (say what is tried), flive.id=ID (only an ISO whose live/build-id is ID;
+ * default: the id file /build-id packed into this initramfs by build/53-iso.sh).
  * SPDX-License-Identifier: MIT */
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -69,6 +70,7 @@ static int debug, no_persist, toram = -1; /* toram: -1 automatic, 0 never, 1 alw
 static int ram_loaded, persist_present;
 static char persist_img[PATH_MAX], persist_dev[272];
 static const char *iso_pattern = "freelfs-live*.iso";
+static char want_id[80]; /* the build id of the ISO this kernel and initramfs came from ("" = any) */
 
 static void say(const char *fmt, ...)
 {
@@ -99,6 +101,20 @@ static void msleep(int ms)
 	nanosleep(&t, NULL);
 }
 
+static void read_build_id(void)
+{
+	char buf[sizeof want_id];
+	int fd = open("/build-id", O_RDONLY);
+	ssize_t n = fd < 0 ? 0 : read(fd, buf, sizeof buf - 1);
+	if (fd >= 0)
+		close(fd);
+	if (n <= 0)
+		return;
+	buf[n] = 0;
+	buf[strcspn(buf, " \t\r\n")] = 0;
+	snprintf(want_id, sizeof want_id, "%s", buf);
+}
+
 static void read_cmdline(void)
 {
 	char buf[4096];
@@ -116,7 +132,9 @@ static void read_cmdline(void)
 		else if (!strncmp(w, "flive.iso=", 10)) {
 			snprintf(pat, sizeof pat, "%s", w + 10);
 			iso_pattern = pat;
-		} else if (!strcmp(w, "flive.debug"))
+		} else if (!strncmp(w, "flive.id=", 9))
+			snprintf(want_id, sizeof want_id, "%s", w + 9);
+		else if (!strcmp(w, "flive.debug"))
 			debug = 1;
 		else if (!strcmp(w, "flive.toram=0"))
 			toram = 0;
@@ -451,6 +469,23 @@ static int use_iso(const char *dir)
 	snprintf(sfs, sizeof sfs, "%s/live/root.sfs", dir);
 	if (!exists(sfs))
 		return -1;
+	if (want_id[0]) {
+		/* this kernel and initramfs belong to one build: another ISO (an older one on the same Ventoy
+		 * stick, another disk) is not the system that was booted */
+		char idf[PATH_MAX], have[sizeof want_id] = "";
+		snprintf(idf, sizeof idf, "%s/live/build-id", dir);
+		int fd = open(idf, O_RDONLY);
+		ssize_t n = fd < 0 ? 0 : read(fd, have, sizeof have - 1);
+		if (fd >= 0)
+			close(fd);
+		have[n > 0 ? n : 0] = 0;
+		have[strcspn(have, " \t\r\n")] = 0;
+		if (strcmp(have, want_id)) {
+			say("flinitrd: skipping an ISO with build id \"%s\" (this boot is %s)", have[0] ? have : "none",
+			    want_id);
+			return -1;
+		}
+	}
 	if (stat(sfs, &st) == 0 && want_toram((unsigned long long)st.st_size)) {
 		char copy[PATH_MAX];
 		if (copy_to_ram(sfs, (unsigned long long)st.st_size, copy, sizeof copy) == 0) {
@@ -501,11 +536,21 @@ static int try_device_iso(const struct dev *d)
 	return -1;
 }
 
-struct search {
-	int found;
-	int ents;
-	char iso[PATH_MAX];
+#define MAX_CAND 32
+struct cand {
+	char path[PATH_MAX];
+	time_t mtime;
 };
+struct search {
+	int ents, n;
+	struct cand c[MAX_CAND];
+};
+
+static int cmp_cand(const void *a, const void *b)
+{
+	const struct cand *x = a, *y = b;
+	return x->mtime < y->mtime ? 1 : x->mtime > y->mtime ? -1 : strcmp(x->path, y->path);
+}
 
 static int skip_dir(const char *n)
 {
@@ -513,15 +558,14 @@ static int skip_dir(const char *n)
 	       !strcmp(n, "lost+found") || !strcmp(n, "proc") || !strcmp(n, "sys") || !strcmp(n, "dev");
 }
 
-/* Look for a file matching the pattern in DIR, at exactly DEPTH levels
- * below (iterative deepening: the top level first). */
+/* Collect the files matching the pattern in DIR, at exactly DEPTH levels below. */
 static void walk(const char *dir, int depth, struct search *s)
 {
 	DIR *d = opendir(dir);
 	if (!d)
 		return;
 	struct dirent *e;
-	while (!s->found && s->ents < MAX_DIRENTS && (e = readdir(d))) {
+	while (s->ents < MAX_DIRENTS && (e = readdir(d))) {
 		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
 			continue;
 		s->ents++;
@@ -535,9 +579,10 @@ static void walk(const char *dir, int depth, struct search *s)
 				type = S_ISDIR(st.st_mode) ? DT_DIR : S_ISREG(st.st_mode) ? DT_REG : 0;
 		}
 		if (depth == 0 && type == DT_REG) {
-			if (!fnmatch(iso_pattern, e->d_name, FNM_CASEFOLD)) {
-				snprintf(s->iso, sizeof s->iso, "%s", p);
-				s->found = 1;
+			if (!fnmatch(iso_pattern, e->d_name, FNM_CASEFOLD) && s->n < MAX_CAND) {
+				struct stat st;
+				snprintf(s->c[s->n].path, sizeof s->c[s->n].path, "%s", p);
+				s->c[s->n++].mtime = stat(p, &st) == 0 ? st.st_mtime : 0;
 			}
 		} else if (depth > 0 && type == DT_DIR && !skip_dir(e->d_name)) {
 			walk(p, depth - 1, s);
@@ -556,48 +601,62 @@ static int try_device_files(const struct dev *d)
 		if (try_mount(d->path, LIVE "/src", types[i]))
 			continue;
 		struct search s = {0};
-		for (int depth = 0; depth <= MAX_DEPTH && !s.found; depth++) {
+		for (int depth = 0; depth <= MAX_DEPTH; depth++) {
 			s.ents = 0;
 			walk(LIVE "/src", depth, &s);
 		}
-		if (s.found) {
-			dbg("found %s", s.iso);
+		/* newest first: with no build id to match (or several that do) the newest ISO wins */
+		qsort(s.c, (size_t)s.n, sizeof s.c[0], cmp_cand);
+		if (s.n > 1) {
+			char list[512] = "";
+			for (int k = 0; k < s.n; k++) {
+				size_t l = strlen(list);
+				snprintf(list + l, sizeof list - l, "%s%s", k ? ", " : "", s.c[k].path + strlen(LIVE "/src"));
+			}
+			say("flinitrd: found %d ISOs on %s (newest first): %s; wanted build id: %s", s.n, d->path, list,
+			    want_id[0] ? want_id : "any (taking the first that works)");
+		}
+		for (int k = 0; k < s.n; k++) {
+			struct cand *cd = &s.c[k];
+			dbg("trying %s", cd->path);
 			char loop[64];
-			if (loop_attach(s.iso, loop, sizeof loop) == 0 &&
-			    try_mount(loop, LIVE "/iso", "iso9660") == 0) {
-				/* Live persistence: freelfs-persist.img at the top of the stick, or beside the ISO */
-				char beside[PATH_MAX];
-				persist_img[0] = 0;
-				snprintf(beside, sizeof beside, "%s", s.iso);
-				char *sl = strrchr(beside, '/');
-				if (sl) {
-					snprintf(sl + 1, sizeof beside - (size_t)(sl + 1 - beside), "freelfs-persist.img");
-					if (exists(beside))
-						snprintf(persist_img, sizeof persist_img, "%s", beside);
+			if (loop_attach(cd->path, loop, sizeof loop) == 0) {
+				if (try_mount(loop, LIVE "/iso", "iso9660") == 0) {
+					/* Live persistence: freelfs-persist.img at the top of the stick, or beside the ISO */
+					char beside[PATH_MAX];
+					persist_img[0] = 0;
+					snprintf(beside, sizeof beside, "%s", cd->path);
+					char *sl = strrchr(beside, '/');
+					if (sl) {
+						snprintf(sl + 1, sizeof beside - (size_t)(sl + 1 - beside), "freelfs-persist.img");
+						if (exists(beside))
+							snprintf(persist_img, sizeof persist_img, "%s", beside);
+					}
+					if (!persist_img[0] && exists(LIVE "/src/freelfs-persist.img"))
+						snprintf(persist_img, sizeof persist_img, "%s", LIVE "/src/freelfs-persist.img");
+					persist_present = persist_img[0] && !no_persist;
+					if (use_iso(LIVE "/iso") == 0) {
+						snprintf(persist_dev, sizeof persist_dev, "%s", d->path);
+						if (ram_loaded) {
+							/* the image is in RAM: release the stick completely, it is an ordinary drive now */
+							umount(LIVE "/iso");
+							loop_detach(loop);
+							if (umount(LIVE "/src"))
+								say("flinitrd: cannot release %s: %s", d->path, strerror(errno));
+							clear_readonly();
+							if (persist_present)
+								say("flinitrd: Load into RAM was asked for: the persistent home is not used");
+							persist_img[0] = 0;
+							say("flinitrd: live system loaded into RAM from %s on %s; the stick is free",
+							    cd->path + strlen(LIVE "/src"), d->path);
+						} else
+							say("flinitrd: live system in %s on %s (%s)", cd->path + strlen(LIVE "/src"),
+							    d->path, types[i]);
+						return 0;
+					}
+					umount(LIVE "/iso");
 				}
-				if (!persist_img[0] && exists(LIVE "/src/freelfs-persist.img"))
-					snprintf(persist_img, sizeof persist_img, "%s", LIVE "/src/freelfs-persist.img");
-				persist_present = persist_img[0] && !no_persist;
-				if (use_iso(LIVE "/iso") == 0) {
-					snprintf(persist_dev, sizeof persist_dev, "%s", d->path);
-					if (ram_loaded) {
-						/* the image is in RAM: release the stick completely, it is an ordinary drive now */
-						umount(LIVE "/iso");
-						loop_detach(loop);
-						if (umount(LIVE "/src"))
-							say("flinitrd: cannot release %s: %s", d->path, strerror(errno));
-						clear_readonly();
-						if (persist_present)
-							say("flinitrd: Load into RAM was asked for: the persistent home is not used");
-						persist_img[0] = 0;
-						say("flinitrd: live system loaded into RAM from %s on %s; the stick is free",
-						    s.iso + strlen(LIVE "/src"), d->path);
-					} else
-						say("flinitrd: live system in %s on %s (%s)", s.iso + strlen(LIVE "/src"),
-						    d->path, types[i]);
-					return 0;
-				}
-				umount(LIVE "/iso");
+				loop_detach(loop);
 			}
 		}
 		umount(LIVE "/src");
@@ -830,6 +889,7 @@ int main(int argc, char **argv)
 		if (fd > 2)
 			close(fd);
 	}
+	read_build_id();
 	read_cmdline();
 	say("\nflinitrd: FreeLFS live: looking for the live system (up to %d s)...", timeout_s);
 	if (mounted_tmpfs("/run", "mode=0755")) {

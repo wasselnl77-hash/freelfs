@@ -46,10 +46,10 @@ general-manager [--tab processes|performance|startup|users|details]
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
-- `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
 See also: [src/flgm/README](../../../src/flgm/README) · [01-introduction](../../manual/01-introduction.md) · [10-architecture](../../manual/10-architecture.md) · [23-compositor-protocols](../../manual/23-compositor-protocols.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

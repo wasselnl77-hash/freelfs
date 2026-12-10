@@ -17,10 +17,18 @@ ap.add_argument("iso")
 ap.add_argument("out")
 ap.add_argument("--free", type=int, default=200)
 ap.add_argument("--extra", default="", help="kernel options added to every boot entry of the stick (e.g. flive.toram=0)")
+ap.add_argument("--first", action="append", default=[], metavar="ISO:NAME[:YYYY-MM-DD]",
+                help="another ISO written to the stick BEFORE the main one (A2.1: an older FreeLFS ISO under the same pattern; "
+                     "optional modification date, default 2026-11-01)")
 ap.add_argument("--name", default=None, help="file name on the stick (default freelfs-live-NAME.iso style: must match freelfs-live*.iso)")
 args = ap.parse_args()
 SEC = 512
 iso_size = os.path.getsize(args.iso)
+others = []
+for f in args.first:
+    parts = f.split(":")
+    others.append((parts[0], parts[1], parts[2] if len(parts) > 2 else "2026-11-01"))
+extra_size = sum(os.path.getsize(o[0]) for o in others)
 
 
 def iso_esp(path):
@@ -44,7 +52,7 @@ def iso_esp(path):
 
 esp_off, esp_size = iso_esp(args.iso)
 MB = 1 << 20
-p1_size = ((iso_size + args.free * MB + MB - 1) // MB) * MB
+p1_size = ((iso_size + extra_size + args.free * MB + MB - 1) // MB) * MB
 p1_start = 2048 * SEC
 p2_start = p1_start + p1_size
 total = p2_start + ((esp_size + MB - 1) // MB) * MB + MB
@@ -82,61 +90,67 @@ try:
             sys.exit("unexpected exFAT root directory")
         v.seek(clu_off(bm_first))
         bm = bytearray(v.read(bm_len))
-        need = (iso_size + csize - 1) // csize
-        run = start = 0
-        for c in range(nclu):
-            if bm[c >> 3] >> (c & 7) & 1:
-                run = 0
-                start = c + 1
+        files = [(o[0], o[1], o[2]) for o in others] + [(args.iso, None, "2026-11-17")]
+        for iso_path, name, date in files:
+            sz = os.path.getsize(iso_path)
+            need = (sz + csize - 1) // csize
+            run = start = 0
+            for c in range(nclu):
+                if bm[c >> 3] >> (c & 7) & 1:
+                    run = 0
+                    start = c + 1
+                else:
+                    run += 1
+                    if run == need:
+                        break
             else:
-                run += 1
-                if run == need:
-                    break
-        else:
-            sys.exit("no room for the ISO")
-        first = start + 2
-        for c in range(start, start + need):
-            bm[c >> 3] |= 1 << (c & 7)
-        v.seek(clu_off(bm_first))
-        v.write(bm)
-        v.seek(clu_off(first))
-        with open(args.iso, "rb") as src:
-            shutil.copyfileobj(src, v, 4 * MB)
+                sys.exit("no room for the ISO")
+            first = start + 2
+            for c in range(start, start + need):
+                bm[c >> 3] |= 1 << (c & 7)
+            v.seek(clu_off(bm_first))
+            v.write(bm)
+            v.seek(clu_off(first))
+            with open(iso_path, "rb") as src:
+                shutil.copyfileobj(src, v, 4 * MB)
 
-        name = args.name or os.path.basename(args.iso)
-        up = name.upper()
-        utf = name.encode("utf-16-le")
-        nn = (len(name) + 14) // 15
-        sec = 1 + nn
-        h = 0
-        for ch in up.encode("utf-16-le"):
-            h = (((h << 15) | (h >> 1)) + ch) & 0xFFFF
-        ts = ((2026 - 1980) << 25) | (11 << 21) | (17 << 16) | (12 << 11)
-        ent = bytearray(32 * (1 + sec))
-        ent[0] = 0x85
-        ent[1] = sec
-        struct.pack_into("<H", ent, 4, 0x20)
-        struct.pack_into("<III", ent, 8, ts, ts, ts)
-        s = 32
-        ent[s] = 0xC0
-        ent[s + 1] = 3  # allocation possible, no FAT chain: the run is contiguous
-        ent[s + 3] = len(name)
-        struct.pack_into("<H", ent, s + 4, h)
-        struct.pack_into("<QIIQ", ent, s + 8, iso_size, 0, first, iso_size)
-        for k in range(nn):
-            o = 32 * (2 + k)
-            ent[o] = 0xC1
-            part = utf[k * 30:(k + 1) * 30]
-            ent[o + 2:o + 2 + len(part)] = part
-        cs = 0
-        for i, byte in enumerate(ent):
-            if i in (2, 3):
-                continue
-            cs = (((cs << 15) | (cs >> 1)) + byte) & 0xFFFF
-        struct.pack_into("<H", ent, 2, cs)
-        if end + len(ent) > csize:
-            sys.exit("root directory full")
-        rd[end:end + len(ent)] = ent
+            if name is None:
+                name = args.name or os.path.basename(args.iso)
+            up = name.upper()
+            utf = name.encode("utf-16-le")
+            nn = (len(name) + 14) // 15
+            sec = 1 + nn
+            h = 0
+            for ch in up.encode("utf-16-le"):
+                h = (((h << 15) | (h >> 1)) + ch) & 0xFFFF
+            y, mo, dd = (int(x) for x in date.split("-"))
+            ts = ((y - 1980) << 25) | (mo << 21) | (dd << 16) | (12 << 11)
+            ent = bytearray(32 * (1 + sec))
+            ent[0] = 0x85
+            ent[1] = sec
+            struct.pack_into("<H", ent, 4, 0x20)
+            struct.pack_into("<III", ent, 8, ts, ts, ts)
+            s = 32
+            ent[s] = 0xC0
+            ent[s + 1] = 3  # allocation possible, no FAT chain: the run is contiguous
+            ent[s + 3] = len(name)
+            struct.pack_into("<H", ent, s + 4, h)
+            struct.pack_into("<QIIQ", ent, s + 8, sz, 0, first, sz)
+            for k in range(nn):
+                o = 32 * (2 + k)
+                ent[o] = 0xC1
+                part = utf[k * 30:(k + 1) * 30]
+                ent[o + 2:o + 2 + len(part)] = part
+            cs = 0
+            for i, byte in enumerate(ent):
+                if i in (2, 3):
+                    continue
+                cs = (((cs << 15) | (cs >> 1)) + byte) & 0xFFFF
+            struct.pack_into("<H", ent, 2, cs)
+            if end + len(ent) > csize:
+                sys.exit("root directory full")
+            rd[end:end + len(ent)] = ent
+            end += len(ent)
         v.seek(clu_off(root))
         v.write(rd)
     r = subprocess.run(["/usr/sbin/fsck.exfat", "-n", p1], capture_output=True, text=True)

@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 4. The init of the FreeLFS live initramfs
+Version 0.1, release 5. The init of the FreeLFS live initramfs
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/live|live]]

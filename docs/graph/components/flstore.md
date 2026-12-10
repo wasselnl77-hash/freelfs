@@ -46,10 +46,10 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
-- `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops
 
 See also: [src/flstore/README](../../../src/flstore/README) · [04-the-desktop](../../manual/04-the-desktop.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

@@ -78,10 +78,10 @@ the FreeLFS package manager
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 - `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `a38b8f5` Code/docs graph for Obsidian, per-package build jobs, release links
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
-- `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website
 
 See also: [01-introduction](../../manual/01-introduction.md) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

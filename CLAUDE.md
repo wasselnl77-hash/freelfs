@@ -75,6 +75,11 @@ Keep this file current: update the "State" and "Next" sections after every round
   without tiles, docs refresh. ISO ~/freelfs-work/freelfs-live-a2.iso. QEMU only. m10-features can't run:
   vm-run.py logs in as root on ttyS0, which is locked since r23 (harness fix needed).
   Small: start-menu descriptions are cut without an ellipsis ("...rar archi").
+- **Real-hardware bug (2026-12-10):** with several freelfs-live*.iso on one Ventoy stick, flinitrd took the
+  FIRST match (the old r24 ISO), so the A2 kernel booted the r24 system. Workaround done: the old ISO on
+  the stick is renamed r24-freelfs-live.iso.old. FIXED in A2.1 (build id = sha256 prefix of root.sfs in
+  live/build-id + initramfs /build-id + flive.id=; fallback newest mtime; candidates logged; test m28).
+  Old A2/r24 initramfs can't be fixed retroactively. Released as preview-20261210-a2.1.
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
   limits (QEMU <= 2G, ulimit -v, timeouts, check free -m first).
 - Ctrl+V held >450 ms opens the clipboard history: the user wants to KEEP it. History is text only (20 entries); images in history = a wish.
@@ -87,6 +92,7 @@ Keep this file current: update the "State" and "Next" sections after every round
 - 2026-12-09: the user said: publish the A1b ISO and the A2 ISO publicly on GitHub as "preview" releases
   (prereleases) once each round is done and verified. Only the release ISO (root locked), never the twin.
   Also OK: re-sign the package repo and upload it with the preview release (index expired 2026-12-02).
+- 2026-12-10: the user OK'd publishing the A2.1 hotfix ISO (multi-ISO Ventoy fix) as a fixed A2 preview.
 
 ## Mascot and welcome (2026-12-09)
 - Mascot: **Captain Captain**, a green pigeon pirate (tricorn hat with skull, red feather, eyepatch,

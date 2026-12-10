@@ -47,10 +47,10 @@ Two programs, C17, MIT.
 
 ## Recent changes
 
+- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `4b7a9cc` Round 23: security hardening
 - `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
-- `c9604b6` Round 15: folder layout (/usr real, /sysflfs alias, homes in /home); hardware build
 
 See also: [src/flinstall/README](../../../src/flinstall/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [11-boot-process](../../manual/11-boot-process.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
