@@ -42,19 +42,26 @@
 <h3>Hardware support?</h3>
 <p>AMD graphics work on the one AMD laptop tested partly; other AMD chips are prepared but untested. Intel needs testers, and Intel 3D drivers come later; until then Intel uses software OpenGL. 32-bit is not planned. See the <a href="download.html">Download</a> page for the table.</p>
 
+<h3>What stage is it?</h3>
+<p>Pre-alpha, now. The plan is alpha (after round A7, for testers), then beta (features frozen, only fixes and polish), then 1.0 "stable". Stable means ready for daily use: it works on 5 to 10 real machines, updates do not break the system, and there are no known serious bugs. It stays a rolling release after 1.0.</p>
+
 <h3>What is a rolling release?</h3>
 <p>There are no numbered releases. The packages follow the newest stable upstream releases, and the kernel is the newest 7.x stable, with 6.18 LTS as a fallback package. Before every change, flpkg takes a btrfs snapshot. At boot you can choose "Start an earlier state" from the boot menu.</p>
 
 <h3>How do I update?</h3>
 <p>Open the Packages app and use Update, or run <code>flpkg upgrade --sync</code> in the Terminal. The update notifier tells you when updates are waiting.</p>
 
-<h2>Roadmap (all planned)</h2>
-<p>Nothing here is finished, and no dates are set.</p>
+<h2>Roadmap (planned)</h2>
+<p>Nothing here is finished, and no dates are set. The alpha plan, in order:</p>
 <ul>
-  <li><strong>Translations:</strong> the desktop and its apps in 12 languages (en_US, en_GB, de, fr, es, it, pt_BR, nl, pl, cs, sv, tr). English is the fallback.</li>
-  <li><strong>Hardware app:</strong> device overview, drivers and firmware, power and CPU, sensors, disk health, and memory settings.</li>
-  <li><strong>Installer:</strong> a world map for the time zone, more keyboard layouts with a test field, a hostname and auto-login, a swap choice, a hardware check, and later disk encryption, manual partitioning and dual-boot.</li>
+  <li><strong>A2b:</strong> add programs to the desktop and the taskbar from the start menu, and remove them again.</li>
+  <li><strong>A3:</strong> suspend and resume, battery and lid, graphics in VirtualBox and VMware, and the old Intel case.</li>
+  <li><strong>A4 installer:</strong> a world map for the time zone, more keyboard layouts with a test field, a hostname and auto-login, zram and swappiness, a hardware check, an install log and report.</li>
+  <li><strong>A5:</strong> translations (12 languages, English is the fallback) and a Hardware app.</li>
+  <li><strong>A6:</strong> Themes 2.0, a camera app, and "hackable flde": Lua scripting for the desktop.</li>
+  <li><strong>A7:</strong> updates from the live stick, Secure Boot through MOK enrollment, then the alpha release.</li>
 </ul>
+<p>After 1.0 there are two planned editions: <strong>FreeLFS Plasma</strong> (KDE) and <strong>FreeLFS Legacy</strong> (32-bit, with a smaller package set and only security fixes later).</p>
 </main>
 
 <footer>
