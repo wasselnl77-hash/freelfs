@@ -129,6 +129,14 @@ Keep this file current: update the "State" and "Next" sections after every round
   Open: flcomp's own SSD/X11 frames still have no icon; the desktop right-click menu opens at the bottom
   left above the start button instead of at the cursor (old, also in A2c); a double click about 7 s after
   selecting, after using the start menu, loses one press (also in A2c, maybe QEMU only: check on a laptop).
+- **A2b parts 2+3 DONE 2026-12-10** (QEMU only): Plouk v0.3.8 optional package (recipes/plouk, AppImage
+  repackaged to /opt/plouk, original icon, not in the ISO, suite m32; ~890 MB RSS idle in QEMU, first start
+  ~30 s with software GL). Part 3: flcomp clamps oversized new toplevels to the work area (configure_bounds
+  + fallback), Store live warning shows real sizes, live search lists repo packages, repo icons via
+  <repo>/icons/NAME.png (70-repo.sh step 4c; **upload icons/ with the next repo upload**), suite m33.
+  Release ISO ~/freelfs-work/freelfs-live-a2b.iso rebuilt (root locked). Local repo re-signed (valid to
+  2026-12-24) with plouk, flcomp 30, flstore 15: NOT uploaded, NOT released (needs the user's OK).
+  Small: the Store details page still prints sizes as raw KiB ("75318.6 KiB").
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
