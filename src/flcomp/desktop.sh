@@ -23,6 +23,7 @@ if [ "$(id -u)" != 0 ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${FLCOMP_NOSTAR
 	flcomp_log=${XDG_RUNTIME_DIR:-/tmp}/flcomp.log
 	flcomp_sim=${XDG_RUNTIME_DIR:-/tmp}/flcrash-simulate
 	flcomp_crashes= # when it crashed (epoch seconds), kept for a minute
+	flcomp_nrep=0
 	while :; do
 		flcomp_t0=$(date +%s)
 		# the log of the run before is kept (flreport collects both)
@@ -63,17 +64,55 @@ if [ "$(id -u)" != 0 ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${FLCOMP_NOSTAR
 			fi
 		done
 		flcomp_crashes="$flcomp_recent $flcomp_now"
+		# The desktop did not get going (no screen, every mode refused, a crash within seconds): save a report
+		# with what the person needs to send us (dmesg, graphics devices and drivers, this log): /var/log/flfail-*.txt
+		# and a copy on the live stick (freelfs-reports/). At most twice per session, so Enter-retries do not pile up.
+		flcomp_report=
+		flcomp_early=0
+		if [ "$flcomp_secs" -lt 15 ] || grep -q -e 'no usable display' -e 'no output could be lit' "$flcomp_log" 2>/dev/null; then
+			flcomp_early=1
+			if [ "$flcomp_nrep" -lt 2 ] && command -v flmount >/dev/null 2>&1; then
+				flcomp_nrep=$((flcomp_nrep + 1))
+				flcomp_report=$(flmount fail-report <"$flcomp_log" 2>/dev/null | tail -n 1)
+				[ -n "$flcomp_report" ] && [ -n "${XDG_STATE_HOME:-$HOME/.local/state}" ] &&
+					{ mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/freelfs" &&
+					  echo "$flcomp_report" >"${XDG_STATE_HOME:-$HOME/.local/state}/freelfs/last-fail-report"; } 2>/dev/null
+			fi
+		fi
 		if command -v flcrash >/dev/null 2>&1; then
-			flcrash --prog flcomp --status "$flcomp_status" --secs "$flcomp_secs" --crashes "$flcomp_n" \
-				--log "$flcomp_log"
+			if [ -n "$flcomp_report" ]; then
+				flcrash --prog flcomp --status "$flcomp_status" --secs "$flcomp_secs" --crashes "$flcomp_n" \
+					--log "$flcomp_log" --report "$flcomp_report"
+			else
+				flcrash --prog flcomp --status "$flcomp_status" --secs "$flcomp_secs" --crashes "$flcomp_n" \
+					--log "$flcomp_log"
+			fi
 			# 0: Enter, start the desktop again; anything else: the shell
 			[ "$?" = 0 ] && continue
 		else
 			tail -n 5 "$flcomp_log" >&2
 			echo "flcomp exited with status $flcomp_status" >&2
 		fi
+		# in the shell now: say it in plain words, whatever the crash screen showed
+		if [ "$flcomp_early" = 1 ]; then
+			{
+				echo
+				echo "The desktop did not start (flcomp exited with status $flcomp_status after $flcomp_secs s)."
+				echo "  Log of the attempt: $flcomp_log"
+				if [ -n "$flcomp_report" ]; then
+					echo "  Report saved:       $flcomp_report"
+					echo "  (the second path, if any, is on the USB stick: folder freelfs-reports)"
+				else
+					echo "  No report could be saved (try: flreport)."
+				fi
+				echo "  To get a desktop anyway: restart and choose \"FreeLFS (Safe graphics)\" in the boot menu"
+				echo "  (it starts the system on the firmware's plain framebuffer, without the GPU driver)."
+				echo "  Please send the report with a bug report: github.com/wasselnl77-hash/freelfs"
+				echo
+			} >&2
+		fi
 		break
 	done
-	unset flcomp_state flcomp_status flcomp_secs flcomp_t0 flcomp_log flcomp_sim flcomp_crashes flcomp_now \
+	unset flcomp_report flcomp_early flcomp_nrep flcomp_state flcomp_status flcomp_secs flcomp_t0 flcomp_log flcomp_sim flcomp_crashes flcomp_now \
 		flcomp_what flcomp_recent flcomp_n flcomp_c
 fi

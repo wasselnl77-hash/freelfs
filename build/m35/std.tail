@@ -1,0 +1,18 @@
+# ---- A3 part 2: the VM and Realtek Bluetooth pieces are in the kernel and the system ----
+@ok driver modules for VirtualBox, VMware, Hyper-V, QXL, Cirrus, bochs, virtio exist :: for m in vmwgfx vboxvideo vboxguest hyperv_drm qxl cirrus-qemu bochs virtio-gpu; do modinfo $m > /dev/null 2>&1 || { echo "missing $m"; exit 1; }; done
+@ok the kernel has vmmouse built in and the Hyper-V basics (vmbus, storvsc, netvsc, keyboard, mouse, utils) built in :: grep -q ' vmmouse_detect$' /proc/kallsyms && for m in hv_vmbus hv_storvsc hv_netvsc hyperv-keyboard hid-hyperv hv_utils; do grep -q "/$m.ko" /lib/modules/$(uname -r)/modules.builtin || { echo "not built in: $m"; exit 1; }; done
+@ok vmwgfx offers the legacy and VMSVGA PCI ids (VMware 15ad:0405, VirtualBox VMSVGA uses it too) :: modinfo -F alias vmwgfx | grep -qi 'v000015ADd00000405'
+@ok vboxvideo and vboxguest know VirtualBox's PCI ids (80EE:BEEF, 80EE:CAFE) :: modinfo -F alias vboxvideo | grep -qi 'v000080EEd0000BEEF' && modinfo -F alias vboxguest | grep -qi 'v000080EEd0000CAFE'
+@ok [bt] btusb, btrtl and the core are modules and btusb pulls in btrtl (BT_HCIBTUSB_RTL) :: modinfo btusb > /dev/null && modinfo btrtl > /dev/null && modinfo -F depends btusb | grep -q btrtl && modinfo -F depends btusb | grep -q bluetooth
+@ok [bt] btrtl asks for the rtl8852bu / rtl8852btu firmware, every such file exists in /lib/firmware, and none is compressed (the kernel has no FW_LOADER_COMPRESS) :: n=0; for f in $(modinfo -F firmware btrtl | grep -E 'rtl8852(bu|btu)_fw'); do n=$((n+1)); [ -s /lib/firmware/$f ] || { echo "missing $f"; exit 1; }; done; [ $n -ge 2 ] && ! ls /lib/firmware/rtl_bt | grep -q '\.zst$\|\.xz$'
+@ok [bt] btusb binds by the Bluetooth device class (E0/01/01), which every Realtek adapter has, including the RTL8852BE's :: modinfo -F alias btusb | grep -q 'icE0isc01ip01'
+@ok [bt] the rc script is there and says "no adapter" in a VM without Bluetooth :: /etc/rc.d/init.d/bluetooth start 2>&1 | grep -q 'no adapter' && ! pgrep -x bluetoothd
+@ok [bt] with an adapter in sight the service starts bluetoothd and it answers on D-Bus (a made-up /sys/class/bluetooth over the real one) :: modprobe bluetooth && mkdir -p /tmp/btsys/hci0 && mount --bind /tmp/btsys /sys/class/bluetooth && /etc/rc.d/init.d/bluetooth start > /tmp/bt.start 2>&1; sleep 4; pgrep -x bluetoothd && bluetoothctl show 2>&1 | grep -qi 'no default controller'
+@ok [bt] the service stops again (adapter gone) :: umount /sys/class/bluetooth; /etc/rc.d/init.d/bluetooth maybe-stop > /dev/null 2>&1; sleep 2; ! pgrep -x bluetoothd
+@ok [bt] the sleep hook is installed, root's, executable :: [ -x /etc/flpower/sleep.d/30-bluetooth ] && [ "$(stat -c %U /etc/flpower/sleep.d/30-bluetooth)" = root ]
+@ok [sleep] the kernel's suspend test (pm_test core) :: echo core > /sys/power/pm_test && grep -q '\[core\]' /sys/power/pm_test
+@ok [sleep] flpower sleep-now runs the three hooks and the machine wakes :: /usr/bin/flpower sleep-now menu > /tmp/sleep.out 2>&1; sleep 8; grep -q 'hook 30-bluetooth pre: ok' /var/log/flpower.log && grep -q 'hook 30-bluetooth post: ok' /var/log/flpower.log && grep -q 'awake again: resumed' /var/log/flpower.log
+tail -n 25 /var/log/flpower.log
+grep bluetooth /var/log/flpower.log
+@wait 3
+@shot @OUT@/std-end.ppm

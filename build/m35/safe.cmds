@@ -1,0 +1,5 @@
+# m35 run "safe": booted from the boot menu entry "Safe graphics" (nomodeset): no GPU driver, simpledrm is the display.
+@desktop
+@ok the kernel got nomodeset :: grep -q nomodeset /proc/cmdline
+@ok no GPU driver bound, simpledrm is the DRM device :: ls /sys/class/drm | grep -q card0 && [ "$(basename $(readlink /sys/class/drm/card0/device/driver))" = simple-framebuffer -o "$(basename $(readlink /sys/class/drm/card0/device/driver))" = simpledrm -o "$(basename $(readlink /sys/class/drm/card0/device/driver))" = efi-framebuffer ]
+@ok flcomp uses the firmware framebuffer :: grep -q 'display on card0 (firmware framebuffer)' /run/user/1000/flcomp.log

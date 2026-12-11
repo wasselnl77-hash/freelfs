@@ -12,6 +12,7 @@
 #include <libudev.h>
 #include <poll.h>
 #include <stdio.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -70,6 +71,7 @@ static struct { int fd, id; } opened[64];
 /* ---- libseat -------------------------------------------------------------- */
 
 static void modeset_all(void);
+static bool testfail(const char *what);
 
 static void seat_enable(struct libseat *s, void *ud)
 {
@@ -253,6 +255,17 @@ static bool probe_drm(void)
 							  (int)cn->modes[j].vrefresh, pref };
 				dm[n++] = cn->modes[j];
 			}
+		if (o->nmodes && o->modes[0].preferred && n && om[0].preferred &&
+		    (om[0].w != o->modes[0].w || om[0].h != o->modes[0].h || om[0].hz != o->modes[0].hz)) {
+			if (!o->pref_changed) {	/* two changes before the desktop looked: keep the first old one */
+				o->opw = o->modes[0].w;
+				o->oph = o->modes[0].h;
+				o->ophz = o->modes[0].hz;
+			}
+			o->pref_changed = true;
+			fprintf(stderr, "flcomp: %s: the preferred mode changed %dx%d -> %dx%d\n", o->name,
+				o->modes[0].w, o->modes[0].h, om[0].w, om[0].h);
+		}
 		if (n != o->nmodes || (n && memcmp(&om[0], &o->modes[0], sizeof om[0])))
 			changed = true;
 		memcpy(o->modes, om, sizeof(om[0]) * (size_t)n);
@@ -386,6 +399,8 @@ bool backend_out_set(struct output *o, bool enable, int w, int h, int hz)
 		return true;
 	}
 	if (!o->connected)
+		return false;
+	if (testfail("modeset"))
 		return false;
 	drmModeModeInfo *m = NULL;
 	for (int i = 0; i < d->nmodes; i++)
@@ -535,8 +550,32 @@ static void wait_for_gpu_driver(void)
 	fprintf(stderr, "flcomp: no driver took the graphics card: using the firmware framebuffer if there is one\n");
 }
 
+/* A made-up failure, to test the report and the message (build/m35): "flcomp.testfail=nodisplay" (no card found) or
+ * "flcomp.testfail=modeset" (every mode is refused) on the kernel command line, or the same word ("nodisplay",
+ * "modeset") as the content of the root-owned file /etc/flcomp-testfail. */
+static bool testfail(const char *what)
+{
+	char cl[1024], key[64];
+	bool hit = false;
+	FILE *f = fopen("/proc/cmdline", "r");
+	if (f) {
+		snprintf(key, sizeof key, "flcomp.testfail=%s", what);
+		hit = fgets(cl, sizeof cl, f) && strstr(cl, key);
+		fclose(f);
+	}
+	if (!hit && (f = fopen("/etc/flcomp-testfail", "r"))) {
+		struct stat st;
+		if (fstat(fileno(f), &st) == 0 && st.st_uid == 0 && !(st.st_mode & 022))
+			hit = fgets(cl, sizeof cl, f) && strstr(cl, what);
+		fclose(f);
+	}
+	return hit;
+}
+
 static int open_drm(void)
 {
+	if (testfail("nodisplay"))
+		return -1;
 	wait_for_gpu_driver();
 	DIR *d = opendir("/dev/dri");
 	if (!d)
@@ -630,7 +669,14 @@ static int drm_init(void)
 		fprintf(stderr, "flcomp: seat not enabled (is seatd running, are you in its group?)\n");
 		return -1;
 	}
-	if (open_drm() < 0) {
+	/* flcomp drives KMS through the legacy API (SetCrtc, page flips) only, so there is no atomic-to-legacy
+	 * fallback to make; what helps is a second look: a slow driver, a connector that reports late */
+	int tries = 0, rc;
+	while ((rc = open_drm()) < 0 && tries++ < 1) {
+		fprintf(stderr, "flcomp: no usable display found in /dev/dri, looking once more in 3 s\n");
+		sleep(3);
+	}
+	if (rc < 0) {
 		fprintf(stderr, "flcomp: no usable display found in /dev/dri\n");
 		return -1;
 	}
@@ -838,8 +884,33 @@ static int input_init(void)
 
 /* ---- test input (headless only) -------------------------------------------- */
 
+/* "pref W H": the first output's display now prefers W x H (a VirtualBox / VMware window was resized): the same
+ * bookkeeping as probe_drm, then the hotplug path. */
+static void headless_pref(int w, int h)
+{
+	struct output *o = &OUT[0];
+	struct outmode nm[64];
+	int n = 0;
+	nm[n++] = (struct outmode){ w, h, 60, true };
+	for (int i = 0; i < o->nmodes && n < 64; i++)
+		if (!(o->modes[i].w == w && o->modes[i].h == h && o->modes[i].hz == 60))
+			nm[n++] = (struct outmode){ o->modes[i].w, o->modes[i].h, o->modes[i].hz, false };
+	if (o->nmodes && o->modes[0].preferred && (o->modes[0].w != w || o->modes[0].h != h)) {
+		if (!o->pref_changed) {
+			o->opw = o->modes[0].w;
+			o->oph = o->modes[0].h;
+			o->ophz = o->modes[0].hz;
+		}
+		o->pref_changed = true;
+		fprintf(stderr, "flcomp: %s: the preferred mode changed %dx%d -> %dx%d\n", o->name, o->modes[0].w, o->modes[0].h, w, h);
+	}
+	memcpy(o->modes, nm, sizeof(nm[0]) * (size_t)n);
+	o->nmodes = n;
+	output_hotplug();
+}
+
 /* FLCOMP_TEST_FIFO=path: lines "move X Y", "button CODE 0|1", "key CODE 0|1",
- * "axis STEPS" (wheel, + is down), "lid 0|1". */
+ * "axis STEPS" (wheel, + is down), "lid 0|1", "pref W H". */
 static int test_cb(int fd, uint32_t mask, void *data)
 {
 	static char buf[512];
@@ -864,6 +935,8 @@ static int test_cb(int fd, uint32_t mask, void *data)
 			seat_axis(now_ms(), 0, a * 10.0, a, 0);
 		} else if (sscanf(line, "lid %d", &a) == 1) {
 			sleep_lid(a != 0);
+		} else if (sscanf(line, "pref %d %d", &a, &b) == 2) {
+			headless_pref(a, b);
 		}
 		line = nl + 1;
 	}

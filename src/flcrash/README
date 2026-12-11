@@ -30,6 +30,8 @@ Keys
 
 Usage
   flcrash --status N [--prog NAME] [--secs N] [--log FILE]
+  flcrash --report TEXT          where flfail-report saved its report (desktop.sh passes it); shown as the line "Report"
+                                 and, for FL-NO-DISPLAY and FL-START-FAILED, the Safe graphics advice is added
   flcrash --text                 console version
   flcrash --demo [--status N] [--view log] [--size WxH]
                                  made-up data; FLCRASH_PPM=FILE writes the

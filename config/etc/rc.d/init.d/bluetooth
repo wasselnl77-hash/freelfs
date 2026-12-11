@@ -10,6 +10,9 @@ have_adapter() { compgen -G '/sys/class/bluetooth/hci[0-9]*' > /dev/null; }
 
 start_bluetoothd() {
 	install -d -m 755 /var/lib/bluetooth
+	# a radio that is soft-blocked (rfkill) cannot be powered on from Settings; nothing keeps that state across
+	# a boot here, so a block now is a left-over (an earlier session, a resume): lift it
+	command -v rfkill > /dev/null 2>&1 && rfkill unblock bluetooth 2> /dev/null
 	setsid /usr/libexec/bluetooth/bluetoothd < /dev/null >> /var/log/bluetooth.log 2>&1 &
 	echo $! > /run/bluetoothd.pid
 	sleep 0.3

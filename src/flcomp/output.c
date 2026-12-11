@@ -586,8 +586,33 @@ static void settle_outputs(void)
 		}
 		struct ocfg c;
 		bool was = o->enabled;
-		if (was && o->w)
-			continue;	/* already lit: hotplug of another output leaves it alone */
+		if (was && o->w) {
+			/* already lit: hotplug of another output leaves it alone. Except when this display's own
+			 * preferred mode changed (VirtualBox / VMware / Hyper-V: the host window was resized) and the
+			 * desktop is still on the old preferred mode, and nobody chose a mode in Settings. */
+			if (o->pref_changed) {
+				o->pref_changed = false;
+				struct ocfg *sv0 = sv_find(o->name);
+				bool was_pref = o->w == o->opw && o->h == o->oph && o->hz == o->ophz;
+				if (was_pref && !(sv0 && sv0->w) && o->nmodes && o->modes[0].preferred &&
+				    (o->w != o->modes[0].w || o->h != o->modes[0].h || o->hz != o->modes[0].hz)) {
+					if (backend_out_set(o, true, o->modes[0].w, o->modes[0].h, o->modes[0].hz)) {
+						fprintf(stderr, "flcomp: %s follows the new preferred mode %dx%d\n", o->name,
+							o->w, o->h);
+						if (!output_scale_ok(o->w, o->h, o->scale))
+							o->scale = 100;
+					} else {
+						fprintf(stderr, "flcomp: %s: the new preferred mode %dx%d was refused\n",
+							o->name, o->modes[0].w, o->modes[0].h);
+					}
+				} else {
+					fprintf(stderr, "flcomp: %s: new preferred mode %dx%d, the desktop keeps %dx%d (%s)\n",
+						o->name, o->modes[0].w, o->modes[0].h, o->w, o->h,
+						was_pref ? "mode chosen in Settings" : "not on the old preferred mode");
+				}
+			}
+			continue;
+		}
 		struct ocfg *sv = sv_find(o->name);
 		bool fp = !have_primary && !(sv && !sv->primary && NSV);
 		decide(o, fp && !have_primary, &c);
@@ -606,14 +631,19 @@ static void settle_outputs(void)
 		if (o->primary)
 			have_primary = true;
 	}
-	if (!primary())	/* nothing is lit: the first connected output, preferred mode */
-		for (int i = 0; i < NOUT; i++)
-			if (OUT[i].connected && OUT[i].nmodes &&
-			    backend_out_set(&OUT[i], true, OUT[i].modes[0].w, OUT[i].modes[0].h, OUT[i].modes[0].hz)) {
-				OUT[i].scale = 100;
-				OUT[i].x = OUT[i].y = 0;
-				break;
-			}
+	/* nothing is lit: the first connected output, the preferred mode, and when the display refuses it, every
+	 * other mode it lists (smaller ones first do not matter: the list is best first) */
+	if (!primary())
+		for (int i = 0; i < NOUT && !primary(); i++)
+			for (int j = 0; OUT[i].connected && j < OUT[i].nmodes; j++)
+				if (backend_out_set(&OUT[i], true, OUT[i].modes[j].w, OUT[i].modes[j].h, OUT[i].modes[j].hz)) {
+					if (j)
+						fprintf(stderr, "flcomp: %s: the preferred mode was refused, using %dx%d\n",
+							OUT[i].name, OUT[i].w, OUT[i].h);
+					OUT[i].scale = 100;
+					OUT[i].x = OUT[i].y = 0;
+					break;
+				}
 	struct output *p = primary();
 	for (int i = 0; i < NOUT; i++)
 		OUT[i].primary = &OUT[i] == p;
@@ -631,7 +661,7 @@ void output_hotplug(void)
 }
 
 /* At start: outputs lit as saved (desktop.conf output.NAME=), else as the old mode= and scale=. */
-void output_init(void)
+bool output_init(void)
 {
 	P.timer = wl_event_loop_add_timer(C.loop, timer_cb, NULL);
 	C.scale = 100;
@@ -642,7 +672,7 @@ void output_init(void)
 		C.w = 1024;
 		C.h = 768;
 		C.prim = (struct rect){ 0, 0, 1024, 768 };
-		return;
+		return false;
 	}
 	last_pw = C.prim.x2 - C.prim.x1;
 	last_ph = C.prim.y2 - C.prim.y1;
@@ -650,4 +680,5 @@ void output_init(void)
 		if (OUT[i].enabled)
 			fprintf(stderr, "flcomp: output %s %dx%d@%d scale %d%% at %d,%d%s\n", OUT[i].name, OUT[i].w,
 				OUT[i].h, OUT[i].hz, OUT[i].scale, OUT[i].dx, OUT[i].dy, OUT[i].primary ? " (primary)" : "");
+	return true;
 }

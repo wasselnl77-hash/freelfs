@@ -9,7 +9,7 @@ Shown when the desktop session ends badly: flcomp killed by a signal (crash, out
 
 ## Source files
 
-- [[docs/graph/files/flcrash/flcrash.c|src/flcrash/flcrash.c]] -- 1584 lines -- 54 fn
+- [[docs/graph/files/flcrash/flcrash.c|src/flcrash/flcrash.c]] -- 1654 lines -- 57 fn
 
 ## Uses
 

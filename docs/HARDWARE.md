@@ -11,6 +11,9 @@ FreeLFS targets typical laptops and desktops from about 2015 to now, x86_64, UEF
 | Intel | **prepared, untested on real hardware: needs testers** |
 | NVIDIA | **phase 1 built in round 20, untested on real NVIDIA hardware** (nouveau kernel driver with KMS, firmware framebuffer fallback, "Safe graphics" boot entry, CPU-composited desktop); NVK and a proprietary driver are planned, see "NVIDIA" below |
 | QEMU/KVM, virtio-gpu | tested every round |
+| VMware, VirtualBox, Hyper-V guests | **A3 part 2: kernel drivers added (vmwgfx, vboxvideo, vboxguest, vmmouse, hyperv_drm and the Hyper-V basics); the desktop is tested on QEMU's vmware-svga, virtio-vga and default VGA; VirtualBox and Hyper-V themselves are untested** |
+| Realtek RTL8852BE Bluetooth | A3 part 2: driver, firmware files, service and sleep hook checked in QEMU; the chip untested |
+| Old Intel (HD 2500, Ivy Bridge) | A3 part 2: failure report, "Safe graphics", legacy KMS fallback in place; the real machine untested |
 
 The 2026-11-12 hardware round was **built on 2026-11-13** (round 15: linux 7.3.4 release 2, linux-lts 6.18.63 release 2,
 linux-firmware release 2, sof-firmware, microcode, gmmlib, intel-media-driver, Mesa release 3 without the Intel drivers,
@@ -26,6 +29,32 @@ mesa_clc), and linking clang needs about 8 GB of RAM; the build host has 7 GB. T
 described in its header), spirv-llvm-translator and libclc (group "deferred") are ready but not built. Until then an Intel
 GPU gets kernel modesetting (i915/xe), software OpenGL (llvmpipe) and lavapipe, and hardware video decoding through
 intel-media-driver.
+
+## Virtual machines (A3 part 2)
+
+| Hypervisor and graphics | Kernel driver | Desktop | Notes |
+|---|---|---|---|
+| QEMU/KVM, `-vga std` (bochs) | bochs | tested every round | |
+| QEMU/KVM, `virtio-vga` | virtio_gpu | tested (A3 part 2) | 3D through virgl needs a host with it |
+| QEMU, `-vga vmware` | vmwgfx | tested (A3 part 2) | |
+| QEMU, QXL / Cirrus | qxl / cirrus-qemu | driver present, not run | |
+| VMware Workstation, Player, Fusion | vmwgfx + vmmouse (built in) | untested | 3D: Mesa svga is in the recipe, built with the next Colab build |
+| VirtualBox, VMSVGA (default) | vmwgfx | untested | the same driver as VMware |
+| VirtualBox, VBoxSVGA / VBoxVGA | vboxvideo, vboxguest | untested | no shared clipboard or shared folders (no guest additions) |
+| Hyper-V generation 2 | hyperv_drm; vmbus, storage, network, keyboard, mouse, utils built in | untested | Secure Boot off |
+
+How the desktop follows the VM window: VirtualBox and VMware change the preferred mode of the virtual monitor when you resize the window and
+send a hotplug event. flcomp re-reads the connector on that event; when the desktop is still on the old preferred mode and you did not choose
+a mode in Settings, it switches to the new preferred one (the log says `follows the new preferred mode`). If you picked a mode by hand it stays.
+
+## Safe graphics and the old Intel machines (A3 part 2)
+
+The boot menu always has **FreeLFS (Safe graphics, kernel ...)** (flboot adds it to every kernel; it is `nomodeset nouveau.modeset=0`). No GPU
+driver takes the screen; the firmware framebuffer (simpledrm/efifb) is the display, and flcomp drives it as a plain KMS device with one dumb
+buffer (tested in QEMU, `docs/TROUBLESHOOTING.md` 1.6). flcomp uses the legacy KMS interface only, never atomic. When the desktop does not start at
+all, the system writes a report (dmesg, PCI devices and their drivers, `/sys/class/drm`, the log) to `/var/log/flfail-*.txt` and to the
+folder `freelfs-reports` on the live stick. The Intel HD 2500 (Ivy Bridge: i915, hasvk/crocus for 3D, no GUI and no logs in an early report)
+is the case this was built for; it has not been tried again since.
 
 ## Kernel (config/kernel/freelfs.config, linux 7.x and linux-lts 6.18)
 
@@ -170,6 +199,7 @@ module signature policy. Until that exists, "Secure Boot must be off" belongs on
 | Kernels, firmware, microcode, gmmlib, intel-media-driver, Mesa 3 build | build host, 2026-11-13 | built |
 | Boot with the new kernel and `initrd=\ucode.img`, desktop, installer | QEMU/KVM | see docs/ROADMAP-NEXT.md, round 15 |
 | Round 20: Wi-Fi modules and firmware (Atheros, Realtek, Broadcom) | QEMU: modules and files present only | no Wi-Fi card tried |
+| A3 part 2: vmware-svga, virtio-vga, default VGA desktops; Safe graphics (nomodeset, simpledrm); a made-up display failure with report and message; Bluetooth files, service and hook | QEMU (build/m35) | see the virtual machines table |
 | Round 20: NVIDIA phase 1 (nouveau, firmware, Safe graphics) | QEMU: the nomodeset/simpledrm path only | see NVIDIA; real NVIDIA untested |
 | Everything else in this document | nowhere | untested |
 

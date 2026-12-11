@@ -45,6 +45,7 @@ struct fl_win {
 	int pw, ph; /* size asked for by the last configure */
 	int mapped, configured, dead;
 	int activated, maximized, fullscreen;
+	int dialog;	/* fl_win_set_dialog: close button only, fixed size */
 	int dirty, need_present;
 	/* shm */
 	int fd;
@@ -340,7 +341,7 @@ static void decorate(fl_win *w)
 	/* the app's icon before the title (16 px in a compact bar); no icon, no gap */
 	int isz = fl_lk.title_h > 32 ? 20 : 16;
 	int icon_w = fl_icon_app_px(w->o.app_id, isz) ? isz : 0;
-	int hit = fl_titlebar_ex(ui, tb, w->title ? w->title : "", w->activated, w->maximized, icon_w);
+	int hit = fl_titlebar_btns(ui, tb, w->title ? w->title : "", w->activated, w->maximized, icon_w, w->dialog);
 	if (icon_w) {
 		int ix = fl_lk.buttons_left ? tb.x + 6 + 90 + 8 : tb.x + 14;
 		fl_icon_app_draw(cv, w->o.app_id, ix, tb.y + (tb.h - isz) / 2, isz);
@@ -361,7 +362,7 @@ static void decorate(fl_win *w)
 				xdg_toplevel_set_maximized(w->xt);
 		}
 	} else if ((ui->press & FL_BTN_L) && !ui->active && fl_in(tb, ui->mx, ui->my) && w->xt) {
-		if (ui->clicks >= 2) {
+		if (ui->clicks >= 2 && !w->dialog) {
 			if (w->maximized)
 				xdg_toplevel_unset_maximized(w->xt);
 			else
@@ -652,6 +653,19 @@ void fl_win_set_title(fl_win *w, const char *title)
 	if (w->xt)
 		xdg_toplevel_set_title(w->xt, title);
 	w->dirty = 1;
+}
+
+/* a dialog: only the close button in the title bar, no maximizing, and the compositor is told the size is fixed
+ * (set_min_size = set_max_size). Call it right after fl_win_new. */
+void fl_win_set_dialog(fl_win *w)
+{
+	if (!w)
+		return;
+	w->dialog = 1;
+	if (w->xt) {
+		xdg_toplevel_set_min_size(w->xt, w->w, w->h);
+		xdg_toplevel_set_max_size(w->xt, w->w, w->h);
+	}
 }
 
 void fl_win_minimize(fl_win *w)

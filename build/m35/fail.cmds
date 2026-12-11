@@ -1,0 +1,30 @@
+# m35 run "fail": a made-up "no display" failure. Booted from a Ventoy-style stick image (live-run --stick), so the copy of the
+# report on the stick (freelfs-reports/) can be checked too.
+@desktop
+@ok the desktop runs first :: pgrep -u tester -x flcomp && pgrep -u tester -x flpanel
+@ok no report exists yet :: ! ls /var/log/flfail-*.txt 2> /dev/null
+@ok the crash screen's text only: flcrash is installed with the display hint :: flcrash --help 2>&1 | grep -q -e report
+@ok the stick is bound for the live user (flmount list says boot) :: flmount list | awk -F'\t' '$6 == "boot"' | grep -q .
+flmount list
+@ok arm the test: flcomp finds no display from now on (root-owned /etc/flcomp-testfail) :: echo nodisplay > /etc/flcomp-testfail && chmod 644 /etc/flcomp-testfail
+@ok crash the compositor (SIGSEGV): the crash screen comes :: pkill -SEGV -x flcomp
+@wait 6
+@shot @OUT@/fail-a-crash.ppm
+@key ret
+@waitok 90 the restart failed and a second report was written (the first one is for the SEGV at the start of the session) :: [ $(ls /var/log/flfail-*.txt | wc -l) -ge 2 ]
+@wait 8
+@shot @OUT@/fail-b-nodisplay.ppm
+@ok [log] flcomp said why :: grep -q 'no usable display found in /dev/dri' /run/user/1000/flcomp.log
+@ok [log] flcomp looked a second time first :: grep -q 'looking once more' /run/user/1000/flcomp.log
+@ok the report has the parts a bug report needs :: f=$(ls /var/log/flfail-*.txt | tail -n 1); grep -q '==== dmesg ====' $f && grep -q '==== graphics devices' $f && grep -q '/sys/class/drm' $f && grep -q 'lspci\|class=0x03' $f && grep -q 'no usable display found' $f && grep -q '^cmdline:' $f && [ $(wc -c < $f) -gt 20000 ]
+@ok the report belongs to the caller's group and is not world readable :: f=$(ls /var/log/flfail-*.txt | tail -n 1); [ "$(stat -c %a $f)" = 640 ]
+@ok the copy is on the stick (freelfs-reports/) and identical :: d=$(flmount list | awk -F'\t' '$6 == "boot" {print $5; exit}'); f=$(ls /var/log/flfail-*.txt | tail -n 1); cmp $f $d/freelfs-reports/$(basename $f)
+@ok the stick copy belongs to the live user :: d=$(flmount list | awk -F'\t' '$6 == "boot" {print $5; exit}'); f=$(ls $d/freelfs-reports/flfail-*.txt | head -1); [ "$(stat -c %U $f)" = tester ]
+@ok the crash screen got the report path :: grep -q 'flfail-' /home/tester/.local/state/freelfs/last-fail-report
+@key esc
+@wait 3
+@shot @OUT@/fail-c-shell.ppm
+@ok the shell on tty1 says what happened in plain words (read from the console screen) :: cat /dev/vcs1 | tr -s ' ' > /tmp/vcs1.txt; grep -q 'The desktop did not start' /tmp/vcs1.txt && grep -q 'Report saved' /tmp/vcs1.txt && grep -q 'Safe graphics' /tmp/vcs1.txt
+cat /tmp/vcs1.txt
+head -n 60 $(ls /var/log/flfail-*.txt | tail -n 1)
+@ok disarm the test :: rm -f /etc/flcomp-testfail

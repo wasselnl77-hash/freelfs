@@ -44,6 +44,7 @@ list and change display outputs through flcomp (fl_shell 9)
 
 ## Recent changes
 
+- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `18b0ace` Round 17: Bluetooth, printing, display settings, night light, desktop QoL
 

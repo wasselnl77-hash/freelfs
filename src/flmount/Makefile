@@ -19,6 +19,7 @@ flpersist: flpersist.c
 install: all
 	install -Dm755 flmount $(DESTDIR)$(PREFIX)/bin/flmount
 	install -Dm755 flpersist $(DESTDIR)$(PREFIX)/bin/flpersist
+	install -Dm755 flfail-report $(DESTDIR)$(PREFIX)/libexec/flfail-report
 	install -Dm644 90-flmount.rules $(DESTDIR)$(PREFIX)/lib/udev/rules.d/90-flmount.rules
 
 clean:

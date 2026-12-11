@@ -14,6 +14,9 @@
 # spirv-llvm-translator and libclc installed in the build system first. NEEDS THE BIG MACHINE (Colab,
 # build/colab/README.md): the new llvm cannot be linked on the 7 GB laptop. intel-rt is disabled
 # (ray tracing needs more dependencies). Intel's VA-API driver is the separate package intel-media-driver.
+# NEXT BUILD (release 6, Colab): svga (the gallium driver for VMware and VirtualBox VMSVGA 3D, on top of the kernel's
+# vmwgfx) is in gallium-drivers below but NOT built yet; bump release to 6 when the Colab build is run (A3 part 2: the
+# release is left at 5 so that the root of the current ISO still matches the package in out/).
 # Games from Flathub run on the Mesa of their own Flatpak runtime (which has iris and anv); only
 # Vulkan programs on the host itself use this Mesa.
 pkgname=mesa
@@ -32,7 +35,7 @@ sha256=(25e0a669e6638c3563e7be32a0a09f1888317e6eed0d047dc41d49dc8de26c7d)
 build_style=meson
 configure_args=(
 	-D platforms=wayland,x11
-	-D gallium-drivers=radeonsi,nouveau,llvmpipe,softpipe,virgl,zink,iris,crocus
+	-D gallium-drivers=radeonsi,nouveau,llvmpipe,softpipe,virgl,zink,iris,crocus,svga
 	-D vulkan-drivers=amd,swrast,intel,intel_hasvk
 	-D intel-rt=disabled
 	-D gallium-va=enabled

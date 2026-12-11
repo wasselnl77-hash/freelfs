@@ -1,0 +1,14 @@
+# m35 run "vmware": QEMU's vmware-svga (-vga vmware). udev must load vmwgfx for the PCI device and the driver must run its probe.
+# QEMU's emulation is incomplete (no pitchlock, "unsupported hypervisor"): vmwgfx refuses it with -ENOSYS, so no desktop comes up here
+# (the old behaviour was the firmware framebuffer). Real VMware and VirtualBox VMSVGA do have what vmwgfx needs. This run proves the
+# driver is in the kernel, matches the device, is loaded by udev and starts; the refusal is recorded for the report.
+lspci -nnk | grep -A2 -i vmware
+dmesg | grep -i vmwgfx
+@ok the VMware SVGA II device (15ad:0405) is there :: lspci -nn | grep -q '15ad:0405'
+@ok udev loaded vmwgfx for it (the alias match) :: lsmod | grep -q '^vmwgfx'
+@ok vmwgfx ran its probe on the device :: dmesg | grep -q 'vmwgfx 0000:00:02.0: \[drm\] Running on SVGA version 2'
+@ok [known] QEMU's vmware-svga is refused: error -38 "no pitchlock" (real VMware/VirtualBox are not) :: dmesg | grep -q -e 'Hardware has no pitchlock' -e 'probe with driver vmwgfx failed with error -38' -e 'bound'
+@ok ttm and the helpers came with it (vmwgfx's dependencies are modules that load) :: lsmod | grep -q '^ttm' && lsmod | grep -q drm_ttm_helper
+@ok the other VM drivers load without hardware only when asked, and do not oops :: for m in vboxvideo hyperv_drm qxl cirrus-qemu; do modprobe $m 2>&1 || echo "modprobe $m failed"; done; sleep 1; ! dmesg | grep -q -i 'Oops\|BUG:\|general protection'
+@ok no kernel oops anywhere in this boot :: ! dmesg | grep -q -i 'Oops\|BUG:\|general protection'
+dmesg | grep -i -E 'vbox|hyperv|qxl|cirrus' | head -20

@@ -22,7 +22,7 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 - [[docs/graph/files/flsettings/fl-shell-client-protocol.h|src/flsettings/fl-shell-client-protocol.h]] -- 867 lines (generated)
 - [[docs/graph/files/flsettings/fl-shell-protocol.c|src/flsettings/fl-shell-protocol.c]] -- 105 lines (generated)
 - [[docs/graph/files/flsettings/flsettings.c|src/flsettings/flsettings.c]] -- 527 lines -- 21 fn
-- [[docs/graph/files/flsettings/pages.c|src/flsettings/pages.c]] -- 697 lines -- 41 fn
+- [[docs/graph/files/flsettings/pages.c|src/flsettings/pages.c]] -- 705 lines -- 41 fn
 - [[docs/graph/files/flsettings/pages.h|src/flsettings/pages.h]] -- 48 lines
 - [[docs/graph/files/flsettings/printers.c|src/flsettings/printers.c]] -- 478 lines -- 15 fn
 - [[docs/graph/files/flsettings/printers.h|src/flsettings/printers.h]] -- 18 lines
@@ -78,10 +78,10 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 
 ## Recent changes
 
+- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `4b7a9cc` Round 23: security hardening
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 
 See also: [src/flsettings/README](../../../src/flsettings/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

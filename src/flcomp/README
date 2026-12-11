@@ -356,6 +356,12 @@ Outputs and night light (round 17, output.c, nightlight.c, drm.c)
   and scale= keys apply to the primary until it has an output.NAME line. fl_shell 9 adds
   output_info / output_mode_info events and output_configure / output_revert requests (for
   fldisplay only; no automatic revert: the caller asks and calls `fldisplay revert`).
+  A3 part 2: when a hotplug changes an output's PREFERRED mode (a VirtualBox/VMware/Hyper-V window was resized) and the
+  output is lit on the old preferred mode with no output.NAME line saved (nobody chose a mode in Settings), it switches to the new
+  preferred mode (log: "follows the new preferred mode"); otherwise it logs why it keeps the mode. If no output can be lit at
+  start every mode of the display is tried; when none works flcomp exits 1 with "no usable display" (desktop.sh then writes
+  /var/log/flfail-*.txt, see docs/TROUBLESHOOTING.md 1.6). Test aid: /etc/flcomp-testfail ("nodisplay" or "modeset", root-owned) or
+  flcomp.testfail=... on the kernel line fakes these failures.
   Limits: panel, overview, lock text and the desktop icon layer assume the primary is at the
   top left (icons stay at 0,0); the pointer can enter empty corners between differently sized
   outputs; snapping at the screen edge uses the whole desktop's edges. FLCOMP_HEADLESS_OUTPUTS=N

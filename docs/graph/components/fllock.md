@@ -47,6 +47,7 @@ A big clock, the date, your name and a password field on a plain screen. Super+L
 
 ## Recent changes
 
+- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `4b7a9cc` Round 23: security hardening
 - `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops

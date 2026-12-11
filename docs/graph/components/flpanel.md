@@ -12,7 +12,7 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 - [[docs/graph/files/flpanel/battery.c|src/flpanel/battery.c]] -- 539 lines -- 21 fn
 - [[docs/graph/files/flpanel/ctxmenu.c|src/flpanel/ctxmenu.c]] -- 178 lines -- 9 fn
 - [[docs/graph/files/flpanel/deskicons.c|src/flpanel/deskicons.c]] -- 1187 lines -- 46 fn
-- [[docs/graph/files/flpanel/dialog.c|src/flpanel/dialog.c]] -- 416 lines -- 15 fn
+- [[docs/graph/files/flpanel/dialog.c|src/flpanel/dialog.c]] -- 418 lines -- 15 fn
 - [[docs/graph/files/flpanel/fileinfo.c|src/flpanel/fileinfo.c]] -- 611 lines -- 21 fn
 - [[docs/graph/files/flpanel/fl-shell-client-protocol.h|src/flpanel/fl-shell-client-protocol.h]] -- 867 lines (generated)
 - [[docs/graph/files/flpanel/fl-shell-protocol.c|src/flpanel/fl-shell-protocol.c]] -- 105 lines (generated)
@@ -23,7 +23,7 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 - [[docs/graph/files/flpanel/icons.c|src/flpanel/icons.c]] -- 399 lines -- 13 fn
 - [[docs/graph/files/flpanel/icons.h|src/flpanel/icons.h]] -- 20 lines
 - [[docs/graph/files/flpanel/menu.c|src/flpanel/menu.c]] -- 732 lines -- 22 fn
-- [[docs/graph/files/flpanel/notify.c|src/flpanel/notify.c]] -- 1502 lines -- 56 fn
+- [[docs/graph/files/flpanel/notify.c|src/flpanel/notify.c]] -- 1506 lines -- 56 fn
 - [[docs/graph/files/flpanel/panel.c|src/flpanel/panel.c]] -- 1304 lines -- 52 fn
 - [[docs/graph/files/flpanel/perfmode.c|src/flpanel/perfmode.c]] -- 43 lines -- 4 fn
 - [[docs/graph/files/flpanel/perfmode.h|src/flpanel/perfmode.h]] -- 11 lines
@@ -81,10 +81,10 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 
 ## Recent changes
 
+- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
-- `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 
 See also: [src/flpanel/README](../../../src/flpanel/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

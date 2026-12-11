@@ -28,6 +28,12 @@
  *   flmount --auto                   mount every removable partition there is, and bind the boot stick (boot time)
  *   flmount --gone DEV               the device was pulled: detach what is left of its mounts
  *
+ *   flmount fail-report              the desktop could not start (flcomp.log of that start arrives on stdin):
+ *                                    runs /usr/libexec/flfail-report as root, which saves dmesg, the graphics
+ *                                    devices and drivers and the log in /var/log/flfail-TIME.txt and a copy on the
+ *                                    live stick (freelfs-reports/); prints the path(s) on stdout. Needs no password:
+ *                                    it only reads the system's state and writes new files of its own.
+ *
  * Errors go to stderr with a non-zero exit. Mounts are nosuid,nodev,noexec.
  * SPDX-License-Identifier: MIT */
 #define _GNU_SOURCE
@@ -1076,6 +1082,32 @@ static int cmd_gone(const char *dev)
 	return 0;
 }
 
+/* flmount fail-report: root collects what the caller (a user whose desktop did not start) cannot read.
+ * The script is root's, its path fixed; the caller gives only its uid and gid (from the kernel) and data on stdin. */
+static int cmd_fail_report(void)
+{
+	pid_t p = fork();
+	if (p < 0)
+		return 1;
+	if (p == 0) {
+		char uid[24], gid[24];
+		if (setgid(0) || setuid(0))
+			_exit(126);
+		snprintf(uid, sizeof uid, "%u", (unsigned)owner_uid);
+		snprintf(gid, sizeof gid, "%u", (unsigned)owner_gid);
+		clearenv();
+		setenv("PATH", "/usr/sbin:/usr/bin", 1);
+		setenv("FLFAIL_UID", uid, 1);
+		setenv("FLFAIL_GID", gid, 1);
+		execl("/bin/sh", "sh", "/usr/libexec/flfail-report", (char *)NULL);
+		_exit(127);
+	}
+	int st = 0;
+	if (waitpid(p, &st, 0) < 0)
+		return 1;
+	return WIFEXITED(st) ? WEXITSTATUS(st) : 1;
+}
+
 int main(int argc, char **argv)
 {
 	g_tried = getenv("FLAUTH_TRIED") != NULL;
@@ -1107,12 +1139,14 @@ int main(int argc, char **argv)
 			verb = NULL, a = argc;
 	}
 	if (!verb) {
-		fputs("usage: flmount list | mount DEV | unmount DEV | remount DEV | eject DEV   (--internal: also internal disks)\n", stderr);
+		fputs("usage: flmount list | mount DEV | unmount DEV | remount DEV | eject DEV | fail-report   (--internal: also internal disks)\n", stderr);
 		return 2;
 	}
 	int root_caller = getuid() == 0;
 	if (!strcmp(verb, "list") && !dev)
 		return cmd_list();
+	if (!strcmp(verb, "fail-report") && !dev)
+		return cmd_fail_report();
 	if (!strcmp(verb, "mount") && dev)
 		return cmd_mount(dev);
 	if (!strcmp(verb, "unmount") && dev)
@@ -1127,6 +1161,6 @@ int main(int argc, char **argv)
 		return cmd_auto();
 	if (root_caller && !strcmp(verb, "--gone") && dev)
 		return cmd_gone(dev);
-	fputs("usage: flmount list | mount DEV | unmount DEV | remount DEV | eject DEV   (--internal: also internal disks)\n", stderr);
+	fputs("usage: flmount list | mount DEV | unmount DEV | remount DEV | eject DEV | fail-report   (--internal: also internal disks)\n", stderr);
 	return 2;
 }

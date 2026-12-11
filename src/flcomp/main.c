@@ -264,7 +264,12 @@ int main(int argc, char **argv)
 		backend_fini();
 		return 1;
 	}
-	output_init();
+	if (!output_init() && !C.headless) {
+		/* the screen is on (a KMS device exists) but refused every mode: a black desktop helps nobody */
+		fprintf(stderr, "flcomp: no usable display: the graphics driver refused every mode (no output could be lit)\n");
+		backend_fini();
+		return 1;
+	}
 	if (!C.shadow)
 		C.shadow = calloc((size_t)C.w * C.h, 4);
 	if (!C.shadow)

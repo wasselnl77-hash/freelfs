@@ -284,6 +284,7 @@ FL_API fl_ui *fl_win_ui(fl_win *w);
 FL_API fl_rect fl_win_content(const fl_win *w); /* inside the decorations */
 FL_API int fl_win_active(const fl_win *w);
 FL_API void fl_win_minimize(fl_win *w);
+FL_API void fl_win_set_dialog(fl_win *w);	/* close button only, fixed size; right after fl_win_new */
 FL_API void fl_win_maximize(fl_win *w); /* ask for the whole work area (below the panel), not fullscreen */
 
 /* fds and timers; the callback gets the revents of poll(2). */
@@ -351,6 +352,7 @@ FL_API int fl_titlebar(fl_ui *ui, fl_rect r, const char *title, int focused, int
 /* The same with icon_w px kept free before the title (the caller draws the app icon there: at r.x + 14
  * with the buttons at the right, after the buttons with them at the left). */
 FL_API int fl_titlebar_ex(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized, int icon_w);
+FL_API int fl_titlebar_btns(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized, int icon_w, int close_only);
 
 /* ---- keyboard layouts (flsetup, flsettings) ------------------------------- */
 

@@ -614,9 +614,17 @@ static int draw_power(fl_ui *ui, struct pages *p, fl_rect c)
 	y += 28;
 	sw_row(ui, p, ID_PW_SAVER, x, y, w, "Power saving mode", "Slower CPU, dimmer screen, 30 frames a second", "power_saver", 0);
 	y += ROW;
-	pg_row_text(ui, p->small, x, y, w, "Idle sleep waits for videos, music and fullscreen windows",
-	            "With a monitor connected the lid only locks. Log: /var/log/flpower.log");
-	y += ROW;
+	/* notes, not a setting: dim lines without a control */
+	y += 8;
+	{
+		char fit[200];
+		fl_text_fit(p->small, "Idle sleep waits for videos, music and fullscreen windows.", w, fit, sizeof fit);
+		fl_text(&ui->cv, p->small, x, y, fl_th.dim, fit, -1);
+		y += fl_font_height(p->small) + 4;
+		fl_text_fit(p->small, "With a monitor connected the lid only locks. Log: /var/log/flpower.log", w, fit, sizeof fit);
+		fl_text(&ui->cv, p->small, x, y, fl_th.dim, fit, -1);
+		y += fl_font_height(p->small) + 4;
+	}
 	return y + 12 - c.y;
 }
 

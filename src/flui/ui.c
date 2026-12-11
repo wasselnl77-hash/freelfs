@@ -617,6 +617,12 @@ int fl_titlebar(fl_ui *ui, fl_rect r, const char *title, int focused, int maximi
 
 int fl_titlebar_ex(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized, int icon_w)
 {
+	return fl_titlebar_btns(ui, r, title, focused, maximized, icon_w, 0);
+}
+
+/* close_only: a dialog's bar, with the close button alone */
+int fl_titlebar_btns(fl_ui *ui, fl_rect r, const char *title, int focused, int maximized, int icon_w, int close_only)
+{
 	fl_color fg = focused ? fl_th.text : fl_th.dim;
 	fl_fill_rect(&ui->cv, r, fl_th.panel);
 	int hit = -1;
@@ -626,7 +632,7 @@ int fl_titlebar_ex(fl_ui *ui, fl_rect r, const char *title, int focused, int max
 	/* buttons at the right: minimise, maximise, close (close is the outer one); at the left the
 	 * order mirrors, so close stays at the window's edge */
 	static const fl_icon ics[3] = {FL_ICON_MINIMIZE, FL_ICON_MAXIMIZE, FL_ICON_CLOSE};
-	for (int i = 0; i < 3; i++) {
+	for (int i = close_only ? 2 : 0; i < 3; i++) {
 		int slot = left ? 2 - i : i;
 		fl_rect b = {btns.x + slot * 30, btns.y, 30, bh};
 		int res = fl_widget(ui, 0xf1000000u + i, b, 0);

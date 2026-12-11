@@ -1,0 +1,54 @@
+#!/bin/sh
+# /etc/flpower/sleep.d/30-bluetooth -- the Bluetooth adapter around sleep (run by flpower as root).
+#
+# pre:  note whether an adapter (hciN) is there and which USB driver module drives it (btusb: the Realtek
+#       RTL8852BE's Bluetooth half and most USB adapters).
+# post: an adapter that was there and is gone 3 s after the wake-up (the USB device came back without its
+#       firmware, or never came back) gets btusb unloaded and loaded again, the radio unblocked, and the
+#       bluetooth service started if it is not running. Waiting happens in the background; its lines go
+#       to /var/log/flpower.log. An adapter that is still there is left alone.
+# Tests: FLBT_SYS (a made-up /sys), FLBT_STATE, FLBT_WAIT (seconds to look, default 3), FLBT_RC (the rc script).
+# SPDX-License-Identifier: MIT
+SYS=${FLBT_SYS:-/sys}
+STATE=${FLBT_STATE:-/run/flpower-bluetooth}
+WAIT=${FLBT_WAIT:-3}
+RC=${FLBT_RC:-/etc/rc.d/init.d/bluetooth}
+
+have_adapter() { for h in "$SYS"/class/bluetooth/hci[0-9]*; do [ -e "$h" ] && return 0; done; return 1; }
+
+case $1 in
+pre)
+	if have_adapter; then
+		echo present > "$STATE"
+		echo "bluetooth pre: adapter present"
+	else
+		rm -f "$STATE"
+		echo "bluetooth pre: no adapter"
+	fi
+	;;
+post)
+	[ -s "$STATE" ] || { echo "bluetooth post: no adapter before the sleep, nothing to do"; exit 0; }
+	rm -f "$STATE"
+	(
+		sleep "$WAIT"
+		if have_adapter; then
+			echo "bluetooth post: the adapter is still there"
+			exit 0
+		fi
+		echo "bluetooth post: the adapter is gone after the sleep: reloading btusb"
+		modprobe -r btusb 2>&1
+		sleep 1
+		modprobe btusb 2>&1
+		n=0
+		while [ $n -lt 15 ] && ! have_adapter; do sleep 1; n=$((n + 1)); done
+		if have_adapter; then
+			echo "bluetooth post: the adapter is back after $n s"
+			rfkill unblock bluetooth 2>&1
+			[ -x "$RC" ] && "$RC" start 2>&1
+		else
+			echo "bluetooth post: the adapter is STILL gone after reloading btusb (a power cycle of the USB port may help: shut down fully, not restart)"
+		fi
+	) < /dev/null &
+	;;
+esac
+exit 0

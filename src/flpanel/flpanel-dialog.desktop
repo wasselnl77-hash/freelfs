@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Power
+Icon=flde
+Comment=Dialogs of the panel (power, rename, errors)
+NoDisplay=true
+Exec=flpanel

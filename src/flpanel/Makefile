@@ -47,7 +47,8 @@ install: all
 	install -Dm755 flpower $(DESTDIR)$(PREFIX)/bin/flpower
 	install -Dm755 flnotify $(DESTDIR)$(PREFIX)/bin/flnotify
 	install -d -m755 $(DESTDIR)/etc/flpower/sleep.d
-	install -m755 sleep.d/10-wifi sleep.d/20-audio $(DESTDIR)/etc/flpower/sleep.d/
+	install -m755 sleep.d/10-wifi sleep.d/20-audio sleep.d/30-bluetooth $(DESTDIR)/etc/flpower/sleep.d/
+	install -Dm644 flpanel-dialog.desktop $(DESTDIR)$(PREFIX)/share/applications/flpanel-dialog.desktop
 	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flpanel/README
 
 # flnotify and the notification service against a private session bus, headless

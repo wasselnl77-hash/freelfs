@@ -247,6 +247,8 @@ static void open_window(const char *title, int h, int kind)
 	D.w = fl_win_new(D.p->app, &o);
 	if (!D.w)
 		dlg_destroy();
+	else
+		fl_win_set_dialog(D.w);	/* close button only, fixed size: a dialog, not a window to minimize or maximize */
 }
 
 static void ensure(struct panel *p)

@@ -10,10 +10,10 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 ## Source files
 
 - [[docs/graph/files/flcomp/anim.c|src/flcomp/anim.c]] -- 942 lines -- 56 fn
-- [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]] -- 533 lines -- 3 fn
+- [[docs/graph/files/flcomp/comp.h|src/flcomp/comp.h]] -- 537 lines -- 3 fn
 - [[docs/graph/files/flcomp/config.c|src/flcomp/config.c]] -- 348 lines -- 11 fn
 - [[docs/graph/files/flcomp/dmabuf.c|src/flcomp/dmabuf.c]] -- 338 lines -- 19 fn
-- [[docs/graph/files/flcomp/drm.c|src/flcomp/drm.c]] -- 1219 lines -- 51 fn
+- [[docs/graph/files/flcomp/drm.c|src/flcomp/drm.c]] -- 1292 lines -- 53 fn
 - [[docs/graph/files/flcomp/fl-screencopy-client-protocol.c|src/flcomp/fl-screencopy-client-protocol.c]] -- 78 lines (generated)
 - [[docs/graph/files/flcomp/fl-screencopy-client-protocol.h|src/flcomp/fl-screencopy-client-protocol.h]] -- 366 lines (generated)
 - [[docs/graph/files/flcomp/fl-screencopy-protocol.c|src/flcomp/fl-screencopy-protocol.c]] -- 78 lines (generated)
@@ -30,11 +30,11 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - [[docs/graph/files/flcomp/linux-dmabuf-unstable-v1-protocol.h|src/flcomp/linux-dmabuf-unstable-v1-protocol.h]] -- 926 lines (generated)
 - [[docs/graph/files/flcomp/lock.c|src/flcomp/lock.c]] -- 309 lines -- 24 fn
 - [[docs/graph/files/flcomp/lockfont.h|src/flcomp/lockfont.h]] -- 124 lines
-- [[docs/graph/files/flcomp/main.c|src/flcomp/main.c]] -- 331 lines -- 19 fn
+- [[docs/graph/files/flcomp/main.c|src/flcomp/main.c]] -- 336 lines -- 19 fn
 - [[docs/graph/files/flcomp/media.c|src/flcomp/media.c]] -- 329 lines -- 13 fn
 - [[docs/graph/files/flcomp/nightlight.c|src/flcomp/nightlight.c]] -- 132 lines -- 9 fn
 - [[docs/graph/files/flcomp/osd.c|src/flcomp/osd.c]] -- 184 lines -- 9 fn
-- [[docs/graph/files/flcomp/output.c|src/flcomp/output.c]] -- 653 lines -- 33 fn
+- [[docs/graph/files/flcomp/output.c|src/flcomp/output.c]] -- 684 lines -- 33 fn
 - [[docs/graph/files/flcomp/overview.c|src/flcomp/overview.c]] -- 368 lines -- 20 fn
 - [[docs/graph/files/flcomp/perf.c|src/flcomp/perf.c]] -- 102 lines -- 6 fn
 - [[docs/graph/files/flcomp/popup.c|src/flcomp/popup.c]] -- 382 lines -- 22 fn
@@ -117,10 +117,10 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 
 ## Recent changes
 
+- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `69b7b0a` Alpha A2b part 3: oversized windows fit the screen, Store sizes, search and icons for repo packages
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
-- `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 
 See also: [src/flcomp/README](../../../src/flcomp/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

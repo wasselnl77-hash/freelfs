@@ -1,0 +1,101 @@
+#!/bin/sh
+# /usr/libexec/flfail-report -- what flcomp's failure left behind, for bug hunting. Run as root by
+# "flmount fail-report" (the desktop did not start: no KMS device, every mode refused, a crash right
+# at the start). The caller's flcomp.log arrives on stdin (it is DATA: never run or followed).
+#
+# Writes /var/log/flfail-YYYYmmdd-HHMMSS.txt (owned by the caller, 0640: it holds dmesg, which the caller cannot read itself) and, when the live medium (the Ventoy
+# stick) is mounted and writable, a copy in its folder freelfs-reports/. Prints one line to stdout:
+#   the path of the file in /var/log, then (if copied) a space and the path on the stick.
+# Environment (set by flmount, never by the caller): FLFAIL_UID, FLFAIL_GID, FLFAIL_OUT (tests: a
+# different /var/log), FLFAIL_SYS (tests: a different /sys), FLFAIL_STICK (tests: the stick folder).
+# SPDX-License-Identifier: MIT
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 027
+LOGD=${FLFAIL_OUT:-/var/log}
+SYS=${FLFAIL_SYS:-/sys}
+TS=$(date +%Y%m%d-%H%M%S)
+OUT=$LOGD/flfail-$TS.txt
+n=0
+while [ -e "$OUT" ]; do n=$((n + 1)); OUT=$LOGD/flfail-$TS-$n.txt; done
+( set -C; : > "$OUT" ) 2>/dev/null || { echo "flfail-report: cannot create $OUT" >&2; exit 1; }
+{
+section() { printf '\n==== %s ====\n' "$1"; }
+echo "FreeLFS desktop failure report, $(date)"
+section "release and kernel"
+cat /etc/os-release 2>/dev/null | head -n 6
+uname -a
+echo "cmdline: $(cat /proc/cmdline 2>/dev/null)"
+[ -e "$SYS/firmware/efi" ] && echo "booted via: UEFI" || echo "booted via: BIOS/CSM"
+section "machine"
+for f in sys_vendor product_name product_version bios_vendor bios_version bios_date; do
+	printf '%s: %s\n' "$f" "$(cat "$SYS/class/dmi/id/$f" 2>/dev/null)"
+done
+grep -m1 'model name' /proc/cpuinfo; grep -m1 flags /proc/cpuinfo | grep -o 'hypervisor' | head -n 1
+grep -E 'MemTotal|MemAvailable' /proc/meminfo
+section "graphics devices (lspci -nnk)"
+if command -v lspci > /dev/null 2>&1; then
+	lspci -nnk 2>&1
+else
+	echo "(no lspci: the PCI devices of the display class from sysfs)"
+fi
+section "graphics devices from sysfs (class 0x03xxxx, vendor:device, bound driver)"
+for d in "$SYS"/bus/pci/devices/*; do
+	[ -d "$d" ] || continue
+	c=$(cat "$d/class" 2>/dev/null)
+	case $c in 0x03*) ;; *) continue ;; esac
+	drv=$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)
+	echo "$(basename "$d") class=$c vendor=$(cat "$d/vendor") device=$(cat "$d/device") subsystem=$(cat "$d/subsystem_vendor" 2>/dev/null):$(cat "$d/subsystem_device" 2>/dev/null) driver=${drv:-NONE}"
+done
+section "platform framebuffers (simpledrm / efifb)"
+ls -l "$SYS/bus/platform/devices" 2>/dev/null | grep -i -E 'framebuffer|simple' 
+cat /proc/fb 2>/dev/null
+section "/dev/dri and /sys/class/drm"
+ls -l /dev/dri 2>&1
+for c in "$SYS"/class/drm/*; do
+	[ -e "$c" ] || continue
+	b=$(basename "$c")
+	case $b in
+		card*-*)
+			echo "$b: status=$(cat "$c/status" 2>/dev/null) enabled=$(cat "$c/enabled" 2>/dev/null) modes=$(wc -l < "$c/modes" 2>/dev/null)"
+			head -n 8 "$c/modes" 2>/dev/null | sed 's/^/    mode /'
+			;;
+		card*|render*)
+			echo "$b -> $(readlink "$c") driver=$(basename "$(readlink "$c/device/driver" 2>/dev/null)" 2>/dev/null)"
+			;;
+	esac
+done
+ls -l "$SYS/class/drm" 2>&1 | head -n 40
+section "kernel modules"
+lsmod 2>&1 | head -n 80
+section "firmware the kernel could not load"
+dmesg 2>/dev/null | grep -i -E 'firmware|failed to load' | head -n 40
+section "dmesg"
+dmesg 2>&1 | tail -n 1500
+section "kern.log (the end)"
+tail -n 200 "$LOGD/kern.log" 2>/dev/null
+section "the desktop's log (flcomp.log of the failed start, from the session)"
+head -c 262144
+section "the end"
+echo done
+} > "$OUT" 2>&1
+chown "${FLFAIL_UID:-0}:${FLFAIL_GID:-0}" "$OUT" 2>/dev/null
+chmod 0640 "$OUT"
+RESULT=$OUT
+
+# a copy on the live medium, if it is there and writable
+STICK=${FLFAIL_STICK:-}
+if [ -z "$STICK" ] && command -v flmount > /dev/null 2>&1; then
+	STICK=$(flmount list 2>/dev/null | awk -F'\t' '$6 == "boot" && $5 != "-" { print $5; exit }')
+fi
+if [ -n "$STICK" ] && [ -d "$STICK" ] && [ ! -L "$STICK" ]; then
+	d=$STICK/freelfs-reports
+	[ -L "$d" ] || mkdir -p "$d" 2>/dev/null
+	if [ -d "$d" ] && [ ! -L "$d" ]; then
+		if ( set -C; cat "$OUT" > "$d/$(basename "$OUT")" ) 2>/dev/null; then
+			chown "${FLFAIL_UID:-0}:${FLFAIL_GID:-0}" "$d/$(basename "$OUT")" 2>/dev/null
+			RESULT="$OUT $d/$(basename "$OUT")"
+		fi
+	fi
+fi
+echo "$RESULT"
+exit 0

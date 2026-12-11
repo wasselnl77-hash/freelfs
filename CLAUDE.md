@@ -142,6 +142,18 @@ Keep this file current: update the "State" and "Next" sections after every round
   2026-12-25: re-sign + upload before then). Upload done with a urllib script (no gh on the host): list
   assets via API, upload changed/missing, index last, delete stale; then mv repo-x86_64.sha256.staged ->
   repo-x86_64.sha256. README + site point to A2b.
+- **A3 DONE 2026-12-11** (QEMU only; the user WILL test A3 on both laptops). Part 1 98173e1: flpower
+  sleep (lock first, mem with freeze fallback, log /var/log/flpower.log, sleep.d hooks wifi/audio), lid,
+  power-key dialog, battery critical/idle suspend, Settings Power page, menus at the pointer (fl_shell v11),
+  suite m34 (pm_test=core: real S3 never resumes under QEMU/OVMF). Part 2: kernel (linux 6) vmwgfx/vbox/
+  Hyper-V/qxl/cirrus/vmmouse; flcomp follows a new preferred mode (VM resize) unless Settings saved one,
+  exits 1 "no usable display" instead of a black desktop; failed starts run `flmount fail-report`
+  (/var/log/flfail-*.txt + copy in freelfs-reports/ on the stick); flcrash fixed (was black until a VT
+  switch) with a Report row; BT rfkill unblock + sleep.d/30-bluetooth; Power dialog close-only with icon
+  (fl_win_set_dialog); battery icon in notifications; suite m35 + negative control. QEMU `-vga vmware`
+  is now black (vmwgfx refuses QEMU's device, drops simplefb): real VMware/VirtualBox untested.
+  mesa recipe has svga for the next Colab build (release still 5: bump to 6 then). ISO
+  ~/freelfs-work/freelfs-live-a3.iso (sha256 7913a80e…) + a3b-twin. NOT released. Test list TODO-test-a3.txt.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory

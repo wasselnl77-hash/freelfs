@@ -556,6 +556,10 @@ static void app_tile(fl_ui *ui, fl_rect r, const struct notif *x, fl_color bg, f
 		low[i] = (char)((id[i] >= 'A' && id[i] <= 'Z') ? id[i] + 32 : id[i]);
 	low[i] = 0;
 	fl_icon ic = fl_icon_for_app(low);
+	if (!strcmp(low, "battery")) {	/* the panel's own battery warnings: the battery outline, not the letter B */
+		fl_icon_draw(&ui->cv, FL_ICON_BATTERY, r.x + (r.w - 20) / 2, r.y + (r.h - 20) / 2, 20, fg);
+		return;
+	}
 	if (ic != FL_ICON_WINDOW || !strcmp(low, "window")) {
 		fl_icon_draw(&ui->cv, ic, r.x + (r.w - 20) / 2, r.y + (r.h - 20) / 2, 20, fg);
 		return;

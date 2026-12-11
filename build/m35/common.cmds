@@ -1,0 +1,18 @@
+# shared by the m35 runs: the desktop is up, which display driver flcomp took, which mode, a pointer that works.
+# (build/m35-all.sh pastes this file into every run; @OUT@ and @TAG@ are filled in.)
+@desktop
+@ok the compositor and the panel run :: pgrep -u tester -x flcomp && pgrep -u tester -x flpanel
+@ok flcomp says which device it drives :: grep -E 'flcomp: display on card[0-9]+ \(' /run/user/1000/flcomp.log
+@ok flcomp lit an output :: grep -E 'flcomp: output [A-Za-z0-9-]+ [0-9]+x[0-9]+@' /run/user/1000/flcomp.log
+grep -E 'flcomp: (display on|output )' /run/user/1000/flcomp.log; for c in /sys/class/drm/card[0-9]; do echo "$c driver=$(basename $(readlink $c/device/driver 2>/dev/null) 2>/dev/null)"; done; cat /sys/class/drm/card*-*/modes 2>/dev/null | head -3
+@shot @OUT@/@TAG@-desktop.ppm
+@mouse 24 778
+@click
+@wait 2
+@shot @OUT@/@TAG@-menu.ppm
+@shotdiff @OUT@/@TAG@-desktop.ppm @OUT@/@TAG@-menu.ppm 3000
+@mouse 640 300
+@key esc
+@wait 1
+@shot @OUT@/@TAG@-after.ppm
+@shotdiff @OUT@/@TAG@-menu.ppm @OUT@/@TAG@-after.ppm 3000

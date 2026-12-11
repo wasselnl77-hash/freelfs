@@ -70,5 +70,24 @@ chmod 777 "$sleepd"; echo "freeze mem" >"$sysd/state"; : >"$dir/hooks"
 ./flpower sleep-now >/dev/null 2>&1; [ ! -s "$dir/hooks" ] && grep -q "closed to others: no hook is run" "$dir/flpower.log" && ok "a hook directory others can write is not used" || bad "open directory used"
 chmod 755 "$sleepd"
 unset FLPOWER_SYS FLPOWER_SLEEPD FLPOWER_LOG FLPOWER_RUN
+# ---- the Bluetooth sleep hook (sleep.d/30-bluetooth): adapter gone after the wake-up -> btusb reloaded ------------
+bt=$dir/bt; mkdir -p "$bt/sys/class/bluetooth" "$bt/bin"
+cat >"$bt/bin/modprobe" <<EOT
+#!/bin/sh
+echo "modprobe \$*" >>"$bt/mods"
+[ "\$1" = btusb ] && mkdir -p "$bt/sys/class/bluetooth/hci0"
+exit 0
+EOT
+printf '#!/bin/sh\necho "rfkill $*" >>"%s/mods"\n' "$bt" >"$bt/bin/rfkill"
+printf '#!/bin/sh\necho "rc $*" >>"%s/mods"\n' "$bt" >"$bt/rc"
+chmod +x "$bt/bin/modprobe" "$bt/bin/rfkill" "$bt/rc"
+btrun() { PATH=$bt/bin:$PATH FLBT_SYS=$bt/sys FLBT_STATE=$bt/state FLBT_WAIT=0 FLBT_RC=$bt/rc sh ./sleep.d/30-bluetooth "$@"; }
+rm -f "$bt/mods"; mkdir -p "$bt/sys/class/bluetooth/hci0"
+btrun pre >"$bt/o1"; rmdir "$bt/sys/class/bluetooth/hci0"; btrun post >"$bt/o2"; sleep 3
+grep -q "adapter present" "$bt/o1" && grep -q "modprobe -r btusb" "$bt/mods" && grep -q "^modprobe btusb" "$bt/mods" && grep -q "rfkill unblock bluetooth" "$bt/mods" && grep -q "rc start" "$bt/mods" && ok "adapter gone after the wake-up: btusb reloaded, radio unblocked, service started" || bad "bt hook: $(cat "$bt/mods" 2>&1)"
+rm -f "$bt/mods"; btrun pre >/dev/null; btrun post >/dev/null; sleep 2
+[ ! -e "$bt/mods" ] && ok "adapter still there after the wake-up: left alone" || bad "bt hook touched a working adapter"
+rm -rf "$bt/sys/class/bluetooth/hci0"; rm -f "$bt/mods"; btrun pre >/dev/null; btrun post >"$bt/o3"; sleep 1
+[ ! -e "$bt/mods" ] && grep -q "no adapter before" "$bt/o3" && ok "no adapter before the sleep: nothing done" || bad "bt hook acted without an adapter"
 [ $fails = 0 ] && echo "all tests passed" || echo "$fails test(s) failed"
 exit $fails

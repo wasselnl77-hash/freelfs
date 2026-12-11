@@ -13,7 +13,7 @@
  *   S      show the end of the session log (Up/Down/PgUp/PgDn, Esc or S back)
  *   Esc    exit 3: leave to the shell prompt
  *
- * flcrash --status N [--prog NAME] [--secs N] [--log FILE]
+ * flcrash --status N [--prog NAME] [--secs N] [--log FILE] [--report TEXT]
  * flcrash --demo [--status N] [--view log] [--size WxH]   made-up data;
  *         with FLCRASH_PPM=FILE the picture is written there and nothing else
  *         happens (screenshots), without it the demo is shown on the screen
@@ -69,6 +69,7 @@ struct info {
 	char reason[300];  /* the sentence on the screen */
 	char status_txt[80];
 	char os[64];
+	char report[400];  /* --report: where flfail-report saved what it collected (the screen did not start) */
 };
 
 /* ---- the error codes ---------------------------------------------------------------------------
@@ -118,6 +119,9 @@ static const struct def *pick_def(const struct info *in, int *num)
 		}
 		return &D_SIG;
 	}
+	/* flcomp looks twice, three seconds apart, before it says this: the run is longer than EARLY_SECS, the words decide */
+	if (log_has("no usable display"))
+		return &D_NODISPLAY;
 	if (in->secs >= 0 && in->secs < EARLY_SECS) {
 		/* it never got going: flcomp says why on stderr */
 		if (log_has("cannot open a seat") || log_has("seat not enabled"))
@@ -131,6 +135,24 @@ static const struct def *pick_def(const struct info *in, int *num)
 		return &D_START;
 	}
 	return &D_EXIT;
+}
+
+
+/* the sentence block: what happened, then (for a display that did not start) what to do about it */
+static void compose_para(const struct info *in, char *out, size_t n)
+{
+	int display = !strcmp(in->code, "FL-NO-DISPLAY") || !strcmp(in->code, "FL-START-FAILED") || !strcmp(in->cause, "FL-NO-DISPLAY") || !strcmp(in->cause, "FL-START-FAILED");
+	snprintf(out, n, "%s %s", in->reason,
+	         in->secs >= EARLY_SECS && !display ? "Programs that were open have been closed and unsaved work in them may be lost. Your files are safe."
+	                                            : "Your files are safe.");
+	if (display) {
+		size_t l = strlen(out);
+		snprintf(out + l, n - l, " To get a desktop anyway: restart and choose \"FreeLFS (Safe graphics)\" in the boot menu.");
+	}
+	if (in->report[0]) {
+		size_t l = strlen(out);
+		snprintf(out + l, n - l, " A report for bug hunting was saved (see Report below).");
+	}
 }
 
 static void describe(struct info *in)
@@ -403,10 +425,8 @@ static int draw_message(struct view *v, const struct info *in)
 
 	char ln[6][160];
 	int maxw = v->W * 62 / 100;
-	char para[500];
-	snprintf(para, sizeof para, "%s %s", in->reason,
-	         in->secs >= EARLY_SECS ? "Programs that were open have been closed and unsaved work in them may be lost. Your files are safe."
-	                                : "Your files are safe.");
+	char para[900];
+	compose_para(in, para, sizeof para);
 	int n = wrap(v->body, para, maxw, ln, 6);
 	for (int i = 0; i < n; i++) {
 		fl_text(&cv, v->body, mx, y, soft, ln[i], -1);
@@ -445,7 +465,7 @@ static int draw_message(struct view *v, const struct info *in)
 		else
 			snprintf(dur, sizeof dur, "%ld s", in->secs);
 	}
-	const char *rows[6][2];
+	const char *rows[7][2];
 	int cnt = 0;
 	rows[cnt][0] = "Code", rows[cnt++][1] = in->code;
 	if (in->cause[0])
@@ -455,6 +475,8 @@ static int draw_message(struct view *v, const struct info *in)
 	if (dur[0])
 		rows[cnt][0] = "Ran for", rows[cnt++][1] = dur;
 	rows[cnt][0] = "Log", rows[cnt++][1] = in->log;
+	if (in->report[0])
+		rows[cnt][0] = "Report", rows[cnt++][1] = in->report;
 	int lh = fl_font_height(v->mono) + (int)(4 * s);
 	int by = v->H - (int)(v->H * 0.08f) - cnt * lh;
 	int vx = mx + (int)(130 * s);
@@ -742,6 +764,21 @@ static int make_buffer(int w, int h)
 	return 0;
 }
 
+/* is /dev/dri/cardN the firmware framebuffer (its driver is simpledrm, simple-framebuffer, efi-framebuffer ...)? */
+static int card_is_firmware_fb(int n)
+{
+	char link[80], tgt[300];
+	snprintf(link, sizeof link, "/sys/class/drm/card%d/device/driver", n);
+	ssize_t r = readlink(link, tgt, sizeof tgt - 1);
+	if (r <= 0)
+		return 0;
+	tgt[r] = 0;
+	const char *b = strrchr(tgt, '/');
+	b = b ? b + 1 : tgt;
+	return !strcmp(b, "simple-framebuffer") || !strcmp(b, "simpledrm") || !strcmp(b, "efi-framebuffer") ||
+	       !strcmp(b, "vesa-framebuffer") || !strcmp(b, "platform-framebuffer");
+}
+
 /* 0 when the screen is ours: seat (or the device itself), connector, buffer, mode set */
 static int drm_open(struct view *v)
 {
@@ -755,33 +792,50 @@ static int drm_open(struct view *v)
 				break;
 		}
 		if (!D.active) {
+			fprintf(stderr, "flcrash: the seat did not become active, trying the devices directly\n");
 			libseat_close_seat(D.seat);
 			D.seat = NULL;
 		}
 	}
 	if (!D.seat)
 		D.active = 1; /* no seat daemon: try the devices directly (root, or group video and input) */
-	for (int i = 0; i < 8 && D.fd < 0; i++) {
-		char path[40];
-		snprintf(path, sizeof path, "/dev/dri/card%d", i);
-		int fd;
-		if (open_dev(path, &fd) < 0)
-			continue;
-		D.fd = fd;
-		if (pick_output() == 0)
-			break;
-		close_dev(fd);
-		D.fd = -1;
-	}
-	if (D.fd < 0)
+	/* a real GPU's card first, the firmware framebuffer (simpledrm / efifb) only when there is no other: with a GPU
+	 * driver loaded card0 can still be the firmware framebuffer, which no screen shows any more (A3 part 2: the crash
+	 * screen was black in QEMU because of this). Same rule as flcomp's open_drm. */
+	for (int pass = 0; pass < 2 && D.fd < 0; pass++)
+		for (int i = 0; i < 8 && D.fd < 0; i++) {
+			char path[40];
+			snprintf(path, sizeof path, "/dev/dri/card%d", i);
+			if (card_is_firmware_fb(i) != (pass == 1))
+				continue;
+			int fd;
+			if (open_dev(path, &fd) < 0) {
+				if (errno != ENOENT && errno != ENODEV)	/* the numbers that do not exist are no news */
+					fprintf(stderr, "flcrash: cannot open %s: %s\n", path, strerror(errno));
+				continue;
+			}
+			D.fd = fd;
+			if (pick_output() == 0)
+				break;
+			fprintf(stderr, "flcrash: %s has no connected output with a mode\n", path);
+			close_dev(fd);
+			D.fd = -1;
+		}
+	if (D.fd < 0) {
+		fprintf(stderr, "flcrash: no display device\n");
 		return -1;
+	}
 	v->W = D.mode.hdisplay;
 	v->H = D.mode.vdisplay;
-	if (make_buffer(v->W, v->H))
+	if (make_buffer(v->W, v->H)) {
+		fprintf(stderr, "flcrash: no dumb buffer: %s\n", strerror(errno));
 		return -1;
+	}
 	D.saved = drmModeGetCrtc(D.fd, D.crtc);
-	if (drmModeSetCrtc(D.fd, D.crtc, D.fb, 0, 0, &D.conn, 1, &D.mode))
+	if (drmModeSetCrtc(D.fd, D.crtc, D.fb, 0, 0, &D.conn, 1, &D.mode)) {
+		fprintf(stderr, "flcrash: drmModeSetCrtc: %s\n", strerror(errno));
 		return -1;
+	}
 	return 0;
 }
 
@@ -830,9 +884,16 @@ static void li_close(int fd, void *ud)
 
 static const struct libinput_interface li_iface = {li_open, li_close};
 
+static void li_quiet(struct libinput *li, enum libinput_log_priority p, const char *fmt, va_list ap)
+{
+}
+
 static int input_open(void)
 {
 	D.li = libinput_path_create_context(&li_iface, NULL);
+	/* event0..31 are tried one by one: the missing ones would each print "client bug: Invalid path" on the console */
+	if (D.li)
+		libinput_log_set_handler(D.li, li_quiet);
 	int n = 0;
 	for (int i = 0; D.li && i < 32; i++) {
 		char path[64];
@@ -851,6 +912,13 @@ static int drm_loop(struct view *v, const struct info *in)
 		fprintf(stderr, "flcrash: no keyboard found\n");
 	render(v, in);
 	drm_show(v);
+	/* The first picture stayed invisible on QEMU's bochs (and may on other VRAM-backed drivers): the buffer was mapped
+	 * and written while the mode was set for the first time. Setting the same mode again and writing once more is what a
+	 * VT switch does, and that shows it (A3 part 2, found with the crash screen test of build/m35). */
+	if (D.active) {
+		drmModeSetCrtc(D.fd, D.crtc, D.fb, 0, 0, &D.conn, 1, &D.mode);
+		drm_show(v);
+	}
 	for (;;) {
 		struct pollfd pf[2] = {{.fd = D.li ? libinput_get_fd(D.li) : -1, .events = POLLIN},
 		                       {.fd = D.seat ? libseat_get_fd(D.seat) : -1, .events = POLLIN}};
@@ -913,10 +981,8 @@ static void text_screen(const struct info *in, int cols, int rows)
 	const char *bg = "\033[48;2;31;61;46m", *fg = "\033[38;2;240;242;244m", *dim = "\033[38;2;170;200;182m";
 	printf("\033[0m%s%s\033[2J\033[H", bg, fg);
 	int top = rows > 24 ? 3 : 1, x = cols > 70 ? 6 : 2;
-	char para[500];
-	snprintf(para, sizeof para, "%s %s", in->reason,
-	         in->secs >= EARLY_SECS ? "Programs that were open have been closed and unsaved work in them may be lost. Your files are safe."
-	                                : "Your files are safe.");
+	char para[900];
+	compose_para(in, para, sizeof para);
 	printf("\033[%d;%dH\033[1m%s", top, x, "oh no.   Something went wrong");
 	printf("\033[0m%s%s", bg, fg);
 	/* plain word wrap */
@@ -951,6 +1017,8 @@ static void text_screen(const struct info *in, int cols, int rows)
 	printf("\033[%d;%dHProgram  %s", row + 1, x, in->prog);
 	printf("\033[%d;%dHStatus   %s", row + 2, x, in->status_txt);
 	printf("\033[%d;%dHLog      %s", row + 3, x, in->log);
+	if (in->report[0])
+		printf("\033[%d;%dHReport   %s", row + 4, x, in->report);
 	printf("\033[0m");
 	fflush(stdout);
 }
@@ -1512,6 +1580,8 @@ int main(int argc, char **argv)
 			in.secs = atol(argv[++i]);
 		else if (!strcmp(a, "--log") && more)
 			snprintf(in.log, sizeof in.log, "%s", argv[++i]);
+		else if (!strcmp(a, "--report") && more)
+			snprintf(in.report, sizeof in.report, "%s", argv[++i]);
 		else if (!strcmp(a, "--crashes") && more)
 			in.crashes = atoi(argv[++i]);
 		else if (!strcmp(a, "--demo")) {
@@ -1526,7 +1596,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--size") && more)
 			sscanf(argv[++i], "%dx%d", &W, &H);
 		else {
-			fprintf(stderr, "usage: flcrash --status N [--secs N] [--crashes N] [--prog NAME] [--log FILE]\n"
+			fprintf(stderr, "usage: flcrash --status N [--secs N] [--crashes N] [--prog NAME] [--log FILE] [--report TEXT]\n"
 			                "       flcrash --demo [CODE] [--view log] [--size WxH]  (FLCRASH_PPM=FILE: write a picture)\n"
 			                "         CODE: SIGSEGV SIGABRT SIGBUS SIGILL SIGFPE SIGKILL SIGHUP NO-SEAT NO-DISPLAY\n"
 			                "               NO-RUNTIME NO-MEMORY START-FAILED EXIT-<n> RESTART-LOOP\n"

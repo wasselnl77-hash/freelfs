@@ -472,7 +472,7 @@ bool perf_active(void);				/* the frame cap is lifted, see perf.c */
 struct window *perf_unredirected(void);		/* the fullscreen window that alone is drawn, or NULL */
 
 /* output.c: modes, scale, the 15 second confirm */
-void output_init(void);
+bool output_init(void);	/* false: no output could be lit */
 bool output_set(int w, int h, int hz, int scale);	/* w = 0: keep the mode */
 void output_confirm(void);
 void output_watch_client(struct wl_client *c);
@@ -504,6 +504,10 @@ struct output {
 	int dx, dy, lw, lh;		/* in the shadow, and the logical size (enabled outputs only) */
 	struct outmode modes[64];	/* no duplicates, preferred first */
 	int nmodes;
+	/* the display's preferred mode changed (a VM window was resized, a monitor was swapped): the old one,
+	 * until settle_outputs has looked at it. The desktop follows when it was on the old preferred mode. */
+	bool pref_changed;
+	int opw, oph, ophz;
 };
 extern struct output OUT[MAX_OUT];
 extern int NOUT;

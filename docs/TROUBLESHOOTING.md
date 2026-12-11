@@ -22,6 +22,8 @@ hardware notes and the five laptop reports (the last one is from 17 November).
   - [1.3 A black screen](#13-a-black-screen)
   - [1.4 NVIDIA graphics](#14-nvidia-graphics)
   - [1.5 The boot splash is short](#15-the-boot-splash-is-short)
+  - [1.6 No desktop: the automatic report (A3)](#16-no-desktop-the-automatic-report-a3)
+  - [1.7 Virtual machines: VirtualBox, VMware, Hyper-V (A3)](#17-virtual-machines-virtualbox-vmware-hyper-v-a3)
 - [2. The USB stick](#2-the-usb-stick)
   - [2.1 "Permission denied" when saving to the stick](#21-permission-denied-when-saving-to-the-stick)
   - [2.2 Eject refused: "FreeLFS is running from this stick"](#22-eject-refused-freelfs-is-running-from-this-stick)
@@ -259,6 +261,57 @@ length. A second report of a short splash on the newest build is not known.
 login screen (a phone video is fine).
 
 ---
+
+### 1.6 No desktop: the automatic report (A3)
+
+**Symptoms**
+
+- After the login (or after the boot on the live system) the screen shows the green "Something went wrong" screen, or a text console with
+  the sentence "The desktop did not start", or only a black screen.
+
+**What FreeLFS does by itself.** When the desktop (flcomp) stops within 15 seconds, or says it found no usable display or could light no
+output, the session script saves a **report** with everything a bug report needs: the kernel log (`dmesg`), `lspci -nnk` (or the same
+from sysfs: vendor, device, bound driver of every graphics device), `/dev/dri`, every connector in `/sys/class/drm` with its modes, the loaded
+modules, firmware load failures, the machine's name (DMI), the kernel command line and the log of the failed start. It is written to
+
+- `/var/log/flfail-YYYYMMDD-HHMMSS.txt` on the running system, and
+- when the live medium (your Ventoy stick) is writable, a copy in the folder **`freelfs-reports`** at the top of the stick.
+
+The crash screen shows the paths (line "Report"); on the text console the shell prints them. At most two reports are written per login.
+flcomp looks for a display twice (three seconds apart) before it gives up, tries every mode of the screen when the preferred one is refused,
+and uses the older "legacy" KMS interface only (there is no atomic mode to fall back from).
+
+**Fix**
+
+1. Restart the computer and choose **FreeLFS (Safe graphics, kernel ...)** in the boot menu. It starts with `nomodeset`: no GPU driver takes
+   the screen, the firmware's framebuffer (simpledrm) shows the desktop. The picture is not accelerated, but flde composites on the CPU
+   anyway, so the desktop looks the same. (The older Intel HD 2500 / Ivy Bridge machine of an early report is the case this is for.)
+2. Plug the stick into another computer and take the file from `freelfs-reports`, or press Esc on the crash screen and
+   `cat /var/log/flfail-*.txt`.
+
+**Try it yourself (test aid).** As root, `echo nodisplay > /etc/flcomp-testfail` makes flcomp behave as if there were no display (`modeset`
+makes it refuse every mode); remove the file afterwards. Then end the desktop (Log out is not enough: use Ctrl+Alt+F2, log in, `pkill -SEGV flcomp`,
+back to Ctrl+Alt+F1 and press Enter).
+
+Status: **A3 part 2.** Tested in QEMU only (build/m35). The real old Intel machine is still to be tried.
+
+**Send in a bug report**: the report file, and a photo of the screen if there was one.
+
+### 1.7 Virtual machines: VirtualBox, VMware, Hyper-V (A3)
+
+- **VirtualBox**: use the graphics controller **VMSVGA** (default for Linux guests) or VBoxSVGA; both have a kernel driver now (vmwgfx for VMSVGA,
+  vboxvideo for VBoxSVGA). Leave "3D acceleration" off for now: the Mesa driver for it (svga) is only in the next Mesa build. The desktop
+  follows the size of the VM window: a change of the window's size changes the screen's preferred mode, and flcomp switches to it unless
+  you picked a size yourself in Settings > Display.
+- **VMware**: Workstation, Player and Fusion use vmwgfx (and the in-kernel vmmouse for the pointer). Same rule for the window size.
+- **Hyper-V**: generation 2 virtual machines work with hyperv_drm; the disk, network, keyboard, mouse and shutdown services are built into
+  the kernel. Turn Secure Boot off in the VM's firmware settings (see 1.1).
+- **QEMU**: the default VGA (bochs), virtio-vga, QXL, Cirrus and `-vga vmware` all have drivers.
+- The pointer does not follow, or the screen stays at 1024x768: choose **Settings > Display**, pick the mode by hand, and send
+  `flreport` (the section "graphics") or the file of 1.6.
+
+Status: **A3 part 2.** Drivers present and the desktop tested in QEMU (default, virtio-vga, vmware-svga). VirtualBox and Hyper-V themselves
+are untested: the user will try them.
 
 ## 2. The USB stick
 
@@ -543,7 +596,16 @@ bluetoothctl scan on
 The bluetooth log may contain `cups: command not found`. The bug scan found no script
 that calls `cups`, and the case was not reproduced. It is harmless as far as the notes show.
 
-Status: **Round 17 work.** Not verified on real Bluetooth hardware in the notes.
+**A3 part 2: the Realtek RTL8852BE (HP laptop) and sleep.** The Bluetooth half of that card is a USB device (btusb with the Realtek helper
+btrtl). The kernel loads `rtl_bt/rtl8852bu_fw.bin` (present in /lib/firmware, uncompressed: the kernel has no compressed-firmware option, and
+the files are not compressed); the file `rtl8852bu_config.bin` does not exist in linux-firmware and the kernel treats it as optional for this
+chip, so the `Direct firmware load ... config.bin failed` line is harmless. When `bluetoothctl power on` says "Blocked through rfkill", run
+`rfkill unblock bluetooth` (the service now does this when it starts). After a sleep the hook `/etc/flpower/sleep.d/30-bluetooth` checks
+three seconds after the wake whether the adapter is still there; if not, it reloads `btusb`, lifts the rfkill block and starts the service
+again (lines starting with `bluetooth post:` in `/var/log/flpower.log`). If Bluetooth is still gone after a wake, shut down fully (not restart)
+and send `dmesg | grep -i -E "bluetooth|btusb|btrtl"` and `lsusb`.
+
+Status: **Round 17 work, A3 part 2.** Files, modules, the service and the hook are checked in QEMU (build/m35); the real Realtek chip is untested.
 
 **Send in a bug report**: `/var/log/bluetooth.log`, the `dmesg` lines, and the device's
 name and kind (headset, keyboard, phone).
