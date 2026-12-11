@@ -137,6 +137,11 @@ Keep this file current: update the "State" and "Next" sections after every round
   Release ISO ~/freelfs-work/freelfs-live-a2b.iso rebuilt (root locked). Local repo re-signed (valid to
   2026-12-24) with plouk, flcomp 30, flstore 15: NOT uploaded, NOT released (needs the user's OK).
   Small: the Store details page still prints sizes as raw KiB ("75318.6 KiB").
+- **PUBLISHED 2026-12-11:** prerelease `preview-20261211-a2b` (freelfs-live-a2b.iso, sha256 154059aa…) and the
+  package repo repo-x86_64 (112 files up incl. plouk + icon-*.png, 50 stale deleted; index valid to
+  2026-12-25: re-sign + upload before then). Upload done with a urllib script (no gh on the host): list
+  assets via API, upload changed/missing, index last, delete stale; then mv repo-x86_64.sha256.staged ->
+  repo-x86_64.sha256. README + site point to A2b.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory

@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2c (pre-alpha preview, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a2b (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,9 +48,9 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261210-a2c](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261210-a2c)
-  (alpha round A2c, `freelfs-live-a2c.iso`). The package repository was re-signed and
-  uploaded on 2026-12-09, so `flpkg` updates work again.
+  [preview-20261211-a2b](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a2b)
+  (alpha round A2b, `freelfs-live-a2b.iso`). The package repository was re-signed and
+  updated on 2026-12-11 (Plouk added, Store icons).
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
     and the desktop; apt and Nix programs on the PATH; saving to exFAT sticks; clearer
@@ -67,7 +67,10 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   - A2c: copy buttons on web pages, solid frames in terminal programs (and htop), one set of
     capitalized home folders, a list view in Files, clearer switches and icons in Settings,
     windows open centred with the app icon in the title bar.
-  - Next: A2b (desktop shortcuts from the start menu), A3 (suspend, battery, lid, VM
+  - A2b: Add to desktop and Pin to taskbar from the start menu (right-click or drag),
+    desktop app shortcuts, oversized windows fit the screen, Store search and icons for
+    FreeLFS packages, and Plouk as an optional package.
+  - Next: A3 (suspend, battery, lid, VM
     graphics), A4 (installer), A5 (translations and a Hardware app), A6 (Themes 2.0,
     camera app, Lua scripting "hackable flde"), A7 (live-stick updates, Secure Boot
     through MOK, then the alpha release). The full list is in
