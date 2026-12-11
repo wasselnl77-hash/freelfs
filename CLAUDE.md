@@ -258,6 +258,10 @@ Keep this file current: update the "State" and "Next" sections after every round
   zram and swappiness, hardware check, install log/report, welcome app ("Hello! Your free RAM is
   calling for you!")
 - **A5:** translations (the 12 installer languages) and the new Hardware app
+- **D1 docs rewrite (user, 2026-12-12):** rewrite the WHOLE manual (docs/manual ch. 1-29) fresh, for BOTH audiences
+  equally: two clearly separated parts (using FreeLFS / building and developing) with a short path for each, current
+  to the latest round, no round numbers in user text, facts checked against the code. Starts after A5a (A5a edits
+  docs files); coordinator writes a style guide first, chapters in batches.
 - **A6:** Themes 2.0 (Flat/Glass/Rounded, user theme files), a camera app, and **hackable flde**: Lua scripting with a FreeLFS API (`~/.config/flde/init.lua`: `flde.panel` widgets, `flde.keys`, `flde.rules`, hooks), plus `flpkg source NAME` / `flpkg build --local` with a snapshot first
 - **A7:** live-stick self-update, Secure Boot via MOK enrollment, the security leftovers, then the
   ALPHA RELEASE (re-sign the repo, publish the ISO, update the website)
