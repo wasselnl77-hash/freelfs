@@ -153,7 +153,7 @@ Keep this file current: update the "State" and "Next" sections after every round
   (fl_win_set_dialog); battery icon in notifications; suite m35 + negative control. QEMU `-vga vmware`
   is now black (vmwgfx refuses QEMU's device, drops simplefb): real VMware/VirtualBox untested.
   mesa recipe has svga for the next Colab build (release still 5: bump to 6 then). ISO
-  ~/freelfs-work/freelfs-live-a3.iso (sha256 7913a80e…) + a3b-twin. NOT released. Test list TODO-test-a3.txt.
+  ~/freelfs-work/freelfs-live-a3.iso (sha256 7913a80e…) + a3b-twin. NOT released. ON THE STICK 2026-12-11 with TODO-test-a3.txt (report-9 expected).
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
