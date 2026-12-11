@@ -101,9 +101,8 @@ From the round notes (`docs/ROADMAP-NEXT.md`, `docs/INTEGRATION-TODO.md`, `docs/
 
 - A world map to pick the time zone, and a city search. The map exists already (A10, the same widget); the planned change is to
   show the region and the city on it. The language still suggests a zone.
-- Keyboard layouts: only four are defined today (`fl_kbd_layouts[4]` in `src/flui/kbd.c`: de, us, uk, fr). Planned: all layouts
-  of the installer's languages and common variants (US international, Swiss, Austrian, Belgian, Nordic and others), and a test field
-  to try é, ü, @ and similar.
+- Keyboard layouts: done in A4. The installer, the first-boot question and Settings list every xkb layout and variant (about 1000,
+  with a search field and a test field); the four-tile functions stay for old callers.
 - Desktop language, changeable later in Settings, with full translations (section 5). The default is English where a string is missing.
 
 **Disk**

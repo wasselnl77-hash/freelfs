@@ -53,10 +53,10 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 
 ## Recent changes
 
+- `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
-- `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
 
 See also: [src/flterm/README](../../../src/flterm/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

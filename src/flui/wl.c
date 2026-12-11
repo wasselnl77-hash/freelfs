@@ -951,7 +951,12 @@ void fl_app_set_layout(fl_app *a, const char *layout)
 {
 	if (a->ppm || !a->xctx)
 		return;
-	struct xkb_rule_names names = {.layout = layout};
+	char lay[64], *var;
+	snprintf(lay, sizeof lay, "%s", layout);
+	var = strchr(lay, ':');
+	if (var)
+		*var++ = 0;
+	struct xkb_rule_names names = {.layout = lay, .variant = var};
 	struct xkb_keymap *km = xkb_keymap_new_from_names(a->xctx, &names, 0);
 	if (!km)
 		return;

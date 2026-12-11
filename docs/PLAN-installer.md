@@ -8,9 +8,7 @@ The user chose these on 2026-11-14. The installer is `src/flinstall`; today it h
   - the region and the city show on the map
   - the language still suggests a zone (`LANGS[].zone`)
   - the map is drawn by flui from a small vector or 1-bit asset; keep RAM low
-- **Keyboard layouts:** only 4 today (de us uk fr in `fl_kbd_layouts`).
-  - Add all layouts for the installer's languages, plus common variants (us intl, ch, at, be, nordic and others).
-  - Add a **keyboard test field** to try é ü @ and similar before continuing.
+- **Keyboard layouts:** done in A4 (every xkb layout and variant, search, key preview, test field; `fl_xkb_*` in libflui).
 - **Desktop language** (changeable later in Settings), with full translations of all fl* apps:
   - the panel, Settings, Files, the store, the installer, the greeter and the other apps
   - the same 12 languages the installer lists: en_US, en_GB, de, fr, es, it, pt_BR, nl, pl, cs, sv, tr

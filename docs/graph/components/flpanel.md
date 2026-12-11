@@ -81,10 +81,10 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 
 ## Recent changes
 
+- `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
-- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 
 See also: [src/flpanel/README](../../../src/flpanel/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

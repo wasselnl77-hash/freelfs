@@ -1124,6 +1124,34 @@ failure is **open**: the cause was not found.
 **Send in a bug report** (if you try the free-space mode): the disk's partition table
 (`lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT`), and the installer's error text.
 
+### 10.4 The installer says "Fix the red items", or an install stopped (A4)
+
+**"Fix the red items" on the Check step**
+
+- Read the red row: *Boot mode* means the computer started in BIOS (legacy/CSM) mode: open the firmware
+  setup, turn legacy mode off, and start the stick again in UEFI mode. *Memory* red means under about 1 GB.
+  *Disk* red means no disk of 8 GB or more that is not the stick. Amber rows do not stop you; *Secure Boot is
+  ON* does mean the installed system will not start until you turn it off (there is no signed boot loader yet).
+- **Check again** asks once more.
+
+**An install stopped ("The installation did not finish")**
+
+1. The window shows what failed and the last lines the helper ran.
+2. Press **Save report**. It writes `/var/log/flinstall-report-DATE-TIME.txt` (the install log, the hardware
+   check, `lsblk`, the mounts, the end of `dmesg`; never a password) and, if the stick you started from can be
+   written, a copy in **`freelfs-reports/`** on the stick. The window prints both paths. `/var/log` of the live
+   system is in RAM, so the stick copy is the one to send.
+3. The live system keeps the full log in `/run/flinstall.log` until you restart.
+4. The disk may be partly changed. Start the installer again to retry.
+
+**The installed system: what is where**
+
+- `/var/log/flinstall.log` is the log up to the copy step (the later boot-loader steps are only in the live log).
+- Automatic login is `autologin=NAME` in `/etc/flgreet.conf`; delete the line to turn it off. It works once
+  per boot.
+- zram: `cat /proc/swaps` lists `/dev/zram0`; `ZRAM=0` in `/etc/zram.conf` turns it off; `/run/zram.log` says what the
+  start did.
+
 ---
 
 ## 11. Software: flpkg, Flathub, Nix, Distrobox

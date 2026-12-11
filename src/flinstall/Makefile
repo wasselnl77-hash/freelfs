@@ -26,6 +26,7 @@ flinstall-helper: helper.c common.h
 install: all
 	install -Dm755 flinstall $(DESTDIR)$(PREFIX)/bin/flinstall
 	install -Dm755 flinstall-helper $(DESTDIR)$(PREFIX)/libexec/flinstall-helper
+	install -Dm755 flinstall-report $(DESTDIR)$(PREFIX)/libexec/flinstall-report
 	install -Dm644 flinstall.desktop $(DESTDIR)$(PREFIX)/share/applications/flinstall.desktop
 	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flinstall/README
 

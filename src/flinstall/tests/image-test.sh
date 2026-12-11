@@ -60,6 +60,10 @@ else
 	cp "$zi/UTC" "$S/share/zoneinfo/UTC"; cp "$zi/Europe/Berlin" "$S/share/zoneinfo/Europe/Berlin"
 	ln -s /usr/share/zoneinfo/UTC "$src/etc/localtime"
 	printf '#!/bin/sh\n' > "$S/bin/flsh"; chmod +x "$S/bin/flsh"
+	# the xkb layouts the helper looks for (the layout file, and the variant name inside it)
+	mkdir -p "$S/share/X11/xkb/symbols"
+	printf 'xkb_symbols "basic" {};\nxkb_symbols "nodeadkeys" {};\n' > "$S/share/X11/xkb/symbols/de"
+	printf 'xkb_symbols "basic" {};\nxkb_symbols "azerty" {};\n' > "$S/share/X11/xkb/symbols/fr"
 	s=$src/etc
 	printf '%s\n' "root:x:0:0:root:/root:/bin/bash" "bin:x:1:1:bin:/dev/null:/usr/bin/false" \
 		"nobody:x:65534:65534:Nobody:/dev/null:/usr/bin/false" "tester:x:1000:999:Tester:/home/tester:/usr/bin/flsh" > "$s/passwd"
@@ -73,6 +77,7 @@ else
 		"written to the disks of this computer; changes are lost at shutdown." > "$s/issue"
 	printf '%s\n' "proc /proc proc nosuid 0 0" "tmpfs /tmp tmpfs defaults 0 0" > "$s/fstab"
 	echo freelfs > "$s/hostname"
+	printf '%s\n' "127.0.0.1  localhost" "127.0.1.1  freelfs" "::1        localhost" > "$s/hosts"
 	printf 'XDG_DESKTOP_DIR="$HOME/Desktop"\n' > "$s/skel/.config/user-dirs.dirs"
 	mkdir -p "$src/home/tester"; echo hi > "$src/home/tester/note"
 fi
@@ -102,10 +107,12 @@ request() { # image, helper args; MODE, OPS, USERNAME, NOINSTALL from the enviro
 	local image=$1; shift
 	{
 		printf '%s\n' "set mode ${MODE:-whole}" "set disk $image" "set user ${USERNAME-anna}" "set fullname Anna Test" \
-			"set password ${PASSWORD-secret123}" "set rootmode $([ -n "${ROOTPW:-}" ] && echo own || echo same)" "set rootpassword ${ROOTPW-}" "set lang de_DE.UTF-8" "set keyboard de" "set tz Europe/Berlin"
+			"set password ${PASSWORD-secret123}" "set rootmode $([ -n "${ROOTPW:-}" ] && echo own || echo same)" "set rootpassword ${ROOTPW-}" "set lang de_DE.UTF-8" "set keyboard ${KB:-de}" "set tz Europe/Berlin" \
+			"set hostname ${HOSTN-anna-freelfs}" "set autologin ${AUTOLOGIN:-0}" "set zram ${ZRAM:-1}"
 		[ -z "${OPS:-}" ] || printf '%s\n' "$OPS"
 		echo check
 		[ "${NOINSTALL:-0}" = 1 ] || echo install
+		[ -z "${AFTER:-}" ] || printf '%s\n' "$AFTER"
 	} | helper_run "$image" "$@"
 }
 
@@ -125,7 +132,7 @@ echo "-- dry run"
 MODE=whole request "$img" --dry-run | grep -E '^(PLAN|STEP|DONE|FAIL|ERR)' | cut -c1-200
 cmp -s <(head -c 1048576 "$img") <(head -c 1048576 /dev/zero) && ok "dry run wrote nothing" || bad "dry run changed the image"
 echo "-- for real"
-MODE=whole request "$img" > "$scratch/run1.txt" 2>&1 || true
+MODE=whole request "$img" --log "$scratch/install1.log" > "$scratch/run1.txt" 2>&1 || true
 grep -E '^(STEP|DONE|FAIL|ERR)' "$scratch/run1.txt" | cut -c1-200
 grep -q '^DONE' "$scratch/run1.txt" && ok "install reported DONE" || bad "install did not finish"
 [ "$(sub sfdisk -d "$img" | grep -c start=)" = 2 ] && ok "GPT with two partitions" || bad "GPT with two partitions"
@@ -137,6 +144,13 @@ check "password stored as a sha512 hash"     bash -c "grep '^anna:' '$S/shadow' 
 check "root has the same password as anna"   bash -c "[ \"\$(grep ^root: '$S/shadow' | cut -d: -f2)\" = \"\$(grep ^anna: '$S/shadow' | cut -d: -f2)\" ]"
 check "anna in seat and wheel"               bash -c "grep -q '^seat:.*anna' '$S/group' && grep -q '^wheel:.*anna' '$S/group'"
 check "keyboard.conf has LAYOUT=de"          grep -qx 'LAYOUT=de' "$S/keyboard.conf"
+check "hostname file is anna-freelfs"        bash -c "[ \"\$(cat '$S/hostname')\" = anna-freelfs ]"
+check "hosts: 127.0.1.1 is the new name"      bash -c "grep -qx '127.0.1.1  anna-freelfs' '$S/hosts' && grep -q localhost '$S/hosts' && [ \"\$(grep -c '^127.0.1.1' '$S/hosts')\" = 1 ]"
+check "no flgreet.conf (auto-login off)"      bash -c "[ ! -e '$S/flgreet.conf' ]"
+check "no zram.conf (zram stays on)"          bash -c "[ ! -e '$S/zram.conf' ]"
+check "install log copied into the new system" bash -c "grep -q 'FreeLFS installer log' '$scratch/out-root/var/log/flinstall.log'"
+check "install log: steps, commands, exit codes" bash -c "grep -q 'STEP  *1\\|STEP.*Preparing' '$scratch/install1.log' && grep -q 'CMD  *sfdisk' '$scratch/install1.log' && grep -q 'exit 0 (mkfs.btrfs)' '$scratch/install1.log' && grep -q 'DONE' '$scratch/install1.log'"
+check "install log: no password in it"        bash -c "! grep -q 'secret123' '$scratch/install1.log' '$scratch/out-root/var/log/flinstall.log'"
 check "fstab: three btrfs UUID lines"        bash -c "[ \$(grep -c '^UUID=.*btrfs' '$S/fstab') = 3 ] && grep -q ' /home  btrfs.*subvol=@home' '$S/fstab'"
 check "localtime -> Europe/Berlin"           bash -c "[ \"\$(readlink '$S/localtime')\" = /usr/share/zoneinfo/Europe/Berlin ]"
 check "zoneinfo/UTC not damaged"             bash -c "[ -f '$scratch/out-root/usr/share/zoneinfo/UTC' ] && [ ! -L '$scratch/out-root/usr/share/zoneinfo/UTC' ]"
@@ -176,12 +190,47 @@ r=$(ROOTPW=short12 NOINSTALL=1 MODE=whole request "$img" --dry-run 2>&1 | grep '
 [ -n "$r" ] && ok "a 7-character root password is refused: ${r#ERR	}" || bad "a short root password was accepted"
 img2=$scratch/disk2.img
 rm -f "$img2"; truncate -s 8G "$img2"
-ROOTPW=rootpass99 MODE=whole request "$img2" > "$scratch/run2.txt" 2>&1 || true
+KB=fr:azerty ZRAM=0 AUTOLOGIN=1 HOSTN=pc-1 ROOTPW=rootpass99 MODE=whole request "$img2" > "$scratch/run2.txt" 2>&1 || true
 grep -q '^DONE' "$scratch/run2.txt" && ok "install with a separate root password reported DONE" || bad "install with a separate root password did not finish"
 extract_subvol "$img2" 513 7679 "$scratch/out-root2" 258
 S=$scratch/out-root2/etc
 check "root has its own sha512 hash"         bash -c "grep '^root:' '$S/shadow' | grep -q '^root:[$]6[$]' && ! grep -q rootpass99 '$S/shadow'"
 check "root hash differs from anna's"        bash -c "[ \"\$(grep ^root: '$S/shadow' | cut -d: -f2)\" != \"\$(grep ^anna: '$S/shadow' | cut -d: -f2)\" ]"
+check "keyboard fr:azerty: LAYOUT=fr and VARIANT=azerty" bash -c "[ \"\$(cat '$S/keyboard.conf')\" = \"\$(printf 'LAYOUT=fr\\nVARIANT=azerty')\" ]"
+check "auto-login: flgreet.conf has autologin=anna"      grep -qx 'autologin=anna' "$S/flgreet.conf"
+check "zram off: zram.conf has ZRAM=0"                   grep -qx 'ZRAM=0' "$S/zram.conf"
+check "hostname pc-1, hosts 127.0.1.1 pc-1"              bash -c "[ \"\$(cat '$S/hostname')\" = pc-1 ] && grep -qx '127.0.1.1  pc-1' '$S/hosts'"
+echo "-- computer names and keyboards the helper must refuse"
+for h in -bad bad- Bad_Host a.b "a b" "$(printf 'x%.0s' $(seq 64))"; do
+	r=$(HOSTN=$h NOINSTALL=1 MODE=whole request "$img" --dry-run 2>&1 | grep '^ERR' | tail -1 || true)
+	if [ -n "$r" ]; then ok "computer name '${h:0:20}' refused: ${r#ERR	}"; else bad "computer name '${h:0:20}' accepted"; fi
+done
+for k in xx de:nosuch 'de;ls' ':de' de:; do
+	r=$(KB=$k NOINSTALL=1 MODE=whole request "$img" --dry-run 2>&1 | grep '^ERR' | tail -1 || true)
+	if [ -n "$r" ]; then ok "keyboard '$k' refused: ${r#ERR	}"; else bad "keyboard '$k' accepted"; fi
+done
+r=$(KB=fr:azerty NOINSTALL=1 MODE=whole request "$img" --dry-run 2>&1 | grep '^ERR' | tail -1 || true)
+[ -z "$r" ] && ok "keyboard fr:azerty accepted" || bad "fr:azerty refused: $r"
+echo "-- hardware check on made-up trees"
+hwd=$scratch/hw; rm -rf "$hwd"; mkdir -p "$hwd/sys/class/drm/card0/device" "$hwd/proc" "$hwd/sys/firmware/efi"
+printf 'MemTotal:  560000 kB\n' > "$hwd/proc/meminfo"; printf 'model name : X\nflags : fpu\n' > "$hwd/proc/cpuinfo"
+small=$scratch/small.img; rm -f "$small"; truncate -s 4G "$small"
+hw=$(printf 'hwcheck\nquit\n' | FLINSTALL_SYS=$hwd/sys FLINSTALL_PROC=$hwd/proc "$helper" --image "$small" --dry-run 2>&1)
+check "hw: 0.5 GiB of RAM is red"            grep -q $'^HW\tbad\tMemory' <<< "$hw"
+check "hw: a CPU without lm is red"          grep -q $'^HW\tbad\tProcessor' <<< "$hw"
+check "hw: no graphics driver is amber"      grep -q $'^HW\twarn\tGraphics' <<< "$hw"
+check "hw: UEFI present is green"            grep -q $'^HW\tok\tBoot mode' <<< "$hw"
+check "hw: a 4 GiB disk is red"             grep -q $'^HW\tbad\tDisk' <<< "$hw"
+rm -rf "$hwd/sys/firmware"
+hw=$(printf 'hwcheck\nquit\n' | FLINSTALL_SYS=$hwd/sys FLINSTALL_PROC=$hwd/proc "$helper" --image "$img" --dry-run 2>&1)
+check "hw: no /sys/firmware/efi is red (legacy BIOS)" grep -q $'^HW\tbad\tBoot mode.*UEFI only' <<< "$hw"
+check "hw: ends with HWEND and the counts"   grep -q $'^HWEND\t' <<< "$hw"
+mid=$scratch/mid.img; rm -f "$mid"; truncate -s 12G "$mid"; big=$scratch/big.img; rm -f "$big"; truncate -s 20G "$big"
+hw=$(printf 'hwcheck\nquit\n' | FLINSTALL_SYS=$hwd/sys FLINSTALL_PROC=$hwd/proc "$helper" --image "$mid" --dry-run 2>&1)
+check "hw: a 12 GiB disk is amber (fits, fills quickly)" grep -q $'^HW\twarn\tDisk.*fill it quickly' <<< "$hw"
+hw=$(printf 'hwcheck\nquit\n' | FLINSTALL_SYS=$hwd/sys FLINSTALL_PROC=$hwd/proc "$helper" --image "$big" --dry-run 2>&1)
+check "hw: a 20 GiB disk is green" grep -q $'^HW\tok\tDisk' <<< "$hw"
+rm -f "$small" "$mid" "$big"
 rm -f "$img2"
 
 # ---- 3: next to existing partitions (free space only) ----------------------------------------------------
@@ -237,6 +286,29 @@ r=$(tryops 'part newtable' 'part create 1048576 536870912 esp' 'part create 2097
 [ -n "$r" ] && ok "overlapping partitions refused: ${r#ERR	}" || bad "overlap accepted"
 r=$(tryops 'part delete /dev/sda1')
 [ -n "$r" ] && ok "delete of a partition that is not there refused: ${r#ERR	}" || bad "bad delete accepted"
+
+# ---- 5: a failed install: the test switch, the log, and the report --------------------------------------------
+echo "== 5. failure on purpose (step 2), then the report"
+img5=$scratch/disk5.img
+rm -f "$img5"; truncate -s 8G "$img5"
+echo 2 > "$scratch/failfile"
+rm -rf "$scratch/rep-out" "$scratch/rep-stick"; mkdir -p "$scratch/rep-out" "$scratch/rep-stick"
+FLINSTALL_FAILFILE=$scratch/failfile FLINSTALL_REPORT_SCRIPT=$here/../flinstall-report FLINST_OUT=$scratch/rep-out FLINST_STICK=$scratch/rep-stick \
+	AFTER=report MODE=whole request "$img5" --log "$scratch/install5.log" > "$scratch/run5.txt" 2>&1 || true
+check "failing step 2: the helper said FAIL"        grep -q '^FAIL' "$scratch/run5.txt"
+check "failing step 2: there was no DONE"           bash -c "! grep -q '^DONE' '$scratch/run5.txt'"
+check "the helper stayed up and answered REPORT"    grep -q $'^REPORT\t' "$scratch/run5.txt"
+rf=$(ls "$scratch"/rep-out/flinstall-report-*.txt 2> /dev/null | head -1)
+check "report file in the log folder"               test -s "$rf"
+check "a copy in freelfs-reports/ on the stick"     bash -c "cmp -s '$rf' '$scratch/rep-stick/freelfs-reports/$(basename "$rf")'"
+check "report has the install log and the failure" bash -c "grep -q 'stopping on purpose' '$rf' && grep -q 'CMD  *sfdisk' '$rf'"
+check "report has the hardware check, lsblk/dmesg sections" bash -c "grep -q '==== hardware check' '$rf' && grep -q '==== disks' '$rf' && grep -q '==== dmesg' '$rf'"
+check "report has no password"                      bash -c "! grep -q secret123 '$rf'"
+check "the log file has the failure line"           grep -q 'stopping on purpose' "$scratch/install5.log"
+# a second install in the same session is refused
+r=$(printf 'set mode whole\ninstall\ninstall\nquit\n' | FLINSTALL_FAILFILE=$scratch/failfile "$helper" --image "$img5" --source "$src" --kernel "$scratch/vmlinuz-test" --workdir "$scratch" --dry-run 2>&1 | grep -c 'already ran' || true)
+[ "$r" = 1 ] && ok "a second install in one session is refused" || bad "second install not refused ($r)"
+rm -f "$img5"
 
 echo
 if [ $fail = 0 ]; then echo "all checks passed"; else echo "SOME CHECKS FAILED"; exit 1; fi

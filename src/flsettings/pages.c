@@ -23,7 +23,7 @@
 enum {
 	ID_BRIGHT = 160,
 	ID_SPEED = 200, ID_ACCEL = 201 /* .. 202 */, ID_LEFT = 203, ID_MNAT, ID_TNAT, ID_TAP, ID_DWT,
-	ID_KTILES = 300 /* .. 303 */, ID_DELAY = 310, ID_RATE, ID_NUM, ID_TRY,
+	ID_KTILES = 300 /* the layout search and list: 300, 301 */, ID_DELAY = 310, ID_RATE, ID_NUM, ID_TRY,
 	ID_PW_LID = 400 /* .. 409 */, ID_PW_KEY = 410, ID_PW_CRIT = 420, ID_PW_IDLEB = 430, ID_PW_IDLEA = 440, ID_PW_SAVER = 450, ID_PW_SRC = 451,
 };
 
@@ -35,7 +35,7 @@ struct pages {
 	fl_win *win;
 	struct wallpaper *wp;
 	/* keyboard */
-	int kbd;
+	fl_xkb_picker kpick;
 	char status[200];
 	char trial[128];
 	/* the compositor's binding: the keyboard layout (version 3 also sends the output events, see below) */
@@ -412,14 +412,17 @@ static int draw_input(fl_ui *ui, struct pages *p, fl_rect c)
 
 static void pick_layout(struct pages *p, int i)
 {
-	const fl_kbd_layout *l = &fl_kbd_layouts[i];
-	p->kbd = i;
-	fl_conf_set("keyboard", l->id);
+	const fl_xkb_entry *l = fl_xkb_get(i);
+	char name[80];
+	if (!l)
+		return;
+	fl_xkb_name(i, name, sizeof name);
+	fl_conf_set("keyboard", name);
 	if (p->shell) {
-		fl_shell_set_keyboard_layout(p->shell, l->xkb);
+		fl_shell_set_keyboard_layout(p->shell, name);
 		wl_display_flush(fl_app_display(p->app));
 	}
-	if (fl_kbd_conf_write(l->id) == 0)
+	if (fl_xkb_conf_write(l->layout, l->variant) == 0)
 		snprintf(p->status, sizeof p->status, "Saved for every user, from the next start.");
 	else
 		snprintf(p->status, sizeof p->status, "Saved for you. For all users it needs administrator rights (%s).",
@@ -511,10 +514,9 @@ static int draw_keyboard(fl_ui *ui, struct pages *p, fl_rect c)
 
 	pg_section(ui, p->head, x, y, w, "Layout");
 	y += 36;
-	int pick = fl_kbd_tiles(ui, ID_KTILES, fl_r(x, y, w, 64), 8, p->kbd);
-	if (pick >= 0 && pick != p->kbd)
-		pick_layout(p, pick);
-	y += 64 + 10;
+	if (fl_xkb_picker_run(ui, ID_KTILES, fl_r(x, y, w, 42 + 5 * 34 + 2), &p->kpick))
+		pick_layout(p, p->kpick.sel);
+	y += 42 + 5 * 34 + 2 + 10;
 	fl_text_in(&ui->cv, p->small, fl_r(x, y, w, 18), FL_LEFT, 0, fl_th.dim,
 	           p->status[0] ? p->status : "Applies at once in every program.");
 	y += 18 + 22;
@@ -650,10 +652,19 @@ void pages_start(struct pages *p, fl_app *app, fl_font *head, fl_font *small)
 	p->small = small;
 	p->wp = wp_new(app, head, small);
 	p->bl_poll = fl_timer_new(app, bl_poll_cb, p);
-	int k = fl_kbd_find(fl_conf_get("keyboard", ""));
+	int k = -1;
+	char cur[80], *var;
+	snprintf(cur, sizeof cur, "%s", fl_conf_get("keyboard", ""));
+	var = strchr(cur, ':');
+	if (var)
+		*var++ = 0;
+	if (cur[0])
+		k = fl_xkb_find(cur, var ? var : "");
 	if (k < 0)
-		k = fl_kbd_conf_read();
-	p->kbd = k >= 0 ? k : 1;
+		k = fl_xkb_conf_read();
+	if (k < 0)
+		k = fl_xkb_find("us", "");
+	fl_xkb_picker_set(&p->kpick, k >= 0 ? k : 0);
 	bl_find(p);
 	bl_refresh(p);
 }

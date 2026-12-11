@@ -1,0 +1,65 @@
+#!/bin/bash
+# /etc/rc.d/zram start|stop -- compressed swap in RAM, started by rc.sysinit right after the disk swap.
+#
+# One zram device as swap, as big as half the RAM (at most 8 GiB), compressed with zstd (lzo-rle when the kernel
+# has no zstd for zram), priority 100 so it is used before any swap on a disk. With it vm.swappiness is raised
+# to 100 (zram is faster than the disk: the kernel should prefer it over dropping file cache) and page-cluster
+# to 0, through /run/sysctl.d, which rc.sysinit's `sysctl --system` reads right after. Without zram those two
+# stay at the kernel's values.
+#
+# /etc/zram.conf (all optional; the installer writes ZRAM=0 there when "Use zram" was unticked):
+#   ZRAM=1            0 turns it off
+#   ZRAM_PERCENT=50   of the RAM
+#   ZRAM_MAX_MIB=8192
+#   ZRAM_ALGO=zstd
+# FLZRAM_SYS (tests) is another /sys.
+# SPDX-License-Identifier: MIT
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ZRAM=1 ZRAM_PERCENT=50 ZRAM_MAX_MIB=8192 ZRAM_ALGO=zstd
+[ -r /etc/zram.conf ] && . /etc/zram.conf
+SYS=${FLZRAM_SYS:-/sys}
+LOG=/run/zram.log
+
+start() {
+	[ "$ZRAM" = 0 ] && { echo "zram is off in /etc/zram.conf" > "$LOG"; return 0; }
+	grep -q '^/dev/zram' /proc/swaps 2> /dev/null && return 0
+	modprobe -q zram 2> /dev/null || { echo "no zram module" > "$LOG"; return 1; }
+	local dev=zram0 n=0
+	while [ ! -d "$SYS/block/$dev" ] && [ $n -lt 20 ]; do
+		[ -w "$SYS/class/zram-control/hot_add" ] && cat "$SYS/class/zram-control/hot_add" > /dev/null 2>&1
+		n=$((n + 1))
+		sleep 0.1
+	done
+	[ -d "$SYS/block/$dev" ] || { echo "no zram device" > "$LOG"; return 1; }
+	local kb mib
+	kb=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+	mib=$((kb * ZRAM_PERCENT / 100 / 1024))
+	[ "$mib" -gt "$ZRAM_MAX_MIB" ] && mib=$ZRAM_MAX_MIB
+	[ "$mib" -lt 64 ] && mib=64
+	# the algorithm has to be set before the size
+	if ! echo "$ZRAM_ALGO" > "$SYS/block/$dev/comp_algorithm" 2> /dev/null; then
+		echo "zram: $ZRAM_ALGO is not available, using $(sed 's/.*\[\(.*\)\].*/\1/' "$SYS/block/$dev/comp_algorithm")" > "$LOG"
+	fi
+	echo "${mib}M" > "$SYS/block/$dev/disksize" || { echo "disksize ${mib}M refused" >> "$LOG"; return 1; }
+	local i=0
+	while [ ! -b /dev/$dev ] && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+	mkswap -L zram0 /dev/$dev > /dev/null || return 1
+	swapon -p 100 /dev/$dev || return 1
+	mkdir -p /run/sysctl.d
+	printf '# written by /etc/rc.d/zram\nvm.swappiness = 100\nvm.page-cluster = 0\n' > /run/sysctl.d/30-zram.conf
+	echo "zram0: ${mib} MiB, $(sed 's/.*\[\(.*\)\].*/\1/' "$SYS/block/$dev/comp_algorithm")" >> "$LOG"
+	return 0
+}
+
+stop() {
+	swapoff /dev/zram0 2> /dev/null
+	rm -f /run/sysctl.d/30-zram.conf
+	return 0
+}
+
+case $1 in
+	start) start ;;
+	stop) stop ;;
+	*) echo "usage: $0 start|stop" >&2; exit 2 ;;
+esac

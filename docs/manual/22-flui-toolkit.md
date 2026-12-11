@@ -306,8 +306,12 @@ Every widget takes a `fl_ui *ui`, an ID and a rectangle, and returns what happen
 | list | `int fl_list(ui, id, r, count, item_h, fl_list_state *st, draw, ud)` | the index activated by a click or Enter, or -1. Up, Down, Home, End and Page keys move the selection. `draw` is called per visible row. |
 | grid cell | `fl_rect fl_grid_cell(const fl_grid *g, int i)` | the rectangle of cell `i` of a grid |
 | title bar | `int fl_titlebar(ui, r, title, focused, maximized)` | `FL_ICON_MINIMIZE`, `FL_ICON_MAXIMIZE` or `FL_ICON_CLOSE` when that button is clicked, else -1 |
-| keyboard tiles | `int fl_kbd_tiles(ui, id_base, r, gap, sel)` | the index of the layout clicked, or -1 |
-| key preview | `fl_kbd_preview(ui, x, y, layout)` | nothing. Draws three rows of keys. |
+| keyboard tiles (old) | `int fl_kbd_tiles(ui, id_base, r, gap, sel)` | the index of the layout clicked, or -1. The four-layout version; the installer, flsetup and Settings use the picker below. |
+| key preview (old) | `fl_kbd_preview(ui, x, y, layout)` | nothing. Draws three rows of keys for one of the four. |
+| keyboard list (A4) | `fl_xkb_count()`, `fl_xkb_get(i)`, `fl_xkb_find(layout, variant)`, `fl_xkb_name(i, out, cap)` | every layout and variant of `/usr/share/X11/xkb/rules/evdev.lst` (`$FL_XKB_LST`), sorted by name; `fl_xkb_name` gives `fr` or `fr:azerty` (what `fl_app_set_layout` and flcomp take) |
+| keyboard.conf (A4) | `fl_xkb_conf_read()`, `fl_xkb_conf_write(layout, variant)` | the index of LAYOUT/VARIANT, or -1; writes both and keeps `OPTIONS=` |
+| keyboard picker (A4) | `int fl_xkb_picker_run(ui, id_base, r, fl_xkb_picker *p)`, `fl_xkb_picker_set(p, i)` | a search field and a list of the layouts; 1 when the person chose another (`p->sel`). Uses `id_base` and `id_base + 1`. `r.h` is `42 + rows * 34 + 2` |
+| key preview (A4) | `fl_xkb_preview(ui, x, y, i)` | nothing. Three rows of keys labelled from the layout's own xkb keymap |
 | dead keys | `int fl_compose_feed(fl_compose *c, sym, utf8, out, cap)` | bytes written to `out` (0 when swallowed, waiting for the second key) |
 | world map | `int fl_worldmap_draw(ui, id, r, map, sel, &hover)` | the time zone clicked, or -1. Create with `fl_worldmap_new()`, free with `fl_worldmap_free()`. |
 | zone search | `fl_tzsearch_field(...)`, `fl_tzsearch_popup(...)`, `fl_tzsearch_covers(...)` | a search field with a suggestion list that opens over the widgets below. Draw the field first, then the widgets, then the popup. |

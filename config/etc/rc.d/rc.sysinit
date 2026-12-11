@@ -66,6 +66,8 @@ stat_done
 step "Remounting root read-write" remount_root rw
 step "Mounting local file systems" mount -a -t nonfs,nfs4,smbfs,cifs -O no_netdev
 step "Activating swap" swapon -a
+# zram: compressed swap in RAM (/etc/rc.d/zram; off with ZRAM=0 in /etc/zram.conf). Not fatal.
+[ -x /etc/rc.d/zram ] && step "Starting compressed swap (zram)" /etc/rc.d/zram start
 
 # Live session with a persistent home (flinitrd bound freelfs-persist.img as /home): a first time, /home is
 # empty; put the live user's skeleton home there, then the ownership step below gives it to her.

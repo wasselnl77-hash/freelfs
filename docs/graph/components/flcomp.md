@@ -93,6 +93,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 ## Docs
 
 - [[docs/manual/01-introduction|01-introduction]]
+- [[docs/manual/03-installing|03-installing]]
 - [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/09-troubleshooting|09-troubleshooting]]
@@ -123,4 +124,4 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 
-See also: [src/flcomp/README](../../../src/flcomp/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flcomp/README](../../../src/flcomp/README) · [01-introduction](../../manual/01-introduction.md) · [03-installing](../../manual/03-installing.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

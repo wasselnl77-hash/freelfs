@@ -21,6 +21,7 @@ CMDFILE: one shell command per line, '#' lines skipped. Lines starting with '@':
     @desktop [welcome]    wait for the greeter, press Enter (tester has no password), wait for the panel; the welcome
                           window (flwelcome, autostarted at login since A1b) is closed again so that tests can click on
                           a clean desktop; "@desktop welcome" leaves it open
+    (option --rootpw PW: type that password at the serial login, for an installed system)
     @poweroffwait SECS    wait up to SECS for QEMU to exit; NOT exited, a slow power-off (over 20 s from
                           the call) or a missing "Powering off." line in the console FAIL the run
     @greeter              wait for the login screen (flgreet-ui running); no key is pressed; FAILS if it never comes
@@ -54,6 +55,7 @@ ap.add_argument("--stick", help="a USB stick image (build/m21/mkstick.py) as the
 ap.add_argument("--mem", default="1G")
 ap.add_argument("--bootkeys", help="keys sent to the boot menu: 'SECONDS:KEY,...' e.g. 1:spc,1.5:spc,9:down,9.5:ret (the first key stops the countdown)")
 ap.add_argument("--keep", action="store_true", help="leave QEMU running at the end")
+ap.add_argument("--rootpw", help="the root password to type at the serial login (an installed system has one; the live ISO and the twins do not)")
 ap.add_argument("cmdfile")
 args = ap.parse_args(argv)
 LOG = os.path.join(bt.WORK, "logs", "live-run.log")
@@ -221,6 +223,9 @@ with open(LOG, "w") as log:
             monitor("sendkey ret")
         con.expect("login:", 300)
         con.send("root")
+        if args.rootpw:
+            con.expect("assword", 30)
+            con.send(args.rootpw)
         con.expect(":~#", 30)
         # read lazily: CMDFILE may be a FIFO that someone feeds line by line (an interactive session; end with @poweroffwait or close it)
         for line in (l.rstrip("\n") for l in open(args.cmdfile)):

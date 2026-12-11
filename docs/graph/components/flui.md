@@ -12,16 +12,16 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 - [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 335 lines -- 19 fn
 - [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]] -- 99 lines -- 2 fn
 - [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 150 lines -- 8 fn
-- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 450 lines -- 3 fn
+- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 480 lines -- 3 fn
 - [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]] -- 107 lines -- 3 fn
 - [[docs/graph/files/flui/gfx.c|src/flui/gfx.c]] -- 757 lines -- 32 fn
 - [[docs/graph/files/flui/icons.c|src/flui/icons.c]] -- 388 lines -- 13 fn
 - [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 41 lines -- 1 fn
-- [[docs/graph/files/flui/kbd.c|src/flui/kbd.c]] -- 230 lines -- 9 fn
+- [[docs/graph/files/flui/kbd.c|src/flui/kbd.c]] -- 667 lines -- 28 fn
 - [[docs/graph/files/flui/test-scroll.c|src/flui/test-scroll.c]] -- 200 lines -- 16 fn
 - [[docs/graph/files/flui/text.c|src/flui/text.c]] -- 546 lines -- 25 fn
 - [[docs/graph/files/flui/ui.c|src/flui/ui.c]] -- 660 lines -- 22 fn
-- [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1962 lines -- 105 fn
+- [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1967 lines -- 105 fn
 - [[docs/graph/files/flui/worldmap.c|src/flui/worldmap.c]] -- 1067 lines -- 48 fn
 - [[docs/graph/files/flui/worldmap_data.c|src/flui/worldmap_data.c]] -- 840 lines
 - [[docs/graph/files/flui/xdg-shell-client-protocol.h|src/flui/xdg-shell-client-protocol.h]] -- 2392 lines (generated)
@@ -80,15 +80,14 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 - [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/26-contributing|26-contributing]]
 - [[docs/manual/27-freebws-internals|27-freebws-internals]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
-- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 
 See also: [src/flui/README](../../../src/flui/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [20-building-from-source](../../manual/20-building-from-source.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

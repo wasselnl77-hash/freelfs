@@ -1,7 +1,7 @@
 /* flinstall -- the FreeLFS installer window ("FreeLFS install")
  * SPDX-License-Identifier: MIT
  *
- * Steps: language, keyboard, Wi-Fi, disk, account, time zone, summary, install.
+ * Steps: language, keyboard, Wi-Fi, hardware check, disk, account, time zone, summary, install.
  * The window never touches a disk. It starts flinstall-helper (setuid root for the
  * group seat, see helper.c) and talks to it in lines over a pipe pair: it asks for
  * the disks, sends the choices and the partition edits, asks the helper to check them
@@ -9,7 +9,7 @@
  *
  * Tests (no compositor, FLUI_PPM=FILE): FLINSTALL_HELPER="flinstall-helper --dry-run ..."
  * replaces the helper (with FLINSTALL_FAKE=DIR it lists the disks of a fixture);
- * FLINSTALL_STEP=0..7 starts on that step; FLINSTALL_TEST=a,b,c presets state, see
+ * FLINSTALL_STEP=0..8 starts on that step; FLINSTALL_TEST=a,b,c presets state, see
  * apply_test().
  */
 #include <errno.h>
@@ -33,15 +33,15 @@
 #define HELPER_DEFAULT "/usr/libexec/flinstall-helper"
 #define RESTART_DEFAULT "/usr/bin/flpower restart"
 
-enum { ST_LANG, ST_KBD, ST_WIFI, ST_DISK, ST_USER, ST_TZ, ST_SUMMARY, ST_INSTALL, ST_COUNT };
-static const char *const step_name[ST_COUNT] = {"Language", "Keyboard", "Wi-Fi", "Disk", "Account", "Time zone", "Summary", "Install"};
+enum { ST_LANG, ST_KBD, ST_WIFI, ST_CHECK, ST_DISK, ST_USER, ST_TZ, ST_SUMMARY, ST_INSTALL, ST_COUNT };
+static const char *const step_name[ST_COUNT] = {"Language", "Keyboard", "Wi-Fi", "Check", "Disk", "Account", "Time zone", "Summary", "Install"};
 
 enum {
-	ID_LANG = 100, ID_KBD = 140, ID_TRY = 150, ID_BACK = 160, ID_NEXT = 161, ID_STEP = 170,
+	ID_LANG = 100, ID_KBD = 140 /* 140, 141: the layout search and list */, ID_TRY = 150, ID_RECHECK = 151, ID_BACK = 160, ID_NEXT = 161, ID_STEP = 170,
 	ID_DISK = 200, ID_MODE = 230, ID_EDIT = 240, ID_RESCAN = 241,
 	ID_NAME = 300, ID_FULL = 301, ID_PW = 302, ID_PW2 = 303, ID_ROOTSAME = 304, ID_RPW = 305, ID_RPW2 = 306,
 	ID_SEARCH = 400, ID_MAP = 401, ID_POP = 410,
-	ID_CONFIRM = 500, ID_RESTART = 501,
+	ID_CONFIRM = 500, ID_RESTART = 501, ID_REPORT = 502, ID_ZRAM = 503, ID_HOST = 307, ID_AUTO = 308,
 	ID_ROW = 600, ID_ED = 800, ID_EDSIZE = 900, ID_EDNAME = 901
 };
 
@@ -49,23 +49,23 @@ enum {
 
 struct lang {
 	const char *id, *native, *english;
-	int kbd;           /* index in fl_kbd_layouts: de us uk fr */
+	const char *kbd;   /* the suggested keyboard: xkb layout, or layout:variant */
 	const char *zone;  /* suggested time zone */
 };
 
 static const struct lang LANGS[] = {
-	{"en_US.UTF-8", "English", "United States", 1, "America/New_York"},
-	{"en_GB.UTF-8", "English", "United Kingdom", 2, "Europe/London"},
-	{"de_DE.UTF-8", "Deutsch", "German", 0, "Europe/Berlin"},
-	{"fr_FR.UTF-8", "Fran\xc3\xa7" "ais", "French", 3, "Europe/Paris"},
-	{"es_ES.UTF-8", "Espa\xc3\xb1ol", "Spanish", 1, "Europe/Madrid"},
-	{"it_IT.UTF-8", "Italiano", "Italian", 1, "Europe/Rome"},
-	{"pt_BR.UTF-8", "Portugu\xc3\xaas (Brasil)", "Portuguese", 1, "America/Sao_Paulo"},
-	{"nl_NL.UTF-8", "Nederlands", "Dutch", 1, "Europe/Amsterdam"},
-	{"pl_PL.UTF-8", "Polski", "Polish", 1, "Europe/Warsaw"},
-	{"cs_CZ.UTF-8", "\xc4\x8c" "e\xc5\xa1tina", "Czech", 0, "Europe/Prague"},
-	{"sv_SE.UTF-8", "Svenska", "Swedish", 1, "Europe/Stockholm"},
-	{"tr_TR.UTF-8", "T\xc3\xbcrk\xc3\xa7" "e", "Turkish", 1, "Europe/Istanbul"},
+	{"en_US.UTF-8", "English", "United States", "us", "America/New_York"},
+	{"en_GB.UTF-8", "English", "United Kingdom", "gb", "Europe/London"},
+	{"de_DE.UTF-8", "Deutsch", "German", "de", "Europe/Berlin"},
+	{"fr_FR.UTF-8", "Fran\xc3\xa7" "ais", "French", "fr", "Europe/Paris"},
+	{"es_ES.UTF-8", "Espa\xc3\xb1ol", "Spanish", "es", "Europe/Madrid"},
+	{"it_IT.UTF-8", "Italiano", "Italian", "it", "Europe/Rome"},
+	{"pt_BR.UTF-8", "Portugu\xc3\xaas (Brasil)", "Portuguese", "br", "America/Sao_Paulo"},
+	{"nl_NL.UTF-8", "Nederlands", "Dutch", "us", "Europe/Amsterdam"},
+	{"pl_PL.UTF-8", "Polski", "Polish", "pl", "Europe/Warsaw"},
+	{"cs_CZ.UTF-8", "\xc4\x8c" "e\xc5\xa1tina", "Czech", "cz", "Europe/Prague"},
+	{"sv_SE.UTF-8", "Svenska", "Swedish", "se", "Europe/Stockholm"},
+	{"tr_TR.UTF-8", "T\xc3\xbcrk\xc3\xa7" "e", "Turkish", "tr", "Europe/Istanbul"},
 };
 #define NLANG ((int)(sizeof LANGS / sizeof LANGS[0]))
 
@@ -82,7 +82,7 @@ struct dfree {
 struct dsk {
 	char dev[256], model[64], label[8];
 	long long size;
-	int removable, live, busy, ro;
+	int removable, live, busy, ro, small;
 	struct dpart p[32];
 	int np;
 	struct dfree f[32];
@@ -116,8 +116,12 @@ struct S {
 	char err[300]; /* shown in the bottom bar */
 	char test_edops[200]; /* tests: partition edits to make when the disks are here */
 	/* language, keyboard */
-	int lang, kbd, kbd_touched, tz_touched;
+	int lang, kbd_touched, tz_touched;
+	fl_xkb_picker kpick;   /* the keyboard: kpick.sel is the xkb entry */
 	char trial[128];
+	/* hardware check */
+	struct { char level[8], label[24], text[400]; } hw[12];
+	int nhw, hw_state, hw_bad, hw_warn; /* state: 0 not asked, 1 asking, 2 done */
 	/* Wi-Fi */
 	struct wifi *wifi;
 	/* helper */
@@ -145,6 +149,8 @@ struct S {
 	int ed_for;               /* disk the working copy is made from, -1 */
 	/* account */
 	char user[40], full[80], pw[FI_PW_MAX + 4], pw2[FI_PW_MAX + 4];
+	char host[72];
+	int host_edited, autologin, zram;
 	int root_same;            /* 1: root gets the same password (default) */
 	char rpw[FI_PW_MAX + 4], rpw2[FI_PW_MAX + 4];
 	int user_edited;
@@ -169,6 +175,9 @@ struct S {
 	int nlog;
 	char fail_msg[300];
 	char restart_err[160];
+	int report_state;         /* 0 not asked, 1 writing, 2 saved, 3 failed */
+	char report_paths[2][200];
+	char report_err[200];
 	pid_t apid;               /* flauth (disk-write) running, 0 none */
 	int auth_pending;
 };
@@ -245,6 +254,7 @@ static void on_line(char *line)
 		d->live = strstr(flags, "live") != NULL;
 		d->busy = strstr(flags, "busy") != NULL;
 		d->ro = strstr(flags, "ro,") != NULL || !strcmp(flags + (strlen(flags) > 2 ? strlen(flags) - 2 : 0), "ro");
+		d->small = strstr(flags, "small") != NULL;
 		if (strstr(flags, "gpt"))
 			strcpy(d->label, "gpt");
 		else if (strstr(flags, "dos"))
@@ -315,9 +325,34 @@ static void on_line(char *line)
 			S.expect_ok--;
 		else if (S.check_state == 1)
 			S.check_state = 2;
+	} else if (!strcmp(cmd, "HW")) {
+		if (S.nhw < 12) {
+			char *lv = field(&p), *lb = field(&p);
+			snprintf(S.hw[S.nhw].level, sizeof S.hw[0].level, "%s", lv);
+			snprintf(S.hw[S.nhw].label, sizeof S.hw[0].label, "%s", lb);
+			snprintf(S.hw[S.nhw].text, sizeof S.hw[0].text, "%s", p ? p : "");
+			S.nhw++;
+		}
+	} else if (!strcmp(cmd, "HWEND")) {
+		S.hw_bad = atoi(field(&p));
+		S.hw_warn = atoi(field(&p));
+		S.hw_state = 2;
+	} else if (!strcmp(cmd, "REPORT")) {
+		S.report_state = 2;
+		snprintf(S.report_paths[0], sizeof S.report_paths[0], "%s", field(&p));
+		/* the helper prints "PATH" or "PATH COPY" */
+		char *sp = strchr(S.report_paths[0], ' ');
+		S.report_paths[1][0] = 0;
+		if (sp) {
+			*sp = 0;
+			snprintf(S.report_paths[1], sizeof S.report_paths[1], "%s", sp + 1);
+		}
 	} else if (!strcmp(cmd, "ERR")) {
 		char *m = p ? p : "";
-		if (S.expect_ok > 0) {
+		if (S.report_state == 1) {
+			S.report_state = 3;
+			snprintf(S.report_err, sizeof S.report_err, "%s", m);
+		} else if (S.expect_ok > 0) {
 			S.expect_ok--;
 			snprintf(S.set_err, sizeof S.set_err, "%s", m);
 		} else if (S.check_state == 1) {
@@ -361,6 +396,12 @@ static void helper_event(void *ud, int fd, short rev)
 		S.helper_dead = 1;
 		if (S.disks_state == 0) {
 			S.disks_state = 2;
+		}
+		if (S.hw_state == 1)
+			S.hw_state = 0;
+		if (S.report_state == 1) {
+			S.report_state = 3;
+			snprintf(S.report_err, sizeof S.report_err, "The installer helper is not running any more.");
 		}
 		if (S.inst == 1) {
 			S.inst = 3;
@@ -475,6 +516,14 @@ static int helper_start(void)
 	return 0;
 }
 
+static void ask_hw(void)
+{
+	S.nhw = 0;
+	S.hw_state = 1;
+	S.hw_bad = S.hw_warn = 0;
+	hsend("hwcheck");
+}
+
 static void ask_disks(void)
 {
 	S.ndisks = 0;
@@ -517,7 +566,7 @@ static long long largest_free(const struct dsk *d)
 
 static int disk_usable(const struct dsk *d)
 {
-	return !d->live && !d->busy && !d->ro;
+	return !d->live && !d->busy && !d->ro && !d->small;
 }
 
 /* ---- the partition editor: model ---------------------------------------------------------------------- */
@@ -773,9 +822,16 @@ static void send_config(void)
 	hsend("set rootmode %s", S.root_same ? "same" : "own");
 	hsend("set rootpassword %s", S.root_same ? "" : S.rpw);
 	hsend("set lang %s", LANGS[S.lang].id);
-	hsend("set keyboard %s", fl_kbd_layouts[S.kbd].id);
+	{
+		char kn[80];
+		fl_xkb_name(S.kpick.sel, kn, sizeof kn);
+		hsend("set keyboard %s", kn);
+	}
 	hsend("set tz %s", tz_name());
-	S.expect_ok += 10;
+	hsend("set hostname %s", S.host);
+	hsend("set autologin %d", S.autologin);
+	hsend("set zram %d", S.zram);
+	S.expect_ok += 13;
 	if (S.mode == 2)
 		ed_send();
 }
@@ -804,6 +860,7 @@ static void start_install(void)
 	S.pct = 0;
 	S.nlog = 0;
 	memset(S.step_text, 0, sizeof S.step_text);
+	hsend("set zram %d", S.zram); /* the box on the summary may have changed after the check */
 	hsend("install");
 	/* the password is in the helper now: wipe our copy */
 	explicit_bzero(S.pw, sizeof S.pw);
@@ -823,6 +880,8 @@ static void goto_step(int st)
 	wifi_show(S.wifi, st == ST_WIFI);
 	if (st == ST_DISK && S.disks_state == 2 && !S.helper_dead)
 		ask_disks();
+	if (st == ST_CHECK && S.hw_state != 2 && !S.helper_dead)
+		ask_hw();
 	if (st == ST_SUMMARY)
 		ask_check();
 	if (st == ST_TZ && S.zone < 0)
@@ -830,12 +889,27 @@ static void goto_step(int st)
 	redraw();
 }
 
+/* the keyboard of the whole window (the test field and the summary) */
+static void use_keyboard(int k)
+{
+	char n[80];
+	fl_xkb_picker_set(&S.kpick, k);
+	fl_xkb_name(k, n, sizeof n);
+	fl_app_set_layout(S.app, n);
+}
+
 static void pick_lang(int i)
 {
 	S.lang = i;
 	if (!S.kbd_touched) {
-		S.kbd = LANGS[i].kbd;
-		fl_app_set_layout(S.app, fl_kbd_layouts[S.kbd].xkb);
+		char l[40], *v;
+		snprintf(l, sizeof l, "%s", LANGS[i].kbd);
+		v = strchr(l, ':');
+		if (v)
+			*v++ = 0;
+		int k = fl_xkb_find(l, v ? v : "");
+		if (k >= 0)
+			use_keyboard(k);
 	}
 	if (!S.tz_touched) {
 		int z = fl_tz_find(LANGS[i].zone);
@@ -990,27 +1064,67 @@ static void step_language(fl_ui *ui, fl_rect b)
 
 static void step_keyboard(fl_ui *ui, fl_rect b)
 {
-	fl_canvas *cv = &ui->cv;
 	int x = b.x, w = b.w, y = b.y;
-	int pick = fl_kbd_tiles(ui, ID_KBD, fl_r(x, y, w, 64), 8, S.kbd);
-	if (pick >= 0 && pick != S.kbd) {
-		S.kbd = pick;
+	/* below the list: the key preview (141 px), the try-it field (20 + 40) and the gaps */
+	int below = 3 * 42 + 2 * 5 + 14 + 20 + 40 + 14;
+	int rows = (b.h - below - 42) / 34;
+	if (rows > 5)
+		rows = 5;
+	if (rows < 3)
+		rows = 3;
+	if (fl_xkb_picker_run(ui, ID_KBD, fl_r(x, y, w, 42 + rows * 34 + 2), &S.kpick)) {
+		char n[80];
 		S.kbd_touched = 1;
-		fl_app_set_layout(S.app, fl_kbd_layouts[pick].xkb);
-		ui->focus = ID_TRY;
+		fl_xkb_name(S.kpick.sel, n, sizeof n);
+		fl_app_set_layout(S.app, n);
 	}
-	y += 64 + 22;
-	fl_kbd_preview(ui, x, y, S.kbd);
-	y += 3 * 42 + 2 * 5 + 22;
-	label_above(ui, x, y, "Try it: type something here");
+	y += 42 + rows * 34 + 2 + 14;
+	fl_xkb_preview(ui, x, y, S.kpick.sel);
+	y += 3 * 42 + 2 * 5 + 14;
+	label_above(ui, x, y, "Try it: click here and type something");
 	y += 20;
 	fl_textfield(ui, ID_TRY, fl_r(x, y, w, 40), S.trial, sizeof S.trial, NULL, S.mono);
-	(void)cv;
 }
 
 static void step_wifi(fl_ui *ui, fl_rect b)
 {
 	wifi_draw(S.wifi, ui, b);
+}
+
+/* ---- the hardware check ---------------------------------------------------------------------------------------- */
+
+static fl_color hw_colour(const char *level)
+{
+	return !strcmp(level, "bad") ? fl_th.err : !strcmp(level, "warn") ? 0xffe0a030u : fl_th.accent;
+}
+
+static void step_check(fl_ui *ui, fl_rect b)
+{
+	fl_canvas *cv = &ui->cv;
+	int x = b.x, w = b.w, y = b.y, lw = 120;
+	if (S.hw_state != 2) {
+		text_at(ui, ui->f_reg, x, y + 8, fl_th.dim, S.helper_dead ? "The installer helper is not running." : "Checking this computer...");
+		return;
+	}
+	for (int i = 0; i < S.nhw; i++) {
+		fl_color c = hw_colour(S.hw[i].level);
+		fl_fill_rect(cv, fl_r(x, y + 5, 12, 12), c);
+		text_at(ui, ui->f_semi, x + 26, y, fl_th.strong, S.hw[i].label);
+		int h = paragraph(ui, ui->f_reg, x + 26 + lw, y, w - 26 - lw, !strcmp(S.hw[i].level, "ok") ? fl_th.text : c, S.hw[i].text);
+		y += (h < 22 ? 22 : h) + 10;
+	}
+	y += 8;
+	fl_fill_rect(cv, fl_r(x, y, w, 1), fl_th.line);
+	y += 14;
+	if (S.hw_bad)
+		y += paragraph(ui, ui->f_med, x, y, w, fl_th.err, "FreeLFS cannot be installed on this computer as it is. Fix the red items, then check again.");
+	else if (S.hw_warn)
+		y += paragraph(ui, ui->f_med, x, y, w, 0xffe0a030u, "You can install, but please read the amber items first.");
+	else
+		y += paragraph(ui, ui->f_med, x, y, w, fl_th.accent, "This computer is ready for FreeLFS.");
+	y += 8;
+	if (fl_button(ui, ID_RECHECK, fl_r(x, y, 130, 36), "Check again", FL_BTN_OUTLINE) && !S.helper_dead)
+		ask_hw();
 }
 
 static void disk_tag(fl_ui *ui, fl_rect r, const char *s, fl_color c)
@@ -1075,6 +1189,8 @@ static void step_disk(fl_ui *ui, fl_rect b)
 			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "In use", fl_th.dim);
 		else if (d->ro)
 			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Read-only", fl_th.dim);
+		else if (d->small)
+			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Too small: 8 GB needed", fl_th.err);
 		else if (d->removable)
 			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Removable", fl_th.dim);
 		y += rh + 8;
@@ -1389,32 +1505,54 @@ static const char *user_problem(void)
 	return fi_user_error(S.user, &S.res, b, sizeof b);
 }
 
+/* a tick box with a text; returns 1 when it was toggled */
+static int checkbox(fl_ui *ui, uint32_t id, int x, int y, int w, int *on, const char *text)
+{
+	fl_rect cr = fl_r(x, y, w, 28);
+	int res = fl_widget(ui, id, cr, FL_FOCUSABLE);
+	fl_stroke_rect(&ui->cv, fl_r(x, y + 5, 18, 18), 1, *on ? fl_th.accent : fl_th.dim);
+	if (*on)
+		fl_fill_rect(&ui->cv, fl_r(x + 4, y + 9, 10, 10), fl_th.accent);
+	text_at(ui, ui->f_reg, x + 30, y + 5, fl_th.text, text);
+	if ((res & FL_CLICK) || ((res & FL_FOCUS) && ui->key == XKB_KEY_space)) {
+		*on = !*on;
+		if (res & FL_FOCUS)
+			ui->key = 0;
+		redraw(); /* this frame drew the old state */
+		return 1;
+	}
+	return 0;
+}
+
+/* two columns: you (name, user name, password) on the left, the computer (name, automatic login, administrator) on
+ * the right */
 static void step_user(fl_ui *ui, fl_rect b)
 {
-	int x = b.x, w = b.w > 520 ? 520 : b.w, y = b.y;
+	int gap = 32, cw = (b.w - gap) / 2;
+	if (cw > 400)
+		cw = 400;
+	int x = b.x, w = cw, y = b.y, x2 = b.x + cw + gap;
 	label_above(ui, x, y, "Your name");
 	fl_textfield(ui, ID_FULL, fl_r(x, y + 20, w, 38), S.full, sizeof S.full, "Your full name (optional)", ui->f_reg);
 	y += 20 + 38 + 18;
 	label_above(ui, x, y, "User name");
-	char before[40];
-	snprintf(before, sizeof before, "%s", S.user);
 	int r = fl_textfield(ui, ID_NAME, fl_r(x, y + 20, w, 38), S.user, sizeof S.user, "for example anna", S.mono);
 	if (r & FL_EDIT_CHANGED)
 		S.user_edited = 1;
 	y += 20 + 38;
 	const char *up = S.user[0] ? user_problem() : NULL;
 	if (up)
-		text_at(ui, S.small, x, y + 6, fl_th.err, up);
+		fl_text_in(&ui->cv, S.small, fl_r(x, y + 4, w, 20), FL_LEFT, 0, fl_th.err, up);
 	else if (S.user[0])
 		text_at(ui, S.small, x, y + 6, fl_th.dim, "Your folder will be /home/<name>.");
 	else
-		text_at(ui, S.small, x, y + 6, fl_th.dim, "Lowercase letters, digits, - and _. This is also your home folder's name.");
+		fl_text_in(&ui->cv, S.small, fl_r(x, y + 4, w, 20), FL_LEFT, 0, fl_th.dim, "Lowercase letters, digits, - and _.");
 	y += 18 + 18;
 	label_above(ui, x, y, "Password");
-	int e1 = pw_field(ui, ID_PW, fl_r(x, y + 20, w, 38), S.pw, sizeof S.pw);
+	pw_field(ui, ID_PW, fl_r(x, y + 20, w, 38), S.pw, sizeof S.pw);
 	y += 20 + 38 + 18;
 	label_above(ui, x, y, "Password again");
-	int e2 = pw_field(ui, ID_PW2, fl_r(x, y + 20, w, 38), S.pw2, sizeof S.pw2);
+	pw_field(ui, ID_PW2, fl_r(x, y + 20, w, 38), S.pw2, sizeof S.pw2);
 	y += 20 + 38;
 	const char *pe = S.pw[0] ? fi_password_error(S.pw) : NULL;
 	if (pe)
@@ -1423,34 +1561,43 @@ static void step_user(fl_ui *ui, fl_rect b)
 		text_at(ui, S.small, x, y + 6, fl_th.err, "The two passwords are not the same.");
 	else if (S.pw[0] && !strcmp(S.pw, S.pw2))
 		text_at(ui, S.small, x, y + 6, fl_th.accent, "The passwords match.");
-	y += 18 + 20;
-	{
-		fl_rect cr = fl_r(x, y, w, 30);
-		int res = fl_widget(ui, ID_ROOTSAME, cr, FL_FOCUSABLE);
-		fl_stroke_rect(&ui->cv, fl_r(x, y + 6, 18, 18), 1, S.root_same ? fl_th.accent : fl_th.dim);
-		if (S.root_same)
-			fl_fill_rect(&ui->cv, fl_r(x + 4, y + 10, 10, 10), fl_th.accent);
-		text_at(ui, ui->f_reg, x + 30, y + 6, fl_th.text, "Use the same password for the administrator (root)");
-		if ((res & FL_CLICK) || ((res & FL_FOCUS) && ui->key == XKB_KEY_space))
-			S.root_same = !S.root_same;
-		y += 34;
-	}
+
+	/* right column */
+	int y2 = b.y;
+	label_above(ui, x2, y2, "Computer name");
+	int hr = fl_textfield(ui, ID_HOST, fl_r(x2, y2 + 20, w, 38), S.host, sizeof S.host, "for example anna-freelfs", S.mono);
+	if (hr & FL_EDIT_CHANGED)
+		S.host_edited = 1;
+	y2 += 20 + 38;
+	const char *he = S.host[0] ? fi_hostname_error(S.host) : "Pick a computer name.";
+	if (he)
+		fl_text_in(&ui->cv, S.small, fl_r(x2, y2 + 4, w, 20), FL_LEFT, 0, fl_th.err, he);
+	else
+		fl_text_in(&ui->cv, S.small, fl_r(x2, y2 + 4, w, 20), FL_LEFT, 0, fl_th.dim, "How this computer is called on the network.");
+	y2 += 18 + 18;
+	checkbox(ui, ID_AUTO, x2, y2, w, &S.autologin, "Log in automatically");
+	y2 += 30;
+	y2 += paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim,
+	                S.autologin ? "The desktop starts after power-on without the password question. The lock screen still asks."
+	                            : "Off: the login screen asks for your password at every start.") + 14;
+	checkbox(ui, ID_ROOTSAME, x2, y2, w, &S.root_same, "Same password for the administrator (root)");
+	y2 += 34;
 	if (S.root_same) {
-		paragraph(ui, S.small, x, y, w, fl_th.dim, "The administrator account (root) can log in with your password.");
+		paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim, "The administrator account (root) logs in with your password.");
 	} else {
-		int hw = (w - 12) / 2;
-		label_above(ui, x, y, "Administrator (root) password");
-		label_above(ui, x + hw + 12, y, "Administrator password again");
-		pw_field(ui, ID_RPW, fl_r(x, y + 20, hw, 34), S.rpw, sizeof S.rpw);
-		pw_field(ui, ID_RPW2, fl_r(x + hw + 12, y + 20, hw, 34), S.rpw2, sizeof S.rpw2);
-		y += 20 + 34;
+		label_above(ui, x2, y2, "Administrator (root) password");
+		pw_field(ui, ID_RPW, fl_r(x2, y2 + 20, w, 34), S.rpw, sizeof S.rpw);
+		y2 += 20 + 34 + 10;
+		label_above(ui, x2, y2, "Administrator password again");
+		pw_field(ui, ID_RPW2, fl_r(x2, y2 + 20, w, 34), S.rpw2, sizeof S.rpw2);
+		y2 += 20 + 34;
 		const char *re = S.rpw[0] ? fi_password_error(S.rpw) : NULL;
 		if (re)
-			text_at(ui, S.small, x, y + 6, fl_th.err, re);
+			text_at(ui, S.small, x2, y2 + 6, fl_th.err, re);
 		else if (S.rpw2[0] && strcmp(S.rpw, S.rpw2))
-			text_at(ui, S.small, x, y + 6, fl_th.err, "The two administrator passwords are not the same.");
+			text_at(ui, S.small, x2, y2 + 6, fl_th.err, "The two administrator passwords are not the same.");
 		else if (S.rpw[0] && !strcmp(S.rpw, S.rpw2))
-			text_at(ui, S.small, x, y + 6, fl_th.accent, "The passwords match.");
+			text_at(ui, S.small, x2, y2 + 6, fl_th.accent, "The passwords match.");
 	}
 	if (!S.user_edited && ui->focus != ID_NAME) {
 		/* suggest a user name from the full name until the person types one */
@@ -1468,16 +1615,20 @@ static void step_user(fl_ui *ui, fl_rect b)
 		if (strcmp(sug, S.user))
 			snprintf(S.user, sizeof S.user, "%s", sug);
 	}
-	(void)e1;
-	(void)e2;
-	(void)before;
+	if (!S.host_edited && ui->focus != ID_HOST) {
+		/* the computer name follows the user name until the person types one: anna -> anna-freelfs */
+		char sug[72];
+		fi_hostname_default(S.user, sug, sizeof sug);
+		if (strcmp(sug, S.host))
+			snprintf(S.host, sizeof S.host, "%s", sug);
+	}
 }
 
 static int user_ok(void)
 {
 	if (!S.root_same && (fi_password_error(S.rpw) || strcmp(S.rpw, S.rpw2)))
 		return 0;
-	return S.user[0] && !user_problem() && !fi_password_error(S.pw) && !strcmp(S.pw, S.pw2);
+	return S.user[0] && !user_problem() && !fi_password_error(S.pw) && !strcmp(S.pw, S.pw2) && !fi_hostname_error(S.host);
 }
 
 /* ---- time zone ------------------------------------------------------------------------------------------------- */
@@ -1506,6 +1657,7 @@ static void step_tz(fl_ui *ui, fl_rect b)
 	if (picked >= 0) {
 		S.zone = picked;
 		S.tz_touched = 1;
+		redraw(); /* the map drew the old zone this frame: draw the pin where the person clicked */
 	}
 	y += mh + 14;
 	const fl_tzone *z = S.zone >= 0 ? fl_tz_get(S.zone) : NULL;
@@ -1546,12 +1698,16 @@ static void step_summary(fl_ui *ui, fl_rect b)
 	int x = b.x, w = b.w, y = b.y, lw = 150;
 	const struct dsk *d = cur_disk();
 	char sz[32];
-	struct { const char *k; char v[260]; } rows[6];
+	struct { const char *k; char v[260]; } rows[10];
 	int n = 0;
 	rows[n].k = "Language";
 	snprintf(rows[n++].v, 260, "%s (%s)", LANGS[S.lang].native, LANGS[S.lang].english);
 	rows[n].k = "Keyboard";
-	snprintf(rows[n++].v, 260, "%s, %s", fl_kbd_layouts[S.kbd].name, fl_kbd_layouts[S.kbd].where);
+	{
+		const fl_xkb_entry *ke = fl_xkb_get(S.kpick.sel);
+		snprintf(rows[n++].v, 260, "%s (%s%s%s)", ke ? ke->desc : "?", ke ? ke->layout : "", ke && ke->variant[0] ? ", " : "",
+		         ke ? ke->variant : "");
+	}
 	rows[n].k = "Disk";
 	if (d) {
 		fmt_size(d->size, sz, sizeof sz);
@@ -1560,18 +1716,42 @@ static void step_summary(fl_ui *ui, fl_rect b)
 		snprintf(rows[n++].v, 260, "-");
 	rows[n].k = "Account";
 	snprintf(rows[n++].v, 260, "%s (%s)", S.user, S.full[0] ? S.full : S.user);
+	rows[n].k = "Computer name";
+	snprintf(rows[n++].v, 260, "%s", S.host);
+	rows[n].k = "Login";
+	snprintf(rows[n++].v, 260, "%s", S.autologin ? "Automatic: the desktop starts without the password question" : "The login screen asks for the password");
 	rows[n].k = "Time zone";
 	snprintf(rows[n++].v, 260, "%s", tz_name());
+	rows[n].k = "Memory";
+	{
+		long long kb = 0;
+		FILE *mf = fopen("/proc/meminfo", "r");
+		char ml[128];
+		while (mf && fgets(ml, sizeof ml, mf))
+			if (!strncmp(ml, "MemTotal:", 9))
+				kb = atoll(ml + 9);
+		if (mf)
+			fclose(mf);
+		long long zk = kb / 2;
+		if (zk > 8LL * 1024 * 1024)
+			zk = 8LL * 1024 * 1024;
+		if (S.zram)
+			snprintf(rows[n++].v, 260, "zram: %.1f GiB of compressed swap in RAM (zstd, half of the memory, at most 8 GiB)", (double)zk / (1024 * 1024));
+		else
+			snprintf(rows[n++].v, 260, "zram is off");
+	}
 	for (int i = 0; i < n; i++) {
 		text_at(ui, ui->f_reg, x, y, fl_th.dim, rows[i].k);
 		fl_text_in(cv, ui->f_reg, fl_r(x + lw, y - 4, w - lw, 24), FL_LEFT, 0, fl_th.text, rows[i].v);
-		y += 28;
+		y += 25;
 	}
-	y += 10;
+	y += 4;
+	checkbox(ui, ID_ZRAM, x, y, w, &S.zram, "Use zram (compressed swap in RAM; makes small memories go further)");
+	y += 34;
 	fl_fill_rect(cv, fl_r(x, y, w, 1), fl_th.line);
-	y += 14;
+	y += 12;
 	text_at(ui, ui->f_semi, x, y, fl_th.strong, "What will happen");
-	y += 26;
+	y += 24;
 	if (S.check_state == 1)
 		text_at(ui, ui->f_reg, x, y, fl_th.dim, "Checking...");
 	else if (S.check_state == 3) {
@@ -1583,7 +1763,7 @@ static void step_summary(fl_ui *ui, fl_rect b)
 			int erase = !strncmp(S.plan[i], "Erase", 5) || !strncmp(S.plan[i], "Delete", 6) || !strncmp(S.plan[i], "Format", 6);
 			fl_fill_rect(cv, fl_r(x, y + 7, 5, 5), erase ? fl_th.err : fl_th.accent);
 			fl_text_in(cv, ui->f_reg, fl_r(x + 16, y - 4, w - 16, 24), FL_LEFT, 0, erase ? fl_th.err : fl_th.text, S.plan[i]);
-			y += 24;
+			y += 22;
 		}
 		text_at(ui, S.small, x + 16, y + 2, fl_th.dim, "Then copy FreeLFS, install the boot loader and set up the account.");
 		y += 30;
@@ -1678,13 +1858,42 @@ static void step_install(fl_ui *ui, fl_rect b)
 		y += 26;
 		y += paragraph(ui, ui->f_reg, x, y, w, fl_th.text, S.fail_msg) + 6;
 		y += paragraph(ui, S.small, x, y, w, fl_th.dim, "The disk may be partly changed. Start the installer again to retry.") + 10;
+		if (S.report_state == 0 || S.report_state == 3) {
+			if (fl_button(ui, ID_REPORT, fl_r(x, y, 150, 38), "Save report", FL_BTN_ACCENT)) {
+				if (S.helper_dead) {
+					S.report_state = 3;
+					snprintf(S.report_err, sizeof S.report_err, "The installer helper is not running any more.");
+				} else {
+					S.report_state = 1;
+					hsend("report");
+				}
+			}
+			paragraph(ui, S.small, x + 166, y + 2, w - 166, fl_th.dim,
+			          "Writes a file with the install log, the hardware check and the kernel messages, to send to the developers.");
+			y += 46;
+			if (S.report_state == 3)
+				y += paragraph(ui, S.small, x, y, w, fl_th.err, S.report_err) + 6;
+		} else if (S.report_state == 1) {
+			text_at(ui, ui->f_reg, x, y + 8, fl_th.dim, "Writing the report...");
+			y += 38;
+		} else {
+			char t[420];
+			snprintf(t, sizeof t, "Report saved: %s", S.report_paths[0]);
+			y += paragraph(ui, ui->f_reg, x, y, w, fl_th.accent, t) + 2;
+			if (S.report_paths[1][0]) {
+				snprintf(t, sizeof t, "A copy is on the stick: %s", S.report_paths[1]);
+				y += paragraph(ui, ui->f_reg, x, y, w, fl_th.text, t) + 2;
+			} else
+				y += paragraph(ui, S.small, x, y, w, fl_th.dim, "No stick was found to copy it to: the file in /var/log only lasts until you restart.") + 2;
+			y += 8;
+		}
 	} else {
 		text_at(ui, ui->f_reg, x, y, fl_th.dim, "This takes a few minutes. Please do not turn the computer off.");
 		y += 28;
 	}
 	/* the helper's last lines */
 	int lh = fl_font_height(S.mono) + 2;
-	int rows = (b.y + b.h - y) / lh;
+	int rows = (b.y + b.h - y - 14) / lh;
 	if (rows > 10)
 		rows = 10;
 	int from = S.nlog > rows ? S.nlog - rows : 0;
@@ -1727,9 +1936,19 @@ static int can_next(const char **why)
 		}
 		return 1;
 	}
+	case ST_CHECK:
+		if (S.hw_state != 2) {
+			*why = "Checking...";
+			return 0;
+		}
+		if (S.hw_bad) {
+			*why = "Fix the red items first.";
+			return 0;
+		}
+		return 1;
 	case ST_USER:
 		if (!user_ok()) {
-			*why = "Fill in a user name and the same password twice (at least 8 characters).";
+			*why = fi_hostname_error(S.host) && S.user[0] && !user_problem() ? "Pick a valid computer name." : "Fill in a user name and the same password twice (at least 8 characters).";
 			return 0;
 		}
 		return 1;
@@ -1773,7 +1992,7 @@ static void draw_sidebar(fl_ui *ui, fl_rect sb)
 
 static const char *const step_sub[ST_COUNT] = {
 	"Which language do you speak?", "Which keyboard do you have?", "Connect to a network (you can skip this)",
-	"Where should FreeLFS go?", "Who will use this computer?", "Where are you?",
+	"Can this computer run FreeLFS?", "Where should FreeLFS go?", "Who will use this computer?", "Where are you?",
 	"Check it before anything is written", "Installing",
 };
 
@@ -1795,19 +2014,21 @@ static void draw(fl_ui *ui, void *ud)
 	fl_rect body = fl_r(mx, top, mw, c.y + c.h - bar_h - top - 10);
 	/* the bottom bar */
 	fl_fill_rect(cv, fl_r(c.x + sw, c.y + c.h - bar_h, c.w - sw, 1), fl_th.line);
-	const char *why;
-	int next_ok = can_next(&why);
 	fl_rect clip = cv->clip;
 	switch (S.step) {
 	case ST_LANG: step_language(ui, body); break;
 	case ST_KBD: step_keyboard(ui, body); break;
 	case ST_WIFI: step_wifi(ui, body); break;
+	case ST_CHECK: step_check(ui, body); break;
 	case ST_DISK: step_disk(ui, body); break;
 	case ST_USER: step_user(ui, body); break;
 	case ST_TZ: step_tz(ui, body); break;
 	case ST_SUMMARY: step_summary(ui, body); break;
 	case ST_INSTALL: step_install(ui, body); break;
 	}
+	/* checked after the step ran, so the keystroke typed in this frame counts (was one frame late) */
+	const char *why;
+	int next_ok = can_next(&why);
 	cv->clip = clip;
 	int by = c.y + c.h - bar_h + 16;
 	if (S.step != ST_INSTALL) {
@@ -1908,10 +2129,29 @@ static void apply_test(const char *spec)
 		}
 		else if (!strncmp(t, "lang=", 5))
 			pick_lang(atoi(t + 5));
-		else if (!strncmp(t, "kbd=", 4)) {
-			S.kbd = atoi(t + 4);
+		else if (!strncmp(t, "kbd=", 4)) { /* kbd=fr or kbd=fr:azerty */
+			char l[40], *v;
+			snprintf(l, sizeof l, "%s", t + 4);
+			v = strchr(l, ':');
+			if (v)
+				*v++ = 0;
+			int k = fl_xkb_find(l, v ? v : "");
+			if (k >= 0)
+				use_keyboard(k);
 			S.kbd_touched = 1;
-			fl_app_set_layout(S.app, fl_kbd_layouts[S.kbd].xkb);
+		} else if (!strncmp(t, "kbdq=", 5))
+			snprintf(S.kpick.query, sizeof S.kpick.query, "%s", t + 5); /* text in the layout search field */
+		else if (!strncmp(t, "host=", 5)) {
+			snprintf(S.host, sizeof S.host, "%s", t + 5);
+			S.host_edited = 1;
+		} else if (!strcmp(t, "autologin"))
+			S.autologin = 1;
+		else if (!strcmp(t, "nozram"))
+			S.zram = 0;
+		else if (!strcmp(t, "reportdone")) {
+			S.report_state = 2;
+			snprintf(S.report_paths[0], sizeof S.report_paths[0], "/var/log/flinstall-report-20261211-231500.txt");
+			snprintf(S.report_paths[1], sizeof S.report_paths[1], "/drives/Ventoy/freelfs-reports/flinstall-report-20261211-231500.txt");
 		} else if (!strncmp(t, "zone=", 5)) {
 			S.zone = fl_tz_find(t + 5);
 			S.tz_touched = 1;
@@ -1935,6 +2175,7 @@ static void apply_test(const char *spec)
 			S.cur_step = 3;
 			S.total_steps = 5;
 			snprintf(S.fail_msg, sizeof S.fail_msg, "copying the system failed (exit 1)");
+			S.helper_dead = 0;
 		} else if (!strcmp(t, "confirm"))
 			S.confirm = 1;
 		else if (!strcmp(t, "done")) {
@@ -1977,11 +2218,13 @@ int main(int argc, char **argv)
 	S.sel_disk = 0;
 	S.ed_for = -1;
 	S.lang = 0;
-	int cur = fl_kbd_conf_read();
-	S.kbd = cur >= 0 ? cur : 1;
-	fl_app_set_layout(S.app, fl_kbd_layouts[S.kbd].xkb);
-	if (cur >= 0)
-		S.kbd_touched = 1;
+	S.zram = 1;
+	int cur = fl_xkb_conf_read();
+	if (cur < 0)
+		cur = fl_xkb_find("us", "");
+	use_keyboard(cur >= 0 ? cur : 0);
+	if (fl_xkb_conf_read() >= 0)
+		S.kbd_touched = 1; /* the live system already has one: the language does not change it */
 	S.map = fl_worldmap_new();
 	pick_lang(0); /* the first guess for the time zone; the keyboard keeps what the live system has */
 	/* the names the live system already uses */

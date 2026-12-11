@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 3. First boot keyboard choice for the FreeLFS desktop
+Version 0.1, release 4. First boot keyboard choice for the FreeLFS desktop
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

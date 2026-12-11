@@ -10,7 +10,7 @@ inittab runs /usr/sbin/flgreet on tty1 instead of agetty.
 ## Source files
 
 - [[docs/graph/files/flgreet/flgreet-ui.c|src/flgreet/flgreet-ui.c]] -- 686 lines -- 20 fn
-- [[docs/graph/files/flgreet/flgreet.c|src/flgreet/flgreet.c]] -- 235 lines -- 8 fn
+- [[docs/graph/files/flgreet/flgreet.c|src/flgreet/flgreet.c]] -- 279 lines -- 9 fn
 
 ## Uses
 
@@ -34,6 +34,7 @@ inittab runs /usr/sbin/flgreet on tty1 instead of agetty.
 ## Docs
 
 - [[docs/manual/01-introduction|01-introduction]]
+- [[docs/manual/03-installing|03-installing]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/11-boot-process|11-boot-process]]
@@ -53,4 +54,4 @@ inittab runs /usr/sbin/flgreet on tty1 instead of agetty.
 - `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
-See also: [src/flgreet/README](../../../src/flgreet/README) · [01-introduction](../../manual/01-introduction.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flgreet/README](../../../src/flgreet/README) · [01-introduction](../../manual/01-introduction.md) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

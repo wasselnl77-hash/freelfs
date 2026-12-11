@@ -125,7 +125,8 @@ These are the settings that change the memory and CPU use. Edit as root where it
 | Power saving | `power_saver=1` in `desktop.conf`, or the battery flyout | at most 30 frames per second and a dimmer screen |
 | Performance mode | `performance=auto\|on\|off` | `on` removes the frame cap; `auto` turns it on while a fullscreen window is on top |
 | Browser | FreeBWS: fewer open tabs | each web process costs memory; the sandbox is on by default (see [15](15-users-security.md)) |
-| Swap | installer Manual mode, or by hand | the installer adds a swap line only for a swap partition made in Manual mode; none is created by default. Not measured here |
+| zram | `/etc/zram.conf` (`ZRAM=0` turns it off) | compressed swap in RAM, started at boot by `/etc/rc.d/zram`: one device of half the RAM (at most 8 GiB), zstd, priority 100, with `vm.swappiness = 100` and `vm.page-cluster = 0` while it is on. On by default, on the live system and on installed ones (the installer has a box for it). It uses RAM only for what it holds, compressed. Not measured on real hardware |
+| Disk swap | installer Manual mode, or by hand | the installer adds a swap line only for a swap partition made in Manual mode; none is created by default |
 | Lid lock | `lock_on_lid` in `desktop.conf` | no memory effect |
 
 Commands that show the state:

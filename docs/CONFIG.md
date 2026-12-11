@@ -40,6 +40,8 @@ Words used on this page:
   21. `/etc/freelfs/splash.conf` (boot screen)
 - **Hardware**
   22. `/etc/keyboard.conf`
+  22a. `/etc/flgreet.conf` (automatic login)
+  22b. `/etc/zram.conf` (compressed swap in RAM) and the install log
   23. udev rules (`flmount`, backlight, Bluetooth, game controllers)
   24. Removable drives (`flmount`)
   25. Bluetooth
@@ -808,7 +810,7 @@ splash=legacy
 
 ## 22. `/etc/keyboard.conf`
 
-**Path.** `/etc/keyboard.conf` (system only). Written by the first-boot screen (`flsetup`) and by Settings when the file is writable. If the first-boot screen cannot run, the file is written with `LAYOUT=us`.
+**Path.** `/etc/keyboard.conf` (system only). Written by the installer (A4: any layout and variant of the xkb rules), by the first-boot screen (`flsetup`, the same list) and by Settings when the file is writable. If the first-boot screen cannot run, the file is written with `LAYOUT=us`.
 
 **Format.** `NAME=value` lines. Quotes are optional. `#` starts a comment.
 
@@ -816,8 +818,8 @@ splash=legacy
 
 | Key | Type and allowed values | Default | What it does |
 | --- | --- | --- | --- |
-| `LAYOUT` | A layout name such as `us`, `de`, `fr`, `uk` | `us` | Keyboard layout. `uk` is passed on as `gb`. A comma-separated list keeps the first name only. |
-| `VARIANT` | A variant name such as `nodeadkeys` | empty | Layout variant, added after a colon. |
+| `LAYOUT` | Any xkb layout name from `/usr/share/X11/xkb/rules/evdev.lst`: `us`, `de`, `fr`, `gb`, `pl`, `cz`... (`uk` is still accepted and passed on as `gb`) | `us` | Keyboard layout. A comma-separated list keeps the first name only. |
+| `VARIANT` | A variant name from the same file, such as `nodeadkeys` or `azerty` | empty | Layout variant, added after a colon (`LAYOUT=fr:azerty` works too). Written by the installer, flsetup and Settings when the entry is a variant. |
 | `OPTIONS` | Keyboard options such as `ctrl:nocaps` | empty | Extra options for the keyboard system. |
 
 **Who reads it.** `flcomp` (`src/flcomp/seat.c`), `libflui` (`src/flui/kbd.c`), and the boot script (`rc.sysinit`). At boot, if `KEYMAP` in `rc.conf` is empty, the boot script uses `LAYOUT` for the console keymap.
@@ -835,6 +837,41 @@ LAYOUT=de
 VARIANT=nodeadkeys
 OPTIONS=ctrl:nocaps
 ```
+
+## 22a. `/etc/flgreet.conf` (automatic login)
+
+**Path.** `/etc/flgreet.conf` (system only). Written by the installer when "Log in automatically" is ticked; you can create or delete it by hand. It must be owned by root and not writable by group or others, or it is ignored.
+
+**Format.** `NAME=value` lines, `#` starts a comment.
+
+| Key | Type and allowed values | Default | What it does |
+| --- | --- | --- | --- |
+| `autologin` | A user name (uid 1000 to 59999, a real shell) | not set | `flgreet` (the login screen's launcher) logs this person in at once with `login -f`, without the password question, **once per boot** (the marker `/run/flgreet-autologin-done`). After a logout the login screen shows again, so you can switch users or shut down. The lock screen (`fllock`: Super+L, the lid) always asks for the password. |
+
+**When it applies.** At the next start of the login screen (the next boot, or after the first logout it does not apply). No environment variable replaces the path: the program runs as root.
+
+**Example:**
+
+```
+autologin=anna
+```
+
+## 22b. `/etc/zram.conf` (compressed swap in RAM) and the install log
+
+**Path.** `/etc/zram.conf` (system only, optional). Read by `/etc/rc.d/zram`, which `rc.sysinit` runs right after the disk swap is activated. The installer writes `ZRAM=0` here when "Use zram" is unticked; without the file the defaults below apply.
+
+**Format.** Shell `NAME=value` lines (the file is sourced).
+
+| Key | Type and allowed values | Default | What it does |
+| --- | --- | --- | --- |
+| `ZRAM` | `1` or `0` | `1` | `0`: no zram. |
+| `ZRAM_PERCENT` | number | `50` | Size of the zram device in percent of the RAM (`MemTotal`). |
+| `ZRAM_MAX_MIB` | number | `8192` | Upper limit. The size is `min(RAM x percent, ZRAM_MAX_MIB)`, at least 64 MiB. |
+| `ZRAM_ALGO` | `zstd`, `lzo-rle`, ... | `zstd` | Compression. The kernel needs `CONFIG_ZRAM_BACKEND_ZSTD` (in since linux 7.3.4-7); with an older kernel the script falls back to the kernel's default and says so in `/run/zram.log`. |
+
+**What it does.** Loads the `zram` module, makes `/dev/zram0`, `mkswap`, `swapon -p 100`, and writes `/run/sysctl.d/30-zram.conf` (`vm.swappiness = 100`, `vm.page-cluster = 0`) which `sysctl --system` reads right after. Without zram those two keep the kernel's values. `/etc/rc.d/zram stop` is also called by nothing special: `swapoff -a` at shutdown covers it.
+
+**The install log** (not a setting): the installer's helper writes `/run/flinstall.log` (every step, command, exit code and time since the start; never a password), copies it into the new system as `/var/log/flinstall.log` before the root file system is made, and writes `/var/log/flinstall-report-DATE-TIME.txt` plus a copy in `freelfs-reports/` on the stick when you press Save report after a failure (manual 03, TROUBLESHOOTING 10.4). Test switches (root only): a file `/run/flinstall.fail` with a step number 1 to 5 makes the install stop after that step.
 
 ---
 

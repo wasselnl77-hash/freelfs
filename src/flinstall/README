@@ -3,9 +3,10 @@ flinstall -- the FreeLFS installer ("FreeLFS install")
 
 Two programs, C17, MIT.
 
-  flinstall          (/usr/bin) the window, on libflui. Steps: Language, Keyboard, Wi-Fi,
-                     Disk, Account, Time zone, Summary, Install (progress, then Restart).
-                     It never touches a disk.
+  flinstall          (/usr/bin) the window, on libflui. Steps: Language, Keyboard, Wi-Fi, Check
+                     (hardware), Disk, Account, Time zone, Summary, Install (progress, then Restart;
+                     on a failure the last lines and a "Save report" button). It never touches a disk.
+  flinstall-report   (/usr/libexec, a shell script) run as root by the helper for "Save report".
   flinstall-helper   (/usr/libexec) the privileged half. Installed setuid root for the group
                      seat (recipe owner= "... 0 98 4750", like flpower and fltime-set).
 
@@ -17,12 +18,26 @@ The steps
   Language    12 languages; sets LANG for programs through /etc/profile.d/20-lang.sh (a text
               console keeps C.UTF-8). It suggests a keyboard and a time zone. FreeLFS itself
               stays English.
-  Keyboard    the four libflui layouts with the key preview and a field to try them. Written
-              to /etc/keyboard.conf on the new system: the first boot (flsetup) then does not
-              ask, so that step is "moved here" for installed systems; the live system still
-              asks at its own first boot.
+  Keyboard    (A4) every layout and variant of the xkb rules (libflui's fl_xkb_* list, read from
+              /usr/share/X11/xkb/rules/evdev.lst: about 1000 entries) with a search field, the key
+              preview drawn from the layout's own xkb keymap and a field to try it (the whole window
+              uses the layout at once). The language suggests one (LANGS[].kbd) until the person
+              picks. Written to /etc/keyboard.conf on the new system as LAYOUT= and VARIANT=
+              (flcomp reads both): the first boot (flsetup) then does not ask. Settings > Keyboard
+              and flsetup use the same widget (fl_xkb_picker_run). The helper checks the layout
+              exists in the source tree's xkb symbols (and the variant name inside it).
   Wi-Fi       flsettings' wifi.c (iwd over D-Bus), copied at build time. Known networks
               (/var/lib/iwd/*.psk, *.open, *.8021x) are copied to the new system. Can be skipped.
+  Check       (A4) the helper's "hwcheck": one HW line per item, level ok (green) warn (amber) or bad
+              (red): memory (red under 700 MiB MemTotal, amber under 1.8 GiB), processor (64-bit),
+              boot mode (red without /sys/firmware/efi: BIOS), Secure Boot (amber when the
+              SecureBoot efivar is 1 or unreadable), graphics (driver of /sys/class/drm/card*:
+              simpledrm/simple-framebuffer is "basic graphics", nouveau amber, virtual drivers ok),
+              Wi-Fi (class/ieee80211), battery (class/power_supply), disk (the biggest usable disk:
+              red under 8 GB, amber under 16 GB). Continue is grey only on red; Check again asks
+              once more. A real install refuses the same red items again (hw_refusal), and a disk
+              under 8 GB is listed with the flag "small" and cannot be picked. The thresholds are in
+              common.h (FI_MIN_DISK_BYTES, FI_MIN_RAM_KB ...). The lines are kept for the report.
   Disk        pick a disk (the live medium, disks with something mounted and read-only disks
               are shown but cannot be chosen), then
                 Use the whole disk   (default) new GPT: ESP 512 MiB + btrfs for the rest
@@ -36,14 +51,19 @@ The steps
                              new GPT. One disk at a time. / is always btrfs with the layout,
                              /boot is FAT32 (an existing one may be kept), data is ext4 or
                              btrfs (or kept).
-  Account     full name, user name, password twice. Names are refused if they are already a user, a group
+  Account     full name, user name, password twice, the computer name (default USER-freelfs, RFC 1123,
+              fi_hostname_error in common.h; written to /etc/hostname and the 127.0.1.1 line of
+              /etc/hosts) and "Log in automatically" (off by default: /etc/flgreet.conf autologin=USER,
+              which flgreet honours once per boot). Names are refused if they are already a user, a group
               or a folder in /home of the system, or not [a-z_][a-z0-9_-]{0,31}. The password needs 4 characters; the
               window draws it as squares and wipes it after sending it; root gets the same
               password. The user is in users (primary) and seat, audio, video, render,
               wheel, netdev.
   Time zone   the world map and search of libflui (A10), default from the language.
-  Summary     the helper's own list of what will happen (a "check"), erasing in red, and for
-              erasing a box to tick before the button says "Erase and install".
+  Summary     the settings (language, keyboard, disk, account, computer name, login, time zone, memory),
+              the box "Use zram" (default on: no /etc/zram.conf; off: /etc/zram.conf with ZRAM=0), the
+              helper's own list of what will happen (a "check"), erasing in red, and for erasing a
+              box to tick before the button says "Erase and install".
   Install     five steps, a progress bar for the copy, the last lines of what the helper runs.
 
 What the helper does (everything is checked again there)
@@ -58,7 +78,7 @@ What the helper does (everything is checked again there)
      (as build/50-image.sh does): no mounting of the new disk, no per-file copying.
      Progress is the helper's read count over the size of the source.
      The changes: fstab (file systems by UUID/PARTUUID, three btrfs lines, ESP, swap, data),
-     keyboard.conf, profile.d/20-lang.sh, timezone + localtime, flpkg.conf snapshots = 5
+     keyboard.conf (LAYOUT, VARIANT), hostname + hosts, flgreet.conf, zram.conf, profile.d/20-lang.sh, timezone + localtime, flpkg.conf snapshots = 5
      again, the live notes taken out of /etc/issue, the live user "tester" removed from
      passwd/shadow/group/gshadow, the new user added (sha512 crypt), root's hash, /home/NAME
      from /etc/skel owned by the new uid.
@@ -67,13 +87,23 @@ What the helper does (everything is checked again there)
      partition: no mount. The kernel comes from /run/live/iso/live/vmlinuz-* (build/53-iso.sh
      puts it there; the squashfs has no /boot), else /boot.
   5  sync.
+  The install log: /run/flinstall.log (--log FILE in tests) gets every STEP, CMD, LOG, ERR, FAIL and DONE
+  line and, for every program run, its exit code and time, one write() per line with the seconds since
+  the start, from the helper and from the child that builds the root. Never a password (the settings line
+  names the user, the mode and the options only). Just before mkfs.btrfs fills the disk the log so far is
+  written into the new system as /var/log/flinstall.log (the boot loader steps come after that and are
+  only in the live log). After a failure the helper stays up: "report" runs /usr/libexec/flinstall-report
+  as root: /var/log/flinstall-report-TIME.txt (owner the person, 0640: the install log, the hardware
+  check, lsblk, mounts, df, dmesg) and a copy in freelfs-reports/ on the live stick (found with `flmount
+  list`, as flmount fail-report does for a desktop that did not start). The answer is REPORT PATH [COPY].
+  A second "install" in the same session is refused.
   The helper uses its own tools from PATH=/usr/sbin:/usr/bin:/sbin:/bin: sfdisk wipefs
   mkfs.btrfs mkfs.fat mkfs.ext4 mkswap mcopy flboot-install (sgdisk is not in FreeLFS: sfdisk
   does the same), and refuses to start an install if one is missing, before writing anything.
 
 The protocol (stdin/stdout, one line each, fields separated by TAB)
-  window -> helper   disks | set KEY VALUE (mode whole|free|manual, disk, user, fullname,
-                     password, lang, keyboard, tz) | part reset|newtable|delete DEV|
+  window -> helper   disks | hwcheck | report | set KEY VALUE (mode whole|free|manual, disk, user, fullname,
+                     password, lang, keyboard (layout or layout:variant), tz, hostname, autologin 0|1, zram 0|1) | part reset|newtable|delete DEV|
                      create START SIZE esp|root|swap|data (bytes) | format ID FS LABEL |
                      mount ID MOUNTPOINT | check | install | quit
                      New partitions are called new1, new2 ... in the order of the create lines.
@@ -82,7 +112,8 @@ The protocol (stdin/stdout, one line each, fields separated by TAB)
                      stamps; the helper accepts the stamp when flauth's parent is this window, /usr/bin/flinstall)
                      and sends install again. The settings sent before stay in the session.
                      A real install is refused (not started) unless the caller is /usr/bin/flinstall.
-  helper -> window   HELLO MODE, DISK/PART/FREE ... END, OK, ERR text, PLAN lines + OK for a
+  helper -> window   HW LEVEL LABEL TEXT ... HWEND NBAD NWARN, REPORT PATH [COPY],
+                     HELLO MODE, DISK/PART/FREE ... END, OK, ERR text, PLAN lines + OK for a
                      check, then for install STEP n total text, PROGRESS pct, CMD text (a
                      command run or, in a dry run, that would be run), LOG text, DONE | FAIL.
 
@@ -92,16 +123,21 @@ The protocol (stdin/stdout, one line each, fields separated by TAB)
 Test hooks (refused when the helper runs with more privilege than its caller, i.e. setuid)
   --image FILE        a regular file instead of a disk (never a device; checked with stat)
   --source DIR        the live tree to copy (default /run/live/rom)
-  --kernel FILE  --iwd DIR  --workdir DIR
+  --kernel FILE  --iwd DIR  --workdir DIR  --log FILE
+  FLINSTALL_SYS=DIR FLINSTALL_PROC=DIR  a made-up /sys and /proc for the hardware check
+  FLINSTALL_FAILFILE=FILE FLINSTALL_REPORT_SCRIPT=FILE  (the failure switch and the report script, tests)
+  /run/flinstall.fail  (any real run, root-owned, not group/other writable) holds a step number 1 to 5: the
+                      install stops with an error after that step. For testing the failure screen; it
+                      grants nothing, only root can make it.
   FLINSTALL_FAKE=DIR  fake disks for a dry run: disks.txt (name, bytes, removable, model,
                       flags live|ro), NAME.dump (sfdisk -d output), NAME.fs
   In image mode the helper partitions the file, formats scratch files and dd's them in at
   the partition offsets (a file has no partition nodes), and runs the stage in a user and
   mount namespace, so no privilege is needed.
 Window: FLINSTALL_HELPER="cmd args" replaces the helper, FLINSTALL_RESTART replaces
-`flpower restart`; with FLUI_PPM: FLINSTALL_STEP=0..7 and FLINSTALL_TEST=disk=N,mode=N,
-user=,full=,pw=,pw2=,lang=,kbd=,zone=,edit,edops=...,sel=,running=PCT,done,failed,confirm,
-nodry (see apply_test in flinstall.c).
+`flpower restart`; with FLUI_PPM: FLINSTALL_STEP=0..8 and FLINSTALL_TEST=disk=N,mode=N,
+user=,full=,pw=,pw2=,lang=,kbd=fr:azerty,kbdq=TEXT,host=,autologin,nozram,zone=,edit,edops=...,sel=,running=PCT,done,
+failed,reportdone,confirm,nodry (see apply_test in flinstall.c).
 
 Tests
   tests/image-test.sh SCRATCH   the helper for real on sparse files in SCRATCH (needs a root
@@ -109,9 +145,16 @@ Tests
                                 btrfs restore and mtools. Never names a device.
   tests/install.py              the window clicked through in headless flcomp, dry-run helper
                                 on tests/fixture; checks what the helper was sent.
+  build/m37-all.sh              (A4) host: the window's pixels on made-up /sys trees, the helper's image
+                                tests incl. hostname/keyboard variant/auto-login/zram.conf/log/failure/
+                                report; VM: the hardware check with amber and red rows, a REAL install onto
+                                a blank virtual disk (French AZERTY by search, time zone clicked on the
+                                map, hostname, auto-login) and the installed disk booted, a forced failure
+                                with Save report (report in /var/log and on the stick).
 
 Not covered by any test here (needs root and a disk): the real-disk path, the setuid helper,
-booting what it made, the kernel re-reading the partition table, the restart.
+booting what it made, the kernel re-reading the partition table, the restart. m37 covers them in QEMU
+(a virtual disk). Not covered anywhere: real disks, real Secure Boot, real battery and Wi-Fi rows.
 Not supported (decided): dual boot with Windows, other boot loaders, BIOS boot, encryption,
 LVM/RAID, an own swap file.
 

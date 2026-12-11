@@ -271,7 +271,7 @@ FL_API int fl_caret_visible(fl_ui *ui, int reset);
 FL_API int fl_app_mods(fl_app *a);
 FL_API void fl_app_output_size(fl_app *a, int *w, int *h); /* 1280x800 if unknown */
 /* Reload desktop.conf when it changes; cb runs after the theme is applied. */
-/* Use this xkb layout name ("de", "gb") for this app's keys instead of the compositor's
+/* Use this xkb layout name ("de", "gb", "fr:azerty" for a variant) for this app's keys instead of the compositor's
  * keymap. For flsetup's try-typing field. */
 FL_API void fl_app_set_layout(fl_app *a, const char *xkb_layout);
 FL_API int fl_app_watch_conf(fl_app *a, void (*cb)(void *ud), void *ud);
@@ -380,6 +380,36 @@ FL_API int fl_kbd_conf_write(const char *id); /* 0, or -1 with errno */
 FL_API int fl_kbd_tiles(fl_ui *ui, uint32_t id_base, fl_rect r, int gap, int sel);
 /* Draw the three-row key preview at x, y. */
 FL_API void fl_kbd_preview(fl_ui *ui, int x, int y, int layout);
+
+/* Every layout and variant of the system's xkb rules (/usr/share/X11/xkb/rules/evdev.lst, or $FL_XKB_LST), sorted by
+ * their English name: "French", "French (AZERTY)"... Without that file: de, us, gb, fr. */
+typedef struct {
+	const char *layout;  /* "fr", written as LAYOUT= */
+	const char *variant; /* "azerty", written as VARIANT=; "" for the plain layout */
+	const char *desc;    /* "French (AZERTY)" */
+} fl_xkb_entry;
+FL_API int fl_xkb_count(void);
+FL_API const fl_xkb_entry *fl_xkb_get(int i);
+FL_API int fl_xkb_find(const char *layout, const char *variant); /* index, -1 if unknown; "uk" is "gb" */
+/* keyboard.conf: LAYOUT=, VARIANT=. Index into the list above, or -1. */
+FL_API int fl_xkb_conf_read(void);
+/* Write LAYOUT= (and VARIANT= when there is one); 0, or -1 with errno. Keeps OPTIONS= of an old file. */
+FL_API int fl_xkb_conf_write(const char *layout, const char *variant);
+/* "fr" or "fr:azerty": what fl_app_set_layout and flcomp's fl_shell take */
+FL_API void fl_xkb_name(int i, char *out, size_t cap);
+/* The key preview (three rows) for any entry, built from the xkb keymap itself. */
+FL_API void fl_xkb_preview(fl_ui *ui, int x, int y, int i);
+/* A search field above a list of all of them. Zero the struct to start; fl_xkb_picker_set() chooses one
+ * and scrolls to it. Returns 1 when the person chose another (p->sel). r.h should be at least 150. */
+typedef struct {
+	char query[48], last[48];
+	fl_list_state ls;
+	int sel;       /* chosen entry, -1 none */
+	int *idx, n;   /* the rows shown */
+	int reveal;
+} fl_xkb_picker;
+FL_API void fl_xkb_picker_set(fl_xkb_picker *p, int entry);
+FL_API int fl_xkb_picker_run(fl_ui *ui, uint32_t id_base, fl_rect r, fl_xkb_picker *p);
 
 /* Dead keys: feed keysyms, get composed text. Returns bytes written to out (0: swallowed). */
 typedef struct { uint32_t dead; } fl_compose;

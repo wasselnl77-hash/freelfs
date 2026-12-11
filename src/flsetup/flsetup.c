@@ -1,21 +1,22 @@
 /* flsetup -- first boot: choose the keyboard
  * SPDX-License-Identifier: MIT
  *
- * Runs alone under `flcomp --firstboot`. Four layouts, a preview of the
- * keys, a field to try them in, Continue. Writes LAYOUT=xx to
- * /etc/keyboard.conf ($FL_KEYBOARD_CONF for tests) and exits 0.
+ * Runs alone under `flcomp --firstboot`. Every xkb layout and variant (a
+ * search field and a list), a preview of the keys, a field to try them in,
+ * Continue. Writes LAYOUT=xx (and VARIANT=) to /etc/keyboard.conf
+ * ($FL_KEYBOARD_CONF for tests) and exits 0.
  */
 #include <errno.h>
 #include <flui.h>
 #include <stdio.h>
 #include <string.h>
 
-enum { ID_TILES = 100, ID_TRY = 110, ID_CONT = 111 };
+enum { ID_PICK = 100, ID_TRY = 110, ID_CONT = 111 };
 
 struct setup {
 	fl_app *app;
 	fl_font *title, *mono, *small;
-	int sel;
+	fl_xkb_picker pick;
 	char trial[128];
 	char err[160];
 	int saved;
@@ -23,8 +24,9 @@ struct setup {
 
 static void use_layout(struct setup *s, int i)
 {
-	s->sel = i;
-	fl_app_set_layout(s->app, fl_kbd_layouts[i].xkb);
+	char n[80];
+	fl_xkb_name(i, n, sizeof n);
+	fl_app_set_layout(s->app, n);
 }
 
 static void draw(fl_ui *ui, void *ud)
@@ -34,7 +36,7 @@ static void draw(fl_ui *ui, void *ud)
 	int W = cv->w, H = cv->h;
 	fl_fill_rect(cv, fl_r(0, 0, W, H), fl_th.bg);
 
-	const int CW = 760, CH = 528, PX = 40;
+	const int CW = 760, CH = 690, PX = 40;
 	fl_rect card = fl_r((W - CW) / 2, (H - CH) / 2, CW, CH);
 	fl_fill_rect(cv, card, fl_th.panel);
 	fl_fill_rect(cv, fl_r(card.x, card.y, CW, 4), fl_th.accent);
@@ -45,15 +47,12 @@ static void draw(fl_ui *ui, void *ud)
 	fl_text(cv, ui->f_reg, x, y, fl_th.dim, "Which keyboard do you have?", -1);
 	y += 18 + 24;
 
-	int pick = fl_kbd_tiles(ui, ID_TILES, fl_r(x, y, w, 64), 8, s->sel);
-	if (pick >= 0 && pick != s->sel) {
-		use_layout(s, pick);
-		ui->focus = ID_TRY; /* so you can type at once */
-	}
-	y += 64 + 24;
+	if (fl_xkb_picker_run(ui, ID_PICK, fl_r(x, y, w, 42 + 5 * 34 + 2), &s->pick))
+		use_layout(s, s->pick.sel); /* the keys of the test field follow at once */
+	y += 42 + 5 * 34 + 2 + 20;
 
-	fl_kbd_preview(ui, x, y, s->sel);
-	y += 3 * 42 + 2 * 5 + 24;
+	fl_xkb_preview(ui, x, y, s->pick.sel);
+	y += 3 * 42 + 2 * 5 + 22;
 
 	fl_text(cv, s->small, x, y, fl_th.dim, "Try it: type something here", -1);
 	y += 16 + 6;
@@ -65,7 +64,8 @@ static void draw(fl_ui *ui, void *ud)
 	if (s->err[0])
 		fl_text_in(cv, ui->f_reg, fl_r(x, y, w - 124, 40), FL_LEFT, 0, fl_th.err, s->err);
 	if (fl_button(ui, ID_CONT, cont, "Continue", FL_BTN_ACCENT) || enter) {
-		if (fl_kbd_conf_write(fl_kbd_layouts[s->sel].id) == 0) {
+		const fl_xkb_entry *e = fl_xkb_get(s->pick.sel);
+		if (e && fl_xkb_conf_write(e->layout, e->variant) == 0) {
 			s->saved = 1;
 			fl_app_quit(s->app);
 		} else {
@@ -96,8 +96,13 @@ int main(int argc, char **argv)
 	s.title = fl_font_ui(600, 28);
 	s.mono = fl_font_mono(400, 14);
 	s.small = fl_font_ui(400, 12);
-	int cur = fl_kbd_conf_read();
-	use_layout(&s, cur >= 0 ? cur : 0);
+	int cur = fl_xkb_conf_read();
+	if (cur < 0)
+		cur = fl_xkb_find("de", ""); /* what the first tile of the old four was: Enter at once keeps it */
+	if (cur < 0)
+		cur = 0;
+	fl_xkb_picker_set(&s.pick, cur);
+	use_layout(&s, cur);
 
 	int ow, oh;
 	fl_app_output_size(s.app, &ow, &oh);
@@ -108,7 +113,7 @@ int main(int argc, char **argv)
 	fl_win *w = fl_win_new(s.app, &o);
 	if (!w)
 		return 1;
-	fl_win_ui(w)->focus = ID_TRY;
+	fl_win_ui(w)->focus = ID_TRY; /* Enter in the test field is Continue, as before */
 	fl_app_run(s.app);
 	fl_app_free(s.app);
 	return s.saved ? 0 : 1;

@@ -20,6 +20,12 @@ inittab runs /usr/sbin/flgreet on tty1 instead of agetty.
               is locked, a wrong password waits one second. The password is
               never printed or logged, and its buffer is wiped after use.
 
+Automatic login: /etc/flgreet.conf with the line `autologin=NAME` (the installer writes it when "Log in
+automatically" is ticked; the file must be root's and not writable by others). flgreet then runs `login -f NAME`
+at once, for the first login after a boot only (/run/flgreet-autologin-done); after a logout the screen asks
+again. The lock screen (fllock) still asks for the password. The same checks apply as for a typed name (uid
+1000 to 59999, a real shell).
+
 Look: the card of flsetup, theme from /etc/freelfs/desktop.conf when that
 file exists (theme=dark|light), else dark. The title is the boot screen's
 "FreeLFS" wordmark at rest: right after flsplash handed over (/run/flsplash.released)

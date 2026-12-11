@@ -26,9 +26,17 @@ with open(wrapper, "w") as f:
     f.write('#!/bin/sh\ntee "%s" | exec "%s" --dry-run --source "%s"\n' % (log_in, helper, source))
 os.chmod(wrapper, 0o755)
 
+# a made-up /sys and /proc for the hardware check: UEFI, 7 GiB, a 64-bit CPU, Intel graphics, no battery (all green)
+fake = os.path.join(work, "hw")
+for d in ("sys/class/drm/card0/device", "sys/firmware/efi", "proc", "sys/bus/pci/drivers/i915"):
+    os.makedirs(os.path.join(fake, d), exist_ok=True)
+os.symlink("../../../../bus/pci/drivers/i915", os.path.join(fake, "sys/class/drm/card0/device/driver"))
+open(os.path.join(fake, "proc/meminfo"), "w").write("MemTotal:       7340000 kB\n")
+open(os.path.join(fake, "proc/cpuinfo"), "w").write("model name\t: Test CPU\nflags\t\t: fpu lm sse4_2\n")
+
 dk = apps.Desktop()
 dk.start([flinstall], FLINSTALL_HELPER=wrapper, FLINSTALL_FAKE=fixture, FL_ZONEINFO=os.environ.get("FL_ZONEINFO", "/usr/share/zoneinfo"),
-         FL_KEYBOARD_CONF=os.path.join(work, "none"), FLUI_CONF=os.path.join(work, "none.conf"),
+         FL_KEYBOARD_CONF=os.path.join(work, "none"), FLINSTALL_SYS=os.path.join(fake, "sys"), FLINSTALL_PROC=os.path.join(fake, "proc"), FLUI_CONF=os.path.join(work, "none.conf"),
          DBUS_SYSTEM_BUS_ADDRESS="unix:path=" + os.path.join(work, "nobus"), FLINSTALL_RESTART="true")
 time.sleep(1.5)
 d = dk.shot("install-test-0")
@@ -56,11 +64,26 @@ def cont():
 click(910, 152)
 cont()
 # keyboard: German was suggested by the language; try typing in the field
-click(640, 416)
+click(640, 550)
 dk.type("hallo")
 dk.shot("install-test-keyboard")
+# the search field: type a name, the first row is picked with Enter, then back to German
+click(640, 150)
+dk.type("polish")
+dk.key("enter")
+time.sleep(0.3)
+dk.shot("install-test-keyboard-search")
+click(640, 150)
+dk.key("a", "ctrl")
+dk.type("german")
+dk.key("enter")
+time.sleep(0.3)
 cont()
 # Wi-Fi: nothing to do
+cont()
+# hardware check: wait for the answer, all green, Continue works
+time.sleep(1.0)
+dk.shot("install-test-check")
 cont()
 # disk: the Samsung disk (second row), whole disk
 dk.shot("install-test-disk-0")
@@ -68,13 +91,17 @@ click(640, 230)
 dk.shot("install-test-disk-1")
 cont()
 # account
-click(500, 170)
+click(430, 170)
 dk.type("Anna Berger")
-click(500, 341)
+click(430, 341)
 dk.type("secret123")
-click(500, 417)
+click(430, 417)
 dk.type("secret123")
+time.sleep(0.4)
 dk.shot("install-test-account")
+click(669, 239)  # Log in automatically
+time.sleep(0.3)
+dk.shot("install-test-account-auto")
 cont()
 # time zone: type in the search field, pick the first suggestion
 click(640, 148)
@@ -90,7 +117,11 @@ time.sleep(1.0)
 dk.shot("install-test-summary")
 s = sent()
 apps.check("helper got the language", "set lang de_DE.UTF-8" in s, s)
-apps.check("helper got the keyboard", "set keyboard de" in s)
+apps.check("helper got the keyboard (German, after the search detour)", "set keyboard de\n" in s, s)
+apps.check("helper was asked for the hardware check", "\nhwcheck\n" in s)
+apps.check("helper got the computer name derived from the user", "set hostname anna-freelfs\n" in s, s)
+apps.check("helper got automatic login on", "set autologin 1\n" in s)
+apps.check("helper got zram on (the default)", "set zram 1\n" in s)
 apps.check("helper got the second disk (sda), not the first", "set disk /dev/sda\n" in s)
 apps.check("helper got the whole-disk mode", "set mode whole" in s)
 apps.check("helper got the user name anna", "set user anna" in s)

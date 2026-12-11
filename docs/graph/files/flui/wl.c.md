@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flui|flui]] -- 1962 lines
+Component: [[docs/graph/components/flui|flui]] -- 1967 lines
 
 ## Includes
 

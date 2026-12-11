@@ -45,7 +45,7 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 - used-by: flgreet (cli), flpanel (hdr), freebws (hdr)
 - talks-to: cli flsound; cli snappel; wayland fl_screencopy_frame, fl_screencopy_manager, fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, wl_subcompositor, xdg_popup, xdg_positioner, xdg_surface, xdg_toplevel, xdg_wm_base, xwayland_shell_v1, xwayland_surface_v1, zwp_linux_buffer_params_v1, zwp_linux_dmabuf_v1, zxdg_decoration_manager_v1, zxdg_toplevel_decoration_v1
 - recipe: recipes/flcomp/recipe (pkg flcomp)
-- manual: 01-introduction, 04-the-desktop, 05-keyboard-shortcuts, 09-troubleshooting (+18)
+- manual: 01-introduction, 03-installing, 04-the-desktop, 05-keyboard-shortcuts (+19)
 ### flcrash [app]
 Shown when the desktop session ends badly: flcomp killed by a signal (crash, out of memory) or exiting with a non-zero status. /etc/profile.d/desktop.sh (flcomp package) runs it after flcomp and acts 
 - key files: flcrash.c
@@ -93,7 +93,7 @@ inittab runs /usr/sbin/flgreet on tty1 instead of agetty.
 - used-by: nothing in repo
 - talks-to: cli flcomp; cli flpower; cli flsplash
 - recipe: recipes/flgreet/recipe (pkg flgreet)
-- manual: 01-introduction, 06-apps, 10-architecture, 11-boot-process (+7)
+- manual: 01-introduction, 03-installing, 06-apps, 10-architecture (+8)
 ### flinitrd [system]
 flinitrd -- init of the FreeLFS live initramfs (src/flinitrd)
 - key files: flinitrd.c
@@ -109,7 +109,7 @@ Two programs, C17, MIT.
 - used-by: flstore (cli)
 - talks-to: cli flauth
 - recipe: recipes/flinstall/recipe (pkg flinstall)
-- manual: 06-apps, 10-architecture, 11-boot-process, 12-filesystem-layout (+6)
+- manual: 03-installing, 06-apps, 10-architecture, 11-boot-process (+7)
 ### fllock [app]
 A big clock, the date, your name and a password field on a plain screen. Super+L, the panel's Lock button and closing the lid lock the screen.
 - key files: fllock.c, fllock-check.c
@@ -191,13 +191,13 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 - recipe: recipes/flsettings/recipe (pkg flsettings)
 - manual: 01-introduction, 05-keyboard-shortcuts, 06-apps, 08-settings-reference (+12)
 ### flsetup [app]
-Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Four layouts (QWERTZ German, QWERTY US, QWERTY UK, AZERTY French), a preview of the keys and a field to try them in (it uses the cho
+Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Every layout and variant of the system's xkb rules (a search field and a list, from /usr/share/X11/xkb/rules/evdev.lst), a preview o
 - key files: flsetup.c
 - uses: flui (hdr, pkg); libs: none
 - used-by: nothing in repo
 - talks-to: none found
 - recipe: recipes/flsetup/recipe (pkg flsetup)
-- manual: 06-apps, 10-architecture, 11-boot-process, 19-admin-reference (+3)
+- manual: 03-installing, 06-apps, 10-architecture, 11-boot-process (+4)
 ### flsh [system]
 flsh is the interactive shell of FreeLFS, written from scratch in C. It runs POSIX shell syntax, so commands from tutorials and ~/.profile work, and adds comforts for typing:
 - key files: builtin.c, exec.c, parse.c, expand.c, edit.c, job.c (+11)
@@ -272,12 +272,12 @@ Two small programs for Settings > Date & time. C17, MIT.
 - manual: 10-architecture, 12-filesystem-layout, 14-services-init, 15-users-security (+4)
 ### flui [library]
 Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel, flterm, flsetup, flsettings, flfiles, fledit and flgreet-ui are built on it. fl_app_mods() gives the modifiers held ri
-- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, ui.c, text.c (+9)
+- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, kbd.c, ui.c (+9)
 - uses: none in repo; libs: fontconfig, freetype2, harfbuzz, libpng, wayland-client, xkbcommon
 - used-by: flarchive (hdr, pkg), flauth (hdr, pkg), flcomp (hdr), flcrash (hdr, pkg), fledit (hdr, pkg), flfiles (hdr, pkg), flgm (hdr, pkg), flgreet (hdr, pkg), flinstall (hdr, pkg), fllock (hdr, pkg), flmusic (hdr, pkg), flpackages (hdr, pkg), flpanel (hdr, pkg), flpdf (hdr, pkg), flportal (hdr, pkg), flsettings (hdr, pkg), flsetup (hdr, pkg), flstore (hdr, pkg), flterm (hdr, pkg), fltheme (hdr, pkg), flvideo (hdr, pkg), flview (hdr, pkg), flwelcome (hdr, pkg), freebws (hdr, pkg), snappel (hdr, pkg)
 - talks-to: wayland fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, xdg_surface, xdg_toplevel, xdg_wm_base
 - recipe: recipes/flui/recipe (pkg flui)
-- manual: 10-architecture, 19-admin-reference, 20-building-from-source, 21-recipes (+8)
+- manual: 10-architecture, 19-admin-reference, 20-building-from-source, 21-recipes (+7)
 ### flupdate [system]
 flupdate-notify is a small shell daemon the desktop session starts (src/flcomp/session). Five minutes after login, then once a day, it runs
 - key files: none

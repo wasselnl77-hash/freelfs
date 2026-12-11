@@ -1,0 +1,76 @@
+#!/bin/sh
+# /usr/libexec/flinstall-report -- the installer's failure report, for bug hunting. Run as root by flinstall-helper when
+# the person presses "Save report" after an installation stopped. The hardware check lines arrive on stdin.
+#
+# Writes /var/log/flinstall-report-YYYYmmdd-HHMMSS.txt (owned by the person who started the installer, 0640: it holds
+# dmesg) with the install log (/run/flinstall.log), the hardware check, the disks (lsblk), the mounts and the end of
+# dmesg, and, when the live medium (the Ventoy stick) is mounted and writable, a copy in its folder freelfs-reports/
+# (the same folder flmount fail-report uses when the desktop does not start).
+# Prints one line to stdout: the path in /var/log, then (if copied) a space and the path on the stick.
+# Environment (set by the helper; tests may set the others when not running setuid): FLINST_UID, FLINST_GID,
+# FLINST_LOG (the install log), FLINST_OUT (a different /var/log), FLINST_STICK (the stick folder), FLINST_SYS.
+# SPDX-License-Identifier: MIT
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 027
+LOGD=${FLINST_OUT:-/var/log}
+SYS=${FLINST_SYS:-/sys}
+LOG=${FLINST_LOG:-/run/flinstall.log}
+TS=$(date +%Y%m%d-%H%M%S)
+OUT=$LOGD/flinstall-report-$TS.txt
+n=0
+while [ -e "$OUT" ]; do n=$((n + 1)); OUT=$LOGD/flinstall-report-$TS-$n.txt; done
+( set -C; : > "$OUT" ) 2> /dev/null || { echo "flinstall-report: cannot create $OUT" >&2; exit 1; }
+{
+section() { printf '\n==== %s ====\n' "$1"; }
+echo "FreeLFS installer report, $(date)"
+section "release and kernel"
+head -n 6 /etc/os-release 2> /dev/null
+uname -a
+echo "cmdline: $(cat /proc/cmdline 2> /dev/null)"
+[ -e "$SYS/firmware/efi" ] && echo "booted via: UEFI" || echo "booted via: BIOS/CSM"
+section "machine"
+for f in sys_vendor product_name product_version bios_vendor bios_version bios_date; do
+	printf '%s: %s\n' "$f" "$(cat "$SYS/class/dmi/id/$f" 2> /dev/null)"
+done
+grep -m1 'model name' /proc/cpuinfo
+grep -E 'MemTotal|MemAvailable|SwapTotal' /proc/meminfo
+section "hardware check (what the installer showed before the disk step)"
+cat
+section "the install log (the last 400 lines of $LOG)"
+if [ -r "$LOG" ]; then tail -n 400 "$LOG"; else echo "(no install log: the installer had not started the install)"; fi
+section "disks (lsblk)"
+if command -v lsblk > /dev/null 2>&1; then
+	lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS,MODEL,RO 2>&1
+else
+	cat /proc/partitions
+fi
+section "mounts"
+cat /proc/mounts 2> /dev/null | head -n 60
+section "free space"
+df -h 2> /dev/null | head -n 30
+section "dmesg (the last 400 lines)"
+dmesg 2>&1 | tail -n 400
+section "the end"
+echo done
+} > "$OUT" 2>&1
+chown "${FLINST_UID:-0}:${FLINST_GID:-0}" "$OUT" 2> /dev/null
+chmod 0640 "$OUT"
+RESULT=$OUT
+
+# a copy on the live medium, if it is there and writable
+STICK=${FLINST_STICK:-}
+if [ -z "$STICK" ] && command -v flmount > /dev/null 2>&1; then
+	STICK=$(flmount list 2> /dev/null | awk -F'\t' '$6 == "boot" && $5 != "-" { print $5; exit }')
+fi
+if [ -n "$STICK" ] && [ -d "$STICK" ] && [ ! -L "$STICK" ]; then
+	d=$STICK/freelfs-reports
+	[ -L "$d" ] || mkdir -p "$d" 2> /dev/null
+	if [ -d "$d" ] && [ ! -L "$d" ]; then
+		if ( set -C; cat "$OUT" > "$d/$(basename "$OUT")" ) 2> /dev/null; then
+			chown "${FLINST_UID:-0}:${FLINST_GID:-0}" "$d/$(basename "$OUT")" 2> /dev/null
+			RESULT="$OUT $d/$(basename "$OUT")"
+		fi
+	fi
+fi
+echo "$RESULT"
+exit 0

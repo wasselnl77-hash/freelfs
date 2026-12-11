@@ -114,6 +114,45 @@ static void runtime_dir(const struct passwd *pw)
 	close(fd);
 }
 
+/* /etc/flgreet.conf, "autologin=NAME": log that one person in without the password question, once per boot (after
+ * a logout the screen asks again, so you can switch user or shut down). The installer writes it when "Log in
+ * automatically" was ticked. The file must be root's and not writable by anyone else. There is no
+ * environment override: this program runs as root. */
+#define CONF "/etc/flgreet.conf"
+#define AUTO_DONE "/run/flgreet-autologin-done"
+
+static int autologin_name(char *out, size_t cap)
+{
+	struct stat st;
+	if (stat(CONF, &st) < 0 || !S_ISREG(st.st_mode) || st.st_uid != 0 || (st.st_mode & 022))
+		return 0;
+	if (access(AUTO_DONE, F_OK) == 0)
+		return 0;
+	FILE *f = fopen(CONF, "r");
+	if (!f)
+		return 0;
+	char line[128];
+	int found = 0;
+	while (fgets(line, sizeof line, f)) {
+		if (strncmp(line, "autologin=", 10))
+			continue;
+		char *v = line + 10;
+		v[strcspn(v, "\r\n \t")] = 0;
+		if (name_ok(v) && strlen(v) < cap) {
+			snprintf(out, cap, "%s", v);
+			found = 1;
+		}
+	}
+	fclose(f);
+	if (found) { /* only the first login of this boot */
+		int fd = open(AUTO_DONE, O_CREAT | O_WRONLY | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+		if (fd < 0)
+			return 0;
+		close(fd);
+	}
+	return found;
+}
+
 /* One run of the greeter. Returns 1 with the name in out, 0 for "show it again",
  * -1 when the graphical login does not work. */
 static int run_greeter(char *out, size_t cap)
@@ -211,7 +250,12 @@ int main(void)
 	splash("--handover");
 	for (int tries = 0; tries < 20; tries++) {
 		char name[64];
-		int r = run_greeter(name, sizeof name);
+		int r;
+		if (autologin_name(name, sizeof name)) {
+			say("automatic login");
+			r = 1;
+		} else
+			r = run_greeter(name, sizeof name);
 		if (r < 0)
 			fallback();
 		if (r == 0)

@@ -105,10 +105,67 @@ static inline const char *fi_password_error(const char *pw)
 	return NULL;
 }
 
-/* the keyboard ids flui knows, and locales the installer offers */
+/* What the hardware check refuses (red) or warns about (amber). RAM is MemTotal, which is a bit less than the
+ * size on the box: a "1 GB" machine shows about 0.9 GiB, a "2 GB" one about 1.9 GiB. */
+#define FI_MIN_DISK_BYTES 8000000000LL            /* "8 GB" (the system is about 3.6 GB): refuse smaller target disks */
+#define FI_WARN_DISK_BYTES 16000000000LL          /* amber below "16 GB" */
+#define FI_MIN_RAM_KB (700LL * 1024)              /* red below ~1 GB */
+#define FI_WARN_RAM_KB (1800LL * 1024)            /* amber below ~2 GB */
+
+/* a keyboard as the window sends it: an xkb layout, or layout:variant ("fr", "fr:azerty", "de:nodeadkeys").
+ * Only the characters xkb names use; the helper also checks that the layout exists on the system. */
 static inline int fi_keyboard_ok(const char *id)
 {
-	return !strcmp(id, "de") || !strcmp(id, "us") || !strcmp(id, "uk") || !strcmp(id, "fr");
+	size_t n = strlen(id), colon = n;
+	if (!n || n > 40)
+		return 0;
+	for (size_t i = 0; i < n; i++) {
+		char c = id[i];
+		if (c == ':' && colon == n && i > 0 && i < n - 1)
+			colon = i;
+		else if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-'))
+			return 0;
+	}
+	return 1;
+}
+
+/* NULL when NAME is a good host name (RFC 1123: letters, digits and hyphens, no hyphen at either end, at most
+ * 63 characters; one label, no dots), else a sentence for the person. */
+static inline const char *fi_hostname_error(const char *name)
+{
+	size_t n = strlen(name);
+	if (!n)
+		return "Pick a computer name.";
+	if (n > 63)
+		return "At most 63 characters.";
+	if (name[0] == '-' || name[n - 1] == '-')
+		return "Do not start or end with a hyphen.";
+	for (size_t i = 0; i < n; i++) {
+		char c = name[i];
+		if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'))
+			return "Use only lowercase letters, digits and -.";
+	}
+	return NULL;
+}
+
+/* "anna" -> "anna-freelfs"; underscores become hyphens, the rest is lowercase letters and digits */
+static inline void fi_hostname_default(const char *user, char *out, size_t cap)
+{
+	char b[64];
+	size_t n = 0;
+	for (const char *c = user; *c && n < 40; c++) {
+		if ((*c >= 'a' && *c <= 'z') || (*c >= '0' && *c <= '9'))
+			b[n++] = *c;
+		else if ((*c == '_' || *c == '-') && n && b[n - 1] != '-')
+			b[n++] = '-';
+	}
+	while (n && b[n - 1] == '-')
+		n--;
+	b[n] = 0;
+	if (n)
+		snprintf(out, cap, "%s-freelfs", b);
+	else
+		snprintf(out, cap, "freelfs");
 }
 
 static inline int fi_locale_ok(const char *l)

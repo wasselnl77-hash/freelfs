@@ -5,11 +5,11 @@ tags: [component, app]
 
 #component #app
 
-Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Four layouts (QWERTZ German, QWERTY US, QWERTY UK, AZERTY French), a preview of the keys and a field to try them in (it uses the chosen layout at once, not the...
+Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Every layout and variant of the system's xkb rules (a search field and a list, from /usr/share/X11/xkb/rules/evdev.lst), a preview of the keys (read from the layout...
 
 ## Source files
 
-- [[docs/graph/files/flsetup/flsetup.c|src/flsetup/flsetup.c]] -- 115 lines -- 4 fn
+- [[docs/graph/files/flsetup/flsetup.c|src/flsetup/flsetup.c]] -- 120 lines -- 4 fn
 
 ## Uses
 
@@ -30,6 +30,7 @@ Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Four layouts
 
 ## Docs
 
+- [[docs/manual/03-installing|03-installing]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/11-boot-process|11-boot-process]]
@@ -42,4 +43,4 @@ Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Four layouts
 
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/flsetup/README](../../../src/flsetup/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [11-boot-process](../../manual/11-boot-process.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flsetup/README](../../../src/flsetup/README) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

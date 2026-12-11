@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flgreet|flgreet]] -- 235 lines
+Component: [[docs/graph/components/flgreet|flgreet]] -- 279 lines
 
 ## Includes
 
@@ -14,6 +14,6 @@ Component: [[docs/graph/components/flgreet|flgreet]] -- 235 lines
 
 ## Functions (best effort)
 
-- `say`, `splash`, `fallback`, `take_tty`, `name_ok`, `runtime_dir`, `run_greeter`, `main`
+- `say`, `splash`, `fallback`, `take_tty`, `name_ok`, `runtime_dir`, `autologin_name`, `run_greeter`, `main`
 
 See also: [flgreet component](../../components/flgreet.md) · [src/flgreet/flgreet.c](../../../../src/flgreet/flgreet.c)

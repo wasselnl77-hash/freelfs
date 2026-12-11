@@ -27,6 +27,7 @@
  * is filled with mtools from a staged directory that flboot-install made.
  */
 #include <crypt.h>
+#include <strings.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -62,6 +63,14 @@ static char work_arg[PATH_MAX];
 static char fake_dir[PATH_MAX];
 static int real_mode;      /* writes to a real disk */
 static uid_t caller_uid;   /* the real uid of the person who started us, read before setuid(0) */
+static char log_arg[PATH_MAX];       /* --log FILE (tests); else /run/flinstall.log in a real install */
+static int log_fd = -1;              /* the install log: every step, command and exit code, one line each */
+static struct timespec log_t0;
+static const char *sys_root = "/sys";   /* FLINSTALL_SYS / FLINSTALL_PROC: the hardware check on made-up trees (not when setuid) */
+static const char *proc_root = "/proc";
+static int install_ran;              /* do_install ran once: no second one */
+static int install_failed;
+static char log_path_cur[PATH_MAX];   /* the install log's path while it is open */
 
 #define MAXDISK 16
 #define MAXPART 128
@@ -99,8 +108,11 @@ static struct {
 	char user[40], fullname[80], password[FI_PW_MAX + 4];
 	int root_own;        /* 1: root gets rootpw, 0: root gets the user's password */
 	char rootpw[FI_PW_MAX + 4];
-	char lang[40], keyboard[8], tz[56];
-} cfg;
+	char lang[40], keyboard[48], tz[56];
+	char hostname[68];   /* "" keeps the live system's "freelfs" */
+	int autologin;       /* 1: /etc/flgreet.conf autologin=USER */
+	int zram;            /* 1 (default): compressed swap in RAM; 0 writes ZRAM=0 to /etc/zram.conf */
+} cfg = {.zram = 1};
 
 enum { OP_DELETE, OP_NEWTABLE, OP_CREATE, OP_FORMAT, OP_MOUNT };
 struct op {
@@ -115,7 +127,29 @@ static int nops;
 
 /* ---- output ----------------------------------------------------------------------------------- */
 
-static void out(const char *fmt, ...)
+/* The install log: a line per step, command, message and exit code, with the seconds since the install began.
+ * One O_APPEND descriptor shared with the child that builds the new root, each line a single write(). */
+static void flog(const char *fmt, ...)
+{
+	if (log_fd < 0)
+		return;
+	char b[1600], l[1700];
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(b, sizeof b, fmt, ap);
+	va_end(ap);
+	struct timespec t;
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	double el = (double)(t.tv_sec - log_t0.tv_sec) + (double)(t.tv_nsec - log_t0.tv_nsec) / 1e9;
+	for (char *c = b; *c; c++)
+		if (*c == '\n' || *c == '\r' || *c == '\t')
+			*c = ' ';
+	int n = snprintf(l, sizeof l, "[%7.1fs] %s\n", el, b);
+	if (n > 0)
+		(void)!write(log_fd, l, (size_t)n);
+}
+
+static void out_raw(const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
@@ -123,6 +157,25 @@ static void out(const char *fmt, ...)
 	va_end(ap);
 	putchar('\n');
 	fflush(stdout);
+}
+
+static void out(const char *fmt, ...)
+{
+	char b[2000];
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(b, sizeof b, fmt, ap);
+	va_end(ap);
+	fputs(b, stdout);
+	putchar('\n');
+	fflush(stdout);
+	if (!strncmp(b, "CMD\t", 4) || !strncmp(b, "LOG\t", 4) || !strncmp(b, "ERR\t", 4) || !strncmp(b, "STEP\t", 5) ||
+	    !strncmp(b, "FAIL\t", 5) || !strncmp(b, "DONE", 4)) {
+		char *t = strchr(b, '\t');
+		char tag[8];
+		snprintf(tag, sizeof tag, "%.*s", (int)(t ? t - b : 4), b);
+		flog("%-5s %s", tag, t ? t + 1 : "");
+	}
 }
 
 static void clean(char *s)
@@ -191,6 +244,8 @@ static int run(char *const argv[], const char *input)
 	}
 	if (dry)
 		return 0;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
 	int in[2] = {-1, -1}, op[2];
 	if (pipe(op) < 0 || (input && pipe(in) < 0))
 		return -1;
@@ -237,7 +292,12 @@ static int run(char *const argv[], const char *input)
 	fclose(f);
 	int st = 0;
 	waitpid(pid, &st, 0);
-	return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+	int rc = WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+	struct timespec t1;
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	flog("      exit %d (%s) after %.1f s", rc, argv[0],
+	     (double)(t1.tv_sec - t0.tv_sec) + (double)(t1.tv_nsec - t0.tv_nsec) / 1e9);
+	return rc;
 }
 
 /* A question: runs even in a dry run (it only reads). Output to buf; returns the exit status or -1. */
@@ -746,6 +806,8 @@ static void cmd_disks(void)
 			strcat(flags, "busy,");
 		if (d->ro)
 			strcat(flags, "ro,");
+		if (real_mode && d->size < FI_MIN_DISK_BYTES)
+			strcat(flags, "small,"); /* the window shows it as too small, and cannot pick it */
 		strcat(flags, d->label[0] ? d->label : "empty");
 		out("DISK\t%s\t%lld\t%d\t%s\t%s", d->dev, d->size, d->removable, flags, d->model);
 		struct gap g[MAXPART + 1];
@@ -1090,6 +1152,8 @@ static int build_plan(void)
 
 /* ---- the first account ------------------------------------------------------------------------ */
 
+static char *slurp(const char *host);
+
 static int check_config(char *why, size_t cap)
 {
 	struct fi_reserved *r = calloc(1, sizeof *r);
@@ -1119,6 +1183,33 @@ static int check_config(char *why, size_t cap)
 	}
 	if (!fi_keyboard_ok(cfg.keyboard)) {
 		snprintf(why, cap, "Keyboard layout not set.");
+		return -1;
+	}
+	{
+		/* the layout has to exist on the system that is being copied (xkb symbols file, and the variant in it) */
+		char lay[48], *var, sp[PATH_MAX], hp[PATH_MAX];
+		snprintf(lay, sizeof lay, "%s", cfg.keyboard);
+		var = strchr(lay, ':');
+		if (var)
+			*var++ = 0;
+		snprintf(sp, sizeof sp, "/usr/share/X11/xkb/symbols/%s", lay);
+		if (rpath(source_root, sp, hp, sizeof hp) || access(hp, R_OK)) {
+			snprintf(why, cap, "The keyboard layout \"%s\" is not on this system.", lay);
+			return -1;
+		}
+		if (var) {
+			char *t = slurp(hp), pat[80];
+			snprintf(pat, sizeof pat, "\"%s\"", var);
+			int ok = t && strstr(t, pat);
+			free(t);
+			if (!ok) {
+				snprintf(why, cap, "The keyboard variant \"%s\" of \"%s\" is not on this system.", var, lay);
+				return -1;
+			}
+		}
+	}
+	if (cfg.hostname[0] && (e = fi_hostname_error(cfg.hostname))) {
+		snprintf(why, cap, "Computer name: %s", e);
 		return -1;
 	}
 	if (!fi_locale_ok(cfg.lang)) {
@@ -1511,9 +1602,65 @@ static int customise(void)
 			}
 		}
 	}
-	snprintf(buf, sizeof buf, "LAYOUT=%s\n", cfg.keyboard);
+	{
+		/* "fr:azerty" is LAYOUT=fr and VARIANT=azerty (flcomp reads both) */
+		char lay[48], *var;
+		snprintf(lay, sizeof lay, "%s", cfg.keyboard);
+		var = strchr(lay, ':');
+		if (var)
+			*var++ = 0;
+		if (var)
+			snprintf(buf, sizeof buf, "LAYOUT=%s\nVARIANT=%s\n", lay, var);
+		else
+			snprintf(buf, sizeof buf, "LAYOUT=%s\n", lay);
+	}
 	if (put_file("/etc/keyboard.conf", buf, 0644, "keyboard: the first boot does not ask again") < 0)
 		return -1;
+	if (cfg.hostname[0]) {
+		snprintf(buf, sizeof buf, "%s\n", cfg.hostname);
+		if (put_file("/etc/hostname", buf, 0644, "computer name") < 0)
+			return -1;
+		cmdf("# edit /etc/hosts: 127.0.1.1  %s", cfg.hostname);
+		if (!dry) {
+			char host[PATH_MAX] = "";
+			struct sbuf nb = {0};
+			char *t = rpath(stage_at, "/etc/hosts", host, sizeof host) == 0 ? slurp(host) : NULL;
+			int had = 0;
+			char *sv = NULL;
+			for (char *l = t ? strtok_r(t, "\n", &sv) : NULL; l; l = strtok_r(NULL, "\n", &sv)) {
+				if (!strncmp(l, "127.0.1.1", 9)) {
+					snprintf(buf, sizeof buf, "127.0.1.1  %s", cfg.hostname);
+					sb_add(&nb, buf);
+					had = 1;
+				} else
+					sb_add(&nb, l);
+				sb_add(&nb, "\n");
+			}
+			if (!had) {
+				snprintf(buf, sizeof buf, "127.0.1.1  %s\n", cfg.hostname);
+				sb_add(&nb, buf);
+			}
+			if (host[0] && write_whole(host, nb.p ? nb.p : "", 0644) < 0)
+				return err("cannot write /etc/hosts: %s", strerror(errno)), -1;
+			free(nb.p);
+			free(t);
+		}
+	}
+	if (cfg.autologin) {
+		snprintf(buf, sizeof buf,
+		         "# /etc/flgreet.conf -- the login screen\n"
+		         "# Log this person in without the password question, once per boot (after a logout the screen asks\n"
+		         "# again; the lock screen always asks). Delete the line to turn it off.\n"
+		         "autologin=%s\n",
+		         cfg.user);
+		if (put_file("/etc/flgreet.conf", buf, 0644, "automatic login") < 0)
+			return -1;
+	}
+	if (!cfg.zram) {
+		snprintf(buf, sizeof buf, "# /etc/zram.conf -- see /etc/rc.d/zram\nZRAM=0\n");
+		if (put_file("/etc/zram.conf", buf, 0644, "zram off: no compressed swap in RAM") < 0)
+			return -1;
+	}
 	snprintf(buf, sizeof buf,
 	         "# language, set by the installer; a text console keeps C.UTF-8 (it lacks fonts)\n"
 	         "[ \"$TERM\" = linux ] || export LANG=%s\n",
@@ -1937,6 +2084,8 @@ static void progress(int pct)
 }
 
 /* Fill the root partition: the namespace, the overlay, the edits, mkfs.btrfs --rootdir. */
+static int log_into_target(void);
+
 static int populate_root(void)
 {
 	struct fp *r = &plan.f[plan.root];
@@ -1977,7 +2126,7 @@ static int populate_root(void)
 				else if (c == '\n') {
 					line[len] = 0;
 					if (len && (!strncmp(line, "CMD\t", 4) || !strncmp(line, "LOG\t", 4) || !strncmp(line, "ERR\t", 4)))
-						out("%s", line);
+						out_raw("%s", line); /* the child logged it itself */
 					else if (len)
 						logline(line);
 					len = 0;
@@ -2055,6 +2204,8 @@ static int populate_root(void)
 	fail |= !fail && x_mount("tmpfs", lhome, "tmpfs", 0, "mode=0755") < 0;
 	if (!fail) {
 		fail |= customise() < 0;
+		if (!fail)
+			fail |= log_into_target() < 0;
 	}
 	if (!fail) {
 		char *argv[] = {"mkfs.btrfs", "-f", "-q", "-L", "freelfs", "-U", plan.btrfs_uuid, "--rootdir", stage, "--subvol",
@@ -2128,15 +2279,476 @@ static int install_boot(void)
 	return 0;
 }
 
+
+/* ---- the hardware check ------------------------------------------------------------------------ */
+
+/* HW <ok|warn|bad> <label> <text>: what the window shows in the check step (green, amber, red). The same lines go
+ * into the failure report. Reads /sys and /proc (FLINSTALL_SYS / FLINSTALL_PROC replace them in tests). */
+static char hw_text[4096];
+static int hw_bad, hw_warn, hw_quiet;
+
+static void hw(const char *level, const char *label, const char *fmt, ...)
+{
+	char t[400];
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(t, sizeof t, fmt, ap);
+	va_end(ap);
+	clean(t);
+	if (!hw_quiet)
+		out("HW\t%s\t%s\t%s", level, label, t);
+	size_t n = strlen(hw_text);
+	snprintf(hw_text + n, sizeof hw_text - n, "%-5s %-14s %s\n", !strcmp(level, "ok") ? "OK" : !strcmp(level, "warn") ? "WARN" : "BAD",
+	         label, t);
+	if (!strcmp(level, "bad"))
+		hw_bad++;
+	else if (!strcmp(level, "warn"))
+		hw_warn++;
+}
+
+static void sys_path(char *o, size_t cap, const char *rel)
+{
+	snprintf(o, cap, "%s/%s", sys_root, rel);
+}
+
+/* the name of the driver a /sys/class/... device is bound to ("" if none) */
+static void driver_of(const char *devdir, char *o, size_t cap)
+{
+	char p[PATH_MAX], t[PATH_MAX];
+	o[0] = 0;
+	snprintf(p, sizeof p, "%s/device/driver", devdir);
+	ssize_t n = readlink(p, t, sizeof t - 1);
+	if (n <= 0) {
+		snprintf(p, sizeof p, "%s/driver", devdir);
+		n = readlink(p, t, sizeof t - 1);
+	}
+	if (n > 0) {
+		t[n] = 0;
+		const char *b = strrchr(t, '/');
+		snprintf(o, cap, "%s", b ? b + 1 : t);
+	}
+}
+
+static const char *vendor_name(const char *id)
+{
+	static const struct { const char *id, *name; } v[] = {
+		{"0x1002", "AMD"}, {"0x1022", "AMD"}, {"0x8086", "Intel"}, {"0x10de", "NVIDIA"}, {"0x10ec", "Realtek"},
+		{"0x168c", "Qualcomm Atheros"}, {"0x14e4", "Broadcom"}, {"0x14c3", "MediaTek"}, {"0x1814", "Ralink"},
+		{"0x1969", "Atheros"}, {"0x1af4", "virtual"}, {"0x15ad", "VMware"}, {"0x80ee", "VirtualBox"}, {"0x1234", "virtual"},
+		{"0x1b36", "virtual"}, {"0x1414", "Hyper-V"},
+	};
+	for (size_t i = 0; i < sizeof v / sizeof *v; i++)
+		if (!strcasecmp(id, v[i].id))
+			return v[i].name;
+	return NULL;
+}
+
+static void hw_memory(void)
+{
+	char p[PATH_MAX], b[8192];
+	snprintf(p, sizeof p, "%s/meminfo", proc_root);
+	long long kb = 0;
+	if (read_file(p, b, sizeof b) > 0) {
+		char *m = strstr(b, "MemTotal:");
+		if (m)
+			kb = atoll(m + 9);
+	}
+	if (kb <= 0)
+		hw("warn", "Memory", "could not be read.");
+	else if (kb < FI_MIN_RAM_KB)
+		hw("bad", "Memory", "%.1f GiB is too little. FreeLFS needs at least 1 GB of RAM to install, and runs best with 2 GB or more.",
+		   (double)kb / (1024 * 1024));
+	else if (kb < FI_WARN_RAM_KB)
+		hw("warn", "Memory", "%.1f GiB. This works, but 2 GB or more is better. The install may be slow.", (double)kb / (1024 * 1024));
+	else
+		hw("ok", "Memory", "%.1f GiB", (double)kb / (1024 * 1024));
+}
+
+static void hw_cpu(void)
+{
+	char p[PATH_MAX], b[65536], model[96] = "";
+	snprintf(p, sizeof p, "%s/cpuinfo", proc_root);
+	int n = read_file(p, b, sizeof b);
+	int lm = 0;
+	if (n > 0) {
+		char *m = strstr(b, "model name");
+		if (m && (m = strchr(m, ':'))) {
+			m++;
+			while (*m == ' ')
+				m++;
+			snprintf(model, sizeof model, "%.*s", (int)strcspn(m, "\n"), m);
+		}
+		char *f = strstr(b, "\nflags");
+		if (f) {
+			char *e = strchr(f + 1, '\n');
+			size_t len = e ? (size_t)(e - f) : strlen(f);
+			char *fl = strndup(f, len);
+			lm = fl && strstr(fl, " lm ") != NULL;
+			free(fl);
+		}
+	}
+	if (n <= 0)
+		hw("warn", "Processor", "could not be read.");
+	else if (!lm)
+		hw("bad", "Processor", "%s is not a 64-bit x86 processor. FreeLFS needs x86-64.", model[0] ? model : "This processor");
+	else
+		hw("ok", "Processor", "%s (64-bit x86-64)", model[0] ? model : "x86-64");
+}
+
+static void hw_boot(void)
+{
+	char p[PATH_MAX];
+	sys_path(p, sizeof p, "firmware/efi");
+	if (access(p, F_OK) != 0) {
+		hw("bad", "Boot mode", "This computer started in BIOS (legacy) mode. FreeLFS boots with UEFI only. Restart, open the "
+		   "firmware setup, turn off Legacy or CSM mode, and start this stick again in UEFI mode.");
+		return;
+	}
+	hw("ok", "Boot mode", "UEFI");
+	/* Secure Boot: the SecureBoot variable is 4 bytes of attributes and one byte, 1 when on */
+	char v[PATH_MAX];
+	sys_path(v, sizeof v, "firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c");
+	int fd = open(v, O_RDONLY);
+	unsigned char d[8];
+	ssize_t n = fd >= 0 ? read(fd, d, sizeof d) : -1;
+	if (fd >= 0)
+		close(fd);
+	if (n >= 5 && d[4] == 1)
+		hw("warn", "Secure Boot", "is ON. FreeLFS has no signed boot loader yet, so the installed system will not start. "
+		   "Turn Secure Boot off in the firmware setup before you restart into it.");
+	else if (n >= 5)
+		hw("ok", "Secure Boot", "off");
+	else
+		hw("warn", "Secure Boot", "could not be read. If the installed system does not start, turn Secure Boot off in the firmware setup.");
+}
+
+static void hw_graphics(void)
+{
+	char dir[PATH_MAX], d1[PATH_MAX], drv[64], first[64] = "", vend[16], vname[40] = "";
+	int any = 0, basic = 0, virt = 0, nouveau = 0, real = 0;
+	sys_path(dir, sizeof dir, "class/drm");
+	DIR *dd = opendir(dir);
+	struct dirent *e;
+	while (dd && (e = readdir(dd))) {
+		if (strncmp(e->d_name, "card", 4) || strchr(e->d_name, '-'))
+			continue;
+		snprintf(d1, sizeof d1, "%s/%s", dir, e->d_name);
+		driver_of(d1, drv, sizeof drv);
+		if (!drv[0])
+			continue;
+		any = 1;
+		if (!strcmp(drv, "simpledrm") || !strcmp(drv, "simple-framebuffer") || !strcmp(drv, "efifb") || !strcmp(drv, "vesafb") ||
+		    !strcmp(drv, "simplefb")) {
+			basic = 1;
+			if (!first[0])
+				snprintf(first, sizeof first, "%s", drv);
+			continue;
+		}
+		real = 1;
+		snprintf(first, sizeof first, "%s", drv);
+		if (!strcmp(drv, "nouveau"))
+			nouveau = 1;
+		if (strstr(drv, "virtio") || !strcmp(drv, "vmwgfx") || !strcmp(drv, "qxl") || strstr(drv, "bochs") || strstr(drv, "cirrus") ||
+		    !strcmp(drv, "vboxvideo") || !strcmp(drv, "hyperv_drm") || !strcmp(drv, "vgem"))
+			virt = 1;
+		char vp[PATH_MAX];
+		snprintf(vp, sizeof vp, "%s/device/vendor", d1);
+		read_line(vp, vend, sizeof vend);
+		const char *vn = vend[0] ? vendor_name(vend) : NULL;
+		snprintf(vname, sizeof vname, "%s", vn ? vn : "");
+	}
+	if (dd)
+		closedir(dd);
+	if (!any)
+		hw("warn", "Graphics", "no graphics driver found. The desktop may use basic graphics only, or not start.");
+	else if (!real && basic)
+		hw("warn", "Graphics", "basic graphics (%s). It works, but slowly and without 3D. A graphics driver may be missing for this hardware.", first);
+	else if (virt)
+		hw("ok", "Graphics", "virtual machine graphics (%s)", first);
+	else if (nouveau)
+		hw("warn", "Graphics", "%s%snouveau (open NVIDIA driver). It works; 3D is slow.", vname, vname[0] ? " " : "");
+	else
+		hw("ok", "Graphics", "%s%s%s", vname, vname[0] ? " " : "", first);
+	(void)virt;
+}
+
+static void hw_wifi(void)
+{
+	char dir[PATH_MAX], d1[PATH_MAX], drv[64] = "", vend[16], found[128] = "";
+	sys_path(dir, sizeof dir, "class/ieee80211");
+	DIR *dd = opendir(dir);
+	struct dirent *e;
+	while (dd && (e = readdir(dd))) {
+		if (e->d_name[0] == '.')
+			continue;
+		snprintf(d1, sizeof d1, "%s/%s", dir, e->d_name);
+		driver_of(d1, drv, sizeof drv);
+		char vp[PATH_MAX];
+		snprintf(vp, sizeof vp, "%s/device/vendor", d1);
+		read_line(vp, vend, sizeof vend);
+		const char *vn = vend[0] ? vendor_name(vend) : NULL;
+		snprintf(found, sizeof found, "%s%s%s", vn ? vn : "", vn ? " " : "", drv[0] ? drv : e->d_name);
+		break;
+	}
+	if (dd)
+		closedir(dd);
+	if (found[0])
+		hw("ok", "Wi-Fi", "%s (you can connect in the next step)", found);
+	else
+		hw("warn", "Wi-Fi", "no Wi-Fi card found, or its driver did not load. A network cable works; Wi-Fi may need a firmware or driver later.");
+}
+
+static void hw_battery(void)
+{
+	char dir[PATH_MAX], d1[PATH_MAX], b[64], st[64];
+	sys_path(dir, sizeof dir, "class/power_supply");
+	DIR *dd = opendir(dir);
+	struct dirent *e;
+	int found = 0, pct = -1;
+	st[0] = 0;
+	while (dd && (e = readdir(dd))) {
+		if (e->d_name[0] == '.')
+			continue;
+		snprintf(d1, sizeof d1, "%s/%s/type", dir, e->d_name);
+		read_line(d1, b, sizeof b);
+		if (strcmp(b, "Battery"))
+			continue;
+		found = 1;
+		snprintf(d1, sizeof d1, "%s/%s/capacity", dir, e->d_name);
+		read_line(d1, b, sizeof b);
+		pct = b[0] ? atoi(b) : -1;
+		snprintf(d1, sizeof d1, "%s/%s/status", dir, e->d_name);
+		read_line(d1, st, sizeof st);
+		break;
+	}
+	if (dd)
+		closedir(dd);
+	if (!found)
+		hw("ok", "Battery", "none (a desktop computer)");
+	else if (pct >= 0 && pct < 30 && !strcmp(st, "Discharging"))
+		hw("warn", "Battery", "%d%%, not charging. Plug in the charger before you install.", pct);
+	else if (pct >= 0)
+		hw("ok", "Battery", "%d%%%s%s", pct, st[0] ? ", " : "", st);
+	else
+		hw("ok", "Battery", "present");
+}
+
+/* the biggest disk an install could use */
+static long long biggest_usable_disk(char *name, size_t cap)
+{
+	long long best = 0;
+	load_disks();
+	for (int i = 0; i < ndisks; i++) {
+		struct disk *d = &disks[i];
+		if (d->live || d->busy || d->ro)
+			continue;
+		if (d->size > best) {
+			best = d->size;
+			snprintf(name, cap, "%s", d->dev);
+		}
+	}
+	return best;
+}
+
+static void hw_disk(void)
+{
+	char nm[256] = "", sz[32];
+	long long best = biggest_usable_disk(nm, sizeof nm);
+	human(best, sz, sizeof sz);
+	if (!best)
+		hw("bad", "Disk", "no disk to install on was found (the installation medium itself cannot be used).");
+	else if (best < FI_MIN_DISK_BYTES)
+		hw("bad", "Disk", "the biggest disk (%s) is %s. FreeLFS needs at least 8 GB.", nm, sz);
+	else if (best < FI_WARN_DISK_BYTES)
+		hw("warn", "Disk", "the biggest disk (%s) is %s. FreeLFS fits, but updates, snapshots and Flatpak apps will fill it quickly.", nm, sz);
+	else
+		hw("ok", "Disk", "%s (%s)", sz, nm);
+}
+
+static void collect_hw(void)
+{
+	hw_text[0] = 0;
+	hw_bad = hw_warn = 0;
+	hw_memory();
+	hw_cpu();
+	hw_boot();
+	hw_graphics();
+	hw_wifi();
+	hw_battery();
+	hw_disk();
+}
+
+static void collect_hw_quiet(void)
+{
+	hw_quiet = 1;
+	collect_hw();
+	hw_quiet = 0;
+}
+
+static void cmd_hwcheck(void)
+{
+	collect_hw();
+	out("HWEND\t%d\t%d", hw_bad, hw_warn);
+}
+
+/* a real install refuses what the check calls red (the window already keeps the Continue button grey) */
+static int hw_refusal(char *why, size_t cap, const struct disk *target)
+{
+	if (!real_mode)
+		return 0;
+	char p[PATH_MAX], b[8192];
+	sys_path(p, sizeof p, "firmware/efi");
+	if (access(p, F_OK)) {
+		snprintf(why, cap, "This computer started in BIOS (legacy) mode. FreeLFS boots with UEFI only: restart in UEFI mode and try again.");
+		return -1;
+	}
+	snprintf(p, sizeof p, "%s/meminfo", proc_root);
+	if (read_file(p, b, sizeof b) > 0) {
+		char *m = strstr(b, "MemTotal:");
+		if (m && atoll(m + 9) < FI_MIN_RAM_KB) {
+			snprintf(why, cap, "There is too little memory (%.1f GiB). FreeLFS needs at least 1 GB.", (double)atoll(m + 9) / (1024 * 1024));
+			return -1;
+		}
+	}
+	if (target && target->size < FI_MIN_DISK_BYTES) {
+		snprintf(why, cap, "This disk is too small. FreeLFS needs a disk of at least 8 GB.");
+		return -1;
+	}
+	return 0;
+}
+
+/* the failure report: /var/log/flinstall-report-TIME.txt and a copy on the stick (flinstall-report, a script) */
+static void cmd_report(void)
+{
+	if (!hw_text[0])
+		collect_hw_quiet();
+	int ip[2], op[2];
+	if (pipe(ip) < 0 || pipe(op) < 0)
+		return err("cannot start the report"), (void)0;
+	const char *script = "/usr/libexec/flinstall-report";
+	if (!elevated && getenv("FLINSTALL_REPORT_SCRIPT"))
+		script = getenv("FLINSTALL_REPORT_SCRIPT");
+	pid_t pid = fork();
+	if (pid < 0)
+		return err("cannot start the report"), (void)0;
+	if (pid == 0) {
+		dup2(ip[0], 0);
+		dup2(op[1], 1);
+		int nul = open("/dev/null", O_WRONLY);
+		dup2(nul, 2);
+		close(ip[0]);
+		close(ip[1]);
+		close(op[0]);
+		close(op[1]);
+		char uid[24], gid[24];
+		snprintf(uid, sizeof uid, "%u", (unsigned)caller_uid);
+		snprintf(gid, sizeof gid, "%u", (unsigned)getgid());
+		if (elevated)
+			clearenv();
+		setenv("PATH", "/usr/sbin:/usr/bin:/sbin:/bin", 1);
+		setenv("FLINST_UID", uid, 1);
+		setenv("FLINST_GID", gid, 1);
+		if (log_path_cur[0])
+			setenv("FLINST_LOG", log_path_cur, 1);
+		execl("/bin/sh", "sh", script, (char *)NULL);
+		_exit(127);
+	}
+	close(ip[0]);
+	close(op[1]);
+	(void)!write(ip[1], hw_text, strlen(hw_text));
+	close(ip[1]);
+	char res[1024];
+	size_t n = 0;
+	ssize_t r;
+	while ((r = read(op[0], res + n, sizeof res - 1 - n)) > 0 && n + (size_t)r < sizeof res - 1)
+		n += (size_t)r;
+	close(op[0]);
+	res[n] = 0;
+	res[strcspn(res, "\n")] = 0;
+	int st = 0;
+	waitpid(pid, &st, 0);
+	if (!res[0])
+		err("The report could not be written.");
+	else
+		out("REPORT\t%s", res);
+}
+
+
+/* the install log: /run/flinstall.log in a real install, --log FILE in tests, none in a dry run */
+static void open_log(void)
+{
+	const char *path = log_arg[0] ? log_arg : (!dry && real_mode ? "/run/flinstall.log" : NULL);
+	if (!path)
+		return;
+	log_fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_APPEND | O_NOFOLLOW | O_CLOEXEC, 0640);
+	if (log_fd < 0)
+		return;
+	snprintf(log_path_cur, sizeof log_path_cur, "%s", path);
+	clock_gettime(CLOCK_MONOTONIC, &log_t0);
+	time_t now = time(NULL);
+	char ts[40];
+	strftime(ts, sizeof ts, "%Y-%m-%d %H:%M:%S", localtime(&now));
+	flog("FreeLFS installer log, %s (helper %s)", ts, real_mode ? "real" : image_path[0] ? "image" : "fake");
+	/* what was asked for: never the passwords */
+	flog("settings: mode=%s disk=%s user=%s (%s) root=%s lang=%s keyboard=%s tz=%s hostname=%s autologin=%d zram=%d", cfg.mode,
+	     cfg.disk, cfg.user, cfg.fullname, cfg.root_own ? "own password" : "same password", cfg.lang, cfg.keyboard, cfg.tz,
+	     cfg.hostname[0] ? cfg.hostname : "(unchanged)", cfg.autologin, cfg.zram);
+	if (hw_text[0]) {
+		flog("hardware check:");
+		char *c = strdup(hw_text), *sv = NULL;
+		for (char *l = c ? strtok_r(c, "\n", &sv) : NULL; l; l = strtok_r(NULL, "\n", &sv))
+			flog("  %s", l);
+		free(c);
+	}
+}
+
+/* a copy of the log so far goes into the new system: /var/log/flinstall.log (called inside the private namespace,
+ * before mkfs.btrfs fills the disk; what happens after that is in /run/flinstall.log of the live system) */
+static int log_into_target(void)
+{
+	if (log_fd < 0 || dry || !log_path_cur[0])
+		return 0;
+	flog("copying this log into the new system as /var/log/flinstall.log (later steps are only in the live system's log)");
+	char *t = slurp(log_path_cur);
+	if (!t)
+		return 0;
+	int rc = put_file("/var/log/flinstall.log", t, 0640, "the install log");
+	free(t);
+	return rc;
+}
+
+/* test switch: a root-owned /run/flinstall.fail holding a step number (1 to 5) makes the install fail there, so the
+ * failure screen and the report can be tested on a real live system. Only the file's owner (root, or the user running a
+ * test) can make it, so it grants nothing. */
+static int fail_switch(void)
+{
+	const char *path = (!elevated && getenv("FLINSTALL_FAILFILE")) ? getenv("FLINSTALL_FAILFILE") : "/run/flinstall.fail";
+	struct stat st;
+	if (lstat(path, &st) < 0 || !S_ISREG(st.st_mode) || st.st_uid != geteuid() || (st.st_mode & 022))
+		return 0;
+	char b[16];
+	read_line(path, b, sizeof b);
+	return atoi(b);
+}
+
 static void do_install(void)
 {
 	char why[300] = "";
+	install_ran = 1;
+	install_failed = 1; /* until DONE */
+	if (!hw_text[0])
+		collect_hw_quiet();
+	open_log();
 	if (check_config(why, sizeof why) < 0) {
 		out("FAIL\t%s", why);
 		return;
 	}
 	if (build_plan() < 0) {
 		out("FAIL\t%s", plan.errbuf);
+		return;
+	}
+	if (hw_refusal(why, sizeof why, plan.d) < 0) {
+		out("FAIL\t%s", why);
 		return;
 	}
 	char kernel[PATH_MAX];
@@ -2173,23 +2785,43 @@ static void do_install(void)
 		}
 		snprintf(workdir, sizeof workdir, "%s", t);
 	}
-	int bad = 0;
+	int bad = 0, fsw = fail_switch();
 	step("Preparing the disk");
 	bad = partition_disk() < 0;
+	if (!bad && fsw == nstep)
+		{
+		err("test switch: stopping on purpose after step %d (/run/flinstall.fail)", fsw);
+		bad = 1;
+	}
 	if (!bad) {
 		step("Formatting");
 		for (int i = 0; i < plan.nf && !bad; i++)
 			if (plan.f[i].is_new || plan.f[i].fmt)
 				bad = format_one(&plan.f[i]) < 0;
+		if (!bad && fsw == nstep)
+			{
+		err("test switch: stopping on purpose after step %d (/run/flinstall.fail)", fsw);
+		bad = 1;
+	}
 	}
 	if (!bad) {
 		step("Copying the system");
 		progress(0);
 		bad = populate_root() < 0;
+		if (!bad && fsw == nstep)
+			{
+		err("test switch: stopping on purpose after step %d (/run/flinstall.fail)", fsw);
+		bad = 1;
+	}
 	}
 	if (!bad) {
 		step("Installing the boot loader");
 		bad = install_boot() < 0;
+		if (!bad && fsw == nstep)
+			{
+		err("test switch: stopping on purpose after step %d (/run/flinstall.fail)", fsw);
+		bad = 1;
+	}
 	}
 	if (!bad) {
 		step("Writing to the disk");
@@ -2218,8 +2850,10 @@ static void do_install(void)
 	explicit_bzero(cfg.rootpw, sizeof cfg.rootpw);
 	if (bad)
 		out("FAIL\tThe installation stopped. The messages above say where.");
-	else
+	else {
+		install_failed = 0;
 		out(dry ? "DONE\tdry run" : "DONE");
+	}
 }
 
 static void cmd_check(void)
@@ -2235,6 +2869,10 @@ static void cmd_check(void)
 	}
 	struct disk *d = plan.d;
 	char sz[32];
+	if (hw_refusal(why, sizeof why, d) < 0) {
+		err("%s", why);
+		return;
+	}
 	if (plan.newtable)
 		out("PLAN\tnewtable\t%s\t-\t-\tThe partition table of %s is replaced; everything on it is erased.", d->dev, d->dev);
 	for (int i = 0; i < plan.ndel && !plan.newtable; i++)
@@ -2273,6 +2911,12 @@ static void setcfg(char *key, char *val)
 		snprintf(cfg.keyboard, sizeof cfg.keyboard, "%s", val);
 	else if (!strcmp(key, "tz"))
 		snprintf(cfg.tz, sizeof cfg.tz, "%s", val);
+	else if (!strcmp(key, "hostname"))
+		snprintf(cfg.hostname, sizeof cfg.hostname, "%s", val);
+	else if (!strcmp(key, "autologin"))
+		cfg.autologin = !strcmp(val, "1");
+	else if (!strcmp(key, "zram"))
+		cfg.zram = strcmp(val, "0") != 0;
 	else {
 		err("unknown setting");
 		return;
@@ -2331,7 +2975,7 @@ static void cmd_part(char *args)
 static void usage(void)
 {
 	fprintf(stderr,
-	        "usage: flinstall-helper [--dry-run] [--image FILE [--source DIR] [--kernel FILE] [--iwd DIR] [--workdir DIR]]\n"
+	        "usage: flinstall-helper [--dry-run] [--image FILE [--source DIR] [--kernel FILE] [--iwd DIR] [--workdir DIR] [--log FILE]]\n"
 	        "Reads commands on stdin (see /usr/share/doc/flinstall/README), answers on stdout.\n");
 }
 
@@ -2399,6 +3043,8 @@ int main(int argc, char **argv)
 			snprintf(iwd_arg, sizeof iwd_arg, "%s", argv[++i]);
 		else if (!strcmp(a, "--workdir") && i + 1 < argc)
 			snprintf(work_arg, sizeof work_arg, "%s", argv[++i]);
+		else if (!strcmp(a, "--log") && i + 1 < argc)
+			snprintf(log_arg, sizeof log_arg, "%s", argv[++i]);
 		else {
 			usage();
 			return 2;
@@ -2408,7 +3054,7 @@ int main(int argc, char **argv)
 	if (fk && *fk)
 		snprintf(fake_dir, sizeof fake_dir, "%s", fk);
 	if (elevated && (image_path[0] || fake_dir[0] || strcmp(source_root, "/run/live/rom") || kernel_arg[0] || iwd_arg[0] ||
-	                 work_arg[0])) {
+	                 work_arg[0] || log_arg[0])) {
 		fprintf(stderr, "flinstall-helper: the test options are not available when run with extra privileges\n");
 		return 2;
 	}
@@ -2430,6 +3076,12 @@ int main(int argc, char **argv)
 			fprintf(stderr, "flinstall-helper: --image needs an existing regular file (never a device)\n");
 			return 2;
 		}
+	}
+	if (!elevated) { /* tests: made-up /sys and /proc for the hardware check */
+		if (getenv("FLINSTALL_SYS"))
+			sys_root = getenv("FLINSTALL_SYS");
+		if (getenv("FLINSTALL_PROC"))
+			proc_root = getenv("FLINSTALL_PROC");
 	}
 	real_mode = !image_path[0] && !fake_dir[0];
 	if (elevated && real_mode && !caller_is_installer()) {
@@ -2476,9 +3128,17 @@ int main(int argc, char **argv)
 				out("FAIL\tYour password is needed to install (flauth). Nothing was changed.");
 				continue;
 			}
+			if (install_ran) {
+				out("FAIL\tThe installation already ran in this session.");
+				continue;
+			}
 			do_install();
-			break;
-		} else if (!strcmp(line, "quit"))
+			/* no break: after a failure the window may ask for the report */
+		} else if (!strcmp(line, "hwcheck"))
+			cmd_hwcheck();
+		else if (!strcmp(line, "report"))
+			cmd_report();
+		else if (!strcmp(line, "quit"))
 			break;
 		else if (line[0])
 			err("unknown command");
