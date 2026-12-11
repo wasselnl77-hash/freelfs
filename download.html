@@ -23,27 +23,27 @@
 <h1>Download</h1>
 
 <div class="warn">
-  <p><strong>Latest: <a href="https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3.1">Preview 2026-12-11 (alpha round A3.1)</a></strong> (pre-alpha, not for real use).</p>
-  <p><a href="https://github.com/wasselnl77-hash/freelfs/releases/download/preview-20261211-a3.1/freelfs-live-a31.iso">Download the ISO</a> &middot; <a href="https://github.com/wasselnl77-hash/freelfs/releases/download/preview-20261211-a3.1/freelfs-live-a31.iso.sha256">sha256 file</a> &middot; <a href="https://github.com/wasselnl77-hash/freelfs/releases">all releases</a></p>
+  <p><strong>Latest: <a href="https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261212-a4">Preview 2026-12-12 (alpha round A4)</a></strong> (pre-alpha, not for real use).</p>
+  <p><a href="https://github.com/wasselnl77-hash/freelfs/releases/download/preview-20261212-a4/freelfs-live-a4.iso">Download the ISO</a> &middot; <a href="https://github.com/wasselnl77-hash/freelfs/releases/download/preview-20261212-a4/freelfs-live-a4.iso.sha256">sha256 file</a> &middot; <a href="https://github.com/wasselnl77-hash/freelfs/releases">all releases</a></p>
   <p>The checksum is in the sha256 file on the release page.</p>
 </div>
 
-<p>The live ISO is called <code>freelfs-live-a31.iso</code> and is about 1.1 GB (1.12 GB). It boots from a CD image or a USB stick, and the live session keeps everything in RAM. Nothing is written to the computer's disks unless you run the installer.</p>
+<p>The live ISO is called <code>freelfs-live-a4.iso</code> and is about 1.1 GB (1.12 GB). It boots from a CD image or a USB stick, and the live session keeps everything in RAM. Nothing is written to the computer's disks unless you run the installer.</p>
 
 <h2>Check the sha256</h2>
 <p>Compare the checksum of your copy with the sha256 value on the release page.</p>
-<pre>sha256sum -c freelfs-live-a31.iso.sha256</pre>
-<p>On Windows: <code>certutil -hashfile freelfs-live-a31.iso SHA256</code></p>
+<pre>sha256sum -c freelfs-live-a4.iso.sha256</pre>
+<p>On Windows: <code>certutil -hashfile freelfs-live-a4.iso SHA256</code></p>
 
 <h2>Write it to a USB stick</h2>
-<p><strong>Option 1: Ventoy.</strong> Install Ventoy on the stick, then copy <code>freelfs-live-a31.iso</code> onto it as a file. Boot the stick and choose "Boot in normal mode". Ventoy works in UEFI mode only, with Secure Boot off.</p>
+<p><strong>Option 1: Ventoy.</strong> Install Ventoy on the stick, then copy <code>freelfs-live-a4.iso</code> onto it as a file. Boot the stick and choose "Boot in normal mode". Ventoy works in UEFI mode only, with Secure Boot off.</p>
 
 <p><strong>Option 2: dd (Linux).</strong></p>
 <div class="warn">
   <p><strong>Double-check the device.</strong> <code>dd</code> erases the whole disk it writes to, with no question asked. Use the stick as a whole device (for example <code>/dev/sdb</code>), not a partition (<code>/dev/sdb1</code>). Check the name with <code>lsblk</code> first: the size and model must match your stick. Writing to your system disk destroys your data.</p>
 </div>
 <pre>lsblk
-sudo dd if=freelfs-live-a31.iso of=/dev/sdX bs=4M status=progress conv=fsync</pre>
+sudo dd if=freelfs-live-a4.iso of=/dev/sdX bs=4M status=progress conv=fsync</pre>
 <p>Replace <code>/dev/sdX</code> with your stick's device name.</p>
 
 <h2>Requirements</h2>
