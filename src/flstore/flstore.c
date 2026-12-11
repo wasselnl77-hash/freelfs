@@ -483,7 +483,7 @@ static void img_job_done(struct St *s, struct job *j)
 const simg *icon_get(struct St *s, const struct rview *v, int px)
 {
 	if (v->src == SRC_PR || v->src == SRC_PI) {
-		/* a FreeLFS package: the icon it installed, or (not installed yet) icons/NAME.png next to the repo index */
+		/* a FreeLFS package: the icon it installed, or (not installed yet) icon-NAME.png next to the repo index */
 		if (!valid_name(v->id))
 			return NULL;
 		char key[200], path[640], url[460];
@@ -496,7 +496,7 @@ const simg *icon_get(struct St *s, const struct rview *v, int px)
 			return NULL;
 		snprintf(key, sizeof key, "pr:%s:%d", v->id, px);
 		snprintf(path, sizeof path, "%s/icons-pkg/%s.png", s->cache, v->id);
-		snprintf(url, sizeof url, "%s/icons/%s.png", s->repo_url, v->id);
+		snprintf(url, sizeof url, "%s/icon-%s.png", s->repo_url, v->id);
 		return img_get(s, key, path, url, px, px);
 	}
 	if ((v->src != SRC_FH && v->src != SRC_FI) || !valid_appid(v->id))

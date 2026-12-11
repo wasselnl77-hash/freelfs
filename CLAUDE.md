@@ -155,6 +155,11 @@ Keep this file current: update the "State" and "Next" sections after every round
 - 2026-12-10: the user OK'd publishing A2c as preview-20261210-a2c and said previews need no laptop test:
   "only the final alpha will be tested. very. well." (QEMU + screenshot review is enough for a preview.)
 
+- 2026-12-11: the user OK'd publishing the A2b preview and uploading the package repo (repo-x86_64 release:
+  plouk, flcomp 30, flstore 16, icon-*.png, re-signed index) once the flat-icon rebuild passes.
+  The user will test A3 on the laptops (preview or not): tell them when A3 is done. A3 also gets the desktop
+  right-click menu at the mouse pointer "like in any other OS" (user's words).
+
 ## Mascot and welcome (2026-12-09)
 - Mascot: **Captain Captain**, a green pigeon pirate (tricorn hat with skull, red feather, eyepatch,
   a stolen RAM stick in the beak). Sheet: `docs/brand/captain-captain-sheet.webp` (made by the user

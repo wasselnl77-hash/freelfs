@@ -51,7 +51,7 @@ for f in "$REPO"/*; do
 	b=$(basename "$f")
 	case $b in
 		*.key | *.sec | *.part | *.tmp) die "refusing to stage $b" ;;
-		index.zst | index.zst.sig | *.flpkg | *.flpkg.sig | *.pub | *.pub.sig) ;;
+		index.zst | index.zst.sig | *.flpkg | *.flpkg.sig | *.pub | *.pub.sig | icon-*.png) ;;
 		*) warn "skipping $b (not a repo file)"; continue ;;
 	esac
 	ln "$f" "$STAGE/$b" 2> /dev/null || cp "$f" "$STAGE/$b"
