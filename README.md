@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3 (pre-alpha preview, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3.1 (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,8 +48,8 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261211-a3](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3)
-  (alpha round A3, `freelfs-live-a3.iso`). The package repository was last re-signed and
+  [preview-20261211-a3.1](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3.1)
+  (alpha round A3.1, `freelfs-live-a31.iso`). The package repository was last re-signed and
   updated on 2026-12-11 with A2b (Plouk added, Store icons).
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
@@ -74,6 +74,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
     Bluetooth and sound come back), battery warning and idle sleep, a Power page in Settings,
     the desktop menu at the mouse pointer, VirtualBox/VMware/Hyper-V graphics, and a clear
     message plus a saved report when the desktop can't start.
+  - A3.1: terminal drag-scroll, a blinking text cursor, a charger notification, `~` in shell redirections.
   - Next: A4 (installer), A5 (translations and a Hardware app), A6 (Themes 2.0,
     camera app, Lua scripting "hackable flde"), A7 (live-stick updates, Secure Boot
     through MOK, then the alpha release). The full list is in
