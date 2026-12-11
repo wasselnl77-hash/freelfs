@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a2b (pre-alpha preview, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3 (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,9 +48,9 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261211-a2b](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a2b)
-  (alpha round A2b, `freelfs-live-a2b.iso`). The package repository was re-signed and
-  updated on 2026-12-11 (Plouk added, Store icons).
+  [preview-20261211-a3](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261211-a3)
+  (alpha round A3, `freelfs-live-a3.iso`). The package repository was last re-signed and
+  updated on 2026-12-11 with A2b (Plouk added, Store icons).
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
     and the desktop; apt and Nix programs on the PATH; saving to exFAT sticks; clearer
@@ -70,8 +70,11 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   - A2b: Add to desktop and Pin to taskbar from the start menu (right-click or drag),
     desktop app shortcuts, oversized windows fit the screen, Store search and icons for
     FreeLFS packages, and Plouk as an optional package.
-  - Next: A3 (suspend, battery, lid, VM
-    graphics), A4 (installer), A5 (translations and a Hardware app), A6 (Themes 2.0,
+  - A3: sleep from the start menu, the lid and the power button (lock screen first; Wi-Fi,
+    Bluetooth and sound come back), battery warning and idle sleep, a Power page in Settings,
+    the desktop menu at the mouse pointer, VirtualBox/VMware/Hyper-V graphics, and a clear
+    message plus a saved report when the desktop can't start.
+  - Next: A4 (installer), A5 (translations and a Hardware app), A6 (Themes 2.0,
     camera app, Lua scripting "hackable flde"), A7 (live-stick updates, Secure Boot
     through MOK, then the alpha release). The full list is in
     [docs/manual/28-roadmap.md](docs/manual/28-roadmap.md).

@@ -153,7 +153,7 @@ Keep this file current: update the "State" and "Next" sections after every round
   (fl_win_set_dialog); battery icon in notifications; suite m35 + negative control. QEMU `-vga vmware`
   is now black (vmwgfx refuses QEMU's device, drops simplefb): real VMware/VirtualBox untested.
   mesa recipe has svga for the next Colab build (release still 5: bump to 6 then). ISO
-  ~/freelfs-work/freelfs-live-a3.iso (sha256 7913a80e…) + a3b-twin. NOT released. ON THE STICK 2026-12-11 with TODO-test-a3.txt (report-9 back).
+  ~/freelfs-work/freelfs-live-a3.iso (sha256 7913a80e…) + a3b-twin. NOT released. ON THE STICK 2026-12-11 with TODO-test-a3.txt (report-9 back). **PUBLISHED 2026-12-11** as prerelease preview-20261211-a3 (user OK "release A3 tho."; ISO hash verified after download; repo NOT re-uploaded, still A2b packages). README + site point to A3.
   **Laptop test A3 (report-9, HP only, copy in ~/freelfs-work/reports/report-9):** sleep 5/5 OK (menu, lid,
   power key, idle 5 min), mem_sleep=[s2idle], Wi-Fi rtw89 + BT + audio back by themselves, lid=Lock OK,
   right-click at the pointer OK, Firefox install via flpkg OK, Firefox copy buttons now OK + window buttons.
