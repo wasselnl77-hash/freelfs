@@ -1,0 +1,191 @@
+# Round A3.1: flterm selects past the edge (drag above/below scrolls the scrollback), the text caret blinks and hides without keyboard
+# focus (flui text fields and flterm), the charger notification, tilde in flsh redirections. Real UI as the live user, German layout.
+# Pixel checks of the screendumps: build/m36/pix.py (run by build/m36-all.sh after the VM).
+@desktop
+@ok session environment copied from the panel :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && grep -q WAYLAND_DISPLAY /tmp/sessenv && chmod 644 /tmp/sessenv
+# ---- 4. flsh: tilde in redirections (scripted)
+@ok flsh -c: > >> < 2> and case with ~ :: su -s /bin/sh tester -c 'cd; flsh -c "echo one > ~/t1.txt; echo two >> ~/t1.txt; cat < ~/t1.txt > ~/t2.txt; ls /nonexistent-dir 2> ~/t3.txt; case ~ in /home/tester) echo c > ~/t4.txt;; esac"' && [ "$(tr '\n' ' ' < /home/tester/t2.txt)" = "one two " ] && [ -s /home/tester/t3.txt ] && [ -f /home/tester/t4.txt ] && [ ! -e "/home/tester/~" ]
+# ---- 1. flterm: scrollback, wheel, drag past the edge
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; cd; setsid flterm >/tmp/ft1.log 2>&1 </dev/null &'
+@waitok 30 flterm runs :: pgrep -u tester -x flterm
+@wait 5
+@mouse 640 400
+@click
+@type echo typed-in-term > ~/t5.txt
+@key ret
+@wait 1
+@ok [real UI] flsh in flterm wrote through ~ :: grep -q typed-in-term /home/tester/t5.txt && [ ! -e "/home/tester/~" ]
+@type seq 1 500
+@key ret
+@wait 3
+@shot @OUT@/a-term-bottom.ppm
+@mouse 640 300
+@wheel up 10
+@wait 1
+@shot @OUT@/b-term-wheel.ppm
+@shotdiff @OUT@/a-term-bottom.ppm @OUT@/b-term-wheel.ppm 1200 0 0 1280 740
+@wheel down 40
+@wait 1
+@shot @OUT@/b2-term-back.ppm
+@shotsame @OUT@/a-term-bottom.ppm @OUT@/b2-term-back.ppm 800 0 0 1280 740
+@drag 640 400 640 60 @OUT@/c-term-dragging.ppm 5
+@wait 1
+@shot @OUT@/c-term-after-drag.ppm
+@type cat > /tmp/sel-up.txt
+@key ret
+@wait 1
+@keys ctrl-shift-v
+@wait 2
+@key ret
+@keys ctrl-d
+@wait 1
+@ok [drag above the top] the selection reached far into the scrollback (well over one screen) :: [ $(wc -l < /tmp/sel-up.txt) -ge 100 ] && [ "$(grep -m1 -E '^[0-9]+$' /tmp/sel-up.txt)" -le 380 ]
+# below the bottom: scroll back first (wheel), start the drag high, drag below the window; the selection ends at the last line
+@type seq 1 500
+@key ret
+@wait 2
+@mouse 640 400
+@wheel up 30
+@wait 1
+@drag 640 200 640 745 @OUT@/d-term-down.ppm 9
+@wait 1
+@type cat > /tmp/sel-down.txt
+@key ret
+@wait 1
+@keys ctrl-shift-v
+@wait 2
+@key ret
+@keys ctrl-d
+@wait 1
+@ok [drag below the bottom] the selection ran down through the screen to the last number :: [ $(wc -l < /tmp/sel-down.txt) -ge 40 ] && grep -qx 500 /tmp/sel-down.txt && [ "$(grep -m1 -E '^[0-9]+$' /tmp/sel-down.txt)" -le 470 ]
+@ok close flterm :: pkill -u tester -x flterm; true
+@wait 2
+# ---- 2. the caret: blinks while focused, hidden while the window has no keyboard focus
+@ok a file for the editor :: su -s /bin/sh tester -c 'echo hello > /home/tester/c.txt'
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; cd; setsid fledit /home/tester/c.txt >/tmp/fe.log 2>&1 </dev/null &'
+@waitok 30 fledit runs :: pgrep -u tester -x fledit
+@wait 4
+@shot @OUT@/e0-fledit.ppm
+@keys ctrl-f
+@wait 1
+@shot @OUT@/e1-find-0.ppm
+@wait 0.15
+@shot @OUT@/e1-find-1.ppm
+@wait 0.35
+@shot @OUT@/e1-find-2.ppm
+@wait 0.2
+@shot @OUT@/e1-find-3.ppm
+@wait 0.1
+@shot @OUT@/e1-find-4.ppm
+@wait 0.3
+@shot @OUT@/e1-find-5.ppm
+@wait 0.25
+@shot @OUT@/e1-find-6.ppm
+@wait 0.1
+@shot @OUT@/e1-find-7.ppm
+# the start menu takes the keyboard focus away: the window behind must show no caret and must be still
+@mouse 24 778
+@click
+@wait 2
+@shot @OUT@/e2-unfocused-0.ppm
+@wait 0.4
+@shot @OUT@/e2-unfocused-1.ppm
+@wait 0.3
+@shot @OUT@/e2-unfocused-2.ppm
+@wait 0.2
+@shot @OUT@/e2-unfocused-3.ppm
+@wait 0.5
+@shot @OUT@/e2-unfocused-4.ppm
+@wait 0.3
+@shot @OUT@/e2-unfocused-5.ppm
+@key esc
+@wait 1
+@ok close fledit :: pkill -u tester -x fledit; true
+@wait 2
+# flterm: focused blink, unfocused hollow box
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; cd; setsid flterm >/tmp/ft2.log 2>&1 </dev/null &'
+@waitok 30 flterm runs :: pgrep -u tester -x flterm
+@wait 5
+@mouse 640 400
+@click
+@type hello
+@wait 0.5
+@shot @OUT@/f-term-0.ppm
+@wait 0.15
+@shot @OUT@/f-term-1.ppm
+@wait 0.35
+@shot @OUT@/f-term-2.ppm
+@wait 0.2
+@shot @OUT@/f-term-3.ppm
+@wait 0.1
+@shot @OUT@/f-term-4.ppm
+@wait 0.3
+@shot @OUT@/f-term-5.ppm
+@wait 0.25
+@shot @OUT@/f-term-6.ppm
+@wait 0.1
+@shot @OUT@/f-term-7.ppm
+@mouse 24 778
+@click
+@wait 2
+@shot @OUT@/g-term-unfocused-0.ppm
+@wait 0.4
+@shot @OUT@/g-term-unfocused-1.ppm
+@wait 0.3
+@shot @OUT@/g-term-unfocused-2.ppm
+@wait 0.5
+@shot @OUT@/g-term-unfocused-3.ppm
+@key esc
+@wait 1
+@ok close flterm :: pkill -u tester -x flterm; true
+@wait 2
+# ---- idle CPU: a focused Settings window (a text field focused by a click) and a focused flterm
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; cd; setsid flsettings --page keyboard </dev/null >/tmp/set.log 2>&1 &'
+@waitok 30 Settings runs :: pgrep -u tester -x flsettings
+@wait 5
+@shot @OUT@/h-settings.ppm
+@ok [idle] CPU of a focused idle Settings window, 20 s :: p=$(pgrep -u tester -x flsettings | head -1); a=$(awk '{print $14+$15}' /proc/$p/stat); sleep 20; b=$(awk '{print $14+$15}' /proc/$p/stat); echo "settings idle CPU ticks in 20 s: $((b-a)) of 2000 (CLK_TCK=$(getconf CLK_TCK))" >> /tmp/idle.txt; [ $((b-a)) -le 40 ]
+@ok close Settings :: pkill -u tester -x flsettings; true
+@wait 2
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; cd; setsid flterm >/tmp/ft3.log 2>&1 </dev/null &'
+@wait 5
+@mouse 640 400
+@click
+@wait 1
+@ok [idle, caret blinking] CPU of a focused idle flterm, 20 s :: p=$(pgrep -u tester -x flterm | head -1); a=$(awk '{print $14+$15}' /proc/$p/stat); sleep 20; b=$(awk '{print $14+$15}' /proc/$p/stat); echo "flterm idle CPU ticks in 20 s ($(date +%T)): $((b-a)) of 2000" >> /tmp/idle.txt; [ $((b-a)) -le 40 ]
+@ok [idle, caret solid after 10 s] CPU of flterm, 20 s :: p=$(pgrep -u tester -x flterm | head -1); a=$(awk '{print $14+$15}' /proc/$p/stat); sleep 20; b=$(awk '{print $14+$15}' /proc/$p/stat); echo "flterm idle CPU ticks in 20 s ($(date +%T)): $((b-a)) of 2000" >> /tmp/idle.txt; [ $((b-a)) -le 10 ]
+@ok close flterm :: pkill -u tester -x flterm; true
+@wait 2
+# ---- 3. the charger notification (a fake battery over /sys/class/power_supply, as in m34)
+@ok fake power supply: 57 % on battery :: mkdir -p /tmp/ps/BAT0 /tmp/ps/AC && cd /tmp/ps && echo Battery > BAT0/type && echo Discharging > BAT0/status && echo 57 > BAT0/capacity && echo 28500000 > BAT0/energy_now && echo 50000000 > BAT0/energy_full && echo 9000000 > BAT0/power_now && echo Mains > AC/type && echo 0 > AC/online && mount --bind /tmp/ps /sys/class/power_supply && grep -q Discharging /sys/class/power_supply/BAT0/status
+@wait 14
+@ok [no notice at the first reading] the panel announced nothing yet :: ! grep -rh 'power source:' /run/user/1000/ 2>/dev/null | grep -q .
+@shot @OUT@/i-before.ppm
+@ok charger plugged in :: cd /tmp/ps && echo 1 > AC/online && echo Charging > BAT0/status
+@waitok 20 the panel announced Charging :: grep -rh 'power source: Charging: 57 %' /run/user/1000/ 2>/dev/null | grep -q .
+@wait 1
+@shot @OUT@/i-charging.ppm
+@wait 8
+@ok charger unplugged :: cd /tmp/ps && echo 0 > AC/online && echo Discharging > BAT0/status
+@waitok 20 the panel announced On battery with the time left :: grep -rh 'power source: On battery: 57 %.*about' /run/user/1000/ 2>/dev/null | grep -q .
+@wait 1
+@shot @OUT@/i-onbattery.ppm
+@wait 8
+@ok a flicker (plug and unplug within 1 s) :: cd /tmp/ps && echo 1 > AC/online && echo Charging > BAT0/status && sleep 1 && echo 0 > AC/online && echo Discharging > BAT0/status
+@wait 12
+@ok [log] exactly one Charging and one On battery notice so far (the flicker said nothing) :: [ "$(grep -rh 'power source:' /run/user/1000/ 2>/dev/null | wc -l)" = 2 ]
+# the switch off: no notice
+@ok notify_power_source=0 :: su -s /bin/sh tester -c 'mkdir -p ~/.config/freelfs; echo notify_power_source=0 >> ~/.config/freelfs/desktop.conf'
+@wait 3
+@ok charger plugged in again :: cd /tmp/ps && echo 1 > AC/online && echo Charging > BAT0/status
+@wait 14
+@ok [log] still two notices: the switch is off :: [ "$(grep -rh 'power source:' /run/user/1000/ 2>/dev/null | wc -l)" = 2 ]
+@ok notify_power_source=1 again :: su -s /bin/sh tester -c 'echo notify_power_source=1 >> ~/.config/freelfs/desktop.conf'
+# ---- Settings > Power with the new switch
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; cd; setsid flsettings --page power </dev/null >/tmp/set2.log 2>&1 &'
+@waitok 30 Settings runs :: pgrep -u tester -x flsettings
+@wait 5
+@shot @OUT@/j-power.ppm
+@ok close Settings :: pkill -u tester -x flsettings; true
+cat /tmp/idle.txt
+head -3 /tmp/sel-down.txt; tail -3 /tmp/sel-down.txt

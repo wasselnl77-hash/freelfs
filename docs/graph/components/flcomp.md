@@ -117,10 +117,10 @@ flcomp is the display server of the FreeLFS desktop. It talks to the kernel dire
 
 ## Recent changes
 
+- `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `69b7b0a` Alpha A2b part 3: oversized windows fit the screen, Store sizes, search and icons for repo packages
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
-- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 
 See also: [src/flcomp/README](../../../src/flcomp/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

@@ -112,6 +112,10 @@ At 10 % a notification offers to turn power saving on. At 5 % a warning stays on
 the screen until the charger is connected. These warnings come once for each
 discharge.
 
+When you plug the charger in or pull it out, a notification says "Charging: 57 %" or
+"On battery: 57 %" with the time left. Settings > Power has a switch for it
+(`notify_power_source`). No notice comes at login.
+
 ### Night light
 
 The night light makes the colours warmer. Its switch is in the moon's flyout.

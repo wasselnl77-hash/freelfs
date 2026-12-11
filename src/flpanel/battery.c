@@ -46,6 +46,11 @@ struct battery {
 	int saver, warned10, warned5;
 	long crit_at, fired_at;	/* CLOCK_MONOTONIC seconds: when the critical action is due (0: not armed), when it last ran */
 	uint32_t low_id;
+	int src_ac;		/* last announced power source: 1 charger, 0 battery, -1 nothing read yet (no notice at login) */
+	int in_src_cb;
+	double inst;		/* power now in uW (the estimate before the average has settled) */
+	uint32_t src_id;
+	fl_timer *src_timer;
 	fl_win *win;
 	int open;
 };
@@ -211,6 +216,51 @@ void power_media_tick(struct panel *p)
 	}
 }
 
+static void fmt_time(int secs, char *out, size_t cap);
+
+static int on_charger(const struct battery *b)
+{
+	return b->ac || b->state == BS_CHARGING || b->state == BS_FULL;
+}
+
+/* The charger went in or out (and stayed so for 2 s): say it, with the percentage and the time left. */
+static void source_fire(void *ud)
+{
+	struct panel *p = ud;
+	struct battery *b = p->bt;
+	if (!b)
+		return;
+	b->in_src_cb = 1;
+	battery_read(p); /* a fresh look: the contact may have bounced */
+	b->in_src_cb = 0;
+	int ac = on_charger(b);
+	if (!b->present || ac == b->src_ac)
+		return;
+	b->src_ac = ac;
+	if (!fl_conf_int("notify_power_source", 1))
+		return;
+	char sum[96], body[96] = "", tm[48];
+	int secs = b->secs;
+	if (secs < 0 && !ac && b->inst > 0 && b->now > 0)
+		secs = (int)(b->now / b->inst * 3600.0);
+	if (ac) {
+		snprintf(sum, sizeof sum, "%s: %d %%", b->state == BS_CHARGING ? "Charging" : "Plugged in", b->pct);
+	} else {
+		snprintf(sum, sizeof sum, "On battery: %d %%", b->pct);
+		if (secs >= 0 && secs < 100 * 3600) {
+			fmt_time(secs, tm, sizeof tm);
+			if (secs < 30)
+				snprintf(body, sizeof body, "(less than a minute left)");
+			else
+				snprintf(body, sizeof body, "(about %s left)", tm);
+		}
+	}
+	fprintf(stderr, "flpanel: power source: %s %s\n", sum, body);
+	struct notify_req r = {.app = "Battery", .summary = sum, .body = body, .urgency = 1, .timeout_ms = 6000,
+	                       .replaces = b->src_id, .internal = 1};
+	b->src_id = notify_post(p, &r);
+}
+
 static void warn(struct panel *p, struct battery *b)
 {
 	if (b->state != BS_DISCHARGING) {
@@ -355,6 +405,7 @@ int battery_read(struct panel *p)
 	}
 	b->state = st;
 	b->ac = ac;
+	b->inst = rate;
 	b->pct = pct;
 	b->now = e_now;
 	b->full = e_full;
@@ -378,6 +429,15 @@ int battery_read(struct panel *p)
 	p->bat_pct = pct;
 	p->bat_charging = st == BS_CHARGING;
 	warn(p, b);
+	if (!b->in_src_cb) {
+		int now_ac = on_charger(b);
+		if (b->src_ac < 0)
+			b->src_ac = now_ac; /* the first reading: the starting point, not news */
+		else if (now_ac != b->src_ac && b->src_timer)
+			fl_timer_arm(b->src_timer, 2000, 0);
+		else if (now_ac == b->src_ac && b->src_timer)
+			fl_timer_arm(b->src_timer, 0, 0);
+	}
 	int changed = old_pct != pct || old_chg != p->bat_charging || old_state != st || old_ac != ac ||
 	              (b->secs / 60 != (old_secs < 0 ? -1 : old_secs / 60));
 	if (changed && b->open && b->win)
@@ -503,6 +563,8 @@ void battery_init(struct panel *p)
 		return;
 	p->bt = b;
 	b->secs = -1;
+	b->src_ac = -1;
+	b->src_timer = fl_timer_new(p->app, source_fire, p);
 	b->saver = fl_conf_int("power_saver", 0) != 0;
 	fl_win_opts o = {
 		.title = "battery", .app_id = "flpanel-battery", .w = BW, .h = BH, .raw = 1,

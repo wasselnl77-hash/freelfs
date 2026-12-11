@@ -206,6 +206,8 @@ It is the light browser for computers with 1 GB of memory.
   command, a red mark shows the exit status. Commands that take over 5 seconds
   show their time.
 - The scrollback keeps 10000 lines (wheel, Shift+PageUp/PageDown, a bar at the right edge).
+  While you drag a selection, moving the pointer above or below the text scrolls the scrollback (faster the
+  further out you go). The cursor blinks while the window has focus and is a hollow box when it has not.
   Select with the mouse to copy (Ctrl+Shift+C) and paste (Ctrl+Shift+V or the middle button).
   Ctrl+Shift+F searches the scrollback, Ctrl +, Ctrl - and Ctrl 0 zoom, Ctrl+Shift+T opens a
   tab (Ctrl+Shift+W closes it, Ctrl+PageUp/PageDown switch), Ctrl+click opens a link.

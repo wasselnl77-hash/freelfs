@@ -231,13 +231,14 @@ int fl_textfield(fl_ui *ui, uint32_t id, fl_rect r, char *buf, size_t cap, const
 	if (!f)
 		f = ui->f_reg;
 	int res = fl_widget(ui, id, r, FL_FOCUSABLE | FL_NO_FOCUS_RING);
-	int focused = res & FL_FOCUS, ret = 0;
+	int focused = res & FL_FOCUS, ret = 0, fresh = 0;
 	int len = (int)strlen(buf);
 	const int pad = 10;
 	if (res & FL_HOVER)
 		ui->cursor = FL_CURSOR_IBEAM;
 
 	if (focused && ui->_edit_id != id) {
+		fresh = 1; /* the caret starts visible */
 		ui->_edit_id = id;
 		ui->_cur = len;
 		ui->_sel = -1;
@@ -427,7 +428,7 @@ int fl_textfield(fl_ui *ui, uint32_t id, fl_rect r, char *buf, size_t cap, const
 		fl_text(cv, f, tx, ty, fl_th.text, buf, len);
 	else if (ph)
 		fl_text(cv, f, in.x, ty, fl_th.dim, ph, -1);
-	if (focused)
+	if (focused && fl_caret_visible(ui, fresh || ui->key || (ui->press & FL_BTN_L) || ui->text[0]))
 		fl_fill_rect(cv, (fl_rect){tx + fl_text_width(f, buf, ui->_cur), ty - 1, 1, fh + 2}, fl_th.text);
 	cv->clip = save;
 	return ret;

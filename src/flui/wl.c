@@ -55,6 +55,9 @@ struct fl_win {
 	struct buf buf[2];
 	int bw, bh;
 	fl_ui ui;
+	fl_timer *blink;          /* redraws the window when the text caret flips */
+	int64_t blink_t0;         /* ms: the last key or click (or the focus) */
+	int blink_next;           /* ms until the next flip, 0: none wanted */
 	int clicks;
 	uint32_t click_t;
 	int click_x, click_y;
@@ -375,13 +378,66 @@ static void decorate(fl_win *w)
 	}
 }
 
+/* ---- the text caret: blinks 530 ms on, 530 ms off, solid after about 10 s without a key or click,
+ * not drawn at all while the window has no keyboard focus. The window is only redrawn when it flips. ---- */
+#define CARET_MS 530
+#define CARET_IDLE_MS 10000
+
+static int64_t now_ms(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static void blink_fire(void *ud)
+{
+	fl_win *w = ud;
+	w->dirty = 1;
+}
+
+int fl_caret_visible(fl_ui *ui, int reset)
+{
+	fl_win *w = ui->win;
+	if (!w)
+		return 1;
+	if (w->app->kfocus != w && !w->app->ppm)
+		return 0;
+	int64_t now = now_ms();
+	if (reset || !w->blink_t0)
+		w->blink_t0 = now;
+	ui->_caret_on = 1;
+	int64_t el = now - w->blink_t0;
+	if (el >= CARET_IDLE_MS || w->app->ppm)
+		return 1;
+	int next = CARET_MS - (int)(el % CARET_MS);
+	if (!w->blink_next || next < w->blink_next)
+		w->blink_next = next;
+	return (el / CARET_MS) % 2 == 0;
+}
+
+static void blink_schedule(fl_win *w)
+{
+	if (!w->blink_next && !w->blink)
+		return;
+	if (!w->blink) {
+		w->blink = fl_timer_new(w->app, blink_fire, w);
+		if (!w->blink)
+			return;
+	}
+	fl_timer_arm(w->blink, w->blink_next, 0); /* 0: stopped */
+	w->blink_next = 0;
+}
+
 /* ---- the pass ------------------------------------------------------------------------- */
 
 static void run_pass(fl_win *w, uint32_t *px)
 {
 	fl_ui *ui = &w->ui;
+	w->blink_next = 0;
 	for (int pass = 0; pass < 3; pass++) {
 		fl_ui_pass_begin(ui, pass == 0);
+		ui->_caret_on = 0;
 		ui->cv = (fl_canvas){px, w->w, w->h, w->w, {0, 0, w->w, w->h}};
 		ui->cursor = FL_CURSOR_ARROW;
 		ui->_repass = 0;
@@ -423,6 +479,9 @@ static void run_pass(fl_win *w, uint32_t *px)
 	}
 	if (px && w->app->ptr && w->app->pfocus == w && ui->cursor != w->app->shape)
 		set_cursor(w->app, ui->cursor);
+	if (!ui->_caret_on)
+		w->blink_next = 0;
+	blink_schedule(w);
 }
 
 static void render(fl_win *w)
@@ -694,6 +753,8 @@ void fl_win_destroy(fl_win *w)
 			fl_timer_arm(a->rep, 0, 0);
 	}
 	free_buffers(w);
+	fl_timer_free(w->blink);
+	w->blink = NULL;
 	fl_font_close(w->ui.f_reg);
 	fl_font_close(w->ui.f_med);
 	fl_font_close(w->ui.f_semi);
@@ -917,6 +978,7 @@ static void kbd_enter(void *data, struct wl_keyboard *k, uint32_t serial, struct
 	a->kfocus = win_of(a, s);
 	if (a->kfocus) {
 		a->kfocus->dirty = 1;
+		a->kfocus->blink_t0 = 0; /* the caret starts visible */
 		if (a->kfocus->o.focus)
 			a->kfocus->o.focus(a->kfocus, 1, a->kfocus->o.ud);
 	}

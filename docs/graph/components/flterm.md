@@ -13,7 +13,7 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 - [[docs/graph/files/flterm/boxdraw.h|src/flterm/boxdraw.h]] -- 14 lines
 - [[docs/graph/files/flterm/flterm.h|src/flterm/flterm.h]] -- 123 lines
 - [[docs/graph/files/flterm/keys.c|src/flterm/keys.c]] -- 312 lines -- 7 fn
-- [[docs/graph/files/flterm/main.c|src/flterm/main.c]] -- 1301 lines -- 47 fn
+- [[docs/graph/files/flterm/main.c|src/flterm/main.c]] -- 1390 lines -- 51 fn
 - [[docs/graph/files/flterm/term.c|src/flterm/term.c]] -- 1475 lines -- 52 fn
 - [[docs/graph/files/flterm/test-box.c|src/flterm/test-box.c]] -- 208 lines -- 6 fn
 - [[docs/graph/files/flterm/test-term.c|src/flterm/test-term.c]] -- 535 lines -- 12 fn

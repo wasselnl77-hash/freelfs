@@ -8,8 +8,8 @@
  * a 10 MB file opens at once; only the lines in view are drawn and coloured.
  * Columns are fixed cells (IBM Plex Mono).
  *
- * Nothing runs unless something happens: no cursor blink, no timers except
- * the one that clears a status message.
+ * Nothing runs unless something happens: the cursor blinks only for 10 s after a key or click (libflui's
+ * fl_caret_visible), and there is no timer except the one that clears a status message.
  */
 #include "syntax.h"
 
@@ -3205,7 +3205,8 @@ static void draw(fl_ui *ui, void *ud)
 	{
 		int x = l.text.x + col_of(e, cur_line, d->cur) * e->cell - d->hscroll;
 		int y = l.text.y + (int)((long)cur_line * e->lh - d->vscroll);
-		fl_fill_rect(cv, fl_r(x, y + 1, 2, e->lh - 2), fl_th.accent);
+		if (fl_caret_visible(ui, ui->key || (ui->press & FL_BTN_L) || ui->text[0]))
+			fl_fill_rect(cv, fl_r(x, y + 1, 2, e->lh - 2), fl_th.accent);
 	}
 	cv->clip = save;
 

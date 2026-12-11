@@ -366,7 +366,7 @@ with open(LOG, "w") as log:
                     button("wheel-" + w[1], int(w[2]) if len(w) > 2 else 1)
                 elif w[0] in ("keydown", "keyup"):	# @keydown shift / @keyup ctrl: hold a key (QEMU qcode names) across other events
                     qmp([{"type": "key", "data": {"down": w[0] == "keydown", "key": {"type": "qcode", "data": w[1]}}}], 0.15)
-                elif w[0] == "drag":	# @drag X1 Y1 X2 Y2 [SHOTFILE taken at the end, button still down]
+                elif w[0] == "drag":	# @drag X1 Y1 X2 Y2 [SHOTFILE taken at the end, button still down [HOLD seconds]]
                     x1, y1, x2, y2 = (int(v) for v in w[1:5])
                     qmp([{"type": "abs", "data": {"axis": "x", "value": x1 * 32767 // 1279}},
                          {"type": "abs", "data": {"axis": "y", "value": y1 * 32767 // 799}}], 0.3)
@@ -374,7 +374,7 @@ with open(LOG, "w") as log:
                     for i in range(1, 9):
                         qmp([{"type": "abs", "data": {"axis": "x", "value": (x1 + (x2 - x1) * i // 8) * 32767 // 1279}},
                              {"type": "abs", "data": {"axis": "y", "value": (y1 + (y2 - y1) * i // 8) * 32767 // 799}}], 0.1)
-                    time.sleep(0.5)
+                    time.sleep(float(w[6]) if len(w) > 6 else 0.5)	# optional 7th word: seconds to hold the pointer still before the shot
                     if len(w) > 5:
                         monitor(f"screendump {w[5]}", 1.5)
                     qmp([{"type": "btn", "data": {"button": "left", "down": False}}], 0.6)

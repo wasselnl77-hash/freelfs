@@ -24,7 +24,7 @@ enum {
 	ID_BRIGHT = 160,
 	ID_SPEED = 200, ID_ACCEL = 201 /* .. 202 */, ID_LEFT = 203, ID_MNAT, ID_TNAT, ID_TAP, ID_DWT,
 	ID_KTILES = 300 /* .. 303 */, ID_DELAY = 310, ID_RATE, ID_NUM, ID_TRY,
-	ID_PW_LID = 400 /* .. 409 */, ID_PW_KEY = 410, ID_PW_CRIT = 420, ID_PW_IDLEB = 430, ID_PW_IDLEA = 440, ID_PW_SAVER = 450,
+	ID_PW_LID = 400 /* .. 409 */, ID_PW_KEY = 410, ID_PW_CRIT = 420, ID_PW_IDLEB = 430, ID_PW_IDLEA = 440, ID_PW_SAVER = 450, ID_PW_SRC = 451,
 };
 
 #define ROW 56
@@ -608,6 +608,9 @@ static int draw_power(fl_ui *ui, struct pages *p, fl_rect c)
 	y += ROW;
 	pg_row_text(ui, p->small, x, y, w - 360, "Sleep when idle on mains", "Nothing touched for this long");
 	pw_choices(ui, ID_PW_IDLEA, right, y, "idle_suspend_ac_min", "0", 5, idle_l, idle_v);
+	y += ROW;
+	sw_row(ui, p, ID_PW_SRC, x, y, w, "Say when the charger is plugged in or out", "A notice with the charge and the time left",
+	       "notify_power_source", 1);
 	y += ROW + 24;
 
 	pg_section(ui, p->head, x, y, w, "Power saving");

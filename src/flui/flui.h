@@ -219,6 +219,7 @@ typedef struct fl_ui {
 	int _nsb_now, _nsb_last;
 	uint32_t _sb_id;          /* the bar being dragged, while _sb_on */
 	int _sb_on, _sb_grab;     /* _sb_grab: px from the thumb's top to the pointer, -1 for a page press */
+	int _caret_on;            /* (internal, keep last) a caret was drawn in this frame: the blink timer runs */
 } fl_ui;
 
 typedef struct {
@@ -262,6 +263,10 @@ FL_API int fl_app_dispatch(fl_app *a, const struct pollfd *pf, int n, int r);
 FL_API int fl_app_quitting(const fl_app *a);
 FL_API struct wl_display *fl_app_display(fl_app *a);
 FL_API int fl_app_ppm(fl_app *a); /* 1 when rendering to FLUI_PPM */
+/* The text caret of a window: 1 when it is to be drawn now. It blinks (530 ms on, 530 ms off), is solid after about
+ * 10 s without a key or click and is hidden while the window has no keyboard focus. Call it where the caret is drawn
+ * (each pass); reset = 1 on a key press or click restarts the blink. The window is redrawn when the caret flips. */
+FL_API int fl_caret_visible(fl_ui *ui, int reset);
 /* FL_MOD_* held right now (ui->mods is only as fresh as the last key press). */
 FL_API int fl_app_mods(fl_app *a);
 FL_API void fl_app_output_size(fl_app *a, int *w, int *h); /* 1280x800 if unknown */

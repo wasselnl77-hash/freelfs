@@ -45,6 +45,7 @@ Shown when the desktop session ends badly: flcomp killed by a signal (crash, out
 
 ## Recent changes
 
+- `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `c9604b6` Round 15: folder layout (/usr real, /sysflfs alias, homes in /home); hardware build
 - `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)

@@ -62,6 +62,10 @@ struct ft {
 	int focused;
 	char **cmd;
 	fl_timer *sync_timer;
+	fl_timer *blink_timer, *scroll_timer;
+	int blink_on, blink_n;  /* the caret: visible now; half-periods since the last key or click */
+	int drag_x, drag_y;     /* where the pointer is during a selection drag (for scrolling past the edge) */
+	int autoscroll;
 	int sb_drag; /* dragging the scrollbar */
 	int cwid, chei; /* the content size the window last reported */
 	/* search */
@@ -108,6 +112,33 @@ static void tab_redraw(struct tab *tb)
 		fl_win_redraw(tb->f->win);
 	else if (tb->f->ntabs > 1)
 		fl_win_redraw(tb->f->win); /* the tab bar may show activity */
+}
+
+#define BLINK_MS 530
+#define BLINK_IDLE_N 19 /* about 10 s without a key or click: the caret stays solid */
+
+static void blink_reset(struct ft *f)
+{
+	f->blink_on = 1;
+	f->blink_n = 0;
+	if (f->blink_timer)
+		fl_timer_arm(f->blink_timer, f->focused ? BLINK_MS : 0, f->focused ? BLINK_MS : 0);
+}
+
+static void blink_fire(void *ud)
+{
+	struct ft *f = ud;
+	if (!f->focused) {
+		fl_timer_arm(f->blink_timer, 0, 0);
+		return;
+	}
+	if (++f->blink_n >= BLINK_IDLE_N) {
+		f->blink_on = 1;
+		fl_timer_arm(f->blink_timer, 0, 0);
+	} else {
+		f->blink_on = !f->blink_on;
+	}
+	fl_win_redraw(f->win);
 }
 
 static void sync_fire(void *ud)
@@ -371,6 +402,7 @@ static void focus_changed(fl_win *w, int focused, void *ud)
 {
 	struct ft *f = ud;
 	f->focused = focused;
+	blink_reset(f);
 	struct tab *tb = cur_tab(f);
 	if (tb && tb->t->focus_events)
 		tab_write(tb, focused ? "\033[I" : "\033[O", 3);
@@ -605,6 +637,7 @@ static int on_key(fl_win *w, uint32_t code, uint32_t sym, const char *utf8, int 
 	struct tab *tb = cur_tab(f);
 	if (!pressed || !tb)
 		return 1;
+	blink_reset(f);
 	const int ctrl_shift = (mods & (FL_MOD_CTRL | FL_MOD_SHIFT)) == (FL_MOD_CTRL | FL_MOD_SHIFT);
 	const int lower = sym >= 'A' && sym <= 'Z' ? (int)sym + 32 : (int)sym;
 
@@ -720,6 +753,50 @@ static void cell_abs(struct ft *f, struct tab *tb, int mx, int my, int *col, int
 	*abs_line = tb->t->sb_len - tb->view_off + v;
 }
 
+/* A selection drag with the pointer above or below the text: scroll the scrollback, faster the further out. */
+static void scroll_fire(void *ud)
+{
+	struct ft *f = ud;
+	struct tab *tb = cur_tab(f);
+	if (!tb || !tb->sel_drag) {
+		fl_timer_arm(f->scroll_timer, 0, 0);
+		f->autoscroll = 0;
+		return;
+	}
+	fl_rect c = fl_win_content(f->win);
+	int top = c.y + top_off(f), bottom = c.y + c.h;
+	int dist = f->drag_y < top ? top - f->drag_y : f->drag_y > bottom ? f->drag_y - bottom : 0;
+	if (!dist)
+		return;
+	int lines = 1 + dist / f->ch;
+	if (lines > 40)
+		lines = 40;
+	tb->view_off += f->drag_y < top ? lines : -lines;
+	if (tb->view_off < 0)
+		tb->view_off = 0;
+	if (tb->view_off > tb->t->sb_len)
+		tb->view_off = tb->t->sb_len;
+	int col, line;
+	cell_abs(f, tb, f->drag_x, f->drag_y, &col, &line);
+	tb->bx = col;
+	tb->by = line;
+	tb->sel_on = tb->bx != tb->ax || tb->by != tb->ay;
+	fl_win_redraw(f->win);
+}
+
+static void autoscroll_check(struct ft *f, struct tab *tb)
+{
+	fl_rect c = fl_win_content(f->win);
+	int out = f->drag_y < c.y + top_off(f) || f->drag_y > c.y + c.h;
+	if (out && tb->sel_drag && !f->autoscroll) {
+		f->autoscroll = 1;
+		fl_timer_arm(f->scroll_timer, 80, 80);
+	} else if ((!out || !tb->sel_drag) && f->autoscroll) {
+		f->autoscroll = 0;
+		fl_timer_arm(f->scroll_timer, 0, 0);
+	}
+}
+
 static int is_word(uint32_t cp)
 {
 	return cp > ' ' && cp != '"' && cp != '\'' && cp != '(' && cp != ')' && cp != '<' && cp != '>' &&
@@ -826,6 +903,8 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 		return 0;
 	fl_rect c = fl_win_content(w);
 	int mods = fl_app_mods(f->app);
+	if (type == FL_PTR_DOWN)
+		blink_reset(f);
 
 	/* the tab bar */
 	if (f->ntabs > 1 && type == FL_PTR_DOWN && fl_in(fl_r(c.x, c.y, c.w, TABBAR_H), x, y)) {
@@ -981,6 +1060,9 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 	}
 	if (type == FL_PTR_MOVE && tb->sel_drag) {
 		int col, line;
+		f->drag_x = x;
+		f->drag_y = y;
+		autoscroll_check(f, tb);
 		cell_abs(f, tb, x, y, &col, &line);
 		tb->bx = col;
 		tb->by = line;
@@ -990,6 +1072,7 @@ static int on_pointer(fl_win *w, int type, int x, int y, int button, void *ud)
 	}
 	if (type == FL_PTR_UP && tb->sel_drag) {
 		tb->sel_drag = 0;
+		autoscroll_check(f, tb);
 		copy_selection(tb); /* selecting copies, as middle click then pastes it */
 		return 1;
 	}
@@ -1187,9 +1270,12 @@ static void draw(fl_ui *ui, void *ud)
 		int x = ox + t->cx * f->cw, y = oy + t->cy * f->ch;
 		const struct cell *k = &t->scr[t->cy].c[t->cx < t->scr[t->cy].cols ? t->cx : 0];
 		int w = f->cw * (k->attr & A_WIDE ? 2 : 1);
+		int steady = t->cursor_shape == 2 || t->cursor_shape == 4 || t->cursor_shape == 6;
 		if (f->focused || fl_app_ppm(f->app)) {
 			int shape = t->cursor_shape;
-			if (shape == 3 || shape == 4) {
+			if (!f->blink_on && !steady) {
+				/* the caret is in its off half-period */
+			} else if (shape == 3 || shape == 4) {
 				fl_fill_rect(cv, fl_r(x, y + f->ch - 3, w, 2), dfg);
 			} else if (shape == 5 || shape == 6) {
 				fl_fill_rect(cv, fl_r(x, y, 2, f->ch), dfg);
@@ -1272,6 +1358,9 @@ int main(int argc, char **argv)
 	}
 	f.cmd = cmd;
 	f.sync_timer = fl_timer_new(f.app, sync_fire, &f);
+	f.blink_timer = fl_timer_new(f.app, blink_fire, &f);
+	f.scroll_timer = fl_timer_new(f.app, scroll_fire, &f);
+	f.blink_on = 1;
 
 	int w = 2 + 2 * PADX + 80 * f.cw, h = 37 + 2 * PADY + 24 * f.ch;
 	fl_win_opts o = {

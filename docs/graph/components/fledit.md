@@ -9,7 +9,7 @@ fledit [FILE...]
 
 ## Source files
 
-- [[docs/graph/files/fledit/fledit.c|src/fledit/fledit.c]] -- 3346 lines -- 110 fn
+- [[docs/graph/files/fledit/fledit.c|src/fledit/fledit.c]] -- 3347 lines -- 110 fn
 - [[docs/graph/files/fledit/syntax.c|src/fledit/syntax.c]] -- 1895 lines -- 41 fn
 - [[docs/graph/files/fledit/syntax.h|src/fledit/syntax.h]] -- 42 lines
 

@@ -255,6 +255,7 @@ void params_free(struct params *p);
 #define X_ASSIGN 4 /* tilde after = and : */
 #define X_PATTERN 8 /* case pattern: keep quoting as backslashes */
 #define X_HEREDOC 16
+#define X_TILDE 32 /* tilde at the start without field splitting: redirection targets, the case word */
 
 void expand_words(char **words, size_t n, struct strlist *out);
 char *expand_word(const char *w, int flags);

@@ -160,6 +160,10 @@ Keep this file current: update the "State" and "Next" sections after every round
   Safe graphics not yet tried; Acer and old Intel not tested ("know it works"). User wishes -> round A3.1
   (Sonnet, running): flterm drag-select above the edge scrolls the scrollback; blinking caret, hidden when
   unfocused; notification on charger in/out; flsh `2> ~/file` (no tilde expansion in redirections).
+  **A3.1 DONE 2026-12-11** (QEMU only, suite m36 + negative control): flterm drag-scroll past the edges, blinking
+  caret hidden when unfocused (fl_caret_visible in flui; flterm hollow box; fledit too), charger notice +
+  notify_power_source switch, flsh tilde in redirections. ISO ~/freelfs-work/freelfs-live-a31.iso (sha256 971bb4e8…),
+  not released. Notice latency 2-7 s (5 s power poll).
   Seen in the log, not yet acted on: libinput "event processing lagging behind by 27-33 ms" on the touchpad.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).

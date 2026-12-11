@@ -483,7 +483,7 @@ int apply_redirs(struct redir *r, struct redir_save *save)
 				return -1;
 			}
 		} else {
-			target = expand_word(r->word, 0);
+			target = expand_word(r->word, X_TILDE);
 			if (r->op == R_DUPIN || r->op == R_DUPOUT) {
 				if (!strcmp(target, "-")) {
 					save_fd(save, r->fd);
@@ -1209,7 +1209,7 @@ static int exec_for(struct node *n, int flags)
 
 static int exec_case(struct node *n, int flags)
 {
-	char *word = expand_word(n->casen.word, 0);
+	char *word = expand_word(n->casen.word, X_TILDE);
 	int st = 0;
 	bool through = false;
 	for (struct caseitem *it = n->casen.items; it; it = it->next) {

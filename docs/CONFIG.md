@@ -145,6 +145,7 @@ The six accent names and their colours are in `src/flui/flpalette.h`.
 | `power_key_action` | `ask`, `suspend`, `off`, `nothing` | `ask` | What the power button does. `ask` opens the panel's window with Sleep, Restart, Shut down and Cancel (on the lock screen it sleeps). `off` runs `flpower off` at once. | `flcomp/sleep.c`, `flpanel/dialog.c` |
 | `battery_critical_pct` | `3` to `15` | `5` | The battery level that counts as critically low (a warning, then the action below). Set by hand, not in Settings. | `flpanel/battery.c` |
 | `battery_critical_action` | `suspend`, `off`, `nothing` | `suspend` | What happens 60 seconds after the critical warning unless the charger is plugged in. | `flpanel/battery.c` |
+| `notify_power_source` | `0` or `1` | `1` | Show a notification when the charger is plugged in or out ("Charging: 57 %", "On battery: 57 % (about 3 h 10 min left)"). Not at login; 2 s debounce. Settings > Power. | `flpanel/battery.c`, `flsettings/pages.c` |
 | `idle_suspend_battery_min` | minutes, `0` is never | `15` | Sleep after this many minutes without key, mouse or touchpad input while on battery. Waits while a window is fullscreen, a sound card plays or a media player (MPRIS) is Playing. | `flcomp/sleep.c`, `flpanel/battery.c` |
 | `idle_suspend_ac_min` | minutes, `0` is never | `0` | The same while plugged in (a machine without a battery counts as plugged in). | `flcomp/sleep.c` |
 

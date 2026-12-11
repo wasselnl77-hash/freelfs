@@ -748,7 +748,7 @@ static void walk(struct xb *x, const char *s, size_t n, bool dq, char litmode)
 {
 	bool heredoc = x->flags & X_HEREDOC;
 	size_t i = 0;
-	if (!dq && !heredoc && n && s[0] == '~' && (x->flags & (X_SPLIT | X_ASSIGN)))
+	if (!dq && !heredoc && n && s[0] == '~' && (x->flags & (X_SPLIT | X_ASSIGN | X_TILDE)))
 		i = tilde(x, s, n, 0);
 	while (i < n) {
 		char c = s[i];
