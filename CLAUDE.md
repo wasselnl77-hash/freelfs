@@ -43,6 +43,8 @@ Keep this file current: update the "State" and "Next" sections after every round
 - Host: the HP laptop, 7 GB RAM. Run one VM at a time and keep the PC awake during rounds. Heavy
   builds (clang/LLVM, Rust, Intel Mesa, KDE) wait for the user's coming PC (Ryzen 7 5700X,
   RX 6600 XT, 16 GB).
+- **Set `FLFS_ROUND` in build/config.sh at the start of every round** (user wish 2026-12-12): 50-image.sh stamps
+  /etc/os-release as "FreeLFS 0.1 pre-alpha (A5a)" + BUILD_ID=date, shown in Settings > About, welcome, crash screen.
 - Commit and push each finished round (pre-authorized). A **new GitHub release or a repo upload needs
   the user's explicit OK** every time.
 

@@ -58,6 +58,22 @@ tool() {
 
 ESP_MB=512
 check_root_locked "$ROOT/etc/shadow" # round 23: a release image never has an empty root password
+
+# the version and round, read by Settings > About, the welcome window, the crash screen and fastfetch
+build_id=$(date -u +%Y%m%d)
+cat > "$ROOT/etc/os-release" <<EOF_OSR
+NAME="FreeLFS"
+ID=freelfs
+PRETTY_NAME="FreeLFS ${FLFS_VERSION%-dev} $FLFS_STAGE ($FLFS_ROUND)"
+VERSION="${FLFS_VERSION%-dev} $FLFS_STAGE ($FLFS_ROUND)"
+VERSION_ID=${FLFS_VERSION%-dev}
+BUILD_ID=$build_id
+HOME_URL="https://wasselnl77-hash.github.io/freelfs"
+BUG_REPORT_URL="https://github.com/wasselnl77-hash/freelfs/issues"
+ANSI_COLOR="1;32"
+EOF_OSR
+sed -i "s/^FreeLFS .* (\\\\l)\$/FreeLFS ${FLFS_VERSION%-dev} $FLFS_STAGE ($FLFS_ROUND) (\\\\l)/" "$ROOT/etc/issue"
+msg "version: FreeLFS ${FLFS_VERSION%-dev} $FLFS_STAGE ($FLFS_ROUND), build $build_id"
 work=$FLFS_WORK/image-work
 rm -rf "$work"
 mkdir -p "$work"
