@@ -245,7 +245,7 @@ program's.
   input. There is no panel, window, notification, menu, Alt-Tab, Print or Ctrl-Alt-Backspace. Key bindings do nothing
   except Ctrl-Alt-F1 to F12 (virtual terminals) and the media keys. The cursor is still drawn.
 - `Super+L` locks at once and starts `fllock` (the lock program, `FLCOMP_LOCK`, default `fllock`), but only where
-  `/usr/bin/fllock` exists. The lid switch locks the same way unless `lock_on_lid=0`.
+  `/usr/bin/fllock` exists. The lid switch locks the same way (`lid_action`, see `sleep.c`: lock first, then `flpower sleep-now`).
 - Only the client that sent `lock` can unlock. A second `lock` from another client is the `locked` protocol error.
 - Every binding of version 4 gets `lock_state(1)` and `lock_state(0)`.
 - If the lock program dies, the screen stays locked and shows a solid colour. flcomp starts the lock program again after
@@ -398,7 +398,9 @@ Keys read by `config.c` (values as the code accepts them):
 | `panel_height` | number | the panel's height |
 | `titlebar` | `normal` (34 px), `compact` (28 px) | title bar height |
 | `buttons` | `right` (default), `left` | window button side |
-| `lock_on_lid` | 0 disables | lid switch locks |
+| `lock_on_lid` | 0 disables | older lid key (`lid_action` wins) |
+| `lid_action`, `power_key_action` | see CONFIG.md | `sleep.c` |
+| `idle_suspend_battery_min`, `idle_suspend_ac_min` | minutes | `sleep.c` idle sleep |
 | `workspaces` | `COLSxROWS`, default `2x2` | the workspace grid (or a bare number N for N x 1) |
 | `scale`, `mode` | scale percent, `WxH@HZ` | the primary output (until `output.NAME` exists) |
 | `output.NAME` | `mode=... scale=... pos=X,Y enabled=0/1 primary=0/1` | per-output settings |

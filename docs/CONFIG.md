@@ -140,7 +140,13 @@ The six accent names and their colours are in `src/flui/flpalette.h`.
 | `tz_changed` | A Unix time (written by Settings) | not set | Changed each time the time zone changes, so the panel and other programs re-read the zone. Do not edit by hand. | `flsettings/datetime.c` (writes), `flpanel/panel.c` (reads) |
 | `power_saver` | `0` or `1` | `0` | Power saving. `flcomp` caps the frame rate and dims the backlight to 70 percent. The file's `brightness` value is not changed. | `flcomp/power.c`, `flpanel/battery.c` |
 | `performance` | `auto`, `on`, `off` | `auto` | Performance mode. `on` forces it. `auto` turns it on while a fullscreen window is on top. `flcomp` also reads `1` as on and `0` as off. | `flcomp/perf.c`, `flpanel/perfmode.c` |
-| `lock_on_lid` | `0` or `1` | `1` | Closing the lid locks the screen. | `flcomp/config.c` |
+| `lock_on_lid` | `0` or `1` | `1` | The older lid key: `1` means `lid_action=lock`, `0` means `lid_action=nothing`. Only used when `lid_action` is not set. | `flcomp/config.c` |
+| `lid_action` | `suspend`, `lock`, `nothing` | `suspend` | What closing the lid does. `suspend` locks the screen first, then sleeps. With an external monitor connected (HDMI, DP, VGA, DVI) the lid only locks. | `flcomp/sleep.c`, `flsettings/pages.c` |
+| `power_key_action` | `ask`, `suspend`, `off`, `nothing` | `ask` | What the power button does. `ask` opens the panel's window with Sleep, Restart, Shut down and Cancel (on the lock screen it sleeps). `off` runs `flpower off` at once. | `flcomp/sleep.c`, `flpanel/dialog.c` |
+| `battery_critical_pct` | `3` to `15` | `5` | The battery level that counts as critically low (a warning, then the action below). Set by hand, not in Settings. | `flpanel/battery.c` |
+| `battery_critical_action` | `suspend`, `off`, `nothing` | `suspend` | What happens 60 seconds after the critical warning unless the charger is plugged in. | `flpanel/battery.c` |
+| `idle_suspend_battery_min` | minutes, `0` is never | `15` | Sleep after this many minutes without key, mouse or touchpad input while on battery. Waits while a window is fullscreen, a sound card plays or a media player (MPRIS) is Playing. | `flcomp/sleep.c`, `flpanel/battery.c` |
+| `idle_suspend_ac_min` | minutes, `0` is never | `0` | The same while plugged in (a machine without a battery counts as plugged in). | `flcomp/sleep.c` |
 
 ### 1c. Workspaces
 

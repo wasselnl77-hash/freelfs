@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 368 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 416 lines
 
 ## Includes
 
@@ -15,6 +15,6 @@ Component: [[docs/graph/components/flpanel|flpanel]] -- 368 lines
 
 ## Functions (best effort)
 
-- `dlg_destroy`, `on_close`, `go`, `on_later`, `on_tick`, `on_out`, `power_run`, `open_window`, `ensure`, `dlg_power`, `dlg_error`, `dlg_name`, `R`, `dlg_draw`
+- `dlg_destroy`, `on_close`, `go`, `on_later`, `on_tick`, `on_out`, `power_run`, `open_window`, `ensure`, `dlg_power`, `dlg_error`, `dlg_name`, `R`, `dlg_draw`, `dlg_powerkey`
 
 See also: [flpanel component](../../components/flpanel.md) · [src/flpanel/dialog.c](../../../../src/flpanel/dialog.c)

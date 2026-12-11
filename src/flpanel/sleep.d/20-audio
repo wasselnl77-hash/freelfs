@@ -1,0 +1,12 @@
+#!/bin/sh
+# /etc/flpower/sleep.d/20-audio -- sound around sleep. PipeWire lives in the user's session and survives sleep on
+# nearly every machine, so this changes nothing: it only writes into /var/log/flpower.log whether the sound
+# server is still there, to help when a laptop report says "no sound after resume".
+# SPDX-License-Identifier: MIT
+n=0
+for c in /proc/[0-9]*/comm; do
+	read -r name < "$c" 2>/dev/null || continue
+	case $name in pipewire|wireplumber) n=$((n + 1)) ;; esac
+done
+echo "audio $1: $n pipewire/wireplumber processes running"
+exit 0

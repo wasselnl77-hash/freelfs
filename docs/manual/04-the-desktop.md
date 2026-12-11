@@ -288,13 +288,38 @@ text, as always.
 
 The history only holds text. It does not hold pictures or files.
 
+## Sleep, the lid and the power button
+
+**Sleep** (suspend to RAM) is the **Sleep** button in the start menu, next to Lock, Log out, Restart and Shut down. The button is not shown
+when the kernel offers no sleep (`/sys/power/state` has neither `mem` nor `freeze`). Pressing it locks the screen first and sleeps once the
+lock screen is on the display, so on wake you see the lock screen, never the desktop. The same happens when you run `flpower suspend`.
+
+What wakes and sleeps the machine is set in **Settings, Power**:
+
+| Setting | Choices | Default |
+|---|---|---|
+| When the lid is closed | Sleep, Lock, Nothing | Sleep. With an external monitor connected the lid only locks. |
+| Power button | Ask, Sleep, Shut down, Nothing | Ask: a small "Power" window with Sleep, Restart, Shut down and Cancel |
+| Battery critically low (5 percent) | Sleep, Shut down, Nothing | Sleep, 60 seconds after the warning, unless the charger is plugged in |
+| Sleep when idle on battery | Never, 5, 10, 15, 30 min | 15 min |
+| Sleep when idle on mains | Never, 5, 10, 15, 30 min | Never |
+
+Idle sleep does not start while a window is fullscreen, while a sound card is playing, or while a media player says Playing. The keys are in
+[CONFIG.md](../CONFIG.md) (`lid_action`, `power_key_action`, `battery_critical_action`, `idle_suspend_battery_min`, `idle_suspend_ac_min`).
+
+Every sleep and wake is written to `/var/log/flpower.log`: who asked (menu, lid, key, idle, battery), which sleep mode the kernel used
+(`/sys/power/mem_sleep`: `s2idle` or `deep`), what the hooks in `/etc/flpower/sleep.d/` did (Wi-Fi comes back after wake), how long the
+machine slept and the kernel's counters of failed sleeps. When sleep misbehaves, send that file with the report. See
+[TROUBLESHOOTING.md](../TROUBLESHOOTING.md), "Sleep and wake".
+
 ## Lock screen
 
 The screen locks when you:
 
 - press **Super+L**,
 - choose **Lock** in the start menu (it is greyed out when the lock program is missing),
-- close the laptop's lid (unless `lock_on_lid=0` is set in the desktop settings).
+- close the laptop's lid (Settings, Power: "When the lid is closed"; it locks first even when it also sleeps),
+- ask the computer to sleep (see "Sleep, the lid and the power button" below).
 
 The lock screen shows a large clock, the date, your name and a password field.
 Type your password and press Enter. Esc or Ctrl+U clears the field.

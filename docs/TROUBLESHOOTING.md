@@ -42,6 +42,7 @@ hardware notes and the five laptop reports (the last one is from 17 November).
 - [14. Open questions](#14-open-questions)
 - [15. Login, root, passwords and the firewall (round 23)](#15-login-root-passwords-and-the-firewall-round-23)
 - [16. Alpha A1, A1b and A2 (December 2026)](#16-alpha-a1-a1b-and-a2-december-2026)
+- [17. Sleep and wake (A3)](#17-sleep-and-wake-a3)
 
 ## How to read this guide
 
@@ -1396,3 +1397,52 @@ snapshot first. See [COMMANDS.md](COMMANDS.md), "fldev".
 
 **Send in a bug report** for any of these: the steps, what you expected, and `flreport`. For drag and drop or previews, also say which
 programs were open.
+
+## 17. Sleep and wake (A3)
+
+Status on 2026-12-11: tested in QEMU (S3 with a virtual lid switch and battery), not on a laptop yet.
+
+**How it works.** The Sleep button, the lid, the power button, the idle timer and the critical battery all end in the same steps: the
+screen locks, flcomp waits until the lock screen is on the display, then `flpower sleep-now` runs the hooks in `/etc/flpower/sleep.d/`
+with `pre`, writes `mem` (else `freeze`) into `/sys/power/state`, and on wake runs the hooks with `post`. flcomp then sets the display
+modes and the input devices up again. `flpower suspend` from a terminal does the same (it asks the desktop of the same user).
+
+**The log.** `/var/log/flpower.log` has one line per step. Copy it to the stick with the report. A normal sleep looks like this:
+
+```
+2026-12-11 09:12:01 flpower[812]: suspend requested: why=menu uid=1000 parent=flpanel
+2026-12-11 09:12:01 flpower[812]: suspend: asked the desktop (flcomp 640) to lock and sleep
+2026-12-11 09:12:03 flpower[830]: sleep-now: why=menu uid=1000 parent=flcomp
+2026-12-11 09:12:03 flpower[830]: kernel offers state='freeze mem disk' mem_sleep='s2idle [deep]' (the one in brackets is used)
+2026-12-11 09:12:03 flpower[830]: hook 10-wifi pre: ok (0.1 s)
+2026-12-11 09:12:03 flpower[830]: writing 'mem' to /sys/power/state now
+2026-12-11 09:40:55 flpower[830]: awake again: resumed, asleep for 1672.4 s (boot clock ...)
+2026-12-11 09:40:55 flpower[830]: suspend_stats: success=1 fail=0 failed_resume=0 ...
+2026-12-11 09:40:55 flpower[830]: hook 10-wifi post: ok (0.0 s)
+```
+
+The compositor's own lines are in `/run/user/UID/flcomp.log` (UID is 1000 for the first user), starting with `flcomp: sleep:`.
+
+**The machine does not sleep.** Look for `no mem and no freeze` (the kernel offers no sleep: the Sleep button hides itself), for
+`writing 'mem' failed` (a driver refused: `suspend_stats` names it as `last_failed_dev`), or for `another sleep is running`.
+`dmesg | grep -i -E "PM:|suspend"` shows the kernel's side.
+
+**Which sleep mode.** `cat /sys/power/mem_sleep` shows `s2idle [deep]` or `[s2idle] deep`; the one in brackets is used. Many newer laptops
+(AMD Ryzen with a Realtek card, some Intel) only offer `s2idle`, which draws more power but wakes reliably. To try the other one add
+`mem_sleep_default=deep` (or `=s2idle`) to the kernel line: in flboot.conf (the ESP) append it to the line of the kernel, or press `e` in
+the boot menu. If `deep` is not listed in `mem_sleep` the firmware does not offer it.
+
+**Wi-Fi is gone after wake.** The hook `/etc/flpower/sleep.d/10-wifi` notes which interfaces were connected before the sleep. Six seconds after
+the wake it looks again; still down: rfkill off and on; still down: it unloads and loads the driver module again (rtw89, ath10k, ath9k and
+others need this on some machines). Its lines in the log start with `wifi post:`. If it says "STILL down", send the log and
+`dmesg | grep -i -E "rtw|ath|iwlwifi"`.
+
+**Black screen or frozen picture after wake.** Switch to a text console with Ctrl+Alt+F2 and back with Ctrl+Alt+F1. The flcomp log says
+`awake again after N s; setting the displays and the input up again` when it noticed the wake. Send both logs.
+
+**Sleeps too early or never while music plays.** Idle sleep waits while a sound card is playing or a media player says Playing, and while a
+window is fullscreen. Bluetooth audio that no player reports is not noticed. Set `idle_suspend_battery_min=0` in Settings, Power ("Never") to
+turn idle sleep off.
+
+**Hooks.** Put your own program in `/etc/flpower/sleep.d/`: it must be owned by root, executable, not writable by others, in a directory with the
+same rules. It gets `pre` or `post` as its only argument, an empty environment and 10 seconds. A failing hook is logged and does not stop the sleep.

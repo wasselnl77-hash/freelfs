@@ -403,6 +403,7 @@ static void clamp_pointer(void)
 
 void seat_motion(uint32_t ms, double dx, double dy)
 {
+	idle_poke();
 	C.px += dx;
 	C.py += dy;
 	clamp_pointer();
@@ -411,6 +412,7 @@ void seat_motion(uint32_t ms, double dx, double dy)
 
 void seat_motion_abs(uint32_t ms, double x, double y)
 {
+	idle_poke();
 	C.px = x;
 	C.py = y;
 	clamp_pointer();
@@ -431,6 +433,7 @@ static void press_outside(struct surface *t)
 
 void seat_button(uint32_t ms, uint32_t button, bool pressed)
 {
+	idle_poke();
 	if (dnd_button(button, pressed))
 		return;
 	if (pmenu_button(button, pressed))
@@ -496,6 +499,7 @@ void seat_button(uint32_t ms, uint32_t button, bool pressed)
  * value in pixels; 0 with source finger means the scroll stopped. */
 void seat_axis(uint32_t ms, int axis, double value, int discrete, int source)
 {
+	idle_poke();
 	if (!C.ptr_focus || grab_active())
 		return;
 	struct wl_client *cl = wl_resource_get_client(C.ptr_focus->res);
@@ -1338,6 +1342,11 @@ static bool mod_active(const char *name)
 
 static bool handle_binding(xkb_keysym_t sym, bool pressed)
 {
+	if (sym == XKB_KEY_XF86PowerOff || sym == XKB_KEY_XF86Sleep) {
+		if (pressed)
+			sleep_key(sym);
+		return true;
+	}
 	if (pmenu_active())
 		return pmenu_key(sym, pressed);
 	int ma = media_action(sym);
@@ -1443,6 +1452,11 @@ static bool handle_binding(xkb_keysym_t sym, bool pressed)
  * Ctrl-Alt-Backspace. */
 static bool locked_binding(xkb_keysym_t sym, bool pressed)
 {
+	if (sym == XKB_KEY_XF86PowerOff || sym == XKB_KEY_XF86Sleep) {
+		if (pressed)
+			sleep_key(sym);
+		return true;
+	}
 	int ma = media_action(sym);
 	if (ma >= 0) {
 		media_key(ma, pressed);
@@ -1537,6 +1551,7 @@ static void synth_paste(void)
 
 void seat_key(uint32_t ms, uint32_t key, bool pressed)
 {
+	idle_poke();
 	if (key >= sizeof(consumed))
 		return;
 	xkb_keysym_t sym = xstate ? xkb_state_key_get_one_sym(xstate, key + 8) : XKB_KEY_NoSymbol;

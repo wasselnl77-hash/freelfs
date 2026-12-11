@@ -19,6 +19,13 @@ exec "$shm" -L -c 00ff00 -s 20 >>"$dir/lock.out"
 EOF
 chmod +x "$dir/fllock"
 export FLCOMP_LOCK=$dir/fllock
+# the "sleep command" (flpower in the real system): records what it was asked and how often the lock program had run by then
+cat >"$dir/sleepcmd" <<SLEEP
+#!/bin/sh
+echo "\$* locks=\$(wc -l <"$dir/lock-runs" 2>/dev/null)" >>"$dir/sleep-runs"
+SLEEP
+chmod +x "$dir/sleepcmd"
+export FLCOMP_SLEEP_CMD=$dir/sleepcmd
 mkfifo "$dir/in"
 fails=0
 ok() { echo "ok   $1"; }
@@ -188,6 +195,18 @@ expect_px "closing the lid locks" 5 5 00ff00
 sleep 3
 shot lid-unlocked
 expect_px "and the lock program unlocked again" 200 100 3f9b63
+# lid_action=suspend (the default): the lock screen first, then the sleep command, once
+grep -q "^sleep-now lid locks=[1-9]" "$dir/sleep-runs" && [ "$(wc -l <"$dir/sleep-runs")" = 1 ] && ok "the lid asked for sleep once, after the lock program had started" || bad "the lid's sleep: $(cat "$dir/sleep-runs" 2>&1)"
+# lid_action=lock: locks, never sleeps; nothing: does neither
+echo "lid_action=lock" >"$dir/desktop.conf"; sleep 0.8
+: >"$dir/sleep-runs"
+send "lid 1"; sleep 3.5
+[ ! -s "$dir/sleep-runs" ] && ok "lid_action=lock does not sleep" || bad "lid_action=lock slept"
+echo "lid_action=nothing" >"$dir/desktop.conf"; sleep 0.8
+n=$(wc -l <"$dir/lock-runs")
+send "lid 1"; sleep 3.5
+[ ! -s "$dir/sleep-runs" ] && [ "$(wc -l <"$dir/lock-runs")" = "$n" ] && ok "lid_action=nothing neither locks nor sleeps" || bad "lid_action=nothing did something"
+rm -f "$dir/desktop.conf"; sleep 0.5
 
 # ---- power saving: the backlight goes to 70 % and back -----------------------------------------------
 mkdir "$dir/bl"

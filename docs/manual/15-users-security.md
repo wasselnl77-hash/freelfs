@@ -137,7 +137,9 @@ The trusted programs are `flpanel`, `fllock`, `flgreet`, `flgreet-ui`, `flsettin
 ## 15.6 The lock screen
 
 - **Super+L** locks the screen at once and starts `fllock` (`/usr/bin/fllock`).
-- The **lid** locks the screen too, unless `lock_on_lid=0` in `desktop.conf` (default 1).
+- The **lid** locks the screen too (`lid_action=lock` or `suspend`, which locks and then sleeps; `nothing` turns it off). Sleep from the
+  menu, the lid, the power button, the idle timer and the battery all lock first. `/etc/flpower/sleep.d/` is run as root, so flpower only
+  runs files there that root owns and nobody else can write.
 - The lock is the compositor's: while locked nothing but the lock client's surface is drawn. There is no panel, no window, no notification, and no launching of programs. Ctrl+Alt+F1 to F12 and the media keys still work.
 - If the lock program dies, the screen stays locked and flcomp starts it again after 300 ms. Up to three quick deaths in a row are retried.
 - The password check is done by `fllock-check` (setuid, 15.4), never by the lock program itself.

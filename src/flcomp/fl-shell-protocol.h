@@ -406,6 +406,24 @@ struct fl_shell_interface {
 			    struct wl_resource *resource,
 			    struct wl_resource *surface,
 			    int32_t x);
+	/**
+	 * make a surface a popup menu at a point (right-click menus)
+	 *
+	 * Like set_flyout (same dismissing, focus and animation), but
+	 * the surface is shown with its top left corner at x, y (output
+	 * pixels), not above the panel. When it would reach past the right
+	 * or bottom edge of the work area (the output without the panel)
+	 * it is placed to the left of x or above y instead, and it is
+	 * never moved off the top or left edge. Sending the request again
+	 * with the same surface moves it. A later set_flyout on the
+	 * surface goes back to the place above the panel.
+	 * @since 11
+	 */
+	void (*set_flyout_at)(struct wl_client *client,
+			      struct wl_resource *resource,
+			      struct wl_resource *surface,
+			      int32_t x,
+			      int32_t y);
 };
 
 #define FL_SHELL_WINDOW_ADDED 0
@@ -424,6 +442,7 @@ struct fl_shell_interface {
 #define FL_SHELL_WINDOW_WORKSPACE 13
 #define FL_SHELL_OUTPUT_INFO 14
 #define FL_SHELL_OUTPUT_MODE_INFO 15
+#define FL_SHELL_POWER_KEY 16
 
 /**
  * @ingroup iface_fl_shell
@@ -489,6 +508,10 @@ struct fl_shell_interface {
  * @ingroup iface_fl_shell
  */
 #define FL_SHELL_OUTPUT_MODE_INFO_SINCE_VERSION 9
+/**
+ * @ingroup iface_fl_shell
+ */
+#define FL_SHELL_POWER_KEY_SINCE_VERSION 11
 
 /**
  * @ingroup iface_fl_shell
@@ -590,6 +613,10 @@ struct fl_shell_interface {
  * @ingroup iface_fl_shell
  */
 #define FL_SHELL_SET_PREVIEW_SINCE_VERSION 10
+/**
+ * @ingroup iface_fl_shell
+ */
+#define FL_SHELL_SET_FLYOUT_AT_SINCE_VERSION 11
 
 /**
  * @ingroup iface_fl_shell
@@ -773,6 +800,17 @@ static inline void
 fl_shell_send_output_mode_info(struct wl_resource *resource_, uint32_t width, uint32_t height, uint32_t refresh, uint32_t flags)
 {
 	wl_resource_post_event(resource_, FL_SHELL_OUTPUT_MODE_INFO, width, height, refresh, flags);
+}
+
+/**
+ * @ingroup iface_fl_shell
+ * Sends an power_key event to the client owning the resource.
+ * @param resource_ The client's resource
+ */
+static inline void
+fl_shell_send_power_key(struct wl_resource *resource_)
+{
+	wl_resource_post_event(resource_, FL_SHELL_POWER_KEY);
 }
 
 #ifdef  __cplusplus

@@ -279,6 +279,7 @@ int main(int argc, char **argv)
 	flshell_init();
 	screencopy_init();
 	config_apply_start();
+	sleep_init();
 	wl_global_create(C.dpy, &wl_output_interface, 3, NULL, output_bind);
 
 	const char *sock = wl_display_add_socket_auto(C.dpy);

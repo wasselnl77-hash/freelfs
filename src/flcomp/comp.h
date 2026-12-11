@@ -141,7 +141,8 @@ struct comp {
 	bool locked;			/* the screen is locked (lock.c): only lock_surf is shown and gets input */
 	struct surface *lock_surf;	/* the lock client's surface, NULL while there is none (it died, or is starting) */
 	struct wl_client *lock_client;
-	int panel_h, flyout_x, preview_x;
+	int panel_h, flyout_x, flyout_y, preview_x;
+	bool flyout_at;			/* the flyout sits at the point flyout_x, flyout_y (fl_shell set_flyout_at), not above the panel */
 	bool menu_dismissed, flyout_dismissed;
 	struct window *focused;
 	uint32_t next_id;
@@ -271,7 +272,16 @@ void lock_surface_gone(struct surface *s);
 void lock_draw_base(struct rect clip);		/* solid colour, and the hint while nothing runs */
 bool lock_retry(void);				/* Enter on the hint screen: start the lock program again */
 bool lock_hint_shown(void);
-void lock_lid(bool closed);			/* the lid switch */
+/* sleep.c: lock first, then `flpower sleep-now`; the lid, the power button, idle; waking up */
+enum { LID_SUSPEND, LID_LOCK, LID_NOTHING };
+enum { PK_ASK, PK_SUSPEND, PK_OFF, PK_NOTHING };
+void sleep_init(void);
+void sleep_request(const char *why);		/* lock, then sleep ("menu", "lid", "key", "idle", "battery", "request") */
+bool sleep_supported(void);			/* /sys/power/state offers mem or freeze */
+void sleep_lid(bool closed);			/* the lid switch (drm.c) */
+void sleep_key(uint32_t sym);			/* XF86PowerOff, XF86Sleep (seat.c) */
+void sleep_resume_check(void);			/* did the machine sleep since the last look? then backend_resumed() */
+void idle_poke(void);				/* any key, pointer or button event: the person is there */
 void lock_surface_committed(struct surface *s);
 
 /* shot.c: Print saves the screen as a PNG in ~/Pictures */
@@ -320,6 +330,7 @@ void fl_emit_flyout_dismissed(void);
 void fl_emit_volume_key(uint32_t action);
 void fl_emit_layout(void);
 void fl_emit_lock_state(void);
+int fl_emit_power_key(void);	/* version 11: the panel asks; returns how many bindings got it */
 void fl_emit_output(void);	/* modes and state to every binding of version 3 */
 void fl_emit_workspaces(void);	/* version 5: the grid and the current one */
 void fl_emit_window_ws(struct window *w);	/* version 5 */
@@ -420,7 +431,11 @@ struct conf {
 	int mode_w, mode_h, mode_hz;	/* mode=WxH@HZ, 0: the display's preferred */
 	int scale;
 	bool power_saver;		/* power_saver=1: frame cap and dimmed backlight (power.c) */
-	bool lock_on_lid;		/* lock_on_lid=1 (default): closing the lid locks the screen */
+	bool lock_on_lid;		/* lock_on_lid=1 (default): closing the lid locks the screen (older key; lid_action wins) */
+	int lid_action;			/* lid_action=suspend|lock|nothing (LID_*), default suspend; with an external monitor: lock */
+	int power_key;			/* power_key_action=ask|suspend|off|nothing (PK_*), default ask */
+	int idle_bat, idle_ac;		/* idle_suspend_battery_min (default 15), idle_suspend_ac_min (default 0 = never) */
+	bool lid_set;
 	int ws_cols, ws_rows;		/* workspaces=COLSxROWS, default 2x2 */
 	int perf;			/* performance=auto|on|off (PERF_*, perf.c); 0 is auto */
 	int anim;			/* animations=on|reduced|off (ANIM_*, anim.c) */
@@ -498,6 +513,7 @@ void backend_present(const struct damage *d);
 bool backend_busy(void);
 void backend_switch_vt(int n);
 void backend_fini(void);
+void backend_resumed(void);	/* the machine woke up: flips, modes, input, connectors */
 int backend_drm_fd(void);	/* -1: headless */
 bool backend_probe(void);	/* (re)read the connectors into OUT; true: something changed */
 bool backend_out_set(struct output *o, bool enable, int w, int h, int hz);	/* false: refused, nothing changed */

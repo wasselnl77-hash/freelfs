@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 165 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 178 lines
 
 ## Includes
 
@@ -15,6 +15,6 @@ Component: [[docs/graph/components/flpanel|flpanel]] -- 165 lines
 
 ## Functions (best effort)
 
-- `row_h`, `row_y`, `first_enabled`, `ctx_is_open`, `ctx_close`, `ctx_draw`, `ctx_open`
+- `row_h`, `row_y`, `first_enabled`, `ctx_is_open`, `ctx_close`, `ctx_draw`, `ctx_open_xy`, `ctx_open`, `ctx_open_at`
 
 See also: [flpanel component](../../components/flpanel.md) · [src/flpanel/ctxmenu.c](../../../../src/flpanel/ctxmenu.c)

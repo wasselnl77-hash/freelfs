@@ -74,7 +74,7 @@ static struct desk {
 	int cw, ch;	/* the size of the surface now */
 	int drag, dragging, px, py, rb, rbx, rby, ext;	/* ext: a drag from the start menu is running */
 	/* the menu's subject, copied when it opens: the list may change under it */
-	int menu_kind, menu_cx;
+	int menu_kind, menu_cx, menu_cy;
 	char menu_key[300], menu_path[512];
 	/* Open with: the apps offered for menu_path, picked by code C_CHOICE + i */
 	struct app_choice choice[APP_MAX];
@@ -749,12 +749,12 @@ static void open_with_menu(struct panel *p)
 	D.nchoice = n;
 	if (n == 0) {
 		static const struct ctx_item none[] = {{"No app opens this file", 0, 0}};
-		ctx_open(p, D.menu_cx, none, 1, desk_pick, 0);
+		ctx_open_at(p, D.menu_cx, D.menu_cy, none, 1, desk_pick, 0);
 		return;
 	}
 	for (int i = 0; i < n; i++)
 		it[i] = (struct ctx_item){D.choice[i].name, 1, C_CHOICE + i};
-	ctx_open(p, D.menu_cx, it, n, desk_pick, 0);
+	ctx_open_at(p, D.menu_cx, D.menu_cy, it, n, desk_pick, 0);
 }
 
 static void desk_pick(struct panel *p, uintptr_t ud, int code)
@@ -828,7 +828,7 @@ static void desk_pick(struct panel *p, uintptr_t ud, int code)
 	}
 }
 
-static void desk_menu(int cx)
+static void desk_menu(int cx, int cy)
 {
 	static const struct ctx_item it[] = {
 		{"New folder", 1, C_NEWDIR},
@@ -845,13 +845,14 @@ static void desk_menu(int cx)
 	for (size_t i = 0; i < sizeof it / sizeof it[0]; i++)
 		all[n++] = it[i];
 	all[n++] = (struct ctx_item){D.show ? "Hide desktop icons" : "Show desktop icons", 1, C_TOGGLE};
-	ctx_open(D.p, cx, all, n, desk_pick, 0);
+	ctx_open_at(D.p, cx, cy, all, n, desk_pick, 0);
 }
 
-static void item_menu(const struct item *it, int cx)
+static void item_menu(const struct item *it, int cx, int cy)
 {
 	D.menu_kind = it->kind;
 	D.menu_cx = cx;
+	D.menu_cy = cy;
 	snprintf(D.menu_key, sizeof D.menu_key, "%s", it->key);
 	snprintf(D.menu_path, sizeof D.menu_path, "%s", it->path);
 	struct ctx_item all[8];
@@ -870,7 +871,7 @@ static void item_menu(const struct item *it, int cx)
 		all[n++] = (struct ctx_item){NULL, 0, 0};
 		all[n++] = (struct ctx_item){"Properties", 1, C_PROPS};
 	}
-	ctx_open(D.p, cx, all, n, desk_pick, 0);
+	ctx_open_at(D.p, cx, cy, all, n, desk_pick, 0);
 }
 
 /* ---- drawing and pointer ----------------------------------------------------------------------- */
@@ -941,7 +942,7 @@ static void desk_draw(fl_ui *ui, void *ud)
 
 	if (!D.show) {	/* hidden: only the menu (right click) is left */
 		if (ui->press & FL_BTN_R)
-			desk_menu(mx);
+			desk_menu(mx, my);
 		return;
 	}
 	int hit = item_at(mx, my);
@@ -952,9 +953,9 @@ static void desk_draw(fl_ui *ui, void *ud)
 		if (hit >= 0) {
 			if (!D.it[hit].sel)
 				select_only(hit);
-			item_menu(&D.it[hit], mx);
+			item_menu(&D.it[hit], mx, my);
 		} else {
-			desk_menu(mx);
+			desk_menu(mx, my);
 		}
 	}
 	if (ui->press & FL_BTN_L) {

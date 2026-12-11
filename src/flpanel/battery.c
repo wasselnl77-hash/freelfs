@@ -14,9 +14,13 @@
  * preference to power (what it replaced is put back by `flpower saver off`). At the start of a session
  * with the setting on the panel applies the CPU part again, because the governor resets at boot.
  *
- * Warnings: at 10 % a notification offers "Turn on power saving"; at 5 % a critical one that stays
- * until the charger is plugged in. Each shows once per discharge (the flags reset above 15 %
- * or when charging starts).
+ * Warnings: at 10 % a notification offers "Turn on power saving"; at battery_critical_pct (5) a critical one that stays
+ * until the charger is plugged in, and 60 s later battery_critical_action (suspend, off, nothing; default suspend)
+ * happens unless the charger came in. Each shows once per discharge (the flags reset above 15 % or when charging
+ * starts); after the action ran, a battery that is still critical warns and counts down again 90 s later.
+ *
+ * Sleep: power_sleep() runs `flpower suspend WHY`; the compositor locks the screen first (src/flcomp/sleep.c).
+ * power_media_tick() tells the compositor whether a media player is Playing (idle sleep waits for it).
  */
 #include <dirent.h>
 #include <flui.h>
@@ -24,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "flpanel.h"
@@ -39,6 +44,7 @@ struct battery {
 	double now, full, rate, watts, ema;
 	int ema_n, secs;
 	int saver, warned10, warned5;
+	long crit_at, fired_at;	/* CLOCK_MONOTONIC seconds: when the critical action is due (0: not armed), when it last ran */
 	uint32_t low_id;
 	fl_win *win;
 	int open;
@@ -134,6 +140,77 @@ void battery_conf_changed(struct panel *p)
 
 /* ---- reading ----------------------------------------------------------------------------------- */
 
+static long mono_s(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec;
+}
+
+/* ---- sleep ------------------------------------------------------------------------------------------- */
+
+int power_can_sleep(const struct panel *p)
+{
+	static long checked;
+	static int can;
+	if (p && (p->demo || fl_app_ppm(p->app)))
+		return 1;
+	long n = mono_s();
+	if (!checked || n - checked > 5) {
+		checked = n ? n : 1;
+		char st[128] = "";
+		FILE *f = fopen("/sys/power/state", "r");
+		if (f && fgets(st, sizeof st, f)) {
+			st[strcspn(st, "\r\n")] = 0;
+			can = strstr(st, "mem") != NULL || strstr(st, "freeze") != NULL;
+		} else {
+			can = 0;
+		}
+		if (f)
+			fclose(f);
+	}
+	return can;
+}
+
+void power_sleep(struct panel *p, const char *why)
+{
+	if (!p || p->demo || fl_app_ppm(p->app))
+		return;
+	static const char *const ok[] = {"menu", "key", "battery", NULL};
+	char cmd[64];
+	for (int i = 0; ok[i]; i++)
+		if (!strcmp(why, ok[i])) {
+			snprintf(cmd, sizeof cmd, "flpower suspend %s", why);
+			launch(cmd, 0);
+			return;
+		}
+}
+
+/* the compositor's idle sleep must not fire under a playing media player: the answer goes into a file it looks at */
+void power_media_tick(struct panel *p)
+{
+	static int n;
+	if (p->demo || fl_app_ppm(p->app) || n++ % 6)
+		return;
+	const char *rt = getenv("XDG_RUNTIME_DIR");
+	char path[400];
+	if (!rt || snprintf(path, sizeof path, "%s/flpanel-media-playing", rt) >= (int)sizeof path)
+		return;
+	if (fl_conf_int("idle_suspend_battery_min", 15) <= 0 && fl_conf_int("idle_suspend_ac_min", 0) <= 0) {
+		unlink(path);	/* idle sleep is off: nothing to tell */
+		return;
+	}
+	if (preview_media_playing()) {
+		FILE *f = fopen(path, "w");
+		if (f) {
+			fputs("playing\n", f);
+			fclose(f);
+		}
+	} else {
+		unlink(path);
+	}
+}
+
 static void warn(struct panel *p, struct battery *b)
 {
 	if (b->state != BS_DISCHARGING) {
@@ -142,17 +219,41 @@ static void warn(struct panel *p, struct battery *b)
 				notify_close(p, b->low_id, 3);
 			b->low_id = 0;
 			b->warned10 = b->warned5 = 0;
+			b->crit_at = 0;
 		}
 		return;
 	}
 	if (b->pct > 15) {
 		b->warned10 = b->warned5 = 0;
+		b->crit_at = 0;
 		return;
 	}
-	char body[160];
-	if (b->pct <= 5 && !b->warned5) {
+	int crit = fl_conf_int("battery_critical_pct", 5);
+	crit = crit < 3 ? 3 : crit > 15 ? 15 : crit;
+	const char *act = fl_conf_get("battery_critical_action", "suspend");
+	int do_sleep = !strcmp(act, "suspend") && power_can_sleep(p), do_off = !strcmp(act, "off");
+	long now = mono_s();
+	/* the 60 s are up and the charger did not come: do it */
+	if (b->crit_at && now >= b->crit_at) {
+		b->crit_at = 0;
+		b->fired_at = now;
+		b->warned5 = 0;	/* if it is still critical when we are back, say so again */
+		if (do_sleep)
+			power_sleep(p, "battery");
+		else if (do_off && !p->demo && !fl_app_ppm(p->app))
+			launch("flpower off", 0);
+		return;
+	}
+	char body[200];
+	if (b->pct <= crit && !b->warned5 && (!b->fired_at || now - b->fired_at > 90)) {
 		b->warned5 = b->warned10 = 1;
-		snprintf(body, sizeof body, "Battery is at %d%%. Plug in the charger now, or the computer will switch off soon.", b->pct);
+		if (do_sleep || do_off) {
+			b->crit_at = now + 60;
+			snprintf(body, sizeof body, "Battery is at %d%%. The computer %s in 60 seconds unless you plug in the charger.",
+			         b->pct, do_sleep ? "goes to sleep" : "shuts down");
+		} else {
+			snprintf(body, sizeof body, "Battery is at %d%%. Plug in the charger now.", b->pct);
+		}
 		struct notify_req r = {.app = "Battery", .summary = "Battery critically low", .body = body, .urgency = 2,
 		                       .timeout_ms = 0, .replaces = b->low_id, .internal = 1};
 		b->low_id = notify_post(p, &r);

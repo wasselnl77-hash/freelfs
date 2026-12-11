@@ -274,7 +274,12 @@ chapter.
 | `night_warmth` | 0 to 100 | the compositor (kept for older programs) |
 | `power_saver` | `0`, `1` | the compositor, the panel |
 | `performance` | `auto`, `on`, `off` [auto] | the compositor |
-| `lock_on_lid` | `0`, `1` [1] | the compositor |
+| `lock_on_lid` | `0`, `1` [1] (older; `lid_action` wins) | the compositor |
+| `lid_action` | `suspend` [default], `lock`, `nothing` | the compositor |
+| `power_key_action` | `ask` [default], `suspend`, `off`, `nothing` | the compositor, the panel |
+| `battery_critical_action` | `suspend` [default], `off`, `nothing` | the panel |
+| `battery_critical_pct` | 3 to 15 [5] | the panel |
+| `idle_suspend_battery_min`, `idle_suspend_ac_min` | minutes, 0 is never [15, 0] | the compositor |
 
 **Workspaces**
 

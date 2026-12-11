@@ -16,7 +16,7 @@
 
 struct conf CF = {
 	.pointer_speed = 0, .tap = true, .typing_disable = true, .repeat_delay = 600, .repeat_rate = 25,
-	.night_warmth = 50, .nl_mode = -1, .nl_old = -1, .nl_from = 20 * 60, .nl_to = 7 * 60, .brightness = -1, .scale = 100, .lock_on_lid = true,
+	.night_warmth = 50, .nl_mode = -1, .nl_old = -1, .nl_from = 20 * 60, .nl_to = 7 * 60, .brightness = -1, .scale = 100, .lock_on_lid = true, .idle_bat = 15,
 	.ws_cols = 2, .ws_rows = 2, .anim = ANIM_ON, .anim_speed = 100, .title_h = 34, .panel_h = 44,
 };
 
@@ -99,8 +99,19 @@ static void parse_line(struct conf *c, const char *k, const char *v)
 		c->title_h = !strcmp(v, "compact") ? 28 : 34;
 	else if (!strcmp(k, "buttons"))
 		c->buttons_left = !strcmp(v, "left");
-	else if (!strcmp(k, "lock_on_lid"))
+	else if (!strcmp(k, "lock_on_lid")) {
 		c->lock_on_lid = n != 0;
+		if (!c->lid_set)	/* the older key; lid_action wins when both are there */
+			c->lid_action = n != 0 ? LID_LOCK : LID_NOTHING;
+	} else if (!strcmp(k, "lid_action")) {
+		c->lid_set = true;
+		c->lid_action = !strcmp(v, "lock") ? LID_LOCK : !strcmp(v, "nothing") ? LID_NOTHING : LID_SUSPEND;
+	} else if (!strcmp(k, "power_key_action"))
+		c->power_key = !strcmp(v, "suspend") ? PK_SUSPEND : !strcmp(v, "off") ? PK_OFF : !strcmp(v, "nothing") ? PK_NOTHING : PK_ASK;
+	else if (!strcmp(k, "idle_suspend_battery_min"))
+		c->idle_bat = clampi(n, 0, 1440);
+	else if (!strcmp(k, "idle_suspend_ac_min"))
+		c->idle_ac = clampi(n, 0, 1440);
 	else if (!strcmp(k, "workspaces")) {	/* workspaces=COLSxROWS (2x2); a bare number N is N x 1 */
 		int cols, rows = 1;
 		if (sscanf(v, "%d%*1[xX]%d", &cols, &rows) >= 1) {
@@ -252,7 +263,7 @@ static int conf_cb(int fd, uint32_t mask, void *data)
 		return 0;
 	struct conf old = CF, fresh = {
 		.tap = true, .typing_disable = true, .repeat_delay = 600, .repeat_rate = 25,
-		.night_warmth = 50, .nl_mode = -1, .nl_old = -1, .nl_from = 20 * 60, .nl_to = 7 * 60, .brightness = -1, .scale = 100, .lock_on_lid = true,
+		.night_warmth = 50, .nl_mode = -1, .nl_old = -1, .nl_from = 20 * 60, .nl_to = 7 * 60, .brightness = -1, .scale = 100, .lock_on_lid = true, .idle_bat = 15,
 		.ws_cols = 2, .ws_rows = 2, .anim = ANIM_ON, .anim_speed = 100, .title_h = 34, .panel_h = 44,
 	};
 	load(&fresh);

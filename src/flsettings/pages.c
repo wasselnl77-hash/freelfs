@@ -24,6 +24,7 @@ enum {
 	ID_BRIGHT = 160,
 	ID_SPEED = 200, ID_ACCEL = 201 /* .. 202 */, ID_LEFT = 203, ID_MNAT, ID_TNAT, ID_TAP, ID_DWT,
 	ID_KTILES = 300 /* .. 303 */, ID_DELAY = 310, ID_RATE, ID_NUM, ID_TRY,
+	ID_PW_LID = 400 /* .. 409 */, ID_PW_KEY = 410, ID_PW_CRIT = 420, ID_PW_IDLEB = 430, ID_PW_IDLEA = 440, ID_PW_SAVER = 450,
 };
 
 #define ROW 56
@@ -547,6 +548,78 @@ static int draw_keyboard(fl_ui *ui, struct pages *p, fl_rect c)
 	return y + 12 - c.y;
 }
 
+/* ---- power: lid, buttons, battery, idle sleep ---------------------------------------------------- */
+
+/* a row's choices on the right (a flat segmented control): the one whose value is in desktop.conf is lit; a click writes it. */
+static void pw_choices(fl_ui *ui, uint32_t id0, int right, int y, const char *key, const char *dflt, int n,
+                       const char *const *labels, const char *const *vals)
+{
+	int cw[8], total = 0;
+	for (int i = 0; i < n; i++) {
+		cw[i] = fl_text_width(ui->f_med, labels[i], -1) + 28;
+		if (cw[i] < 56)
+			cw[i] = 56;
+		total += cw[i] + (i ? 4 : 0);
+	}
+	const char *cur = fl_conf_get(key, dflt);
+	int x = right - total;
+	for (int i = 0; i < n; i++) {
+		if (pg_choice(ui, id0 + (uint32_t)i, fl_r(x, y + 12, cw[i], 32), labels[i], !strcmp(cur, vals[i])) && strcmp(cur, vals[i]))
+			fl_conf_set(key, vals[i]);
+		x += cw[i] + 4;
+	}
+}
+
+static int draw_power(fl_ui *ui, struct pages *p, fl_rect c)
+{
+	int x = c.x + 28, w = c.w - 56, y = c.y + 24, right = x + w;
+	int can = 0;
+	{
+		char st[128] = "";
+		FILE *f = fopen("/sys/power/state", "r");
+		if (f && fgets(st, sizeof st, f))
+			can = strstr(st, "mem") != NULL || strstr(st, "freeze") != NULL;
+		if (f)
+			fclose(f);
+	}
+	static const char *const lid_l[] = {"Sleep", "Lock", "Nothing"}, *const lid_v[] = {"suspend", "lock", "nothing"};
+	static const char *const key_l[] = {"Ask", "Sleep", "Shut down", "Nothing"}, *const key_v[] = {"ask", "suspend", "off", "nothing"};
+	static const char *const crit_l[] = {"Sleep", "Shut down", "Nothing"}, *const crit_v[] = {"suspend", "off", "nothing"};
+	static const char *const idle_l[] = {"Never", "5 min", "10 min", "15 min", "30 min"}, *const idle_v[] = {"0", "5", "10", "15", "30"};
+
+	pg_section(ui, p->head, x, y, w, "Closing the lid and the power button");
+	if (!can)
+		section_note(ui, p, x, y, w, "this computer cannot sleep");
+	y += 28;
+	pg_row_text(ui, p->small, x, y, w - 270, "When the lid is closed", "The screen locks before the computer sleeps");
+	pw_choices(ui, ID_PW_LID, right, y, "lid_action", "suspend", 3, lid_l, lid_v);
+	y += ROW;
+	pg_row_text(ui, p->small, x, y, w - 370, "Power button", "What one press does");
+	pw_choices(ui, ID_PW_KEY, right, y, "power_key_action", "ask", 4, key_l, key_v);
+	y += ROW + 24;
+
+	pg_section(ui, p->head, x, y, w, "Battery");
+	y += 28;
+	pg_row_text(ui, p->small, x, y, w - 270, "Battery critically low", "After 60 seconds, unless the charger is plugged in");
+	pw_choices(ui, ID_PW_CRIT, right, y, "battery_critical_action", "suspend", 3, crit_l, crit_v);
+	y += ROW;
+	pg_row_text(ui, p->small, x, y, w - 360, "Sleep when idle on battery", "Nothing touched for this long");
+	pw_choices(ui, ID_PW_IDLEB, right, y, "idle_suspend_battery_min", "15", 5, idle_l, idle_v);
+	y += ROW;
+	pg_row_text(ui, p->small, x, y, w - 360, "Sleep when idle on mains", "Nothing touched for this long");
+	pw_choices(ui, ID_PW_IDLEA, right, y, "idle_suspend_ac_min", "0", 5, idle_l, idle_v);
+	y += ROW + 24;
+
+	pg_section(ui, p->head, x, y, w, "Power saving");
+	y += 28;
+	sw_row(ui, p, ID_PW_SAVER, x, y, w, "Power saving mode", "Slower CPU, dimmer screen, 30 frames a second", "power_saver", 0);
+	y += ROW;
+	pg_row_text(ui, p->small, x, y, w, "Idle sleep waits for videos, music and fullscreen windows",
+	            "With a monitor connected the lid only locks. Log: /var/log/flpower.log");
+	y += ROW;
+	return y + 12 - c.y;
+}
+
 /* ---- the lot --------------------------------------------------------------------------------- */
 
 /* Two steps: the object exists before the Wayland connection (fl_shell's first events come
@@ -618,6 +691,7 @@ int pages_draw(struct pages *p, int page, fl_ui *ui, fl_rect c)
 {
 	switch (page) {
 	case PG_INPUT: return draw_input(ui, p, c);
+	case PG_POWER: return draw_power(ui, p, c);
 	default: return draw_keyboard(ui, p, c);
 	}
 }

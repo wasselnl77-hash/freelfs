@@ -92,6 +92,21 @@ void fl_emit_added(struct window *w) { for_shells(ev_added, w); }
 void fl_emit_changed(struct window *w) { for_shells(ev_changed, w); }
 void fl_emit_removed(struct window *w) { for_shells(ev_removed, w); }
 void fl_emit_menu_dismissed(void) { for_shells(ev_dismissed, NULL); }
+static void ev_power_key(struct wl_resource *r, void *a)
+{
+	if (wl_resource_get_version(r) >= 11) {
+		fl_shell_send_power_key(r);
+		(*(int *)a)++;
+	}
+}
+
+int fl_emit_power_key(void)
+{
+	int n = 0;
+	for_shells(ev_power_key, &n);
+	return n;
+}
+
 void fl_emit_flyout_dismissed(void) { for_shells(ev_fly_dismissed, NULL); }
 void fl_emit_volume_key(uint32_t action) { for_shells(ev_volume_key, &action); }
 void fl_emit_menu_toggle(void) { for_shells(ev_toggle, NULL); }
@@ -143,6 +158,25 @@ static void sh_set_flyout(struct wl_client *c, struct wl_resource *r, struct wl_
 		damage_tree(s); /* the old place */
 	C.flyout = s;
 	C.flyout_x = x;
+	C.flyout_at = false;
+	if (s->px && !C.flyout_dismissed)
+		damage_tree(s);
+}
+
+static void sh_set_flyout_at(struct wl_client *c, struct wl_resource *r, struct wl_resource *sr, int32_t x, int32_t y)
+{
+	struct surface *s = wl_resource_get_user_data(sr);
+	if (s->role != ROLE_NONE && s->role != ROLE_FLYOUT) {
+		wl_resource_post_error(r, FL_SHELL_ERROR_ROLE, "surface already has a role");
+		return;
+	}
+	s->role = ROLE_FLYOUT;
+	if (C.flyout == s && C.flyout->px && !C.flyout_dismissed)
+		damage_tree(s); /* the old place */
+	C.flyout = s;
+	C.flyout_x = x;
+	C.flyout_y = y;
+	C.flyout_at = true;
 	if (s->px && !C.flyout_dismissed)
 		damage_tree(s);
 }
@@ -389,6 +423,7 @@ static const struct fl_shell_interface shell_impl = {
 	.set_panel = sh_set_panel,
 	.set_menu = sh_set_menu,
 	.set_flyout = sh_set_flyout,
+	.set_flyout_at = sh_set_flyout_at,
 	.activate = sh_activate,
 	.minimize = sh_minimize,
 	.close = sh_close,
@@ -422,5 +457,5 @@ static void shell_bind(struct wl_client *c, void *data, uint32_t version, uint32
 
 void flshell_init(void)
 {
-	wl_global_create(C.dpy, &fl_shell_interface, 10, NULL, shell_bind);
+	wl_global_create(C.dpy, &fl_shell_interface, 11, NULL, shell_bind);
 }

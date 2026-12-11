@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flsettings|flsettings]] -- 522 lines
+Component: [[docs/graph/components/flsettings|flsettings]] -- 527 lines
 
 ## Includes
 

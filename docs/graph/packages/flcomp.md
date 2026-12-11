@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 30. The FreeLFS Wayland compositor: CPU compositing, DRM/KMS, dmabuf clients, Xwayland window manager, no wlroots
+Version 0.1, release 31. The FreeLFS Wayland compositor: CPU compositing, DRM/KMS, dmabuf clients, Xwayland window manager, no wlroots
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

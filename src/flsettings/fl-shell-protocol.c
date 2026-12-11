@@ -43,6 +43,9 @@ static const struct wl_interface *fl_shell_types[] = {
 	NULL,
 	&wl_surface_interface,
 	NULL,
+	&wl_surface_interface,
+	NULL,
+	NULL,
 };
 
 static const struct wl_message fl_shell_requests[] = {
@@ -71,6 +74,7 @@ static const struct wl_message fl_shell_requests[] = {
 	{ "output_configure", "9suuuuuiiuu", fl_shell_types + 0 },
 	{ "output_revert", "9", fl_shell_types + 0 },
 	{ "set_preview", "10oi", fl_shell_types + 20 },
+	{ "set_flyout_at", "11oii", fl_shell_types + 22 },
 };
 
 static const struct wl_message fl_shell_events[] = {
@@ -90,11 +94,12 @@ static const struct wl_message fl_shell_events[] = {
 	{ "window_workspace", "5uu", fl_shell_types + 0 },
 	{ "output_info", "9suiiuuuu", fl_shell_types + 0 },
 	{ "output_mode_info", "9uuuu", fl_shell_types + 0 },
+	{ "power_key", "11", fl_shell_types + 0 },
 };
 
 WL_PRIVATE const struct wl_interface fl_shell_interface = {
-	"fl_shell", 10,
-	25, fl_shell_requests,
-	16, fl_shell_events,
+	"fl_shell", 11,
+	26, fl_shell_requests,
+	17, fl_shell_events,
 };
 

@@ -75,6 +75,7 @@ static int tray_read_sys(struct panel *p)
 	struct dirent *e;
 	DIR *d;
 	int bat_changed = battery_read(p); /* battery.c: sets bat_pct and bat_charging */
+	power_media_tick(p);
 
 	int wifi_seen = 0, wired_seen = 0, wifi_up = 0, wired_up = 0;
 	d = opendir("/sys/class/net");
@@ -384,6 +385,15 @@ static struct win *find_win(struct panel *p, uint32_t id)
 	return NULL;
 }
 
+void panel_open_flyout_at(struct panel *p, int kind, fl_win *w, int x, int y)
+{
+	panel_flyouts_close(p, kind);
+	if (p->menu_open)
+		menu_close(p);
+	fl_shell_set_flyout_at(p->shell, fl_win_surface(w), x, y);
+	fl_win_map(w);
+}
+
 static void flyout_open(struct panel *p);
 
 static void sh_added(void *d, struct fl_shell *s, uint32_t id, const char *app_id, const char *title)
@@ -508,20 +518,29 @@ static void sh_noop_mode_info(void *d, struct fl_shell *s, uint32_t w, uint32_t 
 {
 }
 
+/* version 11: the power button with power_key_action=ask */
+static void sh_power_key(void *d, struct fl_shell *s)
+{
+	struct panel *p = d;
+	menu_close(p);
+	panel_flyouts_close(p, FLY_NONE);
+	dlg_powerkey(p);
+}
+
 static const struct fl_shell_listener shell_listener = {
 	.window_added = sh_added, .window_changed = sh_changed, .window_removed = sh_removed,
 	.menu_dismissed = sh_dismissed, .menu_toggle = sh_toggle, .keyboard_layout = sh_layout,
 	.flyout_dismissed = sh_flyout_dismissed, .volume_key = sh_volume_key,
 	.output_mode = sh_output_mode, .output_state = sh_output_state, .output_failed = sh_output_failed,
 	.lock_state = sh_lock_state, .workspaces = sh_workspaces, .window_workspace = sh_window_ws,
-	.output_info = sh_noop_info, .output_mode_info = sh_noop_mode_info,
+	.output_info = sh_noop_info, .output_mode_info = sh_noop_mode_info, .power_key = sh_power_key,
 };
 
 static void on_global(void *ud, struct wl_registry *reg, uint32_t name, const char *iface, uint32_t ver)
 {
 	struct panel *p = ud;
 	if (!strcmp(iface, "fl_shell")) {
-		p->shell_ver = ver >= 10 ? 10 : ver >= 7 ? 7 : ver >= 6 ? 6 : ver >= 5 ? 5 : ver >= 4 ? 4 : ver >= 3 ? 3 : ver >= 2 ? 2 : 1;
+		p->shell_ver = ver >= 11 ? 11 : ver >= 10 ? 10 : ver >= 7 ? 7 : ver >= 6 ? 6 : ver >= 5 ? 5 : ver >= 4 ? 4 : ver >= 3 ? 3 : ver >= 2 ? 2 : 1;
 		p->shell = wl_registry_bind(reg, name, &fl_shell_interface, (uint32_t)p->shell_ver);
 		fl_shell_add_listener(p->shell, &shell_listener, p);
 	}

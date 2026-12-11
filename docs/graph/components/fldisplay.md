@@ -9,8 +9,8 @@ list and change display outputs through flcomp (fl_shell 9)
 
 ## Source files
 
-- [[docs/graph/files/fldisplay/fl-shell-client-protocol.c|src/fldisplay/fl-shell-client-protocol.c]] -- 97 lines (generated)
-- [[docs/graph/files/fldisplay/fl-shell-client-protocol.h|src/fldisplay/fl-shell-client-protocol.h]] -- 831 lines (generated)
+- [[docs/graph/files/fldisplay/fl-shell-client-protocol.c|src/fldisplay/fl-shell-client-protocol.c]] -- 105 lines (generated)
+- [[docs/graph/files/fldisplay/fl-shell-client-protocol.h|src/fldisplay/fl-shell-client-protocol.h]] -- 867 lines (generated)
 - [[docs/graph/files/fldisplay/fldisplay.c|src/fldisplay/fldisplay.c]] -- 285 lines -- 13 fn
 
 ## Uses

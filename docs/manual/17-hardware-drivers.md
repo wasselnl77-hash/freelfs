@@ -151,7 +151,8 @@ fldisplay nightlight on|off|auto [temp=2700..6500] [from=HH:MM] [to=HH:MM]
 | Battery | percentage and time left in the panel flyout (when `/sys` has a battery). Built; not tested in QEMU, which has no battery (`docs/ROADMAP-NEXT.md`, A6) | flpanel |
 | Power saving | `flpower saver on\|off`: every CPU gets the `powersave` governor and the power-saving energy preference (`/run/flpower-saver` remembers the old values). flcomp also draws at most 30 frames per second and dims the backlight to 70 percent | flpower, flcomp (`desktop.conf` `power_saver=1`) |
 | Performance mode | `performance=auto\|on\|off`: auto turns it on while the window on top is fullscreen; while on, there is no frame cap and only the fullscreen window is drawn | flcomp (`perf.c`); the battery flyout has the switch |
-| Lid | closing the lid locks the screen, unless `lock_on_lid=0` | flcomp |
+| Lid | `lid_action=suspend` (default): locks, then sleeps; with an external monitor only locks; `lock` and `nothing` are the other choices | flcomp |
+| Sleep | `flpower suspend` asks flcomp to lock, then `flpower sleep-now` runs the hooks of `/etc/flpower/sleep.d/` ("pre"), writes `mem` (else `freeze`) into `/sys/power/state` and runs the hooks again ("post"); the log is `/var/log/flpower.log` | flpower, flcomp |
 | Frequency and idle drivers | see 17.3 | kernel |
 | Thermal daemons | none: no thermald (it needs upower and dbus-glib), no power-profiles-daemon; the kernel's drivers and the firmware throttle | `docs/HARDWARE.md` |
 

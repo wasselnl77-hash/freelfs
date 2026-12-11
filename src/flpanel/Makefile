@@ -38,7 +38,7 @@ fl-screencopy-protocol.c: $(SC_PROTO)
 flnotify: flnotify.c
 	$(CC) $(CFLAGS) $$(pkg-config --cflags dbus-1) $(LDFLAGS) -o $@ $< $$(pkg-config --libs dbus-1)
 
-# setuid root, group seat (the recipe's owner= line): off, restart, saver on, saver off
+# setuid root, group seat (the recipe's owner= line): off, restart, suspend, sleep-now, saver on, saver off
 flpower: flpower.c
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
@@ -46,6 +46,8 @@ install: all
 	install -Dm755 flpanel $(DESTDIR)$(PREFIX)/bin/flpanel
 	install -Dm755 flpower $(DESTDIR)$(PREFIX)/bin/flpower
 	install -Dm755 flnotify $(DESTDIR)$(PREFIX)/bin/flnotify
+	install -d -m755 $(DESTDIR)/etc/flpower/sleep.d
+	install -m755 sleep.d/10-wifi sleep.d/20-audio $(DESTDIR)/etc/flpower/sleep.d/
 	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flpanel/README
 
 # flnotify and the notification service against a private session bus, headless

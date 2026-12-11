@@ -10,7 +10,7 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 ## Source files
 
 - [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 335 lines -- 19 fn
-- [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]] -- 98 lines -- 2 fn
+- [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]] -- 99 lines -- 2 fn
 - [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 150 lines -- 8 fn
 - [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 443 lines -- 3 fn
 - [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]] -- 107 lines -- 3 fn

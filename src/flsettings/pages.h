@@ -9,7 +9,7 @@
 struct fl_shell;
 struct pages;
 
-enum { PG_DISPLAY, PG_INPUT, PG_KEYBOARD };
+enum { PG_DISPLAY, PG_INPUT, PG_KEYBOARD, PG_POWER };
 
 struct pages *pages_new(void);
 void pages_start(struct pages *p, fl_app *app, fl_font *head, fl_font *small);

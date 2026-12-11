@@ -23,7 +23,7 @@
 #include "flpanel.h"
 #include "icons.h"
 
-enum { ID_SEARCH = 1, ID_CAT = 10, ID_LIST = 30, ID_LOCK = 40, ID_LOGOUT, ID_RESTART, ID_SHUTDOWN };
+enum { ID_SEARCH = 1, ID_CAT = 10, ID_LIST = 30, ID_LOCK = 40, ID_LOGOUT, ID_RESTART, ID_SHUTDOWN, ID_SLEEP };
 
 static const char *const cat_names[CAT_COUNT] = {"All programs", "Internet", "Office", "System", "Settings", "Recent"};
 
@@ -659,7 +659,7 @@ void menu_draw(fl_ui *ui, void *ud)
 
 	/* footer */
 	fl_fill_rect(cv, fl_r(0, 471, W - 1, 1), fl_th.line);
-	fl_text_in(cv, ui->f_med, fl_r(12, 472, 200, 47), FL_LEFT, 0, fl_th.text, p->user);
+	fl_text_in(cv, ui->f_med, fl_r(12, 472, 130, 47), FL_LEFT, 0, fl_th.text, p->user);
 	int x = W - 1 - 8, y = 472 + (47 - 32) / 2;
 	{
 		/* each asks first (dialog.c): a countdown, then flpower does it */
@@ -687,6 +687,16 @@ void menu_draw(fl_ui *ui, void *ud)
 			return;
 		}
 		x -= 4;
+		if (power_can_sleep(p)) {	/* the kernel offers sleep (/sys/power/state): the flpower suspend asks the desktop to lock first */
+			w = fl_text_width(ui->f_reg, "Sleep", -1) + 20;
+			x -= w;
+			if (fl_button(ui, ID_SLEEP, fl_r(x, y, w, 32), "Sleep", FL_BTN_PLAIN)) {
+				menu_close(p);
+				power_sleep(p, "menu");
+				return;
+			}
+			x -= 4;
+		}
 		w = fl_text_width(ui->f_reg, "Lock", -1) + 20;
 		x -= w;
 		if (access("/usr/bin/fllock", X_OK) == 0) {

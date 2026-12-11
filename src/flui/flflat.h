@@ -36,6 +36,7 @@ FLAT(bluetooth, {0, "M1.5 12a10.5 10.5 0 1 0 21 0a10.5 10.5 0 1 0 -21 0z"},
      {2, "M11 5.5v5L8.2 7.7 7 8.9l3.6 3.6L7 16.1l1.2 1.2 2.8-2.8v5L16 14.3l-2.9-1.8L16 10.7zM13 9l1 .8-1 .8zM13 14.4l1 .8-1 .8z"});
 FLAT(printer, {0, "M2.5 9h19v9h-19z"}, {2, "M6.5 3h11v6h-11zM6.5 14h11v7h-11z"}, {1, "M17.5 11h2v2h-2z"});
 FLAT(snapshots, {0, "M2 12.5l10 5 10-5v3l-10 5-10-5z"}, {1, "M12 3l10 5-10 5L2 8z"});
+FLAT(power, {0, "M2 7h17v10H2z"}, {1, "M4.5 9.5h8v5h-8z"}, {0, "M20 10h2.5v4H20z"});
 FLAT(about, {0, CIRCLE24}, {2, "M10.8 10.5h2.4V18h-2.4zM10.4 5.8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"});
 
 /* Themes */
@@ -67,7 +68,7 @@ static inline const struct fl_flat_part *fl_flat_named(const char *n)
 	static const struct { const char *name; const struct fl_flat_part *parts; } t[] = {
 		{"general", flat_general}, {"display", flat_display}, {"mouse", flat_mouse}, {"keyboard", flat_keyboard},
 		{"workspaces", flat_workspaces}, {"clock", flat_clock}, {"wifi", flat_wifi}, {"bluetooth", flat_bluetooth},
-		{"printer", flat_printer}, {"snapshots", flat_snapshots}, {"about", flat_about}, {"presets", flat_presets},
+		{"printer", flat_printer}, {"power", flat_power}, {"snapshots", flat_snapshots}, {"about", flat_about}, {"presets", flat_presets},
 		{"colours", flat_colours}, {"fonts", flat_fonts}, {"windows", flat_windows}, {"panel", flat_panel},
 		{"animations", flat_animations}, {"boot", flat_boot}, {"home", flat_home}, {"folder", flat_folder},
 		{"desktop", flat_display}, {"documents", flat_documents}, {"downloads", flat_downloads},

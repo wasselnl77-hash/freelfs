@@ -242,6 +242,16 @@ struct fl_shell_listener {
 				 uint32_t height,
 				 uint32_t refresh,
 				 uint32_t flags);
+	/**
+	 * the power button was pressed and power_key_action is ask
+	 *
+	 * The panel shows its "Sleep, Restart, Shut down" window. Only
+	 * sent while the screen is not locked and only to bindings of
+	 * version 11 or later; without one the compositor sleeps.
+	 * @since 11
+	 */
+	void (*power_key)(void *data,
+			  struct fl_shell *fl_shell);
 };
 
 /**
@@ -280,6 +290,7 @@ fl_shell_add_listener(struct fl_shell *fl_shell,
 #define FL_SHELL_OUTPUT_CONFIGURE 22
 #define FL_SHELL_OUTPUT_REVERT 23
 #define FL_SHELL_SET_PREVIEW 24
+#define FL_SHELL_SET_FLYOUT_AT 25
 
 /**
  * @ingroup iface_fl_shell
@@ -345,6 +356,10 @@ fl_shell_add_listener(struct fl_shell *fl_shell,
  * @ingroup iface_fl_shell
  */
 #define FL_SHELL_OUTPUT_MODE_INFO_SINCE_VERSION 9
+/**
+ * @ingroup iface_fl_shell
+ */
+#define FL_SHELL_POWER_KEY_SINCE_VERSION 11
 
 /**
  * @ingroup iface_fl_shell
@@ -446,6 +461,10 @@ fl_shell_add_listener(struct fl_shell *fl_shell,
  * @ingroup iface_fl_shell
  */
 #define FL_SHELL_SET_PREVIEW_SINCE_VERSION 10
+/**
+ * @ingroup iface_fl_shell
+ */
+#define FL_SHELL_SET_FLYOUT_AT_SINCE_VERSION 11
 
 /** @ingroup iface_fl_shell */
 static inline void
@@ -822,6 +841,23 @@ fl_shell_set_preview(struct fl_shell *fl_shell, struct wl_surface *surface, int3
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) fl_shell,
 			 FL_SHELL_SET_PREVIEW, NULL, wl_proxy_get_version((struct wl_proxy *) fl_shell), 0, surface, x);
+}
+
+/**
+ * @ingroup iface_fl_shell
+ *
+ * Like set_flyout (same dismissing, focus and animation), but the surface is shown with
+ * its top left corner at x, y (output pixels), not above the panel. When it would reach past
+ * the right or bottom edge of the work area (the output without the panel) it is placed to
+ * the left of x or above y instead, and it is never moved off the top or left edge. Sending the request again
+ * with the same surface moves it. A later set_flyout on the surface goes back to the
+ * place above the panel.
+ */
+static inline void
+fl_shell_set_flyout_at(struct fl_shell *fl_shell, struct wl_surface *surface, int32_t x, int32_t y)
+{
+	wl_proxy_marshal_flags((struct wl_proxy *) fl_shell,
+			 FL_SHELL_SET_FLYOUT_AT, NULL, wl_proxy_get_version((struct wl_proxy *) fl_shell), 0, surface, x, y);
 }
 
 #ifdef  __cplusplus

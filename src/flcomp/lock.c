@@ -307,10 +307,3 @@ bool lock_hint_shown(void)
 {
 	return C.locked && !C.lock_surf && hint;
 }
-
-/* the lid was closed: lock, if there is something to lock with and the setting allows it */
-void lock_lid(bool closed)
-{
-	if (closed && CF.lock_on_lid && lock_available())
-		lock_start();
-}

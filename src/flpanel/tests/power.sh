@@ -43,5 +43,32 @@ echo "performance schedutil" >"$FLPOWER_CPU/cpu0/cpufreq/scaling_available_gover
 ./flpower saver on
 [ "$(g 0)" = schedutil ] && ok "no powersave governor: unchanged" || bad "wrote an unavailable governor"
 ./flpower saver off
+
+# ---- sleep: flpower sleep-now against a made-up /sys/power, hook directory and log ------------------
+sysd=$dir/syspower sleepd=$dir/sleep.d
+mkdir -p "$sysd" "$sleepd"
+export FLPOWER_SYS=$sysd FLPOWER_SLEEPD=$sleepd FLPOWER_LOG=$dir/flpower.log FLPOWER_RUN=$dir
+echo "freeze mem disk" >"$sysd/state"
+echo "s2idle [deep]" >"$sysd/mem_sleep"
+printf '#!/bin/sh\necho "hook one $1" >>"%s/hooks"\n' "$dir" >"$sleepd/10-one"
+printf '#!/bin/sh\necho "hook two $1" >>"%s/hooks"\nexit 3\n' "$dir" >"$sleepd/20-two"
+printf '#!/bin/sh\necho "hook loose $1" >>"%s/hooks"\n' "$dir" >"$sleepd/30-loose"
+printf '#!/bin/sh\necho "hook notx $1" >>"%s/hooks"\n' "$dir" >"$sleepd/40-notx"
+chmod 755 "$sleepd/10-one" "$sleepd/20-two"; chmod 777 "$sleepd/30-loose"; chmod 644 "$sleepd/40-notx"
+./flpower sleep-now key 2>/dev/null && ok "sleep-now runs" || bad "sleep-now failed"
+head -c3 "$sysd/state" | grep -q "^mem" && ok "mem was written to state" || bad "state: $(cat "$sysd/state")"
+[ "$(cat "$dir/hooks")" = "$(printf 'hook one pre\nhook two pre\nhook one post\nhook two post')" ] && ok "hooks ran pre and post in name order" || bad "hooks: $(cat "$dir/hooks")"
+grep -q "30-loose pre: skipped (writable by others)" "$dir/flpower.log" && grep -q "40-notx pre: skipped (not executable)" "$dir/flpower.log" && ok "loose and non-executable hooks are skipped and logged" || bad "skips not logged"
+grep -q "20-two post: FAILED" "$dir/flpower.log" && grep -q "why=key" "$dir/flpower.log" && grep -q "mem_sleep='s2idle \[deep\]'" "$dir/flpower.log" && grep -q "awake again: resumed" "$dir/flpower.log" && ok "the log names the reason, the mode, the failing hook and the resume" || bad "log: $(cat "$dir/flpower.log")"
+echo "freeze disk" >"$sysd/state"; : >"$dir/hooks"
+./flpower sleep-now >/dev/null 2>&1; head -c6 "$sysd/state" | grep -q "^freeze" && ok "only freeze offered: freeze is written" || bad "freeze: $(cat "$sysd/state")"
+echo "disk" >"$sysd/state"; : >"$dir/hooks"
+./flpower sleep-now 2>/dev/null; [ $? = 1 ] && [ ! -s "$dir/hooks" ] && ok "no mem and no freeze: refused before any hook" || bad "no sleep state accepted"
+./flpower sleep-now '$(id)' 2>/dev/null; [ $? = 2 ] && ok "a reason outside the fixed list is refused" || bad "odd reason accepted"
+./flpower suspend a b 2>/dev/null; [ $? = 2 ] && ok "suspend with extra words is refused" || bad "extra words"
+chmod 777 "$sleepd"; echo "freeze mem" >"$sysd/state"; : >"$dir/hooks"
+./flpower sleep-now >/dev/null 2>&1; [ ! -s "$dir/hooks" ] && grep -q "closed to others: no hook is run" "$dir/flpower.log" && ok "a hook directory others can write is not used" || bad "open directory used"
+chmod 755 "$sleepd"
+unset FLPOWER_SYS FLPOWER_SLEEPD FLPOWER_LOG FLPOWER_RUN
 [ $fails = 0 ] && echo "all tests passed" || echo "$fails test(s) failed"
 exit $fails

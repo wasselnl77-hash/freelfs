@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flpanel|flpanel]] -- 781 lines
+Component: [[docs/graph/components/flpanel|flpanel]] -- 816 lines
 
 ## Includes
 
@@ -16,6 +16,6 @@ Component: [[docs/graph/components/flpanel|flpanel]] -- 781 lines
 
 ## Functions (best effort)
 
-- `bus_get`, `call`, `prop_get`, `lower`, `bus_matches`, `media_read`, `media_cmd`, `rows_free`, `rows_build`, `pictures_read`, `card_size`, `popup_size`, `layout_and_show`, `hide`, `preview_close`, `open_for`, `open_app`, `tick`, `preview_hover_app`, `preview_hover`, `draw_x`, `draw_tri`, `pv_draw`, `preview_init`, `demo_pic`, `preview_demo`, `preview_shown`
+- `bus_get`, `call`, `prop_get`, `lower`, `bus_matches`, `media_read`, `preview_media_playing`, `media_cmd`, `rows_free`, `rows_build`, `pictures_read`, `card_size`, `popup_size`, `layout_and_show`, `hide`, `preview_close`, `open_for`, `open_app`, `tick`, `preview_hover_app`, `preview_hover`, `draw_x`, `draw_tri`, `pv_draw`, `preview_init`, `demo_pic`, `preview_demo`, `preview_shown`
 
 See also: [flpanel component](../../components/flpanel.md) · [src/flpanel/preview.c](../../../../src/flpanel/preview.c)

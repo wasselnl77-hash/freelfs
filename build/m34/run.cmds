@@ -1,0 +1,139 @@
+# Round A3 part 1: sleep, wake, lock first, lid, power button, idle sleep, battery, menus at the pointer, Settings > Power.
+# Real UI as the live user. NOTE: a real S3 does not come back in QEMU+OVMF here (not even with a plain `echo mem > /sys/power/state`, see
+# docs/TROUBLESHOOTING.md and the m34 notes), so the guest runs the kernel's own suspend test (/sys/power/pm_test=core): the whole kernel suspend
+# path runs (freeze, every driver's suspend and resume, ACPI S3 preparation), the machine waits 5 s and wakes by itself.
+@put @LID@ /tmp/lid
+@desktop
+@ok session environment copied from the panel :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && grep -q WAYLAND_DISPLAY /tmp/sessenv && chmod 644 /tmp/sessenv
+@ok the kernel offers sleep in this VM :: grep -q mem /sys/power/state
+@ok kernel suspend test mode: core (suspend all devices, wait 5 s, resume) :: echo core > /sys/power/pm_test && grep -q '\[core\]' /sys/power/pm_test
+# ---- the start menu has Sleep ----
+@mouse 24 778
+@click
+@wait 2
+@shot @OUT@/a-menu.ppm
+@mouse 242 731
+@mouse 500 400
+@key esc
+@wait 1
+# ---- right-click menus at the pointer ----
+@mouse 700 300
+@click right
+@wait 2
+@shot @OUT@/b-ctx1.ppm
+@mouse 400 650
+@click
+@wait 1
+@mouse 1250 740
+@click right
+@wait 2
+@shot @OUT@/b-ctx2.ppm
+@mouse 400 650
+@click
+@wait 1
+@mouse 76 56
+@click right
+@wait 2
+@shot @OUT@/b-ctx3.ppm
+@mouse 400 650
+@click
+@wait 1
+# ---- Settings > Power ----
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flsettings --page power </dev/null >/tmp/set.log 2>&1 &'
+@waitok 30 Settings runs :: pgrep -u tester -x flsettings
+@wait 5
+@shot @OUT@/c-power.ppm
+@ok Settings closed :: pkill -u tester -x flsettings; true
+@wait 2
+# ---- Sleep from the start menu: lock first, S3, wake, the lock screen shows, unlock, the desktop works ----
+@shot @OUT@/d-before.ppm
+@mouse 24 778
+@click
+@wait 2
+@mouse 242 731
+@click
+@waitok 100 sleep number 1 has come back (the log says awake again) :: [ $(grep -c 'awake again: resumed' /var/log/flpower.log) -ge 1 ]
+@wait 6
+@shot @OUT@/d-wake.ppm
+@ok [log] flpower logged the menu request, both hooks and the resume :: grep -q 'why=menu' /var/log/flpower.log && grep -q 'hook 10-wifi pre: ok' /var/log/flpower.log && grep -q 'hook 10-wifi post: ok' /var/log/flpower.log && grep -q 'hook 20-audio post: ok' /var/log/flpower.log && grep -q 'awake again: resumed' /var/log/flpower.log && grep -q "writing 'mem'" /var/log/flpower.log
+@ok [log] flcomp locked first, then ran flpower, then noticed the wake :: grep -n 'sleep:' /run/user/1000/flcomp.log | grep -E 'locking first|lock screen is up|running|awake again' | wc -l | grep -qx 4
+@key ret
+@wait 5
+@shot @OUT@/e-unlocked.ppm
+@mouse 80 778
+@click
+@wait 8
+@shot @OUT@/f-files.ppm
+@ok [after wake] the desktop works: Files opened and the compositor and panel run :: pgrep -u tester -x flfiles && pgrep -u tester -x flpanel && pgrep -u tester -x flcomp
+@mon info status
+@ok close Files :: pkill -u tester -x flfiles; true
+# ---- the lid (a uinput switch device): default lid_action=suspend ----
+@ok virtual lid switch created :: rm -f /tmp/lidfifo; mkfifo /tmp/lidfifo; (setsid /tmp/lid /tmp/lidfifo > /tmp/lid.log 2>&1 &); for i in 1 2 3 4 5; do grep -q 'lid ready' /tmp/lid.log && exit 0; sleep 1; done; exit 1
+@wait 4
+@ok close the lid :: echo 1 > /tmp/lidfifo
+@waitok 100 sleep number 2 has come back (the log says awake again) :: [ $(grep -c 'awake again: resumed' /var/log/flpower.log) -ge 2 ]
+@wait 6
+@ok open the lid :: echo 0 > /tmp/lidfifo
+@wait 3
+@shot @OUT@/g-lid-wake.ppm
+@ok [log] the lid asked flcomp, which slept for 'lid' :: grep -q 'sleep: lid closed (lid_action=suspend)' /run/user/1000/flcomp.log && grep -q 'why=lid' /var/log/flpower.log
+@key ret
+@wait 5
+# lid_action=lock: only locks
+@ok lid_action=lock :: su -s /bin/sh tester -c 'mkdir -p ~/.config/freelfs; echo lid_action=lock >> ~/.config/freelfs/desktop.conf'
+@wait 3
+@shot @OUT@/h-before-lock.ppm
+@ok close the lid :: echo 1 > /tmp/lidfifo
+@wait 8
+@shot @OUT@/h-lid-lock.ppm
+@shotdiff @OUT@/h-before-lock.ppm @OUT@/h-lid-lock.ppm 100000
+@monwait 2 info status :: running
+@ok [log] only one lid sleep so far (lid_action=lock does not sleep) :: [ "$(grep -c 'sleep-now: why=lid' /var/log/flpower.log)" = 1 ]
+@ok open the lid :: echo 0 > /tmp/lidfifo
+@key ret
+@wait 5
+# ---- the power button (ACPI), power_key_action=ask: the "Power" window ----
+@mon system_powerdown
+@wait 4
+@shot @OUT@/i-powerkey.ppm
+@ok [log] flcomp saw the power button :: grep -q 'power button (power_key_action=ask)' /run/user/1000/flcomp.log
+@key esc
+@wait 2
+@shot @OUT@/i-powerkey-closed.ppm
+@ok power_key_action=suspend :: su -s /bin/sh tester -c 'echo power_key_action=suspend >> ~/.config/freelfs/desktop.conf; echo lid_action=suspend >> ~/.config/freelfs/desktop.conf'
+@wait 3
+@mon system_powerdown
+@waitok 100 sleep number 3 has come back (the log says awake again) :: [ $(grep -c 'awake again: resumed' /var/log/flpower.log) -ge 3 ]
+@wait 6
+@shot @OUT@/j-key-wake.ppm
+@ok [log] the power button slept for 'key' :: grep -q 'sleep-now: why=key' /var/log/flpower.log
+@key ret
+@wait 5
+# ---- idle sleep on battery (a fake battery is bind-mounted over /sys/class/power_supply) ----
+@ok fake power supply: 50 % on battery :: mkdir -p /tmp/ps/BAT0 /tmp/ps/AC && cd /tmp/ps && echo Battery > BAT0/type && echo Discharging > BAT0/status && echo 50 > BAT0/capacity && echo 25000000 > BAT0/energy_now && echo 50000000 > BAT0/energy_full && echo 10000000 > BAT0/power_now && echo Mains > AC/type && echo 0 > AC/online && mount --bind /tmp/ps /sys/class/power_supply && grep -q Discharging /sys/class/power_supply/BAT0/status
+@ok idle_suspend_battery_min=1 :: su -s /bin/sh tester -c 'echo idle_suspend_battery_min=1 >> ~/.config/freelfs/desktop.conf'
+@waitok 100 sleep number 4 has come back (the log says awake again) :: [ $(grep -c 'awake again: resumed' /var/log/flpower.log) -ge 4 ]
+@wait 6
+@ok [log] the idle timer slept for 'idle' :: grep -q 'sleep-now: why=idle' /var/log/flpower.log
+@key ret
+@wait 5
+@ok idle sleep off again :: su -s /bin/sh tester -c 'echo idle_suspend_battery_min=0 >> ~/.config/freelfs/desktop.conf'
+# ---- critical battery: warning, plugging in cancels, unplugging again sleeps after 60 s ----
+@ok battery at 4 % :: cd /tmp/ps && echo 4 > BAT0/capacity && echo 2000000 > BAT0/energy_now
+@wait 20
+@shot @OUT@/k-critical.ppm
+@ok charger plugged in :: cd /tmp/ps && echo 1 > AC/online && echo Charging > BAT0/status
+@wait 85
+@monwait 2 info status :: running
+@shot @OUT@/k-plugged.ppm
+@ok [log] no battery sleep while the charger was in :: ! grep -q 'sleep-now: why=battery' /var/log/flpower.log
+@ok charger unplugged, still 4 % :: cd /tmp/ps && echo 0 > AC/online && echo Discharging > BAT0/status
+@waitok 100 sleep number 5 has come back (the log says awake again) :: [ $(grep -c 'awake again: resumed' /var/log/flpower.log) -ge 5 ]
+@wait 6
+@ok [log] the critical battery slept for 'battery' :: grep -q 'sleep-now: why=battery' /var/log/flpower.log
+@key ret
+@wait 5
+@shot @OUT@/l-end.ppm
+@ok flpower log tail (for the report) :: tail -30 /var/log/flpower.log > /tmp/fl.tail; cp /var/log/flpower.log /tmp/flpower.full
+cat /var/log/flpower.log
+grep -E 'sleep|lid|power button' /run/user/1000/flcomp.log

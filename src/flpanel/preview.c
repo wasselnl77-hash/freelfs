@@ -240,6 +240,41 @@ static void media_read(const char *app)
 	dbus_message_unref(r);
 }
 
+/* is any MPRIS player on the session bus Playing? (idle sleep waits for it; battery.c writes the answer for flcomp) */
+int preview_media_playing(void)
+{
+	DBusConnection *c = V.demo ? NULL : bus_get();
+	if (!c)
+		return 0;
+	DBusMessage *q = dbus_message_new_method_call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ListNames");
+	DBusMessage *r = call(c, q);
+	if (!r)
+		return 0;
+	int playing = 0;
+	DBusMessageIter it, arr;
+	if (dbus_message_iter_init(r, &it) && dbus_message_iter_get_arg_type(&it) == DBUS_TYPE_ARRAY) {
+		dbus_message_iter_recurse(&it, &arr);
+		while (!playing && dbus_message_iter_get_arg_type(&arr) == DBUS_TYPE_STRING) {
+			const char *nm;
+			dbus_message_iter_get_basic(&arr, &nm);
+			if (!strncmp(nm, "org.mpris.MediaPlayer2.", 23)) {
+				DBusMessageIter v;
+				DBusMessage *pr = prop_get(c, nm, "org.mpris.MediaPlayer2.Player", "PlaybackStatus", &v);
+				if (pr) {
+					const char *st = "";
+					if (dbus_message_iter_get_arg_type(&v) == DBUS_TYPE_STRING)
+						dbus_message_iter_get_basic(&v, &st);
+					playing = !strcmp(st, "Playing");
+					dbus_message_unref(pr);
+				}
+			}
+			dbus_message_iter_next(&arr);
+		}
+	}
+	dbus_message_unref(r);
+	return playing;
+}
+
 static void media_cmd(const char *method)
 {
 	DBusConnection *c = V.bus;

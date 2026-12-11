@@ -107,6 +107,34 @@ void surface_origin(struct surface *s, int *x, int *y)
 		py = CF.panel_top ? C.prim.y1 + C.panel_h : C.prim.y2 - C.panel_h - s->h;
 		break;
 	case ROLE_FLYOUT:
+		if (C.flyout_at) {	/* a menu at the pointer: top left there, flipped left / up near the edges of its output */
+			struct rect ar = C.prim;
+			bool is_prim = true;
+			for (int i = 0; i < NOUT; i++)
+				if (OUT[i].enabled && C.flyout_x >= OUT[i].dx && C.flyout_x < OUT[i].dx + OUT[i].lw &&
+				    C.flyout_y >= OUT[i].dy && C.flyout_y < OUT[i].dy + OUT[i].lh) {
+					ar = (struct rect){ OUT[i].dx, OUT[i].dy, OUT[i].dx + OUT[i].lw, OUT[i].dy + OUT[i].lh };
+					is_prim = ar.x1 == C.prim.x1 && ar.y1 == C.prim.y1;
+					break;
+				}
+			if (is_prim) {	/* the panel is not part of the room a menu may use */
+				if (CF.panel_top)
+					ar.y1 += C.panel_h;
+				else
+					ar.y2 -= C.panel_h;
+			}
+			px = C.flyout_x;
+			py = C.flyout_y;
+			if (px + s->w > ar.x2)
+				px = C.flyout_x - s->w;
+			if (py + s->h > ar.y2)
+				py = C.flyout_y - s->h;
+			if (px < ar.x1)
+				px = ar.x1;
+			if (py < ar.y1)
+				py = ar.y1;
+			break;
+		}
 		px = C.flyout_x - s->w / 2;
 		if (px > C.prim.x2 - s->w)
 			px = C.prim.x2 - s->w;

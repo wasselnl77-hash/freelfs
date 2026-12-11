@@ -91,6 +91,7 @@ files/flcomp/render.c.md
 files/flcomp/screencopy.c.md
 files/flcomp/seat.c.md
 files/flcomp/shot.c.md
+files/flcomp/sleep.c.md
 files/flcomp/sound.c.md
 files/flcomp/surface.c.md
 files/flcomp/switcher.c.md

@@ -51,14 +51,14 @@ su -s /bin/sh tester -c 'mkdir -p /home/tester/.local/share/applications /home/t
 su -s /bin/sh tester -c 'pkill -x fltheme; true'
 @wait 2
 @shot @OUT@/s-desktop-selected.ppm
-# ---- right click on the shortcut: Remove from desktop
+# ---- right click on the shortcut: Remove from desktop (A3: the menu opens at the pointer, its third row is 54 px below it)
 @ok the shortcut file is still there before it is removed :: test -f /home/tester/Desktop/fltheme.desktop
 @mouse 76 152
 @wait 1
 @click right
 @wait 1
 @shot @OUT@/s-desktop-ctx.ppm
-@mouse 100 737
+@mouse 130 206
 @wait 1
 @click
 @waitok 10 Remove from desktop deleted the shortcut file :: test ! -e /home/tester/Desktop/fltheme.desktop

@@ -100,6 +100,7 @@ static inline void panel_hide(fl_win *w)
 /* which flyout is open; one at a time (panel.c) */
 enum { FLY_NONE, FLY_VOL, FLY_BAT, FLY_NC, FLY_WS, FLY_CTX, FLY_BT, FLY_QS };
 void panel_flyouts_close(struct panel *p, int except);
+void panel_open_flyout_at(struct panel *p, int kind, fl_win *w, int x, int y); /* top left at x, y (fl_shell 11) */
 void panel_open_flyout(struct panel *p, int kind, fl_win *w, int cx); /* closes the others, then shows w */
 
 /* ---- notify.c: org.freedesktop.Notifications, the cards and the notification centre ---- */
@@ -157,14 +158,23 @@ struct ctx_item {
 };
 typedef void (*ctx_pick_cb)(struct panel *p, uintptr_t ud, int code);
 void ctx_open(struct panel *p, int cx, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud);
+/* the same at a point (the pointer): the menu's top left corner is at x, y; it flips left / up near the screen edges. Needs fl_shell 11, else it opens above the panel at x. */
+void ctx_open_at(struct panel *p, int x, int y, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud);
 void ctx_close(struct panel *p);
 int ctx_is_open(void);	/* a right-click menu is up: no hover popups (preview.c) */
 
 /* ---- dialog.c: the power confirmation (30 s countdown, then flpower), an error with the command's
  * stderr, and a name (new folder, new file, rename). Decorated windows, one at a time. ---- */
-enum { POW_OFF, POW_RESTART, POW_LOGOUT };
+enum { POW_OFF, POW_RESTART, POW_LOGOUT, POW_SLEEP };
 typedef void (*dlg_name_cb)(struct panel *p, int kind, const char *ctx, const char *name);
 void dlg_power(struct panel *p, int what);
+void dlg_powerkey(struct panel *p);	/* the power button (power_key_action=ask): Sleep / Restart / Shut down / Cancel */
+/* battery.c: sleep. power_can_sleep: the kernel offers mem or freeze in /sys/power/state (or a demo picture). power_sleep runs
+ * `flpower suspend WHY`, which has the compositor lock the screen first. */
+int power_can_sleep(const struct panel *p);
+void power_media_tick(struct panel *p);	/* every 5 s: renews $XDG_RUNTIME_DIR/flpanel-media-playing for the compositor's idle sleep */
+int preview_media_playing(void);	/* preview.c */
+void power_sleep(struct panel *p, const char *why);
 void dlg_error(struct panel *p, const char *title, const char *text);
 void dlg_name(struct panel *p, const char *title, const char *initial, int kind, const char *ctx, dlg_name_cb done);
 

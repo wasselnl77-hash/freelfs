@@ -7,6 +7,8 @@
  * SIGCHLD (main), so waitpid cannot tell how it ended: the wrapper writes its status to a second
  * pipe. A failure shows the stderr text in an error window.
  * Buttons run from a timer, never inside the window's own draw pass (the window may go).
+ * The power button (power_key_action=ask) opens "Power": Sleep (Enter), Restart, Shut down, Cancel. Sleep runs at once
+ * (`flpower suspend`, battery.c); Restart and Shut down go on to the countdown above.
  * Keys: Enter does the main button, Esc cancels.
  * SPDX-License-Identifier: MIT
  */
@@ -31,9 +33,9 @@
 #define TEXT_MAX 700
 #define BTN_H 32
 
-enum { DLG_NONE, DLG_POWER, DLG_ERROR, DLG_NAME };
+enum { DLG_NONE, DLG_POWER, DLG_ERROR, DLG_NAME, DLG_PKEY };
 enum { ACT_NONE, ACT_CLOSE, ACT_GO };
-enum { ID_CANCEL = 1, ID_GO, ID_FIELD };
+enum { ID_CANCEL = 1, ID_GO, ID_FIELD, ID_PK_SLEEP, ID_PK_RESTART, ID_PK_OFF };
 
 static struct dlg {
 	struct panel *p;
@@ -93,7 +95,15 @@ static void on_close(fl_win *w, void *ud)
 
 static void go(void)
 {
-	if (D.kind == DLG_POWER) {
+	if (D.kind == DLG_PKEY) {
+		int what = D.what;
+		struct panel *p = D.p;
+		dlg_destroy();
+		if (what == POW_SLEEP)
+			power_sleep(p, "key");
+		else
+			dlg_power(p, what);
+	} else if (D.kind == DLG_POWER) {
 		if (!D.running)
 			power_run();
 	} else if (D.kind == DLG_NAME) {
@@ -305,7 +315,7 @@ static void dlg_draw(fl_ui *ui, void *ud)
 	fl_rect cr = fl_win_content(ui->win);	/* the drawing starts under the title bar */
 	OX = cr.x;
 	OY = cr.y;
-	int h = D.kind == DLG_POWER ? POW_H : D.kind == DLG_ERROR ? ERR_H : NAME_H;
+	int h = D.kind == DLG_POWER || D.kind == DLG_PKEY ? POW_H : D.kind == DLG_ERROR ? ERR_H : NAME_H;
 	fl_fill_rect(cv, fl_r(0, 0, cv->w, cv->h), fl_th.panel);
 	fl_fill_rect(cv, R(0, 0, DLG_W, 2), fl_th.accent);
 	int by = h - 20 - BTN_H;
@@ -332,6 +342,35 @@ static void dlg_draw(fl_ui *ui, void *ud)
 			return;
 		}
 		if (fl_button(ui, ID_GO, R(DLG_W - 20 - aw, by, aw, BTN_H), power[D.what].now, FL_BTN_ACCENT) || enter) {
+			D.act = ACT_GO;
+			fl_timer_arm(D.later, 1, 0);
+		}
+	} else if (D.kind == DLG_PKEY) {
+		fl_text_in(cv, ui->f_semi, R(20, 22, DLG_W - 40, 26), FL_LEFT, 0, fl_th.text, "What should the computer do?");
+		fl_text_in(cv, ui->f_reg, R(20, 58, DLG_W - 40, 40), FL_LEFT, 0, fl_th.dim, "Unsaved work is lost on Restart and Shut down.");
+		int can = power_can_sleep(D.p), x = DLG_W - 20, pick = 0;
+		int ws = fl_text_width(ui->f_reg, "Sleep", -1) + 28, wr = fl_text_width(ui->f_reg, "Restart", -1) + 28;
+		int wo = fl_text_width(ui->f_reg, "Shut down", -1) + 28, wc = fl_text_width(ui->f_reg, "Cancel", -1) + 28;
+		if (can) {
+			x -= ws;
+			if (fl_button(ui, ID_PK_SLEEP, R(x, by, ws, BTN_H), "Sleep", FL_BTN_ACCENT) || (enter && !pick))
+				pick = POW_SLEEP + 1;
+			x -= 8;
+		}
+		x -= wr;
+		if (fl_button(ui, ID_PK_RESTART, R(x, by, wr, BTN_H), "Restart", FL_BTN_OUTLINE))
+			pick = POW_RESTART + 1;
+		x -= 8 + wo;
+		if (fl_button(ui, ID_PK_OFF, R(x, by, wo, BTN_H), "Shut down", can ? FL_BTN_OUTLINE : FL_BTN_ACCENT) || (enter && !can))
+			pick = POW_OFF + 1;
+		x -= 8 + wc;
+		if (fl_button(ui, ID_CANCEL, R(x, by, wc, BTN_H), "Cancel", FL_BTN_PLAIN) || esc) {
+			D.act = ACT_CLOSE;
+			fl_timer_arm(D.later, 1, 0);
+			return;
+		}
+		if (pick) {
+			D.what = pick - 1;
 			D.act = ACT_GO;
 			fl_timer_arm(D.later, 1, 0);
 		}
@@ -365,4 +404,13 @@ static void dlg_draw(fl_ui *ui, void *ud)
 			fl_timer_arm(D.later, 1, 0);
 		}
 	}
+}
+
+void dlg_powerkey(struct panel *p)
+{
+	ensure(p);
+	D.what = POW_SLEEP;
+	open_window("Power", POW_H, DLG_PKEY);
+	if (D.w)
+		fl_win_redraw(D.w);
 }

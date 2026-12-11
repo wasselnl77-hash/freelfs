@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *
  * Pages behind a sidebar: General (below), Display (display.c: screens, night light, brightness,
- *   wallpaper), Mouse & touchpad and
+ *   wallpaper), Power (pages.c: lid, power button, battery, idle sleep), Mouse & touchpad and
  * Keyboard (pages.c), Workspaces (workspaces.c), Date & time (datetime.c), Wi-Fi (wifi.c), Bluetooth
  * (bluetooth.c), Printers (printers.c), Snapshots, About (about.c, with
  * "Save a report"). `flsettings --page wifi` opens on the
@@ -42,9 +42,9 @@
 #include "workspaces.h"
 
 enum { ID_DARK = 1, ID_LIGHT, ID_LABELS, ID_SOUNDS, ID_SOUND_TEST, ID_THEMES, ID_PAGE_GENERAL, ID_PAGE_WIFI, ID_PAGE_DISPLAY, ID_PAGE_INPUT,
-       ID_PAGE_KEYBOARD, ID_PAGE_DATETIME, ID_PAGE_SNAPSHOTS, ID_PAGE_ABOUT, ID_PAGE_WORKSPACES, ID_SCROLL, ID_PAGE_BLUETOOTH = 17, ID_PAGE_PRINTERS, ID_KBD = 20, ID_ACCENT = 60 /* .. 65 */ };
+       ID_PAGE_KEYBOARD, ID_PAGE_DATETIME, ID_PAGE_SNAPSHOTS, ID_PAGE_ABOUT, ID_PAGE_WORKSPACES, ID_SCROLL, ID_PAGE_BLUETOOTH = 17, ID_PAGE_PRINTERS, ID_PAGE_POWER, ID_KBD = 20, ID_ACCENT = 60 /* .. 65 */ };
 enum { PAGE_GENERAL, PAGE_DISPLAY, PAGE_INPUT, PAGE_KEYBOARD, PAGE_WIFI, PAGE_DATETIME, PAGE_SNAPSHOTS, PAGE_ABOUT,
-       PAGE_WORKSPACES, PAGE_BLUETOOTH, PAGE_PRINTERS };
+       PAGE_WORKSPACES, PAGE_BLUETOOTH, PAGE_PRINTERS, PAGE_POWER };
 #define SIDEBAR 168
 
 struct settings {
@@ -248,6 +248,8 @@ static void draw_scrolled(fl_ui *ui, struct settings *s, fl_rect view)
 		s->content_h = bt_draw(s->bt, ui, c);
 	else if (s->page == PAGE_PRINTERS)
 		s->content_h = pr_draw(s->pr, ui, c);
+	else if (s->page == PAGE_POWER)
+		s->content_h = pages_draw(s->pg, PG_POWER, ui, c);
 	else
 		s->content_h = pages_draw(s->pg, s->page - PAGE_DISPLAY, ui, c);
 	ui->mx = mx;
@@ -273,6 +275,7 @@ static const char *side_name(int page)
 	case PAGE_WIFI: return "wifi";
 	case PAGE_BLUETOOTH: return "bluetooth";
 	case PAGE_PRINTERS: return "printer";
+	case PAGE_POWER: return "power";
 	case PAGE_SNAPSHOTS: return "snapshots";
 	case PAGE_ABOUT: return "about";
 	}
@@ -313,6 +316,7 @@ static void draw(fl_ui *ui, void *ud)
 	static const struct { int page, id; const char *name; } items[] = {
 		{PAGE_GENERAL, ID_PAGE_GENERAL, "General"},
 		{PAGE_DISPLAY, ID_PAGE_DISPLAY, "Display"},
+		{PAGE_POWER, ID_PAGE_POWER, "Power"},
 		{PAGE_INPUT, ID_PAGE_INPUT, "Mouse & touchpad"},
 		{PAGE_KEYBOARD, ID_PAGE_KEYBOARD, "Keyboard"},
 		{PAGE_WORKSPACES, ID_PAGE_WORKSPACES, "Workspaces"},
@@ -360,6 +364,7 @@ static int page_by_name(const char *n)
 	     : !strcmp(n, "about") || !strcmp(n, "report") ? PAGE_ABOUT
 	     : !strcmp(n, "bluetooth") || !strcmp(n, "bt") ? PAGE_BLUETOOTH
 	     : !strcmp(n, "printers") || !strcmp(n, "printer") ? PAGE_PRINTERS
+	     : !strcmp(n, "power") || !strcmp(n, "battery") || !strcmp(n, "sleep") ? PAGE_POWER
 	     : PAGE_GENERAL;
 }
 
@@ -377,7 +382,7 @@ static int hand_over(int page)
 		return 0;
 	}
 	static const char *const names[] = {"general", "display", "mouse", "keyboard", "wifi", "datetime", "snapshots", "about", "workspaces",
-	                                    "bluetooth", "printers"};
+	                                    "bluetooth", "printers", "power"};
 	char msg[32];
 	snprintf(msg, sizeof msg, "page %s\n", names[page]);
 	int ok = write(fd, msg, strlen(msg)) > 0;
@@ -435,7 +440,7 @@ int main(int argc, char **argv)
 			}
 			return 0;
 		} else {
-			fprintf(stderr, "usage: flsettings [--page general|display|wallpaper|mouse|keyboard|workspaces|datetime|wifi|bluetooth|printers|snapshots|about]\n"
+			fprintf(stderr, "usage: flsettings [--page general|display|power|wallpaper|mouse|keyboard|workspaces|datetime|wifi|bluetooth|printers|snapshots|about]\n"
 			                "       flsettings --set-wallpaper FILE.png|FILE.jpg\n"
 			                "Theme, panel labels, display, mouse and touchpad, keyboard, workspaces, date and time, Wi-Fi, Bluetooth, printers\n");
 			return !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help") ? 0 : 2;
@@ -458,7 +463,7 @@ int main(int argc, char **argv)
 	s.small = fl_font_ui(400, 12);
 
 	fl_win_opts o = {
-		.title = "Settings", .app_id = "flsettings", .w = 780, .h = 640, .min_w = 660, .min_h = 460,
+		.title = "Settings", .app_id = "flsettings", .w = 780, .h = 640, .min_w = 660, .min_h = 540,
 		.decorated = 1, .resizable = 1, .draw = draw, .ud = &s,
 	};
 	pages_start(s.pg, s.app, s.head, s.small);

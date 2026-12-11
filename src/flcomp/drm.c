@@ -791,7 +791,7 @@ static int li_cb(int fd, uint32_t mask, void *data)
 		case LIBINPUT_EVENT_SWITCH_TOGGLE: {
 			struct libinput_event_switch *se = libinput_event_get_switch_event(ev);
 			if (libinput_event_switch_get_switch(se) == LIBINPUT_SWITCH_LID)
-				lock_lid(libinput_event_switch_get_switch_state(se) == LIBINPUT_SWITCH_STATE_ON);
+				sleep_lid(libinput_event_switch_get_switch_state(se) == LIBINPUT_SWITCH_STATE_ON);
 			break;
 		}
 		default:
@@ -863,7 +863,7 @@ static int test_cb(int fd, uint32_t mask, void *data)
 		} else if (sscanf(line, "axis %d", &a) == 1) {
 			seat_axis(now_ms(), 0, a * 10.0, a, 0);
 		} else if (sscanf(line, "lid %d", &a) == 1) {
-			lock_lid(a != 0);
+			sleep_lid(a != 0);
 		}
 		line = nl + 1;
 	}
@@ -1184,6 +1184,33 @@ void backend_fini(void)
 		udev_monitor_unref(D.mon);
 	if (D.udev)
 		udev_unref(D.udev);
+}
+
+/* The machine woke up from sleep. The kernel's display drivers put the modes back by themselves on most machines,
+ * but a page flip that was in flight never completes (the picture would freeze), the input devices may have been
+ * re-enumerated, and a monitor may have been plugged or unplugged while asleep. So: forget the flips, set the modes
+ * again with the picture we had, reopen the input devices, look at the connectors in a moment. */
+void backend_resumed(void)
+{
+	if (C.headless || D.fd < 0)
+		return;
+	for (int i = 0; i < NOUT; i++) {
+		D.o[i].flip_pending = false;
+		D.o[i].gen++;	/* a flip event from before is stale */
+		if (D.o[i].lit)
+			D.o[i].full = 2;
+	}
+	if (C.active) {
+		if (D.li) {
+			libinput_suspend(D.li);
+			libinput_resume(D.li);
+		}
+		modeset_all();
+	}
+	if (D.hp_timer)
+		wl_event_source_timer_update(D.hp_timer, 1500);
+	damage_all();
+	frame_done();
 }
 
 int backend_drm_fd(void)

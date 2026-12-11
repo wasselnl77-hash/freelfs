@@ -128,7 +128,7 @@ static void ctx_draw(fl_ui *ui, void *ud)
 	}
 }
 
-void ctx_open(struct panel *p, int cx, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud)
+static void ctx_open_xy(struct panel *p, int at, int cx, int cy, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud)
 {
 	if (!p || !p->shell || n <= 0)
 		return;
@@ -160,6 +160,19 @@ void ctx_open(struct panel *p, int cx, const struct ctx_item *items, int n, ctx_
 	C.open = 1;
 	C.mx = C.my = -1;
 	fl_win_resize(C.w, CTX_W, C.h);
-	panel_open_flyout(p, FLY_CTX, C.w, cx);
+	if (at && p->shell_ver >= 11)
+		panel_open_flyout_at(p, FLY_CTX, C.w, cx, cy);
+	else
+		panel_open_flyout(p, FLY_CTX, C.w, cx);
 	fl_win_redraw(p->pw);
+}
+
+void ctx_open(struct panel *p, int cx, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud)
+{
+	ctx_open_xy(p, 0, cx, 0, items, n, pick, ud);
+}
+
+void ctx_open_at(struct panel *p, int x, int y, const struct ctx_item *items, int n, ctx_pick_cb pick, uintptr_t ud)
+{
+	ctx_open_xy(p, 1, x, y, items, n, pick, ud);
 }

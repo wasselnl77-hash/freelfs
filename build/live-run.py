@@ -11,6 +11,8 @@ CMDFILE: one shell command per line, '#' lines skipped. Lines starting with '@':
     @realtype [early|late|held] TEXT  like @type, but key-down and key-up events through QMP, Shift released early/late/held across characters
     @key NAME             QEMU sendkey (e.g. ret, ctrl-alt-t, meta_l)
     @mon TEXT             any QEMU monitor command (device_add, drive_add ...)
+    @monwait SECS TEXT :: EXPECT   run the monitor command TEXT every 2 s for up to SECS s; FAILS unless its reply contains EXPECT
+                          (e.g. "@monwait 60 info status :: suspended" after a sleep, "@mon system_wakeup" wakes it)
     @shot FILE            screendump to FILE (PPM)
     @mouse X Y            absolute pointer, pixels of a 1280x800 screen (needs -device usb-tablet in QEMU-ARGS)
     @click [right|middle] a mouse click (default left)
@@ -296,6 +298,21 @@ with open(LOG, "w") as log:
                                     held.remove(m)
                     for m in held:
                         qmp([kev(m, False)], 0.02)
+                elif w[0] == "monwait":	# @monwait SECS CMD :: EXPECT
+                    secs = float(w[1])
+                    mcmd, _, expect = line.split(None, 2)[2].partition("::")
+                    mcmd, expect = mcmd.strip(), expect.strip()
+                    t0 = time.monotonic()
+                    reply = ""
+                    while True:
+                        reply = monitor(mcmd, 0.5).replace("\r", "")
+                        if expect in reply or time.monotonic() - t0 >= secs:
+                            break
+                        time.sleep(2)
+                    good = expect in reply
+                    print(("ok: " if good else "NOT ok: ") + "monitor '%s' says '%s'" % (mcmd, expect) + (" (%d s)" % (time.monotonic() - t0)))
+                    if not good:
+                        fail("monitor '%s' never said '%s' in %s s (last: %s)" % (mcmd, expect, w[1], reply.strip()[-60:]))
                 elif w[0] == "mon":
                     reply = monitor(line[1:].split(None, 1)[1], 1.0)
                     err = [l for l in reply.replace("\r", "").splitlines() if "rror" in l or "not " in l]

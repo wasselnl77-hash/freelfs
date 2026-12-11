@@ -2,7 +2,7 @@
 <protocol name="fl_shell">
   <copyright>SPDX-License-Identifier: MIT</copyright>
 
-  <interface name="fl_shell" version="10">
+  <interface name="fl_shell" version="11">
     <description summary="FreeLFS desktop shell protocol">
       Private protocol between flcomp and the desktop programs (flpanel,
       flsettings). The panel owns the bottom panel and the start menu; the
@@ -394,5 +394,28 @@
       <arg name="surface" type="object" interface="wl_surface"/>
       <arg name="x" type="int"/>
     </request>
+
+    <!-- version 11: sleep and menus at the pointer -->
+
+    <request name="set_flyout_at" since="11">
+      <description summary="make a surface a popup menu at a point (right-click menus)">
+        Like set_flyout (same dismissing, focus and animation), but the surface is shown with
+        its top left corner at x, y (output pixels), not above the panel. When it would reach past
+        the right or bottom edge of the work area (the output without the panel) it is placed to
+        the left of x or above y instead, and it is never moved off the top or left edge. Sending the request again
+        with the same surface moves it. A later set_flyout on the surface goes back to the
+        place above the panel.
+      </description>
+      <arg name="surface" type="object" interface="wl_surface"/>
+      <arg name="x" type="int"/>
+      <arg name="y" type="int"/>
+    </request>
+
+    <event name="power_key" since="11">
+      <description summary="the power button was pressed and power_key_action is ask">
+        The panel shows its "Sleep, Restart, Shut down" window. Only sent while the screen is not
+        locked and only to bindings of version 11 or later; without one the compositor sleeps.
+      </description>
+    </event>
   </interface>
 </protocol>

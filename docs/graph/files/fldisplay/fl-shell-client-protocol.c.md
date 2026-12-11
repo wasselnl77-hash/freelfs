@@ -5,7 +5,7 @@ tags: [source]
 
 #source #generated
 
-Component: [[docs/graph/components/fldisplay|fldisplay]] -- 97 lines
+Component: [[docs/graph/components/fldisplay|fldisplay]] -- 105 lines
 
 ## Includes
 

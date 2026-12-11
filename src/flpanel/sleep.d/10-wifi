@@ -1,0 +1,55 @@
+#!/bin/sh
+# /etc/flpower/sleep.d/10-wifi -- Wi-Fi around sleep (run by flpower as root, see docs/TROUBLESHOOTING.md).
+#
+# pre:  note which wireless interfaces are connected (iwd) and which driver module each one uses.
+# post: those that were connected get 6 s to reconnect by themselves (iwd does it on most machines).
+#       Still down: rfkill off and on again; still down: the driver module is unloaded and loaded again
+#       (the Realtek rtw89 and some Atheros cards need it). Interfaces that were not connected before
+#       the sleep are left alone. The waiting happens in the background so the desktop is back at once;
+#       its lines go to /var/log/flpower.log.
+# SPDX-License-Identifier: MIT
+STATE=/run/flpower-wifi
+IWCTL=$(command -v iwctl) || { echo "wifi: no iwctl, nothing to do"; exit 0; }
+
+linked() {
+	"$IWCTL" station "$1" show 2>/dev/null | grep -q 'State[[:space:]]*connected'
+}
+
+case $1 in
+pre)
+	: > "$STATE"
+	for d in /sys/class/net/*/wireless; do
+		[ -d "$d" ] || continue
+		i=$(basename "$(dirname "$d")")
+		mod=$(basename "$(readlink "/sys/class/net/$i/device/driver/module" 2>/dev/null)" 2>/dev/null)
+		if linked "$i"; then c=connected; else c=down; fi
+		echo "$i $c ${mod:--}" >> "$STATE"
+		echo "wifi pre: $i $c driver=${mod:--}"
+	done
+	;;
+post)
+	[ -s "$STATE" ] || { echo "wifi post: no wireless interface was connected before the sleep"; exit 0; }
+	(
+		sleep 6
+		while read -r i c mod; do
+			[ "$c" = connected ] || continue
+			if linked "$i"; then echo "wifi post: $i is connected again by itself"; continue; fi
+			echo "wifi post: $i still down 6 s after the sleep: rfkill off and on"
+			rfkill block wifi 2>&1; sleep 1; rfkill unblock wifi 2>&1
+			n=0; while [ $n -lt 10 ] && ! linked "$i"; do sleep 1; n=$((n + 1)); done
+			if linked "$i"; then echo "wifi post: $i is connected again after rfkill"; continue; fi
+			if [ "$mod" != - ] && [ -d "/sys/module/$mod" ]; then
+				echo "wifi post: $i still down: reloading the driver $mod"
+				modprobe -r "$mod" 2>&1; sleep 2; modprobe "$mod" 2>&1
+				n=0; while [ $n -lt 20 ] && ! linked "$i"; do sleep 1; n=$((n + 1)); done
+				if linked "$i"; then echo "wifi post: $i is connected again after reloading $mod"
+				else echo "wifi post: $i is STILL down after reloading $mod"; fi
+			else
+				echo "wifi post: $i is STILL down (no driver module known to reload)"
+			fi
+		done < "$STATE"
+		rm -f "$STATE"
+	) < /dev/null &
+	;;
+esac
+exit 0
