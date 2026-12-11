@@ -163,7 +163,7 @@ Keep this file current: update the "State" and "Next" sections after every round
   **A3.1 DONE 2026-12-11** (QEMU only, suite m36 + negative control): flterm drag-scroll past the edges, blinking
   caret hidden when unfocused (fl_caret_visible in flui; flterm hollow box; fledit too), charger notice +
   notify_power_source switch, flsh tilde in redirections. ISO ~/freelfs-work/freelfs-live-a31.iso (sha256 971bb4e8…),
-  **PUBLISHED 2026-12-11** as prerelease preview-20261211-a3.1 (user OK "publish as preview"; hash verified after download; repo not re-uploaded). README + site point to A3.1. Notice latency 2-7 s (5 s power poll).
+  **PUBLISHED 2026-12-11** as prerelease preview-20261211-a3.1 (user OK "publish as preview"; hash verified after download). README + site point to A3.1. **Repo re-signed + uploaded 2026-12-11** (user OK "yes"): 305 packages incl. A3/A3.1, 24 files up, 22 stale deleted, index valid to 2026-12-25 (re-sign + upload before then; upload script = urllib, list assets, upload changed with index last, delete stale, then mv repo-x86_64.sha256.staged -> .sha256). **A4 (installer) started** with Sonnet. Notice latency 2-7 s (5 s power poll).
   Seen in the log, not yet acted on: libinput "event processing lagging behind by 27-33 ms" on the touchpad.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
