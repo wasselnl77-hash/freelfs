@@ -82,7 +82,7 @@ static void ntp_refresh(struct datetime *d)
 	d->ntp = ntp_enabled();
 	d->ntp_line[0] = 0;
 	if (!d->ntp) {
-		snprintf(d->ntp_line, sizeof d->ntp_line, "Off: set the date and time yourself below");
+		snprintf(d->ntp_line, sizeof d->ntp_line, "%s", _("Off: set the date and time yourself below"));
 		return;
 	}
 	FILE *f = fopen(status_path(), "r");
@@ -103,18 +103,18 @@ static void ntp_refresh(struct datetime *d)
 		long ago = (long)(time(NULL) - (time_t)last);
 		char when[48];
 		if (ago < 90)
-			snprintf(when, sizeof when, "just now");
+			snprintf(when, sizeof when, "%s", _("just now"));
 		else if (ago < 5400)
-			snprintf(when, sizeof when, "%ld minutes ago", (ago + 30) / 60);
+			snprintf(when, sizeof when, fl_trn("%ld minute ago", "%ld minutes ago", (unsigned long)((ago + 30) / 60)), (ago + 30) / 60);
 		else if (ago < 129600)
-			snprintf(when, sizeof when, "%ld hours ago", (ago + 1800) / 3600);
+			snprintf(when, sizeof when, fl_trn("%ld hour ago", "%ld hours ago", (unsigned long)((ago + 1800) / 3600)), (ago + 1800) / 3600);
 		else
-			snprintf(when, sizeof when, "%ld days ago", ago / 86400);
-		snprintf(d->ntp_line, sizeof d->ntp_line, "Synchronised %s with %s", when, server);
+			snprintf(when, sizeof when, fl_trn("%ld day ago", "%ld days ago", (unsigned long)(ago / 86400)), ago / 86400);
+		snprintf(d->ntp_line, sizeof d->ntp_line, _("Synchronized %s with %s"), when, server);
 	} else if (!strcmp(state, "waiting")) {
-		snprintf(d->ntp_line, sizeof d->ntp_line, "Waiting for the network to ask a time server");
+		snprintf(d->ntp_line, sizeof d->ntp_line, "%s", _("Waiting for the network to ask a time server"));
 	} else {
-		snprintf(d->ntp_line, sizeof d->ntp_line, "On, but the time service is not running (yet)");
+		snprintf(d->ntp_line, sizeof d->ntp_line, "%s", _("On, but the time service is not running (yet)"));
 	}
 }
 
@@ -126,7 +126,7 @@ static int helper(const char *a1, const char *a2, char *err, size_t cap)
 		prog = "/usr/bin/fltime-set";
 	pid_t p = fork();
 	if (p < 0) {
-		snprintf(err, cap, "Cannot start the helper: %s", strerror(errno));
+		snprintf(err, cap, _("Cannot start the helper: %s"), strerror(errno));
 		return -1;
 	}
 	if (p == 0) {
@@ -141,19 +141,19 @@ static int helper(const char *a1, const char *a2, char *err, size_t cap)
 	}
 	int st = 0;
 	if (waitpid(p, &st, 0) < 0 || !WIFEXITED(st)) {
-		snprintf(err, cap, "The helper did not finish.");
+		snprintf(err, cap, "%s", _("The helper did not finish."));
 		return -1;
 	}
 	switch (WEXITSTATUS(st)) {
 	case 0: return 0;
-	case 126: snprintf(err, cap, "Needs administrator rights: the account has to be in the group seat."); break;
-	case 127: snprintf(err, cap, "The helper fltime-set is not installed."); break;
-	case 1: snprintf(err, cap, "Not changed: the password was wrong, or the change failed."); break;
-	case 2: snprintf(err, cap, "Cancelled. Nothing was changed."); break;
-	case 4: snprintf(err, cap, "Turn off automatic time first. (If it is already off: this account has no password, so nothing can be confirmed.)"); break;
-	case 3: snprintf(err, cap, "That was not accepted, or the password prompt is locked for a minute after wrong tries."); break;
-	case 77: snprintf(err, cap, "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."); break;
-	default: snprintf(err, cap, "It did not work (the helper says no)."); break;
+	case 126: snprintf(err, cap, "%s", _("Needs administrator rights: the account has to be in the group seat.")); break;
+	case 127: snprintf(err, cap, "%s", _("The helper fltime-set is not installed.")); break;
+	case 1: snprintf(err, cap, "%s", _("Not changed: the password was wrong, or the change failed.")); break;
+	case 2: snprintf(err, cap, "%s", _("Canceled. Nothing was changed.")); break;
+	case 4: snprintf(err, cap, "%s", _("Turn off automatic time first. (If it is already off: this account has no password, so nothing can be confirmed.)")); break;
+	case 3: snprintf(err, cap, "%s", _("That was not accepted, or the password prompt is locked for a minute after wrong tries.")); break;
+	case 77: snprintf(err, cap, "%s", _("Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed.")); break;
+	default: snprintf(err, cap, "%s", _("It did not work (the helper says no).")); break;
 	}
 	return -1;
 }
@@ -175,7 +175,7 @@ static void pick_zone(struct datetime *d, int idx)
 	if (helper("zone", z->name, err, sizeof err) == 0) {
 		d->zone = idx;
 		nudge("tz_changed");
-		snprintf(d->msg, sizeof d->msg, "Time zone set to %s. Every program follows it.", z->city);
+		snprintf(d->msg, sizeof d->msg, _("Time zone set to %s. Every program follows it."), z->city);
 		d->msg_err = 0;
 	} else {
 		snprintf(d->msg, sizeof d->msg, "%s", err);
@@ -266,7 +266,7 @@ static void draw_info(fl_ui *ui, struct datetime *d, int x, int y, int w, int h2
 {
 	const fl_tzone *z = fl_tz_get(d->zone);
 	if (!z) {
-		fl_text(&ui->cv, d->small, x, y + 8, fl_th.dim, "The time zone of this system is not one of the listed places.", -1);
+		fl_text(&ui->cv, d->small, x, y + 8, fl_th.dim, _("The time zone of this system is not one of the listed places."), -1);
 		return;
 	}
 	struct tm tm;
@@ -287,7 +287,7 @@ static void draw_info(fl_ui *ui, struct datetime *d, int x, int y, int w, int h2
 	int top = y + 2 + (fl_font_height(d->big) - lh - 3 - sh) / 2;
 	fl_text(&ui->cv, ui->f_med, tx, top, fl_th.text, fit, -1);
 	char day[40];
-	strftime(day, sizeof day, "%A %-d %B", &tm);
+	fl_strftime(day, sizeof day, /* TR: a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates */ _C("date format", "%A %-d %B"), &tm);
 	/* "Monday 9 November  .  CET  .  UTC+1  .  Europe/Berlin", without what repeats */
 	int n = snprintf(line, sizeof line, "%s", day);
 	if (strcmp(abbr, o))
@@ -321,21 +321,21 @@ static void set_time(struct datetime *d)
 	struct tm tm;
 	d->tmsg_err = 1;
 	if (parse_fields(d->date, d->time, &tm) < 0) {
-		snprintf(d->tmsg, sizeof d->tmsg, "Write the date like 2026-11-10 and the time like 14:32.");
+		snprintf(d->tmsg, sizeof d->tmsg, "%s", _("Write the date like 2026-11-10 and the time like 14:32."));
 		return;
 	}
 	int copy = tm.tm_mday;
 	int idx = d->zone >= 0 ? d->zone : fl_tz_find("UTC");
 	time_t t = fl_tz_mktime(idx, &tm);
 	if (!t || tm.tm_mday != copy) {
-		snprintf(d->tmsg, sizeof d->tmsg, "That day does not exist.");
+		snprintf(d->tmsg, sizeof d->tmsg, "%s", _("That day does not exist."));
 		return;
 	}
 	char arg[24], err[160];
 	snprintf(arg, sizeof arg, "%lld", (long long)t);
 	if (helper("time", arg, err, sizeof err) == 0) {
 		d->tmsg_err = 0;
-		snprintf(d->tmsg, sizeof d->tmsg, "The clock is set.");
+		snprintf(d->tmsg, sizeof d->tmsg, "%s", _("The clock is set."));
 		nudge("tz_changed");
 		d->fields_for = 0;
 	} else {
@@ -366,7 +366,7 @@ int dt_draw(struct datetime *d, fl_ui *ui, fl_rect c)
 		}
 	}
 
-	pg_section(ui, d->head, x, y, w, "Time zone");
+	pg_section(ui, d->head, x, y, w, _("Time zone"));
 	y += 28;
 	int picked = fl_tzsearch_field(ui, ID_SEARCH, fl_r(x, y, w, 36), &d->search, d->query, sizeof d->query);
 	y += 36 + 10;
@@ -399,26 +399,26 @@ int dt_draw(struct datetime *d, fl_ui *ui, fl_rect c)
 		fl_text_in(&ui->cv, d->small, fl_r(x, y, w, 20), FL_LEFT, 0, d->msg_err ? fl_th.err : fl_th.dim, d->msg);
 	else
 		fl_text_in(&ui->cv, d->small, fl_r(x, y, w, 20), FL_LEFT, 0, fl_th.dim,
-		           hover >= 0 ? "Click to use this place's time zone." : "Click the map or search for a city.");
+		           hover >= 0 ? _("Click to use this place's time zone.") : _("Click the map or search for a city."));
 	y += 20 + 24;
 
-	pg_section(ui, d->head, x, y, w, "Clock");
+	pg_section(ui, d->head, x, y, w, _("Clock"));
 	y += 28;
-	sw_row_text(ui, d, x, y, w - 190, "Clock format", "How the time is written in the panel");
-	if (pg_choice(ui, ID_H24, fl_r(x + w - 176, y + 12, 86, 32), "24-hour", h24) && !h24)
+	sw_row_text(ui, d, x, y, w - 190, _("Clock format"), _("How the time is written in the panel"));
+	if (pg_choice(ui, ID_H24, fl_r(x + w - 176, y + 12, 86, 32), _("24-hour"), h24) && !h24)
 		fl_conf_set("clock_24h", "1");
-	if (pg_choice(ui, ID_H12, fl_r(x + w - 86, y + 12, 86, 32), "12-hour", !h24) && h24)
+	if (pg_choice(ui, ID_H12, fl_r(x + w - 86, y + 12, 86, 32), _("12-hour"), !h24) && h24)
 		fl_conf_set("clock_24h", "0");
 	y += ROW + 24;
 
-	pg_section(ui, d->head, x, y, w, "Date and time");
+	pg_section(ui, d->head, x, y, w, _("Date and time"));
 	y += 28;
-	pg_row_text(ui, d->small, x, y, w - 160, "Set time automatically", d->ntp_line);
+	pg_row_text(ui, d->small, x, y, w - 160, _("Set time automatically"), d->ntp_line);
 	int on = d->ntp;
-	if (d->ntp && fl_button(ui, ID_SYNC, fl_r(x + w - 140, y + 14, 88, 28), "Sync now", FL_BTN_OUTLINE)) {
+	if (d->ntp && fl_button(ui, ID_SYNC, fl_r(x + w - 140, y + 14, 88, 28), _("Sync now"), FL_BTN_OUTLINE)) {
 		char err[160];
 		if (helper("sync", NULL, err, sizeof err) == 0) {
-			snprintf(d->tmsg, sizeof d->tmsg, "Asking a time server ...");
+			snprintf(d->tmsg, sizeof d->tmsg, "%s", _("Asking a time server ..."));
 			d->tmsg_err = 0;
 		} else {
 			snprintf(d->tmsg, sizeof d->tmsg, "%s", err);
@@ -440,10 +440,10 @@ int dt_draw(struct datetime *d, fl_ui *ui, fl_rect c)
 	if (!d->ntp) {
 		if (d->fields_for != (int)(fl_tz_time() / 60) && ui->focus != ID_DATE && ui->focus != ID_TIME)
 			fill_fields(d);
-		pg_row_text(ui, d->small, x, y, w - 310, "Date and time", "In the time zone chosen above");
-		int e1 = fl_textfield(ui, ID_DATE, fl_r(x + w - 292, y + 10, 118, 36), d->date, sizeof d->date, "YYYY-MM-DD", ui->f_reg);
-		int e2 = fl_textfield(ui, ID_TIME, fl_r(x + w - 166, y + 10, 68, 36), d->time, sizeof d->time, "HH:MM", ui->f_reg);
-		int set = fl_button(ui, ID_SETTIME, fl_r(x + w - 90, y + 14, 90, 28), "Set", FL_BTN_ACCENT);
+		pg_row_text(ui, d->small, x, y, w - 310, _("Date and time"), _("In the time zone chosen above"));
+		int e1 = fl_textfield(ui, ID_DATE, fl_r(x + w - 292, y + 10, 118, 36), d->date, sizeof d->date, _("YYYY-MM-DD"), ui->f_reg);
+		int e2 = fl_textfield(ui, ID_TIME, fl_r(x + w - 166, y + 10, 68, 36), d->time, sizeof d->time, _("HH:MM"), ui->f_reg);
+		int set = fl_button(ui, ID_SETTIME, fl_r(x + w - 90, y + 14, 90, 28), _("Set"), FL_BTN_ACCENT);
 		if ((e1 & FL_EDIT_ENTER) || (e2 & FL_EDIT_ENTER) || set)
 			set_time(d);
 		y += ROW;

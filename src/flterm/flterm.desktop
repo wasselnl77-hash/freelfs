@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Terminal
+Name[de]=Terminal
+GenericName=Terminal Emulator
+GenericName[de]=Terminalemulator
 Icon=flterm
 Comment=Type commands in flsh
+Comment[de]=Befehle in flsh eingeben
 Exec=flterm
 Categories=System;TerminalEmulator;
 X-FreeLFS-Glyph=›

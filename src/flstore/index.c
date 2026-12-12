@@ -25,9 +25,9 @@
 
 #define INDEX_MAGIC "#flstore-index 2"
 
-const char *const cat_names[NCATS] = {"Games", "Internet and chat", "Office", "Graphics and photo",
-                                      "Audio and video", "Development", "Education and science",
-                                      "Utilities and system"};
+const char *const cat_names[NCATS] = {N_("Games"), N_("Internet and chat"), N_("Office"), N_("Graphics and photo"),
+                                      N_("Audio and video"), N_("Development"), N_("Education and science"),
+                                      N_("Utilities and system")};
 
 int valid_appid(const char *s)
 {

@@ -25,7 +25,7 @@
 
 enum { ID_SEARCH = 1, ID_CAT = 10, ID_LIST = 30, ID_LOCK = 40, ID_LOGOUT, ID_RESTART, ID_SHUTDOWN, ID_SLEEP };
 
-static const char *const cat_names[CAT_COUNT] = {"All programs", "Internet", "Office", "System", "Settings", "Recent"};
+static const char *const cat_names[CAT_COUNT] = {N_("All programs"), N_("Internet"), N_("Office"), N_("System"), N_("Settings"), N_("Recent")};
 
 /* ---- .desktop files ------------------------------------------------------------------------- */
 
@@ -85,8 +85,45 @@ static void exec_prog(const char *exec, char *out, size_t cap)
 	}
 }
 
+/* Name[de]= and Comment[de]=: the freedesktop rule, for the desktop language (libflui, fl_lang()). 2: the full code
+ * (pt_BR, en_GB), 1: its language part (pt), 0: not for us. */
+static int loc_rank(const char *brk)
+{
+	const char *lang = fl_lang();
+	if (!lang[0] || *brk != '[')
+		return 0;
+	const char *end = strchr(brk, ']');
+	if (!end)
+		return 0;
+	char loc[24];
+	snprintf(loc, sizeof loc, "%.*s", (int)(end - brk - 1) < 23 ? (int)(end - brk - 1) : 23, brk + 1);
+	char *at = strchr(loc, '@'); /* de_DE@euro */
+	if (at)
+		*at = 0;
+	char *dot = strchr(loc, '.');
+	if (dot)
+		*dot = 0;
+	if (!strcmp(loc, lang))
+		return 2;
+	char base[16];
+	snprintf(base, sizeof base, "%s", lang);
+	char *us = strchr(base, '_');
+	if (us)
+		*us = 0;
+	if (!strcmp(loc, base))
+		return 1;
+	char *us2 = strchr(loc, '_');
+	if (us2) {
+		*us2 = 0;
+		if (!strcmp(loc, base) && !strchr(lang, '_'))
+			return 1; /* de_DE for the language de */
+	}
+	return 0;
+}
+
 static int load_file(const char *path, struct entry *e)
 {
+	int name_rank = 0, what_rank = 0;
 	FILE *f = fopen(path, "r");
 	if (!f)
 		return -1;
@@ -106,11 +143,32 @@ static int load_file(const char *path, struct entry *e)
 			continue;
 		*eq = 0;
 		const char *k = line, *v = eq + 1;
-		if (!strcmp(k, "Name") && !e->name[0])
-			snprintf(e->name, sizeof e->name, "%s", v);
-		else if (!strcmp(k, "Comment") && !e->what[0])
-			snprintf(e->what, sizeof e->what, "%s", v);
-		else if (!strcmp(k, "Exec"))
+		char *brk = strchr(line, '[');
+		int rank = 0;
+		if (brk) { /* Name[de]: the key is Name, the language follows */
+			rank = loc_rank(brk);
+			if (!rank)
+				continue;
+			*brk = 0;
+		}
+		if (!strcmp(k, "Name")) {
+			if (!rank && !e->en[0])
+				snprintf(e->en, sizeof e->en, "%s", v);
+			if (rank > name_rank || (!rank && !e->name[0])) {
+				snprintf(e->name, sizeof e->name, "%s", v);
+				name_rank = rank;
+			}
+		} else if (!strcmp(k, "Comment")) {
+			if (!rank && !e->what_en[0])
+				snprintf(e->what_en, sizeof e->what_en, "%s", v);
+			if (rank > what_rank || (!rank && !e->what[0])) {
+				snprintf(e->what, sizeof e->what, "%s", v);
+				what_rank = rank;
+			}
+		}
+		if (rank)
+			continue;
+		if (!strcmp(k, "Exec"))
 			snprintf(e->exec, sizeof e->exec, "%s", v);
 		else if (!strcmp(k, "Categories"))
 			snprintf(catl, sizeof catl, "%s", v);
@@ -383,7 +441,7 @@ static void refilter(struct panel *p)
 			continue;
 		if (q[0]) {
 			char hay[512];
-			snprintf(hay, sizeof hay, "%s %s %s", e->name, e->what, e->exec);
+			snprintf(hay, sizeof hay, "%s %s %s %s %s", e->name, e->what, e->exec, e->en, e->what_en); /* both languages */
 			for (char *c = hay; *c; c++)
 				*c = (char)tolower((unsigned char)*c);
 			if (!strstr(hay, q))
@@ -575,9 +633,9 @@ void menu_draw(fl_ui *ui, void *ud)
 	}
 
 	/* search */
-	fl_text(cv, p->f_cap, 12, 14, fl_th.dim, "Search programs", -1);
+	fl_text(cv, p->f_cap, 12, 14, fl_th.dim, _("Search programs"), -1);
 	int er = fl_textfield(ui, ID_SEARCH, fl_r(12, 34, W - 1 - 24, 34), p->query, sizeof p->query,
-	                      "Type to search", NULL);
+	                      _("Type to search"), NULL);
 	if (er & FL_EDIT_CHANGED) {
 		p->list.sel = 0;
 		p->list.scroll = 0;
@@ -604,7 +662,7 @@ void menu_draw(fl_ui *ui, void *ud)
 		if (on)
 			fl_fill_rect(cv, fl_r(r.x, r.y, 3, r.h), fl_th.accent);
 		fl_text_in(cv, ui->f_reg, fl_r(r.x + 12, r.y, r.w - 24, r.h), FL_LEFT, 0,
-		           on || (res & FL_HOVER) ? fl_th.text : fl_th.dim, cat_names[i]);
+		           on || (res & FL_HOVER) ? fl_th.text : fl_th.dim, fl_tr(cat_names[i]));
 		if ((res & FL_CLICK) && !on) {
 			p->cat = i;
 			p->list.sel = 0;
@@ -654,7 +712,7 @@ void menu_draw(fl_ui *ui, void *ud)
 		}
 	} else {
 		fl_text_in(cv, ui->f_reg, fl_r(lr.x, lr.y, lr.w, 52), FL_LEFT, 10, fl_th.dim,
-		           p->query[0] ? "No program matches" : "No programs here");
+		           p->query[0] ? _("No program matches") : _("No programs here"));
 	}
 
 	/* footer */
@@ -663,50 +721,50 @@ void menu_draw(fl_ui *ui, void *ud)
 	int x = W - 1 - 8, y = 472 + (47 - 32) / 2;
 	{
 		/* each asks first (dialog.c): a countdown, then flpower does it */
-		int w = fl_text_width(ui->f_reg, "Shut down", -1) + 22;
+		int w = fl_text_width(ui->f_reg, _("Shut down"), -1) + 22;
 		x -= w;
-		if (fl_button(ui, ID_SHUTDOWN, fl_r(x, y, w, 32), "Shut down", FL_BTN_OUTLINE)) {
+		if (fl_button(ui, ID_SHUTDOWN, fl_r(x, y, w, 32), _("Shut down"), FL_BTN_OUTLINE)) {
 			menu_close(p);
 			dlg_power(p, POW_OFF);
 			return;
 		}
 		x -= 4;
-		w = fl_text_width(ui->f_reg, "Restart", -1) + 20;
+		w = fl_text_width(ui->f_reg, _("Restart"), -1) + 20;
 		x -= w;
-		if (fl_button(ui, ID_RESTART, fl_r(x, y, w, 32), "Restart", FL_BTN_PLAIN)) {
+		if (fl_button(ui, ID_RESTART, fl_r(x, y, w, 32), _("Restart"), FL_BTN_PLAIN)) {
 			menu_close(p);
 			dlg_power(p, POW_RESTART);
 			return;
 		}
 		x -= 4;
-		w = fl_text_width(ui->f_reg, "Log out", -1) + 20;
+		w = fl_text_width(ui->f_reg, _("Log out"), -1) + 20;
 		x -= w;
-		if (fl_button(ui, ID_LOGOUT, fl_r(x, y, w, 32), "Log out", FL_BTN_PLAIN)) {
+		if (fl_button(ui, ID_LOGOUT, fl_r(x, y, w, 32), _("Log out"), FL_BTN_PLAIN)) {
 			menu_close(p);
 			dlg_power(p, POW_LOGOUT);
 			return;
 		}
 		x -= 4;
 		if (power_can_sleep(p)) {	/* the kernel offers sleep (/sys/power/state): the flpower suspend asks the desktop to lock first */
-			w = fl_text_width(ui->f_reg, "Sleep", -1) + 20;
+			w = fl_text_width(ui->f_reg, _("Sleep"), -1) + 20;
 			x -= w;
-			if (fl_button(ui, ID_SLEEP, fl_r(x, y, w, 32), "Sleep", FL_BTN_PLAIN)) {
+			if (fl_button(ui, ID_SLEEP, fl_r(x, y, w, 32), _("Sleep"), FL_BTN_PLAIN)) {
 				menu_close(p);
 				power_sleep(p, "menu");
 				return;
 			}
 			x -= 4;
 		}
-		w = fl_text_width(ui->f_reg, "Lock", -1) + 20;
+		w = fl_text_width(ui->f_reg, _("Lock"), -1) + 20;
 		x -= w;
 		if (access("/usr/bin/fllock", X_OK) == 0) {
-			if (fl_button(ui, ID_LOCK, fl_r(x, y, w, 32), "Lock", FL_BTN_PLAIN)) {
+			if (fl_button(ui, ID_LOCK, fl_r(x, y, w, 32), _("Lock"), FL_BTN_PLAIN)) {
 				menu_close(p);
 				launch("fllock", 0);
 				return;
 			}
 		} else { /* nothing to lock with yet */
-			fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 32), FL_CENTER, 0, fl_mix(fl_th.dim, fl_th.panel, 130), "Lock");
+			fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 32), FL_CENTER, 0, fl_mix(fl_th.dim, fl_th.panel, 130), _("Lock"));
 		}
 	}
 

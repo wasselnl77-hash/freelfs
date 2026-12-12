@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 24. FreeBWS: web browser on WPE WebKit with a libflui toolbar
+Version 0.1, release 25. FreeBWS: web browser on WPE WebKit with a libflui toolbar
 
 - License: MIT GPL3 CCBYSA3; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

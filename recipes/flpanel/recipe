@@ -1,7 +1,7 @@
 # flpanel, from src/flpanel in the FreeLFS tree.
 pkgname=flpanel
 version=0.1
-release=38
+release=39
 summary="The FreeLFS desktop panel and start menu"
 license=(MIT)
 arch=(x86_64)
@@ -25,4 +25,6 @@ build() {
 package() {
 	cd "$srcdir/flpanel"
 	make PROTO=fl-shell.xml SC_PROTO=fl-screencopy.xml DESTDIR="$pkgdir" install
+	# the translations of flpanel (po/flpanel/*.po): /usr/share/locale-fl/LANG/flpanel.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flpanel
 }

@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Software Store
+Name[de]=Software-Center
+GenericName=Software Center
+GenericName[de]=Softwareverwaltung
 Icon=flstore
 Comment=Find, install and update apps and packages
+Comment[de]=Apps und Pakete finden, installieren und aktualisieren
 Exec=flstore
 Categories=System;PackageManager;
 X-FreeLFS-Glyph=▣

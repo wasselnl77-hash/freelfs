@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Videos
+Name[de]=Videos
+GenericName=Video Player
+GenericName[de]=Videospieler
 Icon=flvideo
 Comment=Play videos
+Comment[de]=Videos abspielen
 Exec=flvideo %f
 Categories=AudioVideo;Video;Player;
 MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/mpeg;video/ogg;

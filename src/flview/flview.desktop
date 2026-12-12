@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Images
+Name[de]=Bilder
+GenericName=Image Viewer
+GenericName[de]=Bildbetrachter
 Icon=flview
 Comment=View pictures and browse a folder of them
+Comment[de]=Bilder ansehen und durchblättern
 Exec=flview %f
 Categories=Graphics;Viewer;
 MimeType=image/png;image/jpeg;image/webp;

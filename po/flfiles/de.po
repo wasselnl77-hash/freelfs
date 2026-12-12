@@ -1,0 +1,557 @@
+# FreeLFS translation catalog: flfiles, de
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flfiles/de.po
+
+#: src/flfiles/flfiles.c:323
+msgid "Type a name."
+msgstr "Geben Sie einen Namen ein."
+
+#: src/flfiles/flfiles.c:327
+msgid "A name cannot contain a slash."
+msgstr "Ein Name darf keinen Schrägstrich enthalten."
+
+#: src/flfiles/flfiles.c:331
+msgid "That name is not allowed."
+msgstr "Dieser Name ist nicht erlaubt."
+
+#: src/flfiles/flfiles.c:681
+#: src/flfiles/flfiles.c:2604
+#: src/flfiles/flfiles.c:3995
+msgid "Folder"
+msgstr "Ordner"
+
+#: src/flfiles/flfiles.c:686
+msgid "File"
+msgstr "Datei"
+
+#: src/flfiles/flfiles.c:692
+msgid " file"
+msgstr "-Datei"
+
+#: src/flfiles/flfiles.c:838
+#: src/flfiles/flfiles.c:855
+msgid "Cannot open %s: %s"
+msgstr "%s lässt sich nicht öffnen: %s"
+
+#: src/flfiles/flfiles.c:844
+msgid "%s is not a folder"
+msgstr "%s ist kein Ordner"
+
+#: src/flfiles/flfiles.c:988
+msgid "Home"
+msgstr "Persönlicher Ordner"
+
+#: src/flfiles/flfiles.c:990
+msgid "Desktop"
+msgstr "Schreibtisch"
+
+#: src/flfiles/flfiles.c:990
+msgid "Documents"
+msgstr "Dokumente"
+
+#: src/flfiles/flfiles.c:990
+msgid "Downloads"
+msgstr "Downloads"
+
+#: src/flfiles/flfiles.c:991
+msgid "Music"
+msgstr "Musik"
+
+#: src/flfiles/flfiles.c:991
+msgid "Pictures"
+msgstr "Bilder"
+
+#: src/flfiles/flfiles.c:991
+msgid "Videos"
+msgstr "Videos"
+
+#: src/flfiles/flfiles.c:1000
+msgid "Trash"
+msgstr "Papierkorb"
+
+#: src/flfiles/flfiles.c:1059
+msgid "Cannot start Archives: %s"
+msgstr "Archive lassen sich nicht starten: %s"
+
+#: src/flfiles/flfiles.c:1314
+#: src/flfiles/flfiles.c:1338
+msgid "Cannot start %s: %s"
+msgstr "%s lässt sich nicht starten: %s"
+
+#: src/flfiles/flfiles.c:1348
+msgid "Cannot start %s for %s: %s"
+msgstr "%s lässt sich für %s nicht starten: %s"
+
+#: src/flfiles/flfiles.c:1385
+msgid "No app to open %s"
+msgstr "Kein Programm zum Öffnen von %s"
+
+#: src/flfiles/flfiles.c:1397
+msgid "Cannot start the editor: %s"
+msgstr "Der Editor lässt sich nicht starten: %s"
+
+#: src/flfiles/flfiles.c:1455
+msgid "Cut %d item"
+msgid_plural "Cut %d items"
+msgstr[0] "%d Objekt ausgeschnitten"
+msgstr[1] "%d Objekte ausgeschnitten"
+
+#: src/flfiles/flfiles.c:1455
+#: src/flfiles/flfiles.c:1678
+msgid "Copied %d item"
+msgid_plural "Copied %d items"
+msgstr[0] "%d Objekt kopiert"
+msgstr[1] "%d Objekte kopiert"
+
+#: src/flfiles/flfiles.c:1679
+msgid "Moved %d item"
+msgid_plural "Moved %d items"
+msgstr[0] "%d Objekt verschoben"
+msgstr[1] "%d Objekte verschoben"
+
+#: src/flfiles/flfiles.c:1680
+msgid "Moved %d item to the Trash"
+msgid_plural "Moved %d items to the Trash"
+msgstr[0] "%d Objekt in den Papierkorb verschoben"
+msgstr[1] "%d Objekte in den Papierkorb verschoben"
+
+#: src/flfiles/flfiles.c:1681
+msgid "Restored %d item"
+msgid_plural "Restored %d items"
+msgstr[0] "%d Objekt wiederhergestellt"
+msgstr[1] "%d Objekte wiederhergestellt"
+
+#: src/flfiles/flfiles.c:1682
+msgid "Deleted %d item"
+msgid_plural "Deleted %d items"
+msgstr[0] "%d Objekt gelöscht"
+msgstr[1] "%d Objekte gelöscht"
+
+#: src/flfiles/flfiles.c:1706
+msgid "Stopped. %d item done"
+msgid_plural "Stopped. %d items done"
+msgstr[0] "Angehalten. %d Objekt erledigt"
+msgstr[1] "Angehalten. %d Objekte erledigt"
+
+#: src/flfiles/flfiles.c:1708
+msgid "%d item failed: %s"
+msgid_plural "%d items failed: %s"
+msgstr[0] "%d Objekt fehlgeschlagen: %s"
+msgstr[1] "%d Objekte fehlgeschlagen: %s"
+
+#: src/flfiles/flfiles.c:1708
+msgid "error"
+msgstr "Fehler"
+
+#: src/flfiles/flfiles.c:1759
+#: src/flfiles/flfiles.c:1843
+msgid "Wait for the current job to finish"
+msgstr "Warten, bis der laufende Auftrag fertig ist"
+
+#: src/flfiles/flfiles.c:1767
+#: src/flfiles/flfiles.c:1790
+msgid "Cannot start: %s"
+msgstr "Start nicht möglich: %s"
+
+#: src/flfiles/flfiles.c:1776
+msgid "Copying %d item"
+msgid_plural "Copying %d items"
+msgstr[0] "%d Objekt wird kopiert"
+msgstr[1] "%d Objekte werden kopiert"
+
+#: src/flfiles/flfiles.c:1777
+msgid "Moving %d item"
+msgid_plural "Moving %d items"
+msgstr[0] "%d Objekt wird verschoben"
+msgstr[1] "%d Objekte werden verschoben"
+
+#: src/flfiles/flfiles.c:1778
+msgid "Moving %d item to the Trash"
+msgid_plural "Moving %d items to the Trash"
+msgstr[0] "%d Objekt wird in den Papierkorb verschoben"
+msgstr[1] "%d Objekte werden in den Papierkorb verschoben"
+
+#: src/flfiles/flfiles.c:1779
+msgid "Restoring %d item"
+msgid_plural "Restoring %d items"
+msgstr[0] "%d Objekt wird wiederhergestellt"
+msgstr[1] "%d Objekte werden wiederhergestellt"
+
+#: src/flfiles/flfiles.c:1780
+msgid "Deleting %d item"
+msgid_plural "Deleting %d items"
+msgstr[0] "%d Objekt wird gelöscht"
+msgstr[1] "%d Objekte werden gelöscht"
+
+#: src/flfiles/flfiles.c:1852
+msgid "Cannot put a folder inside itself"
+msgstr "Ein Ordner lässt sich nicht in sich selbst ablegen"
+
+#: src/flfiles/flfiles.c:1910
+msgid "Canceled. Nothing was changed."
+msgstr "Abgebrochen. Nichts wurde geändert."
+
+#: src/flfiles/flfiles.c:2001
+#: src/flfiles/flfiles.c:2021
+#: src/flfiles/flfiles.c:2676
+msgid "Left it where it is"
+msgstr "Bleibt, wo es ist"
+
+#: src/flfiles/flfiles.c:2005
+#: src/flfiles/flfiles.c:2903
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+#: src/flfiles/flfiles.c:2007
+msgid "Delete \"%s\" for good? This cannot be undone."
+msgstr "„%s“ endgültig löschen? Das lässt sich nicht rückgängig machen."
+
+#: src/flfiles/flfiles.c:2010
+msgid "Delete %d item for good? This cannot be undone."
+msgid_plural "Delete %d items for good? This cannot be undone."
+msgstr[0] "%d Objekt endgültig löschen? Das lässt sich nicht rückgängig machen."
+msgstr[1] "%d Objekte endgültig löschen? Das lässt sich nicht rückgängig machen."
+
+#: src/flfiles/flfiles.c:2011
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/flfiles/flfiles.c:2125
+msgid "System"
+msgstr "System"
+
+#: src/flfiles/flfiles.c:2227
+#: src/flfiles/flfiles.c:2241
+msgid "flmount did not finish."
+msgstr "flmount wurde nicht beendet."
+
+#: src/flfiles/flfiles.c:2229
+msgid "Could not mount %s"
+msgstr "%s konnte nicht eingehängt werden"
+
+#: src/flfiles/flfiles.c:2238
+msgid "Ejected %s. It is safe to remove."
+msgstr "%s wurde ausgeworfen. Es kann sicher entfernt werden."
+
+#: src/flfiles/flfiles.c:2243
+msgid "Could not eject %s"
+msgstr "%s konnte nicht ausgeworfen werden"
+
+#: src/flfiles/flfiles.c:2349
+msgid "%s answered with an error, mounting it again..."
+msgstr "%s antwortete mit einem Fehler, wird erneut eingehängt …"
+
+#: src/flfiles/flfiles.c:2391
+#: src/flfiles/flfiles.c:2408
+#: src/flfiles/flfiles.c:2428
+msgid "Nothing to paste"
+msgstr "Nichts zum Einfügen"
+
+#: src/flfiles/flfiles.c:2457
+msgid "Cannot start a terminal: %s"
+msgstr "Ein Terminal lässt sich nicht starten: %s"
+
+#: src/flfiles/flfiles.c:2611
+msgid "Unknown type"
+msgstr "Unbekannter Typ"
+
+#: src/flfiles/flfiles.c:2613
+msgid "%s (%lld bytes)"
+msgstr "%s (%lld Bytes)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flfiles/flfiles.c:2617
+#: src/flfiles/flfiles.c:3393
+#: src/flfiles/flfiles.c:3991
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d. %b %Y  %H:%M"
+
+#: src/flfiles/flfiles.c:2648
+msgid "Cannot create folders in the Trash"
+msgstr "Im Papierkorb lassen sich keine Ordner anlegen"
+
+#: src/flfiles/flfiles.c:2651
+#: src/flfiles/flfiles.c:2652
+#: src/flfiles/flfiles.c:2911
+msgid "New folder"
+msgstr "Neuer Ordner"
+
+#: src/flfiles/flfiles.c:2657
+msgid "Cannot create files in the Trash"
+msgstr "Im Papierkorb lassen sich keine Dateien anlegen"
+
+#: src/flfiles/flfiles.c:2660
+msgid "New file"
+msgstr "Neue Datei"
+
+#: src/flfiles/flfiles.c:2661
+#: src/flfiles/flfiles.c:2912
+msgid "New empty file"
+msgstr "Neue leere Datei"
+
+#: src/flfiles/flfiles.c:2666
+#: src/flfiles/flfiles.c:2901
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: src/flfiles/flfiles.c:2701
+#: src/flfiles/flfiles.c:2918
+msgid "Empty Trash"
+msgstr "Papierkorb leeren"
+
+#: src/flfiles/flfiles.c:2702
+msgid "Everything in the Trash is deleted for good. This cannot be undone."
+msgstr "Alles im Papierkorb wird endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+
+#: src/flfiles/flfiles.c:2703
+msgid "Empty"
+msgstr "Leeren"
+
+#: src/flfiles/flfiles.c:2713
+msgid "The Trash is empty"
+msgstr "Der Papierkorb ist leer"
+
+#: src/flfiles/flfiles.c:2724
+msgid "Nothing selected"
+msgstr "Nichts ausgewählt"
+
+#: src/flfiles/flfiles.c:2755
+msgid "No app is set up to open %s"
+msgstr "Kein Programm zum Öffnen von %s eingerichtet"
+
+#: src/flfiles/flfiles.c:2798
+#: src/flfiles/flfiles.c:2818
+msgid "Created %s"
+msgstr "%s angelegt"
+
+#: src/flfiles/flfiles.c:2835
+msgid "A file with that name already exists."
+msgstr "Eine Datei mit diesem Namen gibt es schon."
+
+#: src/flfiles/flfiles.c:2859
+msgid "flmount is busy, try again in a moment"
+msgstr "flmount ist beschäftigt, gleich noch einmal versuchen"
+
+#: src/flfiles/flfiles.c:2866
+msgid "Mounting %s..."
+msgstr "%s wird eingehängt …"
+
+#: src/flfiles/flfiles.c:2866
+msgid "Ejecting %s..."
+msgstr "%s wird ausgeworfen …"
+
+#: src/flfiles/flfiles.c:2871
+msgid "Cannot start flmount"
+msgstr "flmount lässt sich nicht starten"
+
+#: src/flfiles/flfiles.c:2892
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/flfiles/flfiles.c:2893
+#: src/flfiles/flfiles.c:2899
+msgid "Copy"
+msgstr "Kopieren"
+
+#: src/flfiles/flfiles.c:2894
+msgid "Delete for good"
+msgstr "Endgültig löschen"
+
+#: src/flfiles/flfiles.c:2896
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/flfiles/flfiles.c:2897
+msgid "Open with..."
+msgstr "Öffnen mit …"
+
+#: src/flfiles/flfiles.c:2898
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#: src/flfiles/flfiles.c:2900
+#: src/flfiles/flfiles.c:2913
+msgid "Paste"
+msgstr "Einfügen"
+
+#: src/flfiles/flfiles.c:2902
+msgid "Move to Trash"
+msgstr "In den Papierkorb"
+
+#: src/flfiles/flfiles.c:2904
+msgid "Extract here"
+msgstr "Hier entpacken"
+
+#: src/flfiles/flfiles.c:2906
+msgid "Compress"
+msgstr "Komprimieren"
+
+#: src/flfiles/flfiles.c:2908
+#: src/flfiles/flfiles.c:3155
+msgid "Properties"
+msgstr "Eigenschaften"
+
+#: src/flfiles/flfiles.c:2909
+#: src/flfiles/flfiles.c:2914
+msgid "Open terminal here"
+msgstr "Terminal hier öffnen"
+
+#: src/flfiles/flfiles.c:2915
+msgid "Hide hidden files"
+msgstr "Versteckte Dateien ausblenden"
+
+#: src/flfiles/flfiles.c:2915
+msgid "Show hidden files"
+msgstr "Versteckte Dateien anzeigen"
+
+#: src/flfiles/flfiles.c:3030
+#: src/flfiles/flfiles.c:3216
+msgid "OK"
+msgstr "OK"
+
+#: src/flfiles/flfiles.c:3031
+#: src/flfiles/flfiles.c:3057
+#: src/flfiles/flfiles.c:3099
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/flfiles/flfiles.c:3085
+msgid "Name clash"
+msgstr "Namenskonflikt"
+
+#: src/flfiles/flfiles.c:3087
+msgid "\"%s\" is already in \"%s\"."
+msgstr "„%s“ gibt es in „%s“ schon."
+
+#: src/flfiles/flfiles.c:3091
+msgid "Replace it, keep both, or skip it."
+msgstr "Ersetzen, beide behalten oder überspringen."
+
+#: src/flfiles/flfiles.c:3094
+msgid "Do the same for the rest"
+msgstr "Bei den übrigen genauso verfahren"
+
+#: src/flfiles/flfiles.c:3096
+msgid "Replace"
+msgstr "Ersetzen"
+
+#: src/flfiles/flfiles.c:3097
+msgid "Keep both"
+msgstr "Beide behalten"
+
+#: src/flfiles/flfiles.c:3098
+msgid "Skip"
+msgstr "Überspringen"
+
+#: src/flfiles/flfiles.c:3122
+msgid "Open with"
+msgstr "Öffnen mit"
+
+#: src/flfiles/flfiles.c:3125
+msgid "Choose an app for \"%s\" (%s)."
+msgstr "Programm für „%s“ (%s) auswählen."
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Name"
+msgstr "Name"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Type"
+msgstr "Typ"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Size"
+msgstr "Größe"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Modified"
+msgstr "Geändert"
+
+#: src/flfiles/flfiles.c:3157
+msgid "Permissions"
+msgstr "Berechtigungen"
+
+#: src/flfiles/flfiles.c:3157
+msgid "Location"
+msgstr "Ort"
+
+#: src/flfiles/flfiles.c:3166
+msgid "Close"
+msgstr "Schließen"
+
+#: src/flfiles/flfiles.c:3603
+msgid "Path"
+msgstr "Pfad"
+
+#: src/flfiles/flfiles.c:3668
+msgid "PLACES"
+msgstr "ORTE"
+
+#: src/flfiles/flfiles.c:3699
+msgid "DRIVES"
+msgstr "LAUFWERKE"
+
+#: src/flfiles/flfiles.c:3725
+msgid "click to mount"
+msgstr "zum Einhängen klicken"
+
+#: src/flfiles/flfiles.c:3781
+msgid "Stopping"
+msgstr "Wird angehalten"
+
+#: src/flfiles/flfiles.c:3781
+msgid "Stop"
+msgstr "Anhalten"
+
+#: src/flfiles/flfiles.c:3830
+msgid "Moved"
+msgstr "Verschoben"
+
+#: src/flfiles/flfiles.c:3832
+msgid "Copied"
+msgstr "Kopiert"
+
+#: src/flfiles/flfiles.c:3856
+#: src/flfiles/flfiles.c:4010
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d Objekt"
+msgstr[1] "%d Objekte"
+
+#: src/flfiles/flfiles.c:3946
+msgid "Copy %d item"
+msgid_plural "Copy %d items"
+msgstr[0] "%d Objekt kopieren"
+msgstr[1] "%d Objekte kopieren"
+
+#: src/flfiles/flfiles.c:3946
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "%d Objekt verschieben"
+msgstr[1] "%d Objekte verschieben"
+
+#: src/flfiles/flfiles.c:4005
+msgid "%d items, %s   (of %d)"
+msgstr "%d Objekte, %s   (von %d)"
+
+#: src/flfiles/flfiles.c:4007
+msgid "%d items, %s"
+msgstr "%d Objekte, %s"
+
+#: src/flfiles/flfiles.c:4011
+msgid "  (hidden files shown)"
+msgstr "  (versteckte Dateien angezeigt)"
+
+#: src/flfiles/flfiles.c:4275
+msgid "This folder is empty"
+msgstr "Dieser Ordner ist leer"
+
+#: src/flfiles/flfiles.c:4400
+msgid "Files"
+msgstr "Dateien"

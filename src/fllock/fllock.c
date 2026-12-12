@@ -74,13 +74,13 @@ static void check_done(struct L *l, int status)
 		return;
 	}
 	if (code == 1) {
-		snprintf(l->msg, sizeof l->msg, "Wrong password.");
+		snprintf(l->msg, sizeof l->msg, "%s", _("Wrong password."));
 	} else if (code == 2) {
-		snprintf(l->msg, sizeof l->msg, "This account has no password that can unlock the screen.");
-		snprintf(l->msg2, sizeof l->msg2, "Press Ctrl+Alt+F2, log in there and run: pkill flcomp");
+		snprintf(l->msg, sizeof l->msg, "%s", _("This account has no password that can unlock the screen."));
+		snprintf(l->msg2, sizeof l->msg2, "%s", _("Press Ctrl+Alt+F2, log in there and run: pkill flcomp"));
 	} else {
-		snprintf(l->msg, sizeof l->msg, "The password could not be checked (fllock-check).");
-		snprintf(l->msg2, sizeof l->msg2, "Press Ctrl+Alt+F2, log in there and run: pkill flcomp");
+		snprintf(l->msg, sizeof l->msg, "%s", _("The password could not be checked (fllock-check)."));
+		snprintf(l->msg2, sizeof l->msg2, "%s", _("Press Ctrl+Alt+F2, log in there and run: pkill flcomp"));
 	}
 	fl_win_redraw(l->win);
 }
@@ -156,7 +156,7 @@ static void check_start(struct L *l)
 	return;
 fail:
 	explicit_bzero(l->pw, sizeof l->pw);
-	snprintf(l->msg, sizeof l->msg, "The password could not be checked.");
+	snprintf(l->msg, sizeof l->msg, "%s", _("The password could not be checked."));
 	l->msg_err = 1;
 }
 
@@ -226,7 +226,7 @@ static int pw_field(fl_ui *ui, struct L *l, fl_rect r)
 			fl_fill_rect(cv, fl_r(x + (i - first) * 14, cy - 3, 7, 7), l->busy ? fl_th.dim : fl_th.text);
 		x += (dots - first) * 14;
 	} else if (!l->busy) {
-		fl_text_in(cv, l->f_small, fl_r(r.x + 24, r.y, r.w - 40, r.h), FL_LEFT, 0, fl_th.dim, "Password");
+		fl_text_in(cv, l->f_small, fl_r(r.x + 24, r.y, r.w - 40, r.h), FL_LEFT, 0, fl_th.dim, _("Password"));
 	}
 	if (focused || (l->demo && !l->busy)) {
 		int cx = dots ? x : r.x + 16;
@@ -260,7 +260,7 @@ static void draw(fl_ui *ui, void *ud)
 		localtime_r(&t, &tm);
 	}
 	strftime(hm, sizeof hm, "%H:%M", &tm);
-	strftime(date, sizeof date, "%A %-d %B", &tm);
+	fl_strftime(date, sizeof date, /* TR: a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates */ _C("date format", "%A %-d %B"), &tm);
 
 	/* one column, a little above the middle */
 	int fh = fl_font_height(l->f_clock), dh = fl_font_height(l->f_date);
@@ -286,7 +286,7 @@ static void draw(fl_ui *ui, void *ud)
 
 	int enter = pw_field(ui, l, fl_r((W - FW) / 2, y, FW, FH));
 	y += FH + 14;
-	const char *line1 = l->busy ? "Checking..." : l->msg[0] ? l->msg : "Enter unlocks";
+	const char *line1 = l->busy ? _("Checking...") : l->msg[0] ? l->msg : _("Enter unlocks");
 	fl_color c1 = l->busy ? fl_th.dim : l->msg[0] ? fl_th.err : fl_th.dim;
 	int w1 = fl_text_width(l->f_small, line1, -1);
 	fl_text(cv, l->f_small, (W - w1) / 2, y, c1, line1, -1);
@@ -298,12 +298,12 @@ static void draw(fl_ui *ui, void *ud)
 	/* the corners: since when, and the system */
 	char since[64];
 	if (l->demo) {
-		snprintf(since, sizeof since, "Locked at 14:20");
+		snprintf(since, sizeof since, "%s", _("Locked at 14:20"));
 	} else {
 		struct tm lt;
 		time_t la = l->locked_at;
 		localtime_r(&la, &lt);
-		strftime(since, sizeof since, "Locked at %H:%M", &lt);
+		strftime(since, sizeof since, _("Locked at %H:%M"), &lt);
 	}
 	fl_text(cv, l->f_small, 24, H - 24 - fl_font_height(l->f_small), fl_th.dim, since, -1);
 	const char *os = "FreeLFS 0.1";
@@ -396,12 +396,12 @@ int main(int argc, char **argv)
 	fl_win_map(l.win);
 	if (l.demo && state) {
 		if (!strcmp(state, "--wrong")) {
-			snprintf(l.msg, sizeof l.msg, "Wrong password.");
+			snprintf(l.msg, sizeof l.msg, "%s", _("Wrong password."));
 		} else if (!strcmp(state, "--busy")) {
 			l.busy = 1;
 		} else {
-			snprintf(l.msg, sizeof l.msg, "This account has no password that can unlock the screen.");
-			snprintf(l.msg2, sizeof l.msg2, "Press Ctrl+Alt+F2, log in there and run: pkill flcomp");
+			snprintf(l.msg, sizeof l.msg, "%s", _("This account has no password that can unlock the screen."));
+			snprintf(l.msg2, sizeof l.msg2, "%s", _("Press Ctrl+Alt+F2, log in there and run: pkill flcomp"));
 		}
 	}
 	l.clock = fl_timer_new(l.app, clock_tick, &l);

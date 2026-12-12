@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Packages
+Name[de]=Pakete
+GenericName=Package Manager
+GenericName[de]=Paketverwaltung
 Icon=flpkg
 Comment=Install and remove software, and Flathub apps
+Comment[de]=Software installieren und entfernen, auch Flathub-Apps
 Exec=flpackages
 Categories=System;PackageManager;
 X-FreeLFS-Glyph=▣

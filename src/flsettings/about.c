@@ -104,10 +104,10 @@ static void collect(struct about *a)
 	a->live = access("/run/live", F_OK) == 0;
 	if (os_release("PRETTY_NAME", b, sizeof b) < 0 && os_release("NAME", b, sizeof b) < 0)
 		snprintf(b, sizeof b, "FreeLFS");
-	add(a, "System", "%s%s", b, a->live ? " (live, nothing is kept after shutdown)" : "");
+	add(a, _("System"), "%s%s", b, a->live ? _(" (live, nothing is kept after shutdown)") : "");
 	struct utsname u;
 	if (uname(&u) == 0)
-		add(a, "Kernel", "%s %s", u.sysname, u.release);
+		add(a, _("Kernel"), "%s %s", u.sysname, u.release);
 	FILE *f = fopen("/proc/cpuinfo", "r");
 	char line[300];
 	int cpus = 0;
@@ -129,7 +129,7 @@ static void collect(struct about *a)
 	if (f)
 		fclose(f);
 	if (b[0])
-		add(a, "Processor", "%s (%d threads)", b, cpus);
+		add(a, _("Processor"), _("%s (%d threads)"), b, cpus);
 	f = fopen("/proc/meminfo", "r");
 	unsigned long kb = 0;
 	while (f && fgets(line, sizeof line, f))
@@ -138,12 +138,12 @@ static void collect(struct about *a)
 	if (f)
 		fclose(f);
 	if (kb)
-		add(a, "Memory", "%.1f GB", (double)kb / 1048576.0);
+		add(a, _("Memory"), _("%.1f GB"), (double)kb / 1048576.0);
 	b[0] = c[0] = 0;
 	read_line("/sys/class/dmi/id/sys_vendor", b, sizeof b);
 	read_line("/sys/class/dmi/id/product_name", c, sizeof c);
 	if (b[0] || c[0])
-		add(a, "Computer", "%s %s", b, c);
+		add(a, _("Computer"), "%s %s", b, c);
 	/* graphics: the kernel driver and PCI id of each DRM card */
 	DIR *d = opendir("/sys/class/drm");
 	struct dirent *de;
@@ -161,7 +161,7 @@ static void collect(struct about *a)
 		read_line(p, ven, sizeof ven);
 		snprintf(p, sizeof p, "/sys/class/drm/%s/device/device", de->d_name);
 		read_line(p, dev, sizeof dev);
-		add(a, "Graphics", "%s (%s:%s)", drv[0] ? drv : "no driver", ven[0] ? ven + 2 : "?", dev[0] ? dev + 2 : "?");
+		add(a, _("Graphics"), "%s (%s:%s)", drv[0] ? drv : _("no driver"), ven[0] ? ven + 2 : "?", dev[0] ? dev + 2 : "?");
 		break;
 	}
 	if (d)
@@ -245,10 +245,10 @@ static void report_ready(void *ud, int fd, short rev)
 	if (was_persist) {
 		/* flpersist: its output (stderr included) is the reason when it fails */
 		if (a->have_st && WIFEXITED(a->st) && WEXITSTATUS(a->st) == 0) {
-			snprintf(a->pmsg, sizeof a->pmsg, "Done. Your files and settings stay on this stick after a restart.");
+			snprintf(a->pmsg, sizeof a->pmsg, "%s", _("Done. Your files and settings stay on this stick after a restart."));
 			a->pmsg_err = 0;
 		} else {
-			snprintf(a->pmsg, sizeof a->pmsg, "Could not keep your files%s%s", last[0] ? ": " : ".", last[0] ? last : "flpersist did not finish.");
+			snprintf(a->pmsg, sizeof a->pmsg, _("Could not keep your files%s%s"), last[0] ? ": " : ".", last[0] ? last : _("flpersist did not finish."));
 			a->pmsg_err = 1;
 		}
 		if (a->win)
@@ -256,10 +256,10 @@ static void report_ready(void *ud, int fd, short rev)
 		return;
 	}
 	if (last[0] == '/' && access(last, R_OK) == 0) {
-		snprintf(a->msg, sizeof a->msg, "Saved %s", last);
+		snprintf(a->msg, sizeof a->msg, _("Saved %s"), last);
 		a->msg_err = 0;
 	} else {
-		snprintf(a->msg, sizeof a->msg, "The report could not be made%s%s", last[0] ? ": " : ".", last);
+		snprintf(a->msg, sizeof a->msg, _("The report could not be made%s%s"), last[0] ? ": " : ".", last);
 		a->msg_err = 1;
 	}
 	if (a->win)
@@ -271,7 +271,7 @@ static void job_launch(struct about *a, const char *prog, const char *arg1, cons
 {
 	int fds[2];
 	if (pipe2(fds, O_CLOEXEC) < 0) {
-		snprintf(a->msg, sizeof a->msg, "Cannot start: %s", strerror(errno));
+		snprintf(a->msg, sizeof a->msg, _("Cannot start: %s"), strerror(errno));
 		a->msg_err = 1;
 		return;
 	}
@@ -279,7 +279,7 @@ static void job_launch(struct about *a, const char *prog, const char *arg1, cons
 	if (pid < 0) {
 		close(fds[0]);
 		close(fds[1]);
-		snprintf(a->msg, sizeof a->msg, "Cannot start: %s", strerror(errno));
+		snprintf(a->msg, sizeof a->msg, _("Cannot start: %s"), strerror(errno));
 		a->msg_err = 1;
 		return;
 	}
@@ -333,7 +333,7 @@ int about_draw(struct about *a, fl_ui *ui, fl_rect c)
 {
 	int x = c.x + 28, w = c.w - 56, y = c.y + 24;
 
-	pg_section(ui, a->head, x, y, w, "This computer");
+	pg_section(ui, a->head, x, y, w, _("This computer"));
 	y += 34;
 	for (int i = 0; i < a->n; i++) {
 		char fit[160];
@@ -344,15 +344,15 @@ int about_draw(struct about *a, fl_ui *ui, fl_rect c)
 	}
 	y += 24;
 
-	pg_section(ui, a->head, x, y, w, "Something does not work?");
+	pg_section(ui, a->head, x, y, w, _("Something does not work?"));
 	y += 28;
-	pg_row_text(ui, a->small, x, y, w - 160, "Save a report",
-	            "Logs and device info in one file in your home folder.");
+	pg_row_text(ui, a->small, x, y, w - 160, _("Save a report"),
+	            _("Logs and device info in one file in your home folder."));
 	fl_rect b = fl_r(x + w - 140, y + 12, 140, 32);
 	if (a->pid > 0) {
 		fl_stroke_rect(&ui->cv, b, 1, fl_th.line);
-		fl_text_in(&ui->cv, ui->f_reg, b, FL_CENTER, 0, fl_th.dim, "Collecting...");
-	} else if (fl_button(ui, ID_A_REPORT, b, "Save a report", FL_BTN_ACCENT)) {
+		fl_text_in(&ui->cv, ui->f_reg, b, FL_CENTER, 0, fl_th.dim, _("Collecting..."));
+	} else if (fl_button(ui, ID_A_REPORT, b, _("Save a report"), FL_BTN_ACCENT)) {
 		report_start(a);
 	}
 	y += ROW;
@@ -362,44 +362,44 @@ int about_draw(struct about *a, fl_ui *ui, fl_rect c)
 		fl_text(&ui->cv, a->small, x, y, a->msg_err ? fl_th.err : fl_th.text, fit, -1);
 		y += 20;
 		if (!a->msg_err) {
-			fl_text_fit(a->small, a->live ? "The home folder of the live system is in memory: copy the file to a USB stick "
-			                                 "with Files before you shut down." : "Copy it to a USB stick with Files, or send it with the problem.",
+			fl_text_fit(a->small, a->live ? _("The home folder of the live system is in memory: copy the file to a USB stick "
+			                                 "with Files before you shut down.") : _("Copy it to a USB stick with Files, or send it with the problem."),
 			            w, fit, sizeof fit);
 			fl_text(&ui->cv, a->small, x, y, fl_th.dim, fit, -1);
 			y += 20;
 		}
 	} else if (a->pid > 0) {
-		fl_text(&ui->cv, a->small, x, y, fl_th.dim, "This takes about ten seconds.", -1);
+		fl_text(&ui->cv, a->small, x, y, fl_th.dim, _("This takes about ten seconds."), -1);
 		y += 20;
 	}
 	if (a->live) {
 		y += 24;
-		pg_section(ui, a->head, x, y, w, "Live system");
+		pg_section(ui, a->head, x, y, w, _("Live system"));
 		y += 28;
-		pg_row_text(ui, a->small, x, y, w - 290, "Keep my files on this USB stick",
-		            "Files and settings you save stay on the stick after a restart.");
+		pg_row_text(ui, a->small, x, y, w - 290, _("Keep my files on this USB stick"),
+		            _("Files and settings you save stay on the stick after a restart."));
 		fl_rect kb = fl_r(x + w - 280, y + 12, 280, 32);
 		if (a->pid > 0) {
 			fl_stroke_rect(&ui->cv, kb, 1, fl_th.line);
-			fl_text_in(&ui->cv, ui->f_reg, kb, FL_CENTER, 0, fl_th.dim, a->persist ? "Working..." : "Busy");
-		} else if (!a->ask && fl_button(ui, ID_A_KEEP, kb, "Keep my files on this USB stick", FL_BTN_OUTLINE)) {
+			fl_text_in(&ui->cv, ui->f_reg, kb, FL_CENTER, 0, fl_th.dim, a->persist ? _("Working...") : _("Busy"));
+		} else if (!a->ask && fl_button(ui, ID_A_KEEP, kb, _("Keep my files on this USB stick"), FL_BTN_OUTLINE)) {
 			a->ask = 1;
 		}
 		y += ROW;
 		if (a->ask) {
 			char fit[300];
-			fl_text_fit(a->small, "Creates a 4 GB file on the boot stick. It takes a few minutes and needs 4 GB free on the stick.",
+			fl_text_fit(a->small, _("Creates a 4 GB file on the boot stick. It takes a few minutes and needs 4 GB free on the stick."),
 			            w, fit, sizeof fit);
 			fl_text(&ui->cv, a->small, x, y, fl_th.text, fit, -1);
 			y += 22;
-			fl_text_fit(a->small, "Nothing else on the stick is changed. Cancel leaves everything as it is.", w, fit, sizeof fit);
+			fl_text_fit(a->small, _("Nothing else on the stick is changed. Cancel leaves everything as it is."), w, fit, sizeof fit);
 			fl_text(&ui->cv, a->small, x, y, fl_th.dim, fit, -1);
 			y += 34;
-			if (fl_button(ui, ID_A_MAKE, fl_r(x + w - 264, y, 128, 32), "Create file", FL_BTN_ACCENT)) {
+			if (fl_button(ui, ID_A_MAKE, fl_r(x + w - 264, y, 128, 32), _("Create file"), FL_BTN_ACCENT)) {
 				a->ask = 0;
 				persist_start(a);
 			}
-			if (fl_button(ui, ID_A_NOTNOW, fl_r(x + w - 128, y, 128, 32), "Cancel", FL_BTN_OUTLINE))
+			if (fl_button(ui, ID_A_NOTNOW, fl_r(x + w - 128, y, 128, 32), _("Cancel"), FL_BTN_OUTLINE))
 				a->ask = 0;
 			y += 44;
 		}

@@ -316,7 +316,7 @@ void cmd_message(const struct cmd_result *r, char *buf, size_t n)
 		return;
 	}
 	if (r->timed_out) {
-		snprintf(buf, n, "it took too long");
+		snprintf(buf, n, "%s", _("it took too long"));
 		return;
 	}
 	for (int k = 0; k < 2; k++) {

@@ -1,7 +1,7 @@
 # flgreet, from src/flgreet in the FreeLFS tree.
 pkgname=flgreet
 version=0.1
-release=11
+release=12
 summary="FreeLFS login screen: runs on tty1, flcomp plus a password check, then login"
 license=(MIT)
 arch=(x86_64)
@@ -21,4 +21,6 @@ build() {
 package() {
 	cd "$srcdir/flgreet"
 	make DESTDIR="$pkgdir" install
+	# the translations of flgreet (po/flgreet/*.po): /usr/share/locale-fl/LANG/flgreet.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flgreet
 }

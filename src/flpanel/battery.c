@@ -244,19 +244,19 @@ static void source_fire(void *ud)
 	if (secs < 0 && !ac && b->inst > 0 && b->now > 0)
 		secs = (int)(b->now / b->inst * 3600.0);
 	if (ac) {
-		snprintf(sum, sizeof sum, "%s: %d %%", b->state == BS_CHARGING ? "Charging" : "Plugged in", b->pct);
+		snprintf(sum, sizeof sum, "%s: %d %%", b->state == BS_CHARGING ? _("Charging") : _("Plugged in"), b->pct);
 	} else {
-		snprintf(sum, sizeof sum, "On battery: %d %%", b->pct);
+		snprintf(sum, sizeof sum, _("On battery: %d %%"), b->pct);
 		if (secs >= 0 && secs < 100 * 3600) {
 			fmt_time(secs, tm, sizeof tm);
 			if (secs < 30)
-				snprintf(body, sizeof body, "(less than a minute left)");
+				snprintf(body, sizeof body, "%s", _("(less than a minute left)"));
 			else
-				snprintf(body, sizeof body, "(about %s left)", tm);
+				snprintf(body, sizeof body, _("(about %s left)"), tm);
 		}
 	}
 	fprintf(stderr, "flpanel: power source: %s %s\n", sum, body);
-	struct notify_req r = {.app = "Battery", .summary = sum, .body = body, .urgency = 1, .timeout_ms = 6000,
+	struct notify_req r = {.app = N_("Battery"), .summary = sum, .body = body, .urgency = 1, .timeout_ms = 6000,
 	                       .replaces = b->src_id, .internal = 1};
 	b->src_id = notify_post(p, &r);
 }
@@ -299,20 +299,22 @@ static void warn(struct panel *p, struct battery *b)
 		b->warned5 = b->warned10 = 1;
 		if (do_sleep || do_off) {
 			b->crit_at = now + 60;
-			snprintf(body, sizeof body, "Battery is at %d%%. The computer %s in 60 seconds unless you plug in the charger.",
-			         b->pct, do_sleep ? "goes to sleep" : "shuts down");
+			snprintf(body, sizeof body,
+			         do_sleep ? _("Battery is at %d%%. The computer goes to sleep in 60 seconds unless you plug in the charger.")
+			                  : _("Battery is at %d%%. The computer shuts down in 60 seconds unless you plug in the charger."),
+			         b->pct);
 		} else {
-			snprintf(body, sizeof body, "Battery is at %d%%. Plug in the charger now.", b->pct);
+			snprintf(body, sizeof body, _("Battery is at %d%%. Plug in the charger now."), b->pct);
 		}
-		struct notify_req r = {.app = "Battery", .summary = "Battery critically low", .body = body, .urgency = 2,
+		struct notify_req r = {.app = N_("Battery"), .summary = _("Battery critically low"), .body = body, .urgency = 2,
 		                       .timeout_ms = 0, .replaces = b->low_id, .internal = 1};
 		b->low_id = notify_post(p, &r);
 	} else if (b->pct <= 10 && !b->warned10) {
 		b->warned10 = 1;
-		snprintf(body, sizeof body, "Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer.", b->pct);
-		struct notify_req r = {.app = "Battery", .summary = "Battery is low", .body = body, .urgency = 1,
+		snprintf(body, sizeof body, _("Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer."), b->pct);
+		struct notify_req r = {.app = N_("Battery"), .summary = _("Battery is low"), .body = body, .urgency = 1,
 		                       .timeout_ms = 15000, .internal = 1, .n_actions = 1,
-		                       .akey = {"saver"}, .alabel = {"Turn on power saving"}};
+		                       .akey = {"saver"}, .alabel = {_("Turn on power saving")}};
 		if (b->saver)
 			r.n_actions = 0;
 		b->low_id = notify_post(p, &r);
@@ -451,13 +453,13 @@ static void fmt_time(int secs, char *out, size_t cap)
 {
 	int m = (secs + 30) / 60;
 	if (m < 1)
-		snprintf(out, cap, "less than a minute");
+		snprintf(out, cap, "%s", _("less than a minute"));
 	else if (m < 60)
-		snprintf(out, cap, "%d min", m);
+		snprintf(out, cap, _("%d min"), m);
 	else if (m % 60)
-		snprintf(out, cap, "%d h %d min", m / 60, m % 60);
+		snprintf(out, cap, _("%d h %d min"), m / 60, m % 60);
 	else
-		snprintf(out, cap, "%d h", m / 60);
+		snprintf(out, cap, _("%d h"), m / 60);
 }
 
 static void bat_flyout_draw(fl_ui *ui, void *ud)
@@ -474,16 +476,16 @@ static void bat_flyout_draw(fl_ui *ui, void *ud)
 		battery_flyout_close(p);
 		return;
 	}
-	fl_text(cv, p->f_cap, 16, 16, fl_th.dim, "Battery", -1);
+	fl_text(cv, p->f_cap, 16, 16, fl_th.dim, _("Battery"), -1);
 	char big[16];
 	snprintf(big, sizeof big, "%d%%", b->pct);
 	fl_color c = b->state == BS_CHARGING ? fl_th.accent : b->pct <= 15 && b->state == BS_DISCHARGING ? fl_th.err : fl_th.strong;
 	fl_text(cv, p->f_big, 16, 32, c, big, -1);
-	const char *state = b->state == BS_DISCHARGING ? "On battery"
-	                    : b->state == BS_CHARGING  ? "Charging"
-	                    : b->state == BS_FULL      ? "Fully charged"
-	                    : b->state == BS_NOTCHARGING ? "Plugged in, not charging"
-	                                                 : "Status unknown";
+	const char *state = b->state == BS_DISCHARGING ? _("On battery")
+	                    : b->state == BS_CHARGING  ? _("Charging")
+	                    : b->state == BS_FULL      ? _("Fully charged")
+	                    : b->state == BS_NOTCHARGING ? _("Plugged in, not charging")
+	                                                 : _("Status unknown");
 	int sw = fl_text_width(ui->f_reg, state, -1);
 	fl_text(cv, ui->f_reg, BW - 16 - sw, 46, fl_th.text, state, -1);
 
@@ -496,19 +498,19 @@ static void bat_flyout_draw(fl_ui *ui, void *ud)
 	if (b->state == BS_DISCHARGING) {
 		if (b->secs >= 0) {
 			fmt_time(b->secs, tm, sizeof tm);
-			snprintf(line, sizeof line, "%s left", tm);
+			snprintf(line, sizeof line, _("%s left"), tm);
 		} else {
-			snprintf(line, sizeof line, "Calculating time left...");
+			snprintf(line, sizeof line, "%s", _("Calculating time left..."));
 		}
 	} else if (b->state == BS_CHARGING) {
 		if (b->secs >= 0) {
 			fmt_time(b->secs, tm, sizeof tm);
-			snprintf(line, sizeof line, "%s until full", tm);
+			snprintf(line, sizeof line, _("%s until full"), tm);
 		} else {
-			snprintf(line, sizeof line, "Calculating...");
+			snprintf(line, sizeof line, "%s", _("Calculating..."));
 		}
 	} else if (b->ac) {
-		snprintf(line, sizeof line, "Connected to power");
+		snprintf(line, sizeof line, "%s", _("Connected to power"));
 	}
 	if (b->watts > 0.05 && (b->state == BS_DISCHARGING || b->state == BS_CHARGING)) {
 		size_t l = strlen(line);
@@ -517,8 +519,8 @@ static void bat_flyout_draw(fl_ui *ui, void *ud)
 	fl_text(cv, ui->f_reg, 16, 94, fl_th.dim, line, -1);
 
 	fl_fill_rect(cv, fl_r(0, 128, BW, 1), fl_th.line);
-	fl_text(cv, ui->f_reg, 16, 142, fl_th.text, "Power saving", -1);
-	fl_text(cv, p->f_small, 16, 142 + 19, fl_th.dim, "Slower CPU, dimmer screen, 30 frames a second", -1);
+	fl_text(cv, ui->f_reg, 16, 142, fl_th.text, _("Power saving"), -1);
+	fl_text(cv, p->f_small, 16, 142 + 19, fl_th.dim, _("Slower CPU, dimmer screen, 30 frames a second"), -1);
 	int on = b->saver;
 	if (fl_switch(ui, 2, fl_r(BW - 16 - 40, 138, 40, 24), &on))
 		saver_set(p, on);

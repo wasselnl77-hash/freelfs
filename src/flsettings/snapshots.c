@@ -108,12 +108,12 @@ static void reload(struct snapshots *s)
 	s->n = 0;
 	s->supported = 0;
 	s->booted = 0;
-	snprintf(s->why, sizeof s->why, "The snapshot tool flsnap is not installed.");
+	snprintf(s->why, sizeof s->why, "%s", _("The snapshot tool flsnap is not installed."));
 	s->keep = 8;
 	char *st[] = {"status", NULL};
 	int rc = run_flsnap(st, out, sizeof out);
 	if (rc == 126) {
-		snprintf(s->why, sizeof s->why, "Needs administrator rights: the account has to be in the group seat.");
+		snprintf(s->why, sizeof s->why, "%s", _("Needs administrator rights: the account has to be in the group seat."));
 		return;
 	}
 	if (rc != 0)
@@ -198,12 +198,12 @@ static void do_flsnap(struct snapshots *s, char *const args[], const char *done)
 		char *r = strstr(out, "Restart");
 		say(s, 0, r ? r : done);
 	} else if (rc == 126) {
-		say(s, 1, "Needs administrator rights: the account has to be in the group seat.");
+		say(s, 1, _("Needs administrator rights: the account has to be in the group seat."));
 	} else if (rc == 127) {
-		say(s, 1, "The snapshot tool flsnap is not installed.");
+		say(s, 1, _("The snapshot tool flsnap is not installed."));
 	} else {
 		char *m = strstr(out, "flsnap: ");
-		say(s, 1, m ? m + 8 : rc == 2 ? "Cancelled. Nothing was changed." : rc == 1 ? "Not changed: the password was wrong." : "It did not work.");
+		say(s, 1, m ? m + 8 : rc == 2 ? _("Canceled. Nothing was changed.") : rc == 1 ? _("Not changed: the password was wrong.") : _("It did not work."));
 	}
 	reload(s);
 	if (s->win)
@@ -222,10 +222,10 @@ int snap_draw(struct snapshots *s, fl_ui *ui, fl_rect c)
 	int x = c.x + 28, w = c.w - 56, y = c.y + 24;
 	char buf[256];
 
-	pg_section(ui, s->head, x, y, w, "Snapshots");
+	pg_section(ui, s->head, x, y, w, _("Snapshots"));
 	y += 28;
 	if (!s->supported) {
-		pg_row_text(ui, s->small, x, y, w, "Snapshots are not available", s->why);
+		pg_row_text(ui, s->small, x, y, w, _("Snapshots are not available"), s->why);
 		return y + ROWH + 24 - c.y;
 	}
 
@@ -234,27 +234,27 @@ int snap_draw(struct snapshots *s, fl_ui *ui, fl_rect c)
 		fl_rect b = fl_r(x, y, w, 100);
 		fl_fill_rect(&ui->cv, b, fl_th.raised);
 		fl_fill_rect(&ui->cv, fl_r(b.x, b.y, 3, b.h), fl_th.accent);
-		snprintf(buf, sizeof buf, "You are in an earlier state (snapshot #%ld)", s->booted);
+		snprintf(buf, sizeof buf, _("You are in an earlier state (snapshot #%ld)"), s->booted);
 		fl_text(&ui->cv, ui->f_med, b.x + 18, b.y + 12, fl_th.strong, buf, -1);
 		line_text(ui, s->small, b.x + 18, b.y + 34, w - 36, fl_th.dim,
-		          "It is read-only: nothing you change here is kept. Restart to go back to normal,");
-		line_text(ui, s->small, b.x + 18, b.y + 52, w - 36, fl_th.dim, "or make this state the current one.");
-		if (fl_button(ui, ID_S_KEEP, fl_r(b.x + b.w - 18 - 220, b.y + b.h - 40, 220, 30), "Make this the current state",
+		          _("It is read-only: nothing you change here is kept. Restart to go back to normal,"));
+		line_text(ui, s->small, b.x + 18, b.y + 52, w - 36, fl_th.dim, _("or make this state the current one."));
+		if (fl_button(ui, ID_S_KEEP, fl_r(b.x + b.w - 18 - 220, b.y + b.h - 40, 220, 30), _("Make this the current state"),
 		              FL_BTN_ACCENT)) {
 			char *a[] = {"rollback", NULL};
-			do_flsnap(s, a, "Done.");
+			do_flsnap(s, a, _("Done."));
 		}
 		y += 100 + 16;
 	}
 
-	snprintf(buf, sizeof buf, s->booted > 0 ? "Not while an earlier state is running."
-	                                       : "Also taken before every update. Keeps the last %d.", s->keep);
-	pg_row_text(ui, s->small, x, y, w - 190, "Take a snapshot now", buf);
+	snprintf(buf, sizeof buf, s->booted > 0 ? _("Not while an earlier state is running.")
+	                                       : _("Also taken before every update. Keeps the last %d."), s->keep);
+	pg_row_text(ui, s->small, x, y, w - 190, _("Take a snapshot now"), buf);
 	if (s->booted > 0) {
 		/* flsnap refuses while an old state runs */
-	} else if (fl_button(ui, ID_S_CREATE, fl_r(x + w - 170, y + 12, 170, 32), "Take a snapshot", FL_BTN_OUTLINE)) {
-		char *a[] = {"create", "--reason", "taken in Settings", NULL};
-		do_flsnap(s, a, "Snapshot taken.");
+	} else if (fl_button(ui, ID_S_CREATE, fl_r(x + w - 170, y + 12, 170, 32), _("Take a snapshot"), FL_BTN_OUTLINE)) {
+		char *a[] = {"create", "--reason", (char *)_("taken in Settings"), NULL};
+		do_flsnap(s, a, _("Snapshot taken."));
 	}
 	y += ROWH;
 	if (s->msg[0]) {
@@ -263,50 +263,52 @@ int snap_draw(struct snapshots *s, fl_ui *ui, fl_rect c)
 	}
 	y += 16;
 
-	pg_section(ui, s->head, x, y, w, "Saved states");
+	pg_section(ui, s->head, x, y, w, _("Saved states"));
 	y += 28;
 	if (!s->n) {
-		pg_row_text(ui, s->small, x, y, w, "No snapshots yet", "The first one is taken before the next software change.");
+		pg_row_text(ui, s->small, x, y, w, _("No snapshots yet"), _("The first one is taken before the next software change."));
 		y += ROWH;
 	}
 	for (int i = 0; i < s->n; i++, y += ROWH) {
 		struct snap *e = &s->v[i];
 		int bw = 124;
-		snprintf(buf, sizeof buf, "#%ld   %s%s", e->n, e->date, e->running ? "   (running now)" : "");
+		snprintf(buf, sizeof buf, "#%ld   %s%s", e->n, e->date, e->running ? _("   (running now)") : "");
 		char what[260];
-		snprintf(what, sizeof what, "%s%s%d packages", e->reason, e->reason[0] ? "  -  " : "", e->npkg);
+		char pk[48];
+		snprintf(pk, sizeof pk, fl_trn("%d package", "%d packages", (unsigned long)e->npkg), e->npkg);
+		snprintf(what, sizeof what, "%s%s%s", e->reason, e->reason[0] ? "  -  " : "", pk);
 		fl_fill_rect(&ui->cv, fl_r(x, y + ROWH - 1, w, 1), fl_th.line);
 		if (s->confirm == e->n) {
 			int th = fl_font_height(ui->f_med);
 			line_text(ui, ui->f_med, x, y + (ROWH - th) / 2 - 10, w - 2 * bw - 24, fl_th.text,
-			          s->confirm_kind == 1 ? "Go back to this state?" : "Delete this snapshot?");
+			          s->confirm_kind == 1 ? _("Go back to this state?") : _("Delete this snapshot?"));
 			line_text(ui, s->small, x, y + (ROWH - th) / 2 + 10, w - 2 * bw - 24, fl_th.dim,
-			          s->confirm_kind == 1 ? "The current system is kept as a snapshot. Restart to start it."
-			                               : "It cannot be brought back.");
+			          s->confirm_kind == 1 ? _("The current system is kept as a snapshot. Restart to start it.")
+			                               : _("It cannot be brought back."));
 			if (fl_button(ui, ID_S_YES, fl_r(x + w - 2 * bw - 8, y + 15, bw, 32),
-			              s->confirm_kind == 1 ? "Go back" : "Delete", FL_BTN_ACCENT)) {
+			              s->confirm_kind == 1 ? _("Go back") : _("Delete"), FL_BTN_ACCENT)) {
 				char num[16];
 				snprintf(num, sizeof num, "%ld", e->n);
 				char *a[] = {s->confirm_kind == 1 ? "rollback" : "delete", num, NULL};
 				long n = e->n;
 				s->confirm = 0;
-				snprintf(buf, sizeof buf, s->confirm_kind == 1 ? "Snapshot #%ld is the current state after a restart." : "Snapshot #%ld deleted.", n);
+				snprintf(buf, sizeof buf, s->confirm_kind == 1 ? _("Snapshot #%ld is the current state after a restart.") : _("Snapshot #%ld deleted."), n);
 				do_flsnap(s, a, buf);
 				return y + ROWH - c.y + 24; /* the list changed under us: draw it again */
 			}
-			if (fl_button(ui, ID_S_NO, fl_r(x + w - bw, y + 15, bw, 32), "Cancel", FL_BTN_OUTLINE))
+			if (fl_button(ui, ID_S_NO, fl_r(x + w - bw, y + 15, bw, 32), _("Cancel"), FL_BTN_OUTLINE))
 				s->confirm = 0;
 			continue;
 		}
 		pg_row_text(ui, s->small, x, y, w - 2 * bw - 24, buf, what);
 		if (e->running)
 			continue; /* the state running now can be made current (banner), not deleted */
-		if (fl_button(ui, ID_S_GO + 2 * (uint32_t)i, fl_r(x + w - 2 * bw - 8, y + 15, bw, 32), "Go back to this",
+		if (fl_button(ui, ID_S_GO + 2 * (uint32_t)i, fl_r(x + w - 2 * bw - 8, y + 15, bw, 32), _("Go back to this"),
 		              FL_BTN_OUTLINE)) {
 			s->confirm = e->n;
 			s->confirm_kind = 1;
 		}
-		if (fl_button(ui, ID_S_GO + 2 * (uint32_t)i + 1, fl_r(x + w - bw, y + 15, bw, 32), "Delete", FL_BTN_OUTLINE)) {
+		if (fl_button(ui, ID_S_GO + 2 * (uint32_t)i + 1, fl_r(x + w - bw, y + 15, bw, 32), _("Delete"), FL_BTN_OUTLINE)) {
 			s->confirm = e->n;
 			s->confirm_kind = 2;
 		}

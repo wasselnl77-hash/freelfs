@@ -14,7 +14,7 @@ SOVER = 0
 
 XDG_XML = $(shell pkg-config --variable=pkgdatadir wayland-protocols)/stable/xdg-shell/xdg-shell.xml
 
-SRCS = gfx.c text.c conf.c ui.c icons.c kbd.c worldmap.c worldmap_data.c wl.c xdg-shell-protocol.c
+SRCS = gfx.c text.c conf.c i18n.c ui.c icons.c kbd.c worldmap.c worldmap_data.c wl.c xdg-shell-protocol.c
 OBJS = $(SRCS:.c=.o)
 LIB = libflui.so.$(SOVER)
 

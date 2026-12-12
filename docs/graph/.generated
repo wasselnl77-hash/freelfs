@@ -282,6 +282,7 @@ files/flui/flpalette.h.md
 files/flui/flui.h.md
 files/flui/fluserdir.h.md
 files/flui/gfx.c.md
+files/flui/i18n.c.md
 files/flui/icons.c.md
 files/flui/internal.h.md
 files/flui/kbd.c.md

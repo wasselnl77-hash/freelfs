@@ -272,7 +272,7 @@ Two small programs for Settings > Date & time. C17, MIT.
 - manual: 10-architecture, 12-filesystem-layout, 14-services-init, 15-users-security (+4)
 ### flui [library]
 Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel, flterm, flsetup, flsettings, flfiles, fledit and flgreet-ui are built on it. fl_app_mods() gives the modifiers held ri
-- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, kbd.c, ui.c (+9)
+- key files: wl.c, worldmap.c, worldmap_data.c, gfx.c, kbd.c, ui.c (+10)
 - uses: none in repo; libs: fontconfig, freetype2, harfbuzz, libpng, wayland-client, xkbcommon
 - used-by: flarchive (hdr, pkg), flauth (hdr, pkg), flcomp (hdr), flcrash (hdr, pkg), fledit (hdr, pkg), flfiles (hdr, pkg), flgm (hdr, pkg), flgreet (hdr, pkg), flinstall (hdr, pkg), fllock (hdr, pkg), flmusic (hdr, pkg), flpackages (hdr, pkg), flpanel (hdr, pkg), flpdf (hdr, pkg), flportal (hdr, pkg), flsettings (hdr, pkg), flsetup (hdr, pkg), flstore (hdr, pkg), flterm (hdr, pkg), fltheme (hdr, pkg), flvideo (hdr, pkg), flview (hdr, pkg), flwelcome (hdr, pkg), freebws (hdr, pkg), snappel (hdr, pkg)
 - talks-to: wayland fl_shell, wl_compositor, wl_data_device_manager, wl_output, wl_seat, wl_shm, xdg_surface, xdg_toplevel, xdg_wm_base

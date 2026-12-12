@@ -282,7 +282,7 @@ struct pngerr { jmp_buf jb; char *msg; size_t cap; };
 static void png_fail(png_structp p, png_const_charp m)
 {
 	struct pngerr *e = png_get_error_ptr(p);
-	snprintf(e->msg, e->cap, "That PNG file cannot be read (%s).", m);
+	snprintf(e->msg, e->cap, _("That PNG file cannot be read (%s)."), m);
 	longjmp(e->jb, 1);
 }
 
@@ -310,7 +310,7 @@ static int load_png(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	uint8_t *volatile row = NULL, **volatile rows = NULL, *volatile whole = NULL, *volatile flat = NULL;
 	int ok = -1, inited = 0;
 	if (!png || !info) {
-		snprintf(err, ecap, "Out of memory.");
+		snprintf(err, ecap, "%s", _("Out of memory."));
 		goto out;
 	}
 	if (setjmp(pe.jb))
@@ -321,11 +321,11 @@ static int load_png(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	int depth, ctype, il;
 	png_get_IHDR(png, info, &w, &h, &depth, &ctype, &il, NULL, NULL);
 	if (!w || !h || (long)w * h > MAX_PIXELS || w > 30000 || h > 30000) {
-		snprintf(err, ecap, "That picture is too big (over 64 megapixels).");
+		snprintf(err, ecap, "%s", _("That picture is too big (over 64 megapixels)."));
 		goto out;
 	}
 	if (il != PNG_INTERLACE_NONE && (long)w * h > 24L * 1000 * 1000) {
-		snprintf(err, ecap, "That interlaced PNG is too big to convert; save it without interlacing.");
+		snprintf(err, ecap, "%s", _("That interlaced PNG is too big to convert; save it without interlacing."));
 		goto out;
 	}
 	if (ctype == PNG_COLOR_TYPE_PALETTE)
@@ -343,7 +343,7 @@ static int load_png(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	int passes = png_set_interlace_handling(png);
 	png_read_update_info(png, info);
 	if (sc_init(sc, (int)w, (int)h) < 0) {
-		snprintf(err, ecap, "Out of memory.");
+		snprintf(err, ecap, "%s", _("Out of memory."));
 		goto out;
 	}
 	inited = 1;
@@ -351,14 +351,14 @@ static int load_png(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	int ch = (int)(rb / w);
 	flat = malloc((size_t)w * 3);
 	if (!flat || (ch != 3 && ch != 4) || rb < (size_t)w * (size_t)ch) {
-		snprintf(err, ecap, "That PNG file cannot be read (unexpected format).");
+		snprintf(err, ecap, "%s", _("That PNG file cannot be read (unexpected format)."));
 		goto out;
 	}
 	if (passes > 1) {
 		whole = malloc(rb * h);
 		rows = malloc(h * sizeof *rows);
 		if (!whole || !rows) {
-			snprintf(err, ecap, "Out of memory.");
+			snprintf(err, ecap, "%s", _("Out of memory."));
 			goto out;
 		}
 		for (png_uint_32 y = 0; y < h; y++)
@@ -369,7 +369,7 @@ static int load_png(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	} else {
 		row = malloc(rb);
 		if (!row) {
-			snprintf(err, ecap, "Out of memory.");
+			snprintf(err, ecap, "%s", _("Out of memory."));
 			goto out;
 		}
 		for (png_uint_32 y = 0; y < h; y++) {
@@ -406,7 +406,7 @@ static int load_jpeg(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	je.pub.output_message = NULL;
 	if (setjmp(je.jb)) {
 		if (!err[0])
-			snprintf(err, ecap, "That JPEG file cannot be read.");
+			snprintf(err, ecap, "%s", _("That JPEG file cannot be read."));
 		jpeg_destroy_decompress(&ci);
 		free(row);
 		return -1;
@@ -415,12 +415,12 @@ static int load_jpeg(FILE *f, struct scaler *sc, char *err, size_t ecap)
 	jpeg_stdio_src(&ci, f);
 	jpeg_read_header(&ci, TRUE);
 	if ((long)ci.image_width * ci.image_height > MAX_PIXELS) {
-		snprintf(err, ecap, "That picture is too big (over 64 megapixels).");
+		snprintf(err, ecap, "%s", _("That picture is too big (over 64 megapixels)."));
 		jpeg_destroy_decompress(&ci);
 		return -1;
 	}
 	if (ci.jpeg_color_space == JCS_CMYK || ci.jpeg_color_space == JCS_YCCK) {
-		snprintf(err, ecap, "CMYK JPEG files are not supported.");
+		snprintf(err, ecap, "%s", _("CMYK JPEG files are not supported."));
 		jpeg_destroy_decompress(&ci);
 		return -1;
 	}
@@ -436,13 +436,13 @@ static int load_jpeg(FILE *f, struct scaler *sc, char *err, size_t ecap)
 		ci.scale_denom = 1;
 	jpeg_start_decompress(&ci);
 	if (sc_init(sc, (int)ci.output_width, (int)ci.output_height) < 0) {
-		snprintf(err, ecap, "Out of memory.");
+		snprintf(err, ecap, "%s", _("Out of memory."));
 		jpeg_destroy_decompress(&ci);
 		return -1;
 	}
 	row = malloc((size_t)ci.output_width * 3);
 	if (!row) {
-		snprintf(err, ecap, "Out of memory.");
+		snprintf(err, ecap, "%s", _("Out of memory."));
 		jpeg_destroy_decompress(&ci);
 		return -1;
 	}
@@ -476,13 +476,13 @@ int wp_import_file(const char *src, char *name, size_t ncap, char *err, size_t e
 	err[0] = 0;
 	FILE *f = fopen(src, "rb");
 	if (!f) {
-		snprintf(err, ecap, "Cannot open the file: %s.", strerror(errno));
+		snprintf(err, ecap, _("Cannot open the file: %s."), strerror(errno));
 		return -1;
 	}
 	struct stat st;
 	if (fstat(fileno(f), &st) == 0 && !S_ISREG(st.st_mode)) {
 		fclose(f);
-		snprintf(err, ecap, "That is not a picture file.");
+		snprintf(err, ecap, "%s", _("That is not a picture file."));
 		return -1;
 	}
 	unsigned char magic[8] = {0};
@@ -497,13 +497,13 @@ int wp_import_file(const char *src, char *name, size_t ncap, char *err, size_t e
 		rc = load_jpeg(f, &sc, err, ecap);
 	else {
 		fclose(f);
-		snprintf(err, ecap, "Only PNG and JPEG pictures can be used.");
+		snprintf(err, ecap, "%s", _("Only PNG and JPEG pictures can be used."));
 		return -1;
 	}
 	fclose(f);
 	if (rc < 0) {
 		if (!err[0])
-			snprintf(err, ecap, "That picture cannot be read.");
+			snprintf(err, ecap, "%s", _("That picture cannot be read."));
 		sc_free(&sc);
 		return -1;
 	}
@@ -526,7 +526,7 @@ int wp_import_file(const char *src, char *name, size_t ncap, char *err, size_t e
 	rc = flw_write(path, sc.planes, sc.dw, sc.dh);
 	sc_free(&sc);
 	if (rc < 0) {
-		snprintf(err, ecap, "Cannot save the wallpaper in %s: %s.", dir, strerror(errno));
+		snprintf(err, ecap, _("Cannot save the wallpaper in %s: %s."), dir, strerror(errno));
 		return -1;
 	}
 	return 0;
@@ -539,7 +539,7 @@ int wp_set_from_file(const char *src, char *err, size_t ecap)
 		return -1;
 	snprintf(val, sizeof val, "user:%s", name);
 	if (fl_conf_set("wallpaper", val) < 0) {
-		snprintf(err, ecap, "Cannot write desktop.conf.");
+		snprintf(err, ecap, "%s", _("Cannot write desktop.conf."));
 		return -1;
 	}
 	return 0;
@@ -561,7 +561,7 @@ static void tiles_scan(struct wallpaper *w)
 		struct tile *t = &w->tiles[w->n++];
 		memset(t, 0, sizeof *t);
 		snprintf(t->value, sizeof t->value, "%s", fl_accents[i].id);
-		snprintf(t->label, sizeof t->label, "%s", fl_accents[i].name);
+		snprintf(t->label, sizeof t->label, "%s", fl_tr(fl_accents[i].name));
 		if (i == 0)
 			snprintf(t->file, sizeof t->file, "%s/wallpaper.flw", share_dir());
 		else
@@ -659,7 +659,7 @@ static void remove_user(struct wallpaper *w, const struct tile *t)
 int wp_draw(struct wallpaper *w, fl_ui *ui, int x, int y, int ww)
 {
 	enum { ROWH = 56 };
-	fl_text(&ui->cv, w->head, x, y, fl_th.dim, "Wallpaper", -1);
+	fl_text(&ui->cv, w->head, x, y, fl_th.dim, _("Wallpaper"), -1);
 	fl_fill_rect(&ui->cv, fl_r(x, y + 20, ww, 1), fl_th.line);
 	y += 28;
 
@@ -669,8 +669,8 @@ int wp_draw(struct wallpaper *w, fl_ui *ui, int x, int y, int ww)
 	{
 		int th = fl_font_height(ui->f_med), sh = fl_font_height(w->small);
 		int top = y + (ROWH - th - 2 - sh) / 2;
-		fl_text(&ui->cv, ui->f_med, x, top, fl_th.text, "Match the accent colour", -1);
-		fl_text(&ui->cv, w->small, x, top + th + 2, fl_th.dim, "The wallpaper's F changes colour with the accent", -1);
+		fl_text(&ui->cv, ui->f_med, x, top, fl_th.text, _("Match the accent color"), -1);
+		fl_text(&ui->cv, w->small, x, top + th + 2, fl_th.dim, _("The wallpaper's F changes color with the accent"), -1);
 		int on = match;
 		if (fl_switch(ui, ID_WP_MATCH, fl_r(x + ww - 40, y + 18, 40, 20), &on))
 			fl_conf_set("wallpaper", on ? "accent" : fl_conf_get("accent", "green"));
@@ -713,16 +713,16 @@ int wp_draw(struct wallpaper *w, fl_ui *ui, int x, int y, int ww)
 	y += ((w->n - 1) / cols + 1) * (cell_h + 4) + 8;
 
 	/* import */
-	fl_text(&ui->cv, w->small, x, y, fl_th.dim, "Use your own picture (PNG or JPEG): type or paste its path", -1);
+	fl_text(&ui->cv, w->small, x, y, fl_th.dim, _("Use your own picture (PNG or JPEG): type or paste its path"), -1);
 	y += 22;
 	fl_rect field = fl_r(x, y, ww - 100 - 8 - (active >= FL_ACCENT_COUNT ? 92 : 0), 32);
 	int r = fl_textfield(ui, ID_WP_PATH, field, w->path, sizeof w->path, "/usr/you/pictures/photo.jpg", NULL);
-	int go = fl_button(ui, ID_WP_IMPORT, fl_r(field.x + field.w + 8, y, 100, 32), "Use picture", FL_BTN_ACCENT);
+	int go = fl_button(ui, ID_WP_IMPORT, fl_r(field.x + field.w + 8, y, 100, 32), _("Use picture"), FL_BTN_ACCENT);
 	if (active >= FL_ACCENT_COUNT &&
-	    fl_button(ui, ID_WP_REMOVE, fl_r(field.x + field.w + 8 + 100 + 8 - 0, y, 84, 32), "Remove", FL_BTN_OUTLINE) && !match) {
+	    fl_button(ui, ID_WP_REMOVE, fl_r(field.x + field.w + 8 + 100 + 8 - 0, y, 84, 32), _("Remove"), FL_BTN_OUTLINE) && !match) {
 		/* the picture in use goes */
 		remove_user(w, &w->tiles[active]);
-		snprintf(w->msg, sizeof w->msg, "Removed.");
+		snprintf(w->msg, sizeof w->msg, "%s", _("Removed."));
 		w->msg_err = 0;
 		fl_win_redraw(w->win);
 	}
@@ -736,7 +736,7 @@ int wp_draw(struct wallpaper *w, fl_ui *ui, int x, int y, int ww)
 		while (*s == ' ')
 			s++;
 		if (!*s) {
-			snprintf(w->msg, sizeof w->msg, "Type the path of a picture first.");
+			snprintf(w->msg, sizeof w->msg, "%s", _("Type the path of a picture first."));
 			w->msg_err = 1;
 		} else if (s[0] == '~' && s[1] == '/' && getenv("HOME")) {
 			char q[1100];
@@ -747,7 +747,7 @@ int wp_draw(struct wallpaper *w, fl_ui *ui, int x, int y, int ww)
 		if (*s) {
 			char err[200] = "";
 			if (wp_set_from_file(s, err, sizeof err) == 0) {
-				snprintf(w->msg, sizeof w->msg, "The wallpaper is set.");
+				snprintf(w->msg, sizeof w->msg, "%s", _("The wallpaper is set."));
 				w->msg_err = 0;
 				w->path[0] = 0;
 				tiles_scan(w);

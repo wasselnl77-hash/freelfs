@@ -3,7 +3,7 @@
 # comes from flpackages (hidden there), which is why the store depends on it.
 pkgname=flstore
 version=0.1
-release=16
+release=17
 summary="FreeLFS Software Store: Flathub apps and FreeLFS packages, install, update, remove"
 license=(MIT)
 arch=(x86_64)
@@ -23,4 +23,6 @@ build() {
 package() {
 	cd "$srcdir/flstore"
 	make DESTDIR="$pkgdir" install
+	# the translations of flstore (po/flstore/*.po): /usr/share/locale-fl/LANG/flstore.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flstore
 }

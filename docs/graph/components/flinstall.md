@@ -11,8 +11,8 @@ Two programs, C17, MIT.
 
 - [[docs/graph/files/flinstall/common.h|src/flinstall/common.h]] -- 211 lines -- 10 fn
 - [[docs/graph/files/flinstall/flauth-check.h|src/flinstall/flauth-check.h]] -- 248 lines -- 12 fn
-- [[docs/graph/files/flinstall/flinstall.c|src/flinstall/flinstall.c]] -- 2274 lines -- 66 fn
-- [[docs/graph/files/flinstall/helper.c|src/flinstall/helper.c]] -- 3150 lines -- 94 fn
+- [[docs/graph/files/flinstall/flinstall.c|src/flinstall/flinstall.c]] -- 2307 lines -- 68 fn
+- [[docs/graph/files/flinstall/helper.c|src/flinstall/helper.c]] -- 3309 lines -- 100 fn
 
 ## Uses
 
@@ -48,10 +48,10 @@ Two programs, C17, MIT.
 
 ## Recent changes
 
+- `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `4b7a9cc` Round 23: security hardening
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
 
 See also: [src/flinstall/README](../../../src/flinstall/README) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

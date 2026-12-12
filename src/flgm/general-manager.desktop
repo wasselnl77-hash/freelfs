@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=General Manager
+Name[de]=Allgemeiner Manager
+GenericName=System Monitor
+GenericName[de]=Systemüberwachung
 Comment=Processes, performance, startup apps and users
+Comment[de]=Prozesse, Leistung, Autostart und Benutzer
 Exec=general-manager
 Icon=flgm
 Categories=System;Monitor;

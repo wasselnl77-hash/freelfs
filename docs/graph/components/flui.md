@@ -9,17 +9,18 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 ## Source files
 
-- [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 335 lines -- 19 fn
+- [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 349 lines -- 20 fn
 - [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]] -- 99 lines -- 2 fn
-- [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 150 lines -- 8 fn
-- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 480 lines -- 3 fn
+- [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 153 lines -- 8 fn
+- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 502 lines -- 3 fn
 - [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]] -- 107 lines -- 3 fn
 - [[docs/graph/files/flui/gfx.c|src/flui/gfx.c]] -- 757 lines -- 32 fn
+- [[docs/graph/files/flui/i18n.c|src/flui/i18n.c]] -- 357 lines -- 16 fn
 - [[docs/graph/files/flui/icons.c|src/flui/icons.c]] -- 388 lines -- 13 fn
-- [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 41 lines -- 1 fn
+- [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 43 lines -- 1 fn
 - [[docs/graph/files/flui/kbd.c|src/flui/kbd.c]] -- 667 lines -- 28 fn
 - [[docs/graph/files/flui/test-scroll.c|src/flui/test-scroll.c]] -- 200 lines -- 16 fn
-- [[docs/graph/files/flui/text.c|src/flui/text.c]] -- 546 lines -- 25 fn
+- [[docs/graph/files/flui/text.c|src/flui/text.c]] -- 572 lines -- 26 fn
 - [[docs/graph/files/flui/ui.c|src/flui/ui.c]] -- 660 lines -- 22 fn
 - [[docs/graph/files/flui/wl.c|src/flui/wl.c]] -- 1967 lines -- 105 fn
 - [[docs/graph/files/flui/worldmap.c|src/flui/worldmap.c]] -- 1067 lines -- 48 fn
@@ -84,10 +85,10 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 ## Recent changes
 
+- `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
 - `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
-- `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 
 See also: [src/flui/README](../../../src/flui/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [20-building-from-source](../../manual/20-building-from-source.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

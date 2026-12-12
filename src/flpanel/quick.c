@@ -344,7 +344,7 @@ static void bt_draw(fl_ui *ui, void *ud)
 		bt_close();
 		return;
 	}
-	fl_text(cv, Q.p->f_cap, 12, 14, fl_th.dim, "Bluetooth", -1);
+	fl_text(cv, Q.p->f_cap, 12, 14, fl_th.dim, _("Bluetooth"), -1);
 	int on = Q.bt_on;
 	if (fl_switch(ui, ID_BT_SW, fl_r(BT_W - 12 - 40, 12, 40, 20), &on))
 		power(on);
@@ -354,20 +354,20 @@ static void bt_draw(fl_ui *ui, void *ud)
 	int y = 52;
 	if (!Q.bt_known) {
 		fl_text_in(cv, ui->f_reg, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim,
-		           Q.fd >= 0 ? "Checking..." : "No answer from Bluetooth");
+		           Q.fd >= 0 ? _("Checking...") : _("No answer from Bluetooth"));
 	} else if (!Q.bt_on) {
-		fl_text_in(cv, ui->f_reg, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim, "Bluetooth is off");
+		fl_text_in(cv, ui->f_reg, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim, _("Bluetooth is off"));
 	} else if (Q.ndev == 0) {
-		fl_text_in(cv, ui->f_reg, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim, "No devices connected");
+		fl_text_in(cv, ui->f_reg, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim, _("No devices connected"));
 	} else {
 		for (int i = 0; i < Q.ndev; i++, y += BT_ROW_H) {
 			char fit[120];
 			fl_text_fit(ui->f_reg, Q.dev[i], BT_W - 120, fit, sizeof fit);
 			fl_text_in(cv, ui->f_reg, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.text, fit);
-			fl_text_in(cv, Q.p->f_small, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_RIGHT, 0, fl_th.dim, "connected");
+			fl_text_in(cv, Q.p->f_small, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_RIGHT, 0, fl_th.dim, _("connected"));
 		}
 		if (Q.more)
-			fl_text_in(cv, Q.p->f_small, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim, "and more");
+			fl_text_in(cv, Q.p->f_small, fl_r(12, y, BT_W - 24, BT_ROW_H), FL_LEFT, 0, fl_th.dim, _("and more"));
 	}
 	fl_fill_rect(cv, fl_r(12, 140, BT_W - 24, 1), fl_th.line);
 
@@ -375,7 +375,7 @@ static void bt_draw(fl_ui *ui, void *ud)
 	int res = fl_widget(ui, ID_BT_SET, sr, FL_FOCUSABLE);
 	if (res & (FL_HOVER | FL_DOWN))
 		fl_fill_rect(cv, sr, fl_th.raised);
-	fl_text_in(cv, ui->f_reg, fl_r(sr.x + 16, sr.y, sr.w - 32, sr.h), FL_LEFT, 0, fl_th.text, "Bluetooth settings\xe2\x80\xa6");
+	fl_text_in(cv, ui->f_reg, fl_r(sr.x + 16, sr.y, sr.w - 32, sr.h), FL_LEFT, 0, fl_th.text, _("Bluetooth settings\xe2\x80\xa6"));
 	if ((res & FL_CLICK) || ((res & FL_FOCUS) && (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_space))) {
 		ui->key = 0;
 		run_settings("flsettings --page bluetooth");
@@ -392,8 +392,8 @@ static void qs_draw(fl_ui *ui, void *ud)
 		qs_close();
 		return;
 	}
-	fl_text(cv, Q.p->f_cap, 12, 14, fl_th.dim, "Quick settings", -1);
-	fl_text_in(cv, ui->f_reg, fl_r(12, 36, QS_W - 80, 32), FL_LEFT, 0, fl_th.text, "Night light");
+	fl_text(cv, Q.p->f_cap, 12, 14, fl_th.dim, _("Quick settings"), -1);
+	fl_text_in(cv, ui->f_reg, fl_r(12, 36, QS_W - 80, 32), FL_LEFT, 0, fl_th.text, _("Night light"));
 	int on = night_on();
 	if (fl_switch(ui, ID_QS_NIGHT, fl_r(QS_W - 12 - 40, 42, 40, 20), &on))
 		night_set(on);
@@ -403,7 +403,7 @@ static void qs_draw(fl_ui *ui, void *ud)
 	int res = fl_widget(ui, ID_QS_DISP, dr, FL_FOCUSABLE);
 	if (res & (FL_HOVER | FL_DOWN))
 		fl_fill_rect(cv, dr, fl_th.raised);
-	fl_text_in(cv, ui->f_reg, fl_r(dr.x + 16, dr.y, dr.w - 32, dr.h), FL_LEFT, 0, fl_th.text, "Display settings\xe2\x80\xa6");
+	fl_text_in(cv, ui->f_reg, fl_r(dr.x + 16, dr.y, dr.w - 32, dr.h), FL_LEFT, 0, fl_th.text, _("Display settings\xe2\x80\xa6"));
 	if ((res & FL_CLICK) || ((res & FL_FOCUS) && (ui->key == XKB_KEY_Return || ui->key == XKB_KEY_space))) {
 		ui->key = 0;
 		run_settings("flsettings --page display");

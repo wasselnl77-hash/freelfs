@@ -443,7 +443,7 @@ static int trash_file(const char *path, char *err, size_t errcap)
 		if (write(fd, body, (size_t)bl) != bl) {
 			close(fd);
 			unlink(ip);
-			snprintf(err, errcap, "%s", "could not write the trash record");
+			snprintf(err, errcap, "%s", _("could not write the trash record"));
 			return -1;
 		}
 		close(fd);
@@ -456,7 +456,7 @@ static int trash_file(const char *path, char *err, size_t errcap)
 		}
 		return 0;
 	}
-	snprintf(err, errcap, "%s", "too many files with that name in the trash");
+	snprintf(err, errcap, "%s", _("too many files with that name in the trash"));
 	return -1;
 }
 
@@ -480,7 +480,7 @@ static void name_done(struct panel *p, int kind, const char *ctx, const char *na
 {
 	char err[200] = "", dst[800];
 	if (!strcmp(name, ".") || !strcmp(name, "..") || strchr(name, '/')) {
-		dlg_error(p, "Name not allowed", "A name cannot contain a slash, and not be . or ..");
+		dlg_error(p, _("Name not allowed"), _("A name cannot contain a slash, and not be . or .."));
 		return;
 	}
 	if (kind == K_NEWDIR) {
@@ -504,7 +504,7 @@ static void name_done(struct panel *p, int kind, const char *ctx, const char *na
 			snprintf(err, sizeof err, "%s", strerror(errno));
 	}
 	if (err[0]) {
-		dlg_error(p, "Could not do that", err);
+		dlg_error(p, _("Could not do that"), err);
 		return;
 	}
 	scan_files();
@@ -514,11 +514,11 @@ static void new_here(int kind)
 {
 	char name[256];
 	if (kind == K_NEWDIR) {
-		unique_name(D.dir, "New folder", "", name, sizeof name);
-		dlg_name(D.p, "New folder", name, K_NEWDIR, D.dir, name_done);
+		unique_name(D.dir, _("New folder"), "", name, sizeof name);
+		dlg_name(D.p, _("New folder"), name, K_NEWDIR, D.dir, name_done);
 	} else {
-		unique_name(D.dir, "New text file", ".txt", name, sizeof name);
-		dlg_name(D.p, "New text file", name, K_NEWFILE, D.dir, name_done);
+		unique_name(D.dir, _("New text file"), ".txt", name, sizeof name);
+		dlg_name(D.p, _("New text file"), name, K_NEWFILE, D.dir, name_done);
 	}
 }
 
@@ -748,7 +748,7 @@ static void open_with_menu(struct panel *p)
 	int n = fileinfo_apps(D.menu_path, D.choice, APP_MAX, mime, sizeof mime);
 	D.nchoice = n;
 	if (n == 0) {
-		static const struct ctx_item none[] = {{"No app opens this file", 0, 0}};
+		static const struct ctx_item none[] = {{N_("No app opens this file"), 0, 0}};
 		ctx_open_at(p, D.menu_cx, D.menu_cy, none, 1, desk_pick, 0);
 		return;
 	}
@@ -810,18 +810,18 @@ static void desk_pick(struct panel *p, uintptr_t ud, int code)
 		break;
 	case C_RENAME: {
 		const char *slash = strrchr(D.menu_path, '/');
-		dlg_name(p, "Rename", slash ? slash + 1 : D.menu_path, K_RENAME, D.menu_path, name_done);
+		dlg_name(p, _("Rename"), slash ? slash + 1 : D.menu_path, K_RENAME, D.menu_path, name_done);
 		break;
 	}
 	case C_REMOVE:	/* only the shortcut file; the program stays installed */
 		if (D.menu_path[0] && strstr(D.menu_path, ".desktop") && unlink(D.menu_path) < 0)
-			dlg_error(p, "Could not remove the shortcut", strerror(errno));
+			dlg_error(p, _("Could not remove the shortcut"), strerror(errno));
 		else
 			scan_files();
 		break;
 	case C_TRASH:
 		if (trash_file(D.menu_path, err, sizeof err) < 0)
-			dlg_error(p, "Could not move it to the trash", err);
+			dlg_error(p, _("Could not move it to the trash"), err);
 		else
 			scan_files();
 		break;
@@ -831,20 +831,20 @@ static void desk_pick(struct panel *p, uintptr_t ud, int code)
 static void desk_menu(int cx, int cy)
 {
 	static const struct ctx_item it[] = {
-		{"New folder", 1, C_NEWDIR},
-		{"New text file", 1, C_NEWFILE},
-		{"Open terminal here", 1, C_TERM},
+		{N_("New folder"), 1, C_NEWDIR},
+		{N_("New text file"), 1, C_NEWFILE},
+		{N_("Open terminal here"), 1, C_TERM},
 		{NULL, 0, 0},
-		{"Change wallpaper\xe2\x80\xa6", 1, C_WALL},
-		{"Display settings\xe2\x80\xa6", 1, C_DISPLAY},
-		{"Settings", 1, C_SETTINGS},
+		{N_("Change wallpaper\xe2\x80\xa6"), 1, C_WALL},
+		{N_("Display settings\xe2\x80\xa6"), 1, C_DISPLAY},
+		{N_("Settings"), 1, C_SETTINGS},
 		{NULL, 0, 0},
 	};
 	struct ctx_item all[12];
 	int n = 0;
 	for (size_t i = 0; i < sizeof it / sizeof it[0]; i++)
 		all[n++] = it[i];
-	all[n++] = (struct ctx_item){D.show ? "Hide desktop icons" : "Show desktop icons", 1, C_TOGGLE};
+	all[n++] = (struct ctx_item){D.show ? _("Hide desktop icons") : _("Show desktop icons"), 1, C_TOGGLE};
 	ctx_open_at(D.p, cx, cy, all, n, desk_pick, 0);
 }
 
@@ -857,19 +857,19 @@ static void item_menu(const struct item *it, int cx, int cy)
 	snprintf(D.menu_path, sizeof D.menu_path, "%s", it->path);
 	struct ctx_item all[8];
 	int n = 0;
-	all[n++] = (struct ctx_item){"Open", 1, C_OPEN};
+	all[n++] = (struct ctx_item){_("Open"), 1, C_OPEN};
 	if (it->kind == IT_FILE)
-		all[n++] = (struct ctx_item){"Open with\xe2\x80\xa6", 1, C_OPENWITH};
+		all[n++] = (struct ctx_item){_("Open with\xe2\x80\xa6"), 1, C_OPENWITH};
 	if (it->kind == IT_LAUNCH) {
 		all[n++] = (struct ctx_item){NULL, 0, 0};
-		all[n++] = (struct ctx_item){"Remove from desktop", 1, C_REMOVE};
+		all[n++] = (struct ctx_item){_("Remove from desktop"), 1, C_REMOVE};
 	}
 	if (it->kind != IT_APP && it->kind != IT_LAUNCH) {
 		all[n++] = (struct ctx_item){NULL, 0, 0};
-		all[n++] = (struct ctx_item){"Rename\xe2\x80\xa6", 1, C_RENAME};
-		all[n++] = (struct ctx_item){"Move to Trash", 1, C_TRASH};
+		all[n++] = (struct ctx_item){_("Rename\xe2\x80\xa6"), 1, C_RENAME};
+		all[n++] = (struct ctx_item){_("Move to Trash"), 1, C_TRASH};
 		all[n++] = (struct ctx_item){NULL, 0, 0};
-		all[n++] = (struct ctx_item){"Properties", 1, C_PROPS};
+		all[n++] = (struct ctx_item){_("Properties"), 1, C_PROPS};
 	}
 	ctx_open_at(D.p, cx, cy, all, n, desk_pick, 0);
 }

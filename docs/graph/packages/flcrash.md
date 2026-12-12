@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 5. The FreeLFS \"Something went wrong\" screen, shown when the desktop session dies
+Version 0.1, release 6. The FreeLFS \"Something went wrong\" screen, shown when the desktop session dies
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

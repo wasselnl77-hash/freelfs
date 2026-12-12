@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Documents
+Name[de]=Dokumente
+GenericName=Document Viewer
+GenericName[de]=Dokumentbetrachter
 Icon=flpdf
 Comment=Read PDF and e-book files
+Comment[de]=PDF- und E-Book-Dateien lesen
 Exec=flpdf %f
 Categories=Office;Viewer;
 MimeType=application/pdf;application/epub+zip;application/x-cbz;application/oxps;

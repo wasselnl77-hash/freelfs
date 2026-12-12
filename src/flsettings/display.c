@@ -126,7 +126,7 @@ static int round_i(float v)
 static void mode_label(char *buf, size_t n, int w, int h, int hz)
 {
 	if (!w || !h)
-		snprintf(buf, n, "no mode");
+		snprintf(buf, n, "%s", _("no mode"));
 	else if (hz)
 		snprintf(buf, n, "%d \xc3\x97 %d, %d Hz", w, h, hz);
 	else
@@ -378,7 +378,7 @@ static void job_start(struct display *d, int kind, const struct cmd_line *lines,
 	d->job = seq_start(d->app, lines, n, timeout, job_done, d);
 	if (!d->job) {
 		d->job_kind = JOB_NONE;
-		snprintf(d->msg, sizeof d->msg, "Cannot start fldisplay.");
+		snprintf(d->msg, sizeof d->msg, "%s", _("Cannot start fldisplay."));
 		d->msg_err = 1;
 	}
 	fl_timer_arm(d->tick, 250, 250);
@@ -401,7 +401,7 @@ static void job_done(void *ud, int failed, const struct cmd_result *r)
 			d->nout = 0;
 			cmd_message(r, m, sizeof m);
 			if (r->spawn_errno == ENOENT)
-				snprintf(d->msg, sizeof d->msg, "fldisplay is not installed.");
+				snprintf(d->msg, sizeof d->msg, "%s", _("fldisplay is not installed."));
 			else
 				snprintf(d->msg, sizeof d->msg, "fldisplay list: %s", m);
 			d->msg_err = 1;
@@ -412,7 +412,7 @@ static void job_done(void *ud, int failed, const struct cmd_result *r)
 	} else if (kind == JOB_SET) {
 		if (failed >= 0) {
 			cmd_message(r, m, sizeof m);
-			snprintf(d->msg, sizeof d->msg, "The display did not accept that: %s. Going back.", m);
+			snprintf(d->msg, sizeof d->msg, _("The display did not accept that: %s. Going back."), m);
 			d->msg_err = 1;
 			fl_line(&L, "revert", NULL);
 			job_start(d, JOB_REVERT, &L, 1, 15000);
@@ -426,7 +426,7 @@ static void job_done(void *ud, int failed, const struct cmd_result *r)
 	} else if (kind == JOB_REVERT) {
 		if (failed >= 0) {
 			cmd_message(r, m, sizeof m);
-			snprintf(d->msg, sizeof d->msg, "Revert failed: %s", m);
+			snprintf(d->msg, sizeof d->msg, _("Revert failed: %s"), m);
 			d->msg_err = 1;
 		}
 		fl_line(&L, "list", NULL);
@@ -444,7 +444,7 @@ static void tick_cb(void *ud)
 	d->phase++;
 	if (d->pending && d->deadline - now_ms() <= 0 && !d->job) {
 		d->pending = 0;
-		snprintf(d->msg, sizeof d->msg, "Back to the previous settings.");
+		snprintf(d->msg, sizeof d->msg, "%s", _("Back to the previous settings."));
 		d->msg_err = 0;
 		fl_line(&L, "revert", NULL);
 		job_start(d, JOB_REVERT, &L, 1, 15000);
@@ -500,7 +500,7 @@ static void apply(struct display *d)
 			n++;
 	}
 	if (!n) {
-		snprintf(d->msg, sizeof d->msg, "Nothing to apply.");
+		snprintf(d->msg, sizeof d->msg, "%s", _("Nothing to apply."));
 		d->msg_err = 0;
 		return;
 	}
@@ -584,7 +584,7 @@ static void draw_arrangement(struct display *d, fl_ui *ui, int x, int y, int w)
 	}
 	ui->cv.clip = old;
 	fl_text_in(&ui->cv, d->small, fl_r(x, y + VIEW_H + 6, w, 18), FL_LEFT, 0, fl_th.dim,
-	           "Drag a screen to move it. Screens snap edge to edge.");
+	           _("Drag a screen to move it. Screens snap edge to edge."));
 }
 
 /* one screen: name and Enabled; with it on, mode, scale and primary */
@@ -595,17 +595,17 @@ static int draw_output(struct display *d, fl_ui *ui, int i, int x, int w, int y)
 	int on;
 
 	if (!o->connected) {
-		pg_row_text(ui, d->small, x, y, w, o->name, "Not connected");
+		pg_row_text(ui, d->small, x, y, w, o->name, _("Not connected"));
 		return y + ROW + 12;
 	}
 	if (o->cw) {
 		mode_label(buf, sizeof buf, o->cw, o->ch, o->chz);
-		snprintf(what, sizeof what, "Connected, %s", buf);
+		snprintf(what, sizeof what, _("Connected, %s"), buf);
 	} else {
-		snprintf(what, sizeof what, "Connected, switched off");
+		snprintf(what, sizeof what, "%s", _("Connected, switched off"));
 	}
 	pg_row_text(ui, d->small, x, y, w - 200, o->name, what);
-	fl_text_in(&ui->cv, ui->f_reg, fl_r(x + w - 150, y, 100, ROW), FL_RIGHT, 0, fl_th.dim, "Enabled");
+	fl_text_in(&ui->cv, ui->f_reg, fl_r(x + w - 150, y, 100, ROW), FL_RIGHT, 0, fl_th.dim, _("Enabled"));
 	on = o->senabled;
 	if (fl_switch(ui, ID_ENABLED + (uint32_t)i, fl_r(x + w - 40, y + 18, 40, 20), &on))
 		o->senabled = on;
@@ -614,7 +614,7 @@ static int draw_output(struct display *d, fl_ui *ui, int i, int x, int w, int y)
 		return y + 12;
 
 	/* resolution and refresh rate: one dropdown of every mode */
-	pg_row_text(ui, d->small, x, y, w - 280, "Resolution and refresh", "Screen size and how often it updates");
+	pg_row_text(ui, d->small, x, y, w - 280, _("Resolution and refresh"), _("Screen size and how often it updates"));
 	mode_label(buf, sizeof buf, o->sw, o->sh, o->shz);
 	if (pg_dropdown(ui, ID_DD + (uint32_t)i, fl_r(x + w - 260, y + 12, 260, 32), buf, o->dd_open) && o->nmodes) {
 		o->dd_open = !o->dd_open;
@@ -637,7 +637,7 @@ static int draw_output(struct display *d, fl_ui *ui, int i, int x, int w, int y)
 	/* scale */
 	{
 		static const int scales[5] = {100, 125, 150, 175, 200};
-		pg_row_text(ui, d->small, x, y, w - 360, "Scale", "Size of text and windows");
+		pg_row_text(ui, d->small, x, y, w - 360, _("Scale"), _("Size of text and windows"));
 		for (int k = 0; k < 5; k++) {
 			fl_rect t = fl_r(x + w - 344 + k * 70, y + 12, 64, 32);
 			snprintf(buf, sizeof buf, "%d%%", scales[k]);
@@ -650,7 +650,7 @@ static int draw_output(struct display *d, fl_ui *ui, int i, int x, int w, int y)
 	}
 
 	/* primary: the one that carries the panel; turning it on takes it from the others */
-	pg_row_text(ui, d->small, x, y, w - 60, "Primary", "The main screen, where the panel and the start menu go");
+	pg_row_text(ui, d->small, x, y, w - 60, _("Primary"), _("The main screen, where the panel and the start menu go"));
 	on = o->sprimary;
 	if (fl_switch(ui, ID_PRIMARY + (uint32_t)i, fl_r(x + w - 40, y + 18, 40, 20), &on) && on) {
 		for (int j = 0; j < d->nout; j++)
@@ -673,16 +673,16 @@ static void draw_banner(struct display *d, fl_ui *ui, int x, int y, int w)
 		left = CONFIRM_S;
 	fl_fill_rect(&ui->cv, r, fl_th.select);
 	fl_fill_rect(&ui->cv, fl_r(r.x, r.y, 3, r.h), fl_th.accent);
-	snprintf(sub, sizeof sub, "Going back to the old settings in %ld s", left);
-	pg_row_text(ui, d->small, r.x + 16, r.y, w - 220, "Keep these settings?", sub);
-	if (fl_button(ui, ID_KEEP, fl_r(r.x + w - 190, r.y + 14, 84, 28), "Keep", FL_BTN_ACCENT)) {
+	snprintf(sub, sizeof sub, _("Going back to the old settings in %ld s"), left);
+	pg_row_text(ui, d->small, r.x + 16, r.y, w - 220, _("Keep these settings?"), sub);
+	if (fl_button(ui, ID_KEEP, fl_r(r.x + w - 190, r.y + 14, 84, 28), _("Keep"), FL_BTN_ACCENT)) {
 		d->pending = 0;
-		snprintf(d->msg, sizeof d->msg, "Kept. The screens stay as set.");
+		snprintf(d->msg, sizeof d->msg, "%s", _("Kept. The screens stay as set."));
 		d->msg_err = 0;
 	}
-	if (fl_button(ui, ID_REVERT, fl_r(r.x + w - 98, r.y + 14, 84, 28), "Revert", FL_BTN_OUTLINE) && !d->job) {
+	if (fl_button(ui, ID_REVERT, fl_r(r.x + w - 98, r.y + 14, 84, 28), _("Revert"), FL_BTN_OUTLINE) && !d->job) {
 		d->pending = 0;
-		snprintf(d->msg, sizeof d->msg, "Back to the previous settings.");
+		snprintf(d->msg, sizeof d->msg, "%s", _("Back to the previous settings."));
 		d->msg_err = 0;
 		fl_line(&L, "revert", NULL);
 		job_start(d, JOB_REVERT, &L, 1, 15000);
@@ -696,12 +696,12 @@ static int draw_apply(struct display *d, fl_ui *ui, int x, int y, int w)
 		changed |= is_changed(&d->out[i]);
 	if (changed && !d->pending) {
 		fl_text_in(&ui->cv, d->small, fl_r(x, y, w - 200, 32), FL_LEFT, 0, fl_th.dim,
-		           "You get 15 seconds to keep the change.");
-		if (fl_button(ui, ID_APPLY, fl_r(x + w - 184, y, 84, 32), "Apply", FL_BTN_ACCENT) && !d->job) {
+		           _("You get 15 seconds to keep the change."));
+		if (fl_button(ui, ID_APPLY, fl_r(x + w - 184, y, 84, 32), _("Apply"), FL_BTN_ACCENT) && !d->job) {
 			d->msg[0] = 0;
 			apply(d);
 		}
-		if (fl_button(ui, ID_RESET, fl_r(x + w - 92, y, 92, 32), "Reset", FL_BTN_OUTLINE))
+		if (fl_button(ui, ID_RESET, fl_r(x + w - 92, y, 92, 32), _("Reset"), FL_BTN_OUTLINE))
 			for (int i = 0; i < d->nout; i++)
 				take_current(&d->out[i]);
 	} else if (d->msg[0]) {
@@ -733,7 +733,7 @@ static void night_write(const char *mode, int temp)
 
 static int draw_night(struct display *d, fl_ui *ui, int x, int y, int w)
 {
-	static const char *const names[3] = {"Off", "On", "Auto"};
+	static const char *const names[3] = {N_("Off"), N_("On"), N_("Auto")};
 	static const char *const keys[3] = {"off", "on", "auto"};
 	const char *mode = fl_conf_get("nightlight", NULL);
 	int cur, temp, v;
@@ -745,17 +745,17 @@ static int draw_night(struct display *d, fl_ui *ui, int x, int y, int w)
 	temp = fl_conf_int("nightlight_temp", 4000);
 	temp = temp < 2700 ? 2700 : temp > 6500 ? 6500 : temp;
 
-	pg_section(ui, d->head, x, y, w, "Night light");
+	pg_section(ui, d->head, x, y, w, _("Night light"));
 	y += 28;
-	pg_row_text(ui, d->small, x, y, w - 260, "Night light", "Warmer colours in the evening, easier on the eyes");
+	pg_row_text(ui, d->small, x, y, w - 260, _("Night light"), _("Warmer colors in the evening, easier on the eyes"));
 	for (int i = 0; i < 3; i++)
-		if (pg_choice(ui, ID_NL_OFF + (uint32_t)i, fl_r(x + w - 244 + i * 84, y + 12, 76, 32), names[i], cur == i))
+		if (pg_choice(ui, ID_NL_OFF + (uint32_t)i, fl_r(x + w - 244 + i * 84, y + 12, 76, 32), fl_tr(names[i]), cur == i))
 			night_write(keys[i], temp);
 	y += ROW;
 	if (cur) {
 		v = 6500 - temp;	/* the slider runs from the coolest (left) to the warmest (right) */
 		snprintf(buf, sizeof buf, "%d K", temp);
-		pg_row_text(ui, d->small, x, y, w - 320, "Warmth", "How orange the screen gets: drag right for warmer");
+		pg_row_text(ui, d->small, x, y, w - 320, _("Warmth"), _("How orange the screen gets: drag right for warmer"));
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x + w - 64, y, 64, ROW), FL_RIGHT, 0, fl_th.text, buf);
 		if (pg_slider(ui, ID_NL_TEMP, fl_r(x + w - 300, y + 12, 224, 32), &v, 0, 3800, 50))
 			night_write(keys[cur], 6500 - v);
@@ -763,13 +763,13 @@ static int draw_night(struct display *d, fl_ui *ui, int x, int y, int w)
 	}
 	if (cur == 2) {
 		int e;
-		pg_row_text(ui, d->small, x, y, w - 200, "From", "Warm from this time, HH:MM");
+		pg_row_text(ui, d->small, x, y, w - 200, _("From"), _("Warm from this time, HH:MM"));
 		e = fl_textfield(ui, ID_NL_FROM, fl_r(x + w - 100, y + 10, 84, 36), d->nl_from, sizeof d->nl_from,
 		                 "20:00", ui->f_reg);
 		if ((e & FL_EDIT_CHANGED) && hhmm_ok(d->nl_from))
 			fl_conf_set("nightlight_from", d->nl_from);
 		y += ROW;
-		pg_row_text(ui, d->small, x, y, w - 200, "To", "Back to normal at this time, HH:MM");
+		pg_row_text(ui, d->small, x, y, w - 200, _("To"), _("Back to normal at this time, HH:MM"));
 		e = fl_textfield(ui, ID_NL_TO, fl_r(x + w - 100, y + 10, 84, 36), d->nl_to, sizeof d->nl_to, "07:00",
 		                 ui->f_reg);
 		if ((e & FL_EDIT_CHANGED) && hhmm_ok(d->nl_to))
@@ -787,7 +787,7 @@ int disp_draw(struct display *d, fl_ui *ui, fl_rect c)
 		draw_banner(d, ui, x, y, w);
 		y += ROW + 16;
 	}
-	pg_section(ui, d->head, x, y, w, "Screens");
+	pg_section(ui, d->head, x, y, w, _("Screens"));
 	if (d->job)
 		pg_spinner(ui, x + w - 8, y + 8, d->phase);
 	y += 28;
@@ -795,7 +795,7 @@ int disp_draw(struct display *d, fl_ui *ui, fl_rect c)
 		if (d->msg_err) {
 			fl_text_in(&ui->cv, d->small, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.err, d->msg);
 		} else {
-			fl_text_in(&ui->cv, d->small, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim, "Looking at the screens...");
+			fl_text_in(&ui->cv, d->small, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim, _("Looking at the screens..."));
 		}
 		y += 32 + 18;
 	} else {

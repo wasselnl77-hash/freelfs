@@ -3,7 +3,7 @@
 # locked by flcomp itself, see fl_shell lock).
 pkgname=fllock
 version=0.1
-release=4
+release=5
 summary="FreeLFS lock screen: clock, date and password; the compositor holds the lock"
 license=(MIT)
 arch=(x86_64)
@@ -27,4 +27,6 @@ build() {
 package() {
 	cd "$srcdir/fllock"
 	make PROTO=fl-shell.xml DESTDIR="$pkgdir" install
+	# the translations of fllock (po/fllock/*.po): /usr/share/locale-fl/LANG/fllock.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app fllock
 }

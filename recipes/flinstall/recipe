@@ -5,7 +5,7 @@
 # anywhere else.
 pkgname=flinstall
 version=0.1
-release=10
+release=11
 summary="FreeLFS installer: language, keyboard, Wi-Fi, hardware check, disk, account, time zone, install"
 license=(MIT)
 arch=(x86_64)
@@ -29,4 +29,6 @@ build() {
 package() {
 	cd "$srcdir/flinstall"
 	make DESTDIR="$pkgdir" install
+	# the translations of flinstall (po/flinstall/*.po): /usr/share/locale-fl/LANG/flinstall.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flinstall
 }

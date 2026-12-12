@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Snappel
+Name[de]=Snappel
+GenericName=Screenshot Tool
+GenericName[de]=Bildschirmfoto-Werkzeug
 Icon=snappel
 Comment=Take and annotate screenshots, record the screen
+Comment[de]=Bildschirmfotos aufnehmen und beschriften, den Bildschirm aufzeichnen
 Exec=snappel
 Categories=Utility;Graphics;
 X-FreeLFS-Glyph=◎

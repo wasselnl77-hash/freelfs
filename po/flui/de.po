@@ -1,0 +1,234 @@
+# FreeLFS translation catalog: flui, de
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flui/de.po
+
+#: src/flui/flpalette.h:45
+msgid "Green"
+msgstr "Grün"
+
+#: src/flui/flpalette.h:46
+msgid "Teal"
+msgstr "Blaugrün"
+
+#: src/flui/flpalette.h:47
+msgid "Blue"
+msgstr "Blau"
+
+#: src/flui/flpalette.h:48
+msgid "Amber"
+msgstr "Bernstein"
+
+#: src/flui/flpalette.h:49
+msgid "Orange"
+msgstr "Orange"
+
+#: src/flui/flpalette.h:50
+msgid "Rose"
+msgstr "Rosa"
+
+#: src/flui/i18n.c:301
+msgctxt "weekday"
+msgid "Sunday"
+msgstr "Sonntag"
+
+#: src/flui/i18n.c:301
+msgctxt "weekday"
+msgid "Monday"
+msgstr "Montag"
+
+#: src/flui/i18n.c:302
+msgctxt "weekday"
+msgid "Tuesday"
+msgstr "Dienstag"
+
+#: src/flui/i18n.c:302
+msgctxt "weekday"
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+#: src/flui/i18n.c:302
+msgctxt "weekday"
+msgid "Thursday"
+msgstr "Donnerstag"
+
+#: src/flui/i18n.c:303
+msgctxt "weekday"
+msgid "Friday"
+msgstr "Freitag"
+
+#: src/flui/i18n.c:303
+msgctxt "weekday"
+msgid "Saturday"
+msgstr "Samstag"
+
+#: src/flui/i18n.c:304
+msgctxt "weekday short"
+msgid "Sun"
+msgstr "So"
+
+#: src/flui/i18n.c:304
+msgctxt "weekday short"
+msgid "Mon"
+msgstr "Mo"
+
+#: src/flui/i18n.c:305
+msgctxt "weekday short"
+msgid "Tue"
+msgstr "Di"
+
+#: src/flui/i18n.c:305
+msgctxt "weekday short"
+msgid "Wed"
+msgstr "Mi"
+
+#: src/flui/i18n.c:305
+msgctxt "weekday short"
+msgid "Thu"
+msgstr "Do"
+
+#: src/flui/i18n.c:306
+msgctxt "weekday short"
+msgid "Fri"
+msgstr "Fr"
+
+#: src/flui/i18n.c:306
+msgctxt "weekday short"
+msgid "Sat"
+msgstr "Sa"
+
+#: src/flui/i18n.c:307
+msgctxt "month"
+msgid "January"
+msgstr "Januar"
+
+#: src/flui/i18n.c:307
+msgctxt "month"
+msgid "February"
+msgstr "Februar"
+
+#: src/flui/i18n.c:308
+msgctxt "month"
+msgid "March"
+msgstr "März"
+
+#: src/flui/i18n.c:308
+msgctxt "month"
+msgid "April"
+msgstr "April"
+
+#: src/flui/i18n.c:308
+msgctxt "month"
+msgid "May"
+msgstr "Mai"
+
+#: src/flui/i18n.c:308
+msgctxt "month"
+msgid "June"
+msgstr "Juni"
+
+#: src/flui/i18n.c:309
+msgctxt "month"
+msgid "July"
+msgstr "Juli"
+
+#: src/flui/i18n.c:309
+msgctxt "month"
+msgid "August"
+msgstr "August"
+
+#: src/flui/i18n.c:309
+msgctxt "month"
+msgid "September"
+msgstr "September"
+
+#: src/flui/i18n.c:309
+msgctxt "month"
+msgid "October"
+msgstr "Oktober"
+
+#: src/flui/i18n.c:310
+msgctxt "month"
+msgid "November"
+msgstr "November"
+
+#: src/flui/i18n.c:310
+msgctxt "month"
+msgid "December"
+msgstr "Dezember"
+
+#: src/flui/i18n.c:311
+msgctxt "month short"
+msgid "Jan"
+msgstr "Jan."
+
+#: src/flui/i18n.c:311
+msgctxt "month short"
+msgid "Feb"
+msgstr "Feb."
+
+#: src/flui/i18n.c:312
+msgctxt "month short"
+msgid "Mar"
+msgstr "März"
+
+#: src/flui/i18n.c:312
+msgctxt "month short"
+msgid "Apr"
+msgstr "Apr."
+
+#: src/flui/i18n.c:312
+msgctxt "month short"
+msgid "May"
+msgstr "Mai"
+
+#: src/flui/i18n.c:313
+msgctxt "month short"
+msgid "Jun"
+msgstr "Juni"
+
+#: src/flui/i18n.c:313
+msgctxt "month short"
+msgid "Jul"
+msgstr "Juli"
+
+#: src/flui/i18n.c:313
+msgctxt "month short"
+msgid "Aug"
+msgstr "Aug."
+
+#: src/flui/i18n.c:314
+msgctxt "month short"
+msgid "Sep"
+msgstr "Sep."
+
+#: src/flui/i18n.c:314
+msgctxt "month short"
+msgid "Oct"
+msgstr "Okt."
+
+#: src/flui/i18n.c:314
+msgctxt "month short"
+msgid "Nov"
+msgstr "Nov."
+
+#: src/flui/i18n.c:315
+msgctxt "month short"
+msgid "Dec"
+msgstr "Dez."
+
+#: src/flui/kbd.c:539
+msgid "Search: type a language, country or layout"
+msgstr "Suche: Sprache, Land oder Tastaturbelegung eingeben"
+
+#: src/flui/kbd.c:559
+msgid "No layout with that name"
+msgstr "Keine Belegung mit diesem Namen"
+
+#: src/flui/worldmap.c:978
+msgid "Search for a city or country"
+msgstr "Nach Stadt oder Land suchen"
+
+#: src/flui/worldmap.c:1035
+msgid "No place with that name"
+msgstr "Kein Ort mit diesem Namen"

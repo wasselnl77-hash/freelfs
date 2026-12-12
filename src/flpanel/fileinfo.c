@@ -291,7 +291,7 @@ void fileinfo_open_with(struct panel *p, const char *desk, const char *path)
 {
 	char *argv[32] = {0};
 	if (exec_args(desk, path, argv, 32) < 0) {
-		dlg_error(p, "Cannot open the file", "The application's launcher has no usable Exec= line.");
+		dlg_error(p, _("Cannot open the file"), _("The application's launcher has no usable Exec= line."));
 		return;
 	}
 	char prog[256];
@@ -299,7 +299,7 @@ void fileinfo_open_with(struct panel *p, const char *desk, const char *path)
 	/* close-on-exec pipe: empty when exec worked, carries errno when it did not */
 	int ep[2];
 	if (pipe2(ep, O_CLOEXEC) < 0) {
-		dlg_error(p, "Cannot open the file", "No pipe for the command.");
+		dlg_error(p, _("Cannot open the file"), _("No pipe for the command."));
 		goto out;
 	}
 	pid_t pid = fork();
@@ -317,7 +317,7 @@ void fileinfo_open_with(struct panel *p, const char *desk, const char *path)
 	close(ep[1]);
 	if (pid < 0) {
 		close(ep[0]);
-		dlg_error(p, "Cannot open the file", "fork failed.");
+		dlg_error(p, _("Cannot open the file"), _("fork failed."));
 		goto out;
 	}
 	int e = 0;
@@ -328,8 +328,8 @@ void fileinfo_open_with(struct panel *p, const char *desk, const char *path)
 	close(ep[0]);
 	if (r == (ssize_t)sizeof e) {
 		char msg[400];
-		snprintf(msg, sizeof msg, "Cannot start %s: %s", prog, strerror(e));
-		dlg_error(p, "Cannot open the file", msg);
+		snprintf(msg, sizeof msg, _("Cannot start %s: %s"), prog, strerror(e));
+		dlg_error(p, _("Cannot open the file"), msg);
 	}
 out:
 	for (int i = 0; argv[i]; i++)
@@ -345,7 +345,7 @@ out:
 #define PR_CH 274 /* the content: header, six rows, the button */
 enum { ID_PR_CLOSE = 1 };
 enum { PR_NAME, PR_TYPE, PR_SIZE, PR_MOD, PR_PERM, PR_WHERE };
-static const char *const pr_label[PR_ROWS] = {"Name", "Type", "Size", "Modified", "Permissions", "Location"};
+static const char *const pr_label[PR_ROWS] = {N_("Name"), N_("Type"), N_("Size"), N_("Modified"), N_("Permissions"), N_("Location")};
 
 static struct {
 	struct panel *p;
@@ -381,9 +381,9 @@ static void on_close(fl_win *w, void *ud)
 
 static void fmt_bytes(long long n, char *out, size_t cap)
 {
-	static const char *const unit[] = {"bytes", "KB", "MB", "GB", "TB"};
+	static const char *const unit[] = {N_("bytes"), "KB", "MB", "GB", "TB"};
 	if (n < 1024) {
-		snprintf(out, cap, "%lld bytes", n);
+		snprintf(out, cap, _("%lld bytes"), n);
 		return;
 	}
 	double v = (double)n;
@@ -392,7 +392,7 @@ static void fmt_bytes(long long n, char *out, size_t cap)
 		v /= 1024;
 		u++;
 	}
-	snprintf(out, cap, "%.1f %s (%lld bytes)", v, unit[u], n);
+	snprintf(out, cap, _("%.1f %s (%lld bytes)"), v, unit[u], n);
 }
 
 static void mode_str(mode_t m, char *o)
@@ -551,7 +551,7 @@ static void props_fill(const char *path, int is_dir)
 	}
 	struct tm tm;
 	localtime_r(&st.st_mtime, &tm);
-	strftime(PR.val[PR_MOD], sizeof PR.val[PR_MOD], "%-d %b %Y  %H:%M", &tm);
+	fl_strftime(PR.val[PR_MOD], sizeof PR.val[PR_MOD], /* TR: a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates */ _C("date format", "%-d %b %Y  %H:%M"), &tm);
 	char rwx[10];
 	mode_str(st.st_mode, rwx);
 	snprintf(PR.val[PR_PERM], sizeof PR.val[PR_PERM], "%s (%04o)", rwx, (unsigned)(st.st_mode & 07777));
@@ -579,7 +579,7 @@ static void props_draw(fl_ui *ui, void *ud)
 		fl_text_in(cv, ui->f_reg, fl_r(ox + 120, y, PR_W - 140, PR_ROW_H), FL_LEFT, 0, fl_th.text, fit);
 	}
 	int by = oy + 56 + PR_ROWS * PR_ROW_H + 14;
-	if (fl_button(ui, ID_PR_CLOSE, fl_r(ox + PR_W - 20 - 96, by, 96, PR_BTN_H), "Close", FL_BTN_ACCENT) || esc || enter) {
+	if (fl_button(ui, ID_PR_CLOSE, fl_r(ox + PR_W - 20 - 96, by, 96, PR_BTN_H), _("Close"), FL_BTN_ACCENT) || esc || enter) {
 		PR.act = 1;
 		fl_timer_arm(PR.later, 1, 0);
 	}
@@ -598,7 +598,7 @@ void props_open(struct panel *p, const char *path, int is_dir)
 	snprintf(PR.path, sizeof PR.path, "%s", path);
 	props_fill(path, is_dir);
 	fl_win_opts o = {
-		.title = "Properties", .app_id = "flpanel-properties", .w = PR_W + 2, .h = PR_CH + fl_lk.title_h + 3,
+		.title = _("Properties"), .app_id = "flpanel-properties", .w = PR_W + 2, .h = PR_CH + fl_lk.title_h + 3,
 		.decorated = 1, .resizable = 0, /* the size is the whole window, as in dialog.c */
 		.draw = props_draw, .close = on_close, .ud = NULL,
 	};

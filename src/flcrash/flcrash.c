@@ -53,7 +53,7 @@
 /* the big face above the headline; swap the string for another (":o", "x_x") */
 #define EMOTICON ":/"
 /* the headline above it, drawn narrow and stretched sideways by WIDE_X */
-#define OHNO "oh no."
+#define OHNO _("oh no.")
 #define WIDE_X 2.8f
 
 /* ---- what happened ------------------------------------------------------------------------ */
@@ -85,21 +85,21 @@ struct def {
 #define LOOP_MIN 3	/* this many crashes within a minute is a restart loop */
 #define EARLY_SECS 5	/* a desktop that ends sooner than this did not start */
 
-static const struct def D_SEGV = {"FL-SIGSEGV", "The display server crashed (a memory access bug, \"segmentation fault\")."};
-static const struct def D_ABRT = {"FL-SIGABRT", "The display server stopped itself after an internal error."};
-static const struct def D_BUS = {"FL-SIGBUS", "The display server crashed on a memory or graphics driver fault (bus error)."};
-static const struct def D_ILL = {"FL-SIGILL", "The display server tried an instruction this processor cannot run."};
-static const struct def D_FPE = {"FL-SIGFPE", "The display server crashed on an arithmetic error."};
-static const struct def D_KILL = {"FL-SIGKILL", "The display server was killed, most likely by the kernel's out-of-memory killer because the computer ran out of memory."};
-static const struct def D_HUP = {"FL-SIGHUP", "The display server lost its terminal and was told to hang up."};
-static const struct def D_SIG = {"FL-SIG%d", "The display server was stopped by signal %d."};
-static const struct def D_NOSEAT = {"FL-NO-SEAT", "The display server could not get access to the screen and keyboard. The seat service (seatd) is not running, or this account is not in the group seat."};
-static const struct def D_NODISPLAY = {"FL-NO-DISPLAY", "No usable screen was found. The graphics driver did not start, or no display is connected."};
-static const struct def D_NORUNTIME = {"FL-NO-RUNTIME", "The display server could not create its socket. The runtime folder (XDG_RUNTIME_DIR) is missing or not writable."};
-static const struct def D_NOMEM = {"FL-NO-MEMORY", "The display server could not get enough memory to start."};
-static const struct def D_START = {"FL-START-FAILED", "The desktop failed to start: it stopped within a few seconds. The log says why."};
-static const struct def D_EXIT = {"FL-EXIT-%d", "The display server ended with an error (status %d)."};
-static const struct def D_LOOP = {"FL-RESTART-LOOP", "The desktop crashed three times within a minute. Starting it again would most likely crash it again, so look at the log first or restart the computer."};
+static const struct def D_SEGV = {"FL-SIGSEGV", N_("The display server crashed (a memory access bug, \"segmentation fault\").")};
+static const struct def D_ABRT = {"FL-SIGABRT", N_("The display server stopped itself after an internal error.")};
+static const struct def D_BUS = {"FL-SIGBUS", N_("The display server crashed on a memory or graphics driver fault (bus error).")};
+static const struct def D_ILL = {"FL-SIGILL", N_("The display server tried an instruction this processor cannot run.")};
+static const struct def D_FPE = {"FL-SIGFPE", N_("The display server crashed on an arithmetic error.")};
+static const struct def D_KILL = {"FL-SIGKILL", N_("The display server was killed, most likely by the kernel's out-of-memory killer because the computer ran out of memory.")};
+static const struct def D_HUP = {"FL-SIGHUP", N_("The display server lost its terminal and was told to hang up.")};
+static const struct def D_SIG = {"FL-SIG%d", N_("The display server was stopped by signal %d.")};
+static const struct def D_NOSEAT = {"FL-NO-SEAT", N_("The display server could not get access to the screen and keyboard. The seat service (seatd) is not running, or this account is not in the group seat.")};
+static const struct def D_NODISPLAY = {"FL-NO-DISPLAY", N_("No usable screen was found. The graphics driver did not start, or no display is connected.")};
+static const struct def D_NORUNTIME = {"FL-NO-RUNTIME", N_("The display server could not create its socket. The runtime folder (XDG_RUNTIME_DIR) is missing or not writable.")};
+static const struct def D_NOMEM = {"FL-NO-MEMORY", N_("The display server could not get enough memory to start.")};
+static const struct def D_START = {"FL-START-FAILED", N_("The desktop failed to start: it stopped within a few seconds. The log says why.")};
+static const struct def D_EXIT = {"FL-EXIT-%d", N_("The display server ended with an error (status %d).")};
+static const struct def D_LOOP = {"FL-RESTART-LOOP", N_("The desktop crashed three times within a minute. Starting it again would most likely crash it again, so look at the log first or restart the computer.")};
 
 static int log_has(const char *needle);
 
@@ -143,15 +143,15 @@ static void compose_para(const struct info *in, char *out, size_t n)
 {
 	int display = !strcmp(in->code, "FL-NO-DISPLAY") || !strcmp(in->code, "FL-START-FAILED") || !strcmp(in->cause, "FL-NO-DISPLAY") || !strcmp(in->cause, "FL-START-FAILED");
 	snprintf(out, n, "%s %s", in->reason,
-	         in->secs >= EARLY_SECS && !display ? "Programs that were open have been closed and unsaved work in them may be lost. Your files are safe."
-	                                            : "Your files are safe.");
+	         in->secs >= EARLY_SECS && !display ? _("Programs that were open have been closed and unsaved work in them may be lost. Your files are safe.")
+	                                            : _("Your files are safe."));
 	if (display) {
 		size_t l = strlen(out);
-		snprintf(out + l, n - l, " To get a desktop anyway: restart and choose \"FreeLFS (Safe graphics)\" in the boot menu.");
+		snprintf(out + l, n - l, "%s", _(" To get a desktop anyway: restart and choose \"FreeLFS (Safe graphics)\" in the boot menu."));
 	}
 	if (in->report[0]) {
 		size_t l = strlen(out);
-		snprintf(out + l, n - l, " A report for bug hunting was saved (see Report below).");
+		snprintf(out + l, n - l, "%s", _(" A report for bug hunting was saved (see Report below)."));
 	}
 }
 
@@ -166,12 +166,12 @@ static void describe(struct info *in)
 		snprintf(in->status_txt, sizeof in->status_txt, "%d  (signal %d, %s)", st, st - 128, name ? name : "?");
 	}
 	snprintf(in->code, sizeof in->code, d->code, num);
-	snprintf(in->reason, sizeof in->reason, d->text, num);
+	snprintf(in->reason, sizeof in->reason, fl_tr(d->text), num);
 	in->cause[0] = 0;
 	if (in->crashes >= LOOP_MIN) {
 		snprintf(in->cause, sizeof in->cause, "%s", in->code);
 		snprintf(in->code, sizeof in->code, "%s", D_LOOP.code);
-		snprintf(in->reason, sizeof in->reason, "%s", D_LOOP.text);
+		snprintf(in->reason, sizeof in->reason, "%s", fl_tr(D_LOOP.text));
 	}
 }
 
@@ -219,7 +219,7 @@ static void load_log(const char *path)
 {
 	FILE *f = path && *path ? fopen(path, "r") : NULL;
 	if (!f) {
-		lines[nlines++] = strdup("(no log: nothing was written to it)");
+		lines[nlines++] = strdup(_("(no log: nothing was written to it)"));
 		return;
 	}
 	fseek(f, 0, SEEK_END);
@@ -240,7 +240,7 @@ static void load_log(const char *path)
 	}
 	fclose(f);
 	if (!nlines)
-		lines[nlines++] = strdup("(the log is empty)");
+		lines[nlines++] = strdup(_("(the log is empty)"));
 }
 
 /* a copy that survives the next login: ~/.local/state/freelfs/last-crash.log */
@@ -420,7 +420,7 @@ static int draw_message(struct view *v, const struct info *in)
 	fl_text(&cv, v->face, mx - (int)(4 * s), y, white, EMOTICON, -1);
 	y += fl_font_height(v->face) + (int)(6 * s);
 
-	fl_text(&cv, v->head, mx, y, white, "Something went wrong", -1);
+	fl_text(&cv, v->head, mx, y, white, _("Something went wrong"), -1);
 	y += fl_font_height(v->head) + (int)(14 * s);
 
 	char ln[6][160];
@@ -438,19 +438,19 @@ static int draw_message(struct view *v, const struct info *in)
 		const char *key, *what;
 	};
 	static const struct hint normal[4] = {
-		{"Enter", "Restart the desktop"}, {"R", "Restart the computer"},
-		{"S", "Show what the system wrote down"}, {"Esc", "Go to the text console"},
+		{"Enter", N_("Restart the desktop")}, {"R", N_("Restart the computer")},
+		{"S", N_("Show what the system wrote down")}, {"Esc", N_("Go to the text console")},
 	};
 	/* a restart loop: the way out comes first, trying again last */
 	static const struct hint loop[4] = {
-		{"S", "Show what the system wrote down"}, {"R", "Restart the computer"},
-		{"Esc", "Go to the text console"}, {"Enter", "Try the desktop once more"},
+		{"S", N_("Show what the system wrote down")}, {"R", N_("Restart the computer")},
+		{"Esc", N_("Go to the text console")}, {"Enter", N_("Try the desktop once more")},
 	};
 	const struct hint *hints = in->cause[0] ? loop : normal;
 	int kh = (int)(34 * s), kw = (int)(78 * s), gap = (int)(10 * s);
 	for (int i = 0; i < 4; i++) {
 		keycap(v, mx, y, kh, hints[i].key, kw);
-		fl_text_in(&cv, v->body, fl_r(mx + kw + (int)(22 * s), y, v->W / 2, kh), FL_LEFT, 0, white, hints[i].what);
+		fl_text_in(&cv, v->body, fl_r(mx + kw + (int)(22 * s), y, v->W / 2, kh), FL_LEFT, 0, white, fl_tr(hints[i].what));
 		y += kh + gap;
 	}
 
@@ -459,24 +459,24 @@ static int draw_message(struct view *v, const struct info *in)
 	if (in->secs >= 0) {
 		long m = in->secs / 60;
 		if (m >= 60)
-			snprintf(dur, sizeof dur, "%ld h %ld min", m / 60, m % 60);
+			snprintf(dur, sizeof dur, _("%ld h %ld min"), m / 60, m % 60);
 		else if (m >= 1)
-			snprintf(dur, sizeof dur, "%ld min", m);
+			snprintf(dur, sizeof dur, _("%ld min"), m);
 		else
-			snprintf(dur, sizeof dur, "%ld s", in->secs);
+			snprintf(dur, sizeof dur, _("%ld s"), in->secs);
 	}
 	const char *rows[7][2];
 	int cnt = 0;
-	rows[cnt][0] = "Code", rows[cnt++][1] = in->code;
+	rows[cnt][0] = _("Code"), rows[cnt++][1] = in->code;
 	if (in->cause[0])
-		rows[cnt][0] = "Last crash", rows[cnt++][1] = in->cause;
-	rows[cnt][0] = "Program", rows[cnt++][1] = in->prog;
-	rows[cnt][0] = "Status", rows[cnt++][1] = in->status_txt;
+		rows[cnt][0] = _("Last crash"), rows[cnt++][1] = in->cause;
+	rows[cnt][0] = _("Program"), rows[cnt++][1] = in->prog;
+	rows[cnt][0] = _("Status"), rows[cnt++][1] = in->status_txt;
 	if (dur[0])
-		rows[cnt][0] = "Ran for", rows[cnt++][1] = dur;
-	rows[cnt][0] = "Log", rows[cnt++][1] = in->log;
+		rows[cnt][0] = _("Ran for"), rows[cnt++][1] = dur;
+	rows[cnt][0] = _("Log"), rows[cnt++][1] = in->log;
 	if (in->report[0])
-		rows[cnt][0] = "Report", rows[cnt++][1] = in->report;
+		rows[cnt][0] = _("Report"), rows[cnt++][1] = in->report;
 	int lh = fl_font_height(v->mono) + (int)(4 * s);
 	int by = v->H - (int)(v->H * 0.08f) - cnt * lh;
 	int vx = mx + (int)(130 * s);
@@ -502,7 +502,7 @@ static void draw_log(struct view *v, const struct info *in)
 	float s = v->s;
 	fl_fill_rect(&cv, fl_r(0, 0, v->W, v->H), fl_th.bg);
 	int mx = (int)(40 * s), y = (int)(30 * s);
-	fl_text(&cv, v->body, mx, y, fl_th.strong, "What the system wrote down", -1);
+	fl_text(&cv, v->body, mx, y, fl_th.strong, _("What the system wrote down"), -1);
 	char sub[600];
 	snprintf(sub, sizeof sub, "%s  %s", in->code, in->log);
 	fl_text(&cv, v->small, mx, y + fl_font_height(v->body) + 4, fl_th.dim, sub, -1);
@@ -527,10 +527,10 @@ static void draw_log(struct view *v, const struct info *in)
 	}
 	fl_fill_rect(&cv, fl_r(0, v->H - foot, v->W, foot), fl_th.panel);
 	fl_text_in(&cv, v->small, fl_r(mx, v->H - foot, v->W - 2 * mx, foot), FL_LEFT, 0, fl_th.dim,
-	           "Up, Down, Page Up, Page Down scroll     Esc or S  back");
+	           _("Up, Down, Page Up, Page Down scroll     Esc or S  back"));
 	if (maxs) {
 		char pos[40];
-		snprintf(pos, sizeof pos, "lines %d-%d of %d", first + 1, first + rows > nlines ? nlines : first + rows, nlines);
+		snprintf(pos, sizeof pos, _("lines %d-%d of %d"), first + 1, first + rows > nlines ? nlines : first + rows, nlines);
 		fl_text_in(&cv, v->small, fl_r(mx, v->H - foot, v->W - 2 * mx, foot), FL_RIGHT, 0, fl_th.dim, pos);
 	}
 }
@@ -1212,7 +1212,7 @@ static int draw_cant(struct view *v)
 	fl_text(&cv, v->head, mx, y, white, EGG_TEXT, -1);
 	y += fl_font_height(v->head) + (int)(48 * s);
 
-	static const char *const label[2] = {"Never mind", "Continue"};
+	static const char *const label[2] = {N_("Never mind"), N_("Continue")};
 	int bh = (int)(54 * s), bw = (int)(190 * s), gap = (int)(18 * s);
 	for (int i = 0; i < 2; i++) {
 		fl_rect r = fl_r(mx + i * (bw + gap), y, bw, bh);
@@ -1220,12 +1220,12 @@ static int draw_cant(struct view *v)
 		int on = v->focus == i;
 		if (on) {
 			fl_fill_rect(&cv, r, white);
-			fl_text_in(&cv, v->key, r, FL_CENTER, 0, FL_HEX(FIELD), label[i]);
+			fl_text_in(&cv, v->key, r, FL_CENTER, 0, FL_HEX(FIELD), fl_tr(label[i]));
 			fl_stroke_rect(&cv, fl_inset(r, -(int)(5 * s), -(int)(5 * s)), 2, fl_mix(FL_HEX(FIELD), white, 150));
 		} else {
 			fl_fill_rect(&cv, r, fl_mix(FL_HEX(FIELD), white, 26));
 			fl_stroke_rect(&cv, r, 2, fl_mix(FL_HEX(FIELD), white, 110));
-			fl_text_in(&cv, v->key, r, FL_CENTER, 0, white, label[i]);
+			fl_text_in(&cv, v->key, r, FL_CENTER, 0, white, fl_tr(label[i]));
 		}
 	}
 	return 0;
@@ -1624,9 +1624,13 @@ int main(int argc, char **argv)
 		}
 		load_log(in.log);
 	}
+	/* the report for bug hunting stays English; the screen speaks the desktop language */
+	fl_lang_set("");
 	describe(&in);
 	if (!demo)
 		save_copy(&in);
+	fl_lang_reload();
+	describe(&in);
 
 	const char *ppm = getenv("FLCRASH_PPM");
 	struct view v = {.W = W, .H = H, .mode = view_log};
@@ -1650,5 +1654,7 @@ int main(int argc, char **argv)
 		}
 		drm_close();
 	}
+	fl_lang_set(""); /* the text console has no fonts for other languages */
+	describe(&in);
 	return text_loop(&in);
 }

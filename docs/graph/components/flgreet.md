@@ -48,10 +48,10 @@ inittab runs /usr/sbin/flgreet on tty1 instead of agetty.
 
 ## Recent changes
 
+- `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
 - `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 - `4b7a9cc` Round 23: security hardening
 - `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 - `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website
-- `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
 See also: [src/flgreet/README](../../../src/flgreet/README) · [01-introduction](../../manual/01-introduction.md) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

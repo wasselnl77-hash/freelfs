@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 9. FreeLFS installer: language, keyboard, Wi-Fi, hardware check, disk, account, time zone, install
+Version 0.1, release 11. FreeLFS installer: language, keyboard, Wi-Fi, hardware check, disk, account, time zone, install
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

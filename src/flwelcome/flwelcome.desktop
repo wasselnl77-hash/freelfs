@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Welcome
+Name[de]=Willkommen
+GenericName=Welcome
+GenericName[de]=Willkommen
 Icon=flwelcome
 Comment=Say hello: getting started, settings, help and links
+Comment[de]=Hallo sagen: Erste Schritte, Einstellungen, Hilfe und Links
 Exec=flwelcome
 Categories=System;
 X-FreeLFS-Glyph=☺

@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=FreeLFS install
+Name[de]=FreeLFS installieren
+GenericName=System Installer
+GenericName[de]=Systeminstallation
 Icon=flinstall
 Comment=Install FreeLFS on this computer
+Comment[de]=FreeLFS auf diesem Computer installieren
 Exec=flinstall
 # only the live system has this directory: the icon is not shown on an installed system
 TryExec=/run/live

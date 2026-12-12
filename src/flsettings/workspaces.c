@@ -156,24 +156,24 @@ int ws_draw(struct workspaces *w, fl_ui *ui, fl_rect c)
 	int cols, rows;
 	ws_grid_get(&cols, &rows);
 
-	pg_section(ui, w->head, x, y, cw, "Workspaces");
+	pg_section(ui, w->head, x, y, cw, _("Workspaces"));
 	y += 28;
 
-	pg_row_text(ui, w->small, x, y, cw - 240, "Across", "How many workspaces side by side, 1 to 8");
+	pg_row_text(ui, w->small, x, y, cw - 240, _("Across"), _("How many workspaces side by side, 1 to 8"));
 	int nc = stepper(ui, ID_W_ACROSS, x + cw, y, cols);
 	y += ROW;
-	pg_row_text(ui, w->small, x, y, cw - 240, "Down", "How many rows of workspaces, 1 to 8");
+	pg_row_text(ui, w->small, x, y, cw - 240, _("Down"), _("How many rows of workspaces, 1 to 8"));
 	int nr = stepper(ui, ID_W_DOWN, x + cw, y, rows);
 	y += ROW;
 
 	char total[64], what[64];
-	snprintf(total, sizeof total, "%d workspace%s", cols * rows, cols * rows == 1 ? "" : "s");
-	snprintf(what, sizeof what, "%d across, %d down", cols, rows);
+	snprintf(total, sizeof total, fl_trn("%d workspace", "%d workspaces", (unsigned long)(cols * rows)), cols * rows);
+	snprintf(what, sizeof what, _("%d across, %d down"), cols, rows);
 	pg_row_text(ui, w->small, x, y, cw - 240, total, what);
 	preview(ui, fl_r(x + cw - 200, y + 6, 200, ROW - 12), cols, rows);
 	y += ROW;
 
-	pg_row_text(ui, w->small, x, y, cw - 260, "Quick choice", "Total number of workspaces");
+	pg_row_text(ui, w->small, x, y, cw - 260, _("Quick choice"), _("Total number of workspaces"));
 	for (int i = 0; i < 5; i++) {
 		char lab[8];
 		snprintf(lab, sizeof lab, "%d", quick[i].cols * quick[i].rows);
@@ -189,15 +189,15 @@ int ws_draw(struct workspaces *w, fl_ui *ui, fl_rect c)
 
 	y += 4;
 	y = paragraph(ui, w->small, x, y, cw,
-	              "Windows on workspaces that are taken away move to the last workspace that is left.");
+	              _("Windows on workspaces that are taken away move to the last workspace that is left."));
 	y += 24;
 
-	pg_section(ui, w->head, x, y, cw, "Shortcuts");
+	pg_section(ui, w->head, x, y, cw, _("Shortcuts"));
 	y += 36;
 	static const struct { const char *keys, *what; } keys[] = {
-		{"Super+Ctrl+Arrows", "Switch to the workspace next to this one"},
-		{"Super+Shift+Arrows", "Move the window to the workspace next to this one"},
-		{"Super+Tab", "Overview of all workspaces"},
+		{"Super+Ctrl+Arrows", N_("Switch to the workspace next to this one")},
+		{"Super+Shift+Arrows", N_("Move the window to the workspace next to this one")},
+		{"Super+Tab", N_("Overview of all workspaces")},
 	};
 	int kw = 0;
 	for (size_t i = 0; i < sizeof keys / sizeof *keys; i++) {
@@ -208,13 +208,13 @@ int ws_draw(struct workspaces *w, fl_ui *ui, fl_rect c)
 	for (size_t i = 0; i < sizeof keys / sizeof *keys; i++) {
 		char fit[160];
 		pg_key_chips(ui, w->small, x, y + 4, 22, keys[i].keys, 1);
-		fl_text_fit(ui->f_reg, keys[i].what, cw - kw, fit, sizeof fit);
+		fl_text_fit(ui->f_reg, fl_tr(keys[i].what), cw - kw, fit, sizeof fit);
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x + kw, y, cw - kw, 30), FL_LEFT, 0, fl_th.dim, fit);
 		y += 30;
 	}
 	y += 8;
 	y = paragraph(ui, w->small, x, y, cw,
-	              "In the panel, click a square of the workspace picture to go there, scroll over it to step through them, "
-	              "or right-click it to add or remove a workspace.");
+	              _("In the panel, click a square of the workspace picture to go there, scroll over it to step through them, "
+	              "or right-click it to add or remove a workspace."));
 	return y + 24 - c.y;
 }

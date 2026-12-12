@@ -135,7 +135,7 @@ static int cmp_ci(const char *a, const char *b)
 
 const char *state_label(int st)
 {
-	return st == ST_OLDER ? "Update available" : st == ST_INST ? "Installed" : "";
+	return st == ST_OLDER ? _("Update available") : st == ST_INST ? _("Installed") : "";
 }
 
 /* ---- child processes ------------------------------------------------------------------------- */
@@ -792,7 +792,7 @@ static void start_build(struct St *s)
 	char *argv[] = {s->self, "--build-index", gz, s->cache, NULL};
 	if (job_start(s, J_BUILD, argv, 0) < 0) {
 		s->idx_state = IDX_ERR;
-		snprintf(s->idx_err, sizeof s->idx_err, "Cannot start the catalog indexer");
+		snprintf(s->idx_err, sizeof s->idx_err, "%s", _("Cannot start the catalog indexer"));
 		return;
 	}
 	if (s->idx_state != IDX_READY)
@@ -825,7 +825,7 @@ static void start_fetch(struct St *s)
 	if (job_start(s, J_FETCH, argv, 0) < 0) {
 		if (s->idx_state != IDX_READY) {
 			s->idx_state = IDX_ERR;
-			snprintf(s->idx_err, sizeof s->idx_err, "Cannot start curl");
+			snprintf(s->idx_err, sizeof s->idx_err, "%s", _("Cannot start curl"));
 		}
 		return;
 	}
@@ -877,7 +877,7 @@ static void fetch_done(struct St *s, struct job *j)
 		s->idx_state = IDX_ERR;
 		last_line(j->buf[1] ? j->buf[1] : "", j->n[1], s->idx_err, sizeof s->idx_err);
 		if (!s->idx_err[0])
-			snprintf(s->idx_err, sizeof s->idx_err, "Could not reach Flathub (curl status %d)", j->status);
+			snprintf(s->idx_err, sizeof s->idx_err, _("Could not reach Flathub (curl status %d)"), j->status);
 	}
 }
 
@@ -889,7 +889,7 @@ static void build_done(struct St *s, struct job *j)
 			s->idx_state = IDX_ERR;
 			last_line(j->buf[1] ? j->buf[1] : "", j->n[1], s->idx_err, sizeof s->idx_err);
 			if (!s->idx_err[0])
-				snprintf(s->idx_err, sizeof s->idx_err, "The catalog could not be read");
+				snprintf(s->idx_err, sizeof s->idx_err, "%s", _("The catalog could not be read"));
 			char gz[600];
 			snprintf(gz, sizeof gz, "%s/appstream.xml.gz", s->cache);
 			unlink(gz); /* a broken download must not be built again and again */
@@ -1659,7 +1659,7 @@ static void chg_pump(struct St *s)
 	const char *what = "";
 	if (chg_is_flatpak(c.kind)) {
 		if (!s->fl_have) {
-			say(s, 1, "Flatpak is not installed");
+			say(s, 1, "%s", _("Flatpak is not installed"));
 			return;
 		}
 		argv[n++] = (char *)s->flatpak;
@@ -1716,7 +1716,7 @@ static void chg_pump(struct St *s)
 	}
 	argv[n] = NULL;
 	if (job_start(s, J_CHANGE, argv, 1) < 0) {
-		say(s, 1, "Cannot start %s: %s", argv[0], strerror(errno));
+		say(s, 1, _("Cannot start %s: %s"), argv[0], strerror(errno));
 		chg_pump(s);
 		return;
 	}
@@ -1774,37 +1774,37 @@ static void chg_done(struct St *s, struct job *j)
 	char line[300];
 	last_line(j->buf[0] ? j->buf[0] : "", j->n[0], line, sizeof line);
 	if (failed) {
-		const char *why = line[0] ? line : "The change failed";
+		const char *why = line[0] ? line : _("The change failed");
 		/* flatpak's own words for a full disk are cryptic; on a live system the "disk" is RAM */
 		if (strstr(line, "Not enough disk space") || strstr(line, "Delta requires") || strstr(line, "No space left") ||
 		    strstr(line, "min-free-space"))
 			why = s->live && !s->live_persist
-			      ? "Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)"
-			      : "Not enough free disk space for this app";
+			      ? _("Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)")
+			      : _("Not enough free disk space for this app");
 		snprintf(s->bar_text, sizeof s->bar_text, "%s", why);
 		chg_log_failure(&c, j);
-		snprintf(s->bar_sub, sizeof s->bar_sub, "Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log", j->status);
+		snprintf(s->bar_sub, sizeof s->bar_sub, _("Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log"), j->status);
 		s->bar_err = 1;
 		s->nq = 0; /* what was queued behind a failure is not run */
 	} else {
-		static const char *const done[] = {[CK_FINSTALL] = "Installed", [CK_FUPDATE] = "Updated",
-		                                   [CK_FREMOVE] = "Removed", [CK_PKINSTALL] = "Installed",
-		                                   [CK_PKREMOVE] = "Removed", [CK_NIXINSTALL] = "Installed"};
+		static const char *const done[] = {[CK_FINSTALL] = N_("Installed %s"), [CK_FUPDATE] = N_("Updated %s"),
+		                                   [CK_FREMOVE] = N_("Removed %s"), [CK_PKINSTALL] = N_("Installed %s"),
+		                                   [CK_PKREMOVE] = N_("Removed %s"), [CK_NIXINSTALL] = N_("Installed %s")};
 		if (c.kind == CK_FUPDATE_ALL)
-			snprintf(s->bar_text, sizeof s->bar_text, "Flatpak apps are up to date");
+			snprintf(s->bar_text, sizeof s->bar_text, "%s", _("Flatpak apps are up to date"));
 		else if (c.kind == CK_FUNUSED)
-			snprintf(s->bar_text, sizeof s->bar_text, "Unused runtimes removed");
+			snprintf(s->bar_text, sizeof s->bar_text, "%s", _("Unused runtimes removed"));
 		else if (c.kind == CK_ADDREMOTE)
-			snprintf(s->bar_text, sizeof s->bar_text, "Flathub added");
+			snprintf(s->bar_text, sizeof s->bar_text, "%s", _("Flathub added"));
 		else
-			snprintf(s->bar_text, sizeof s->bar_text, "%s %s", done[c.kind], c.name);
+			snprintf(s->bar_text, sizeof s->bar_text, fl_tr(done[c.kind]), c.name);
 		s->bar_sub[0] = 0;
 		s->bar_err = 0;
 	}
 	fl_timer_arm(s->anim_timer, 0, 0);
 	s->bar_visible = 1;
 	if (!failed && c.kind == CK_FREMOVE)
-		chg_add(s, CK_FUNUSED, "unused", "unused runtimes");
+		chg_add(s, CK_FUNUSED, "unused", _("unused runtimes"));
 	/* what changed is read again */
 	if (chg_is_flatpak(c.kind)) {
 		if (c.kind == CK_ADDREMOTE) {
@@ -2061,11 +2061,11 @@ static void size_text(const char *sz, char *out, size_t n)
 	else
 		return;
 	if (mb >= 1024)
-		snprintf(out, n, "~%.1f GB", mb / 1024);
+		snprintf(out, n, _("~%.1f GB"), mb / 1024);
 	else if (mb >= 1)
-		snprintf(out, n, "~%.0f MB", mb);
+		snprintf(out, n, _("~%.0f MB"), mb);
 	else
-		snprintf(out, n, "under 1 MB");
+		snprintf(out, n, "%s", _("under 1 MB"));
 }
 
 /* The call point for installs: on a live system without persistence, what is installed is kept in RAM and
@@ -2084,11 +2084,11 @@ static void install_request(struct St *s, int act)
 	size_text(kv_get(s, "Installed", NULL), in, sizeof in);
 	snprintf(s->live_name, sizeof s->live_name, "%s", v.name);
 	if (dl[0] && in[0])
-		snprintf(s->live_size, sizeof s->live_size, "%s download, %s installed", dl, in);
+		snprintf(s->live_size, sizeof s->live_size, _("%s download, %s installed"), dl, in);
 	else if (in[0] || dl[0])
 		snprintf(s->live_size, sizeof s->live_size, "%s", in[0] ? in : dl);
 	else
-		snprintf(s->live_size, sizeof s->live_size, "%s", "a few GB");
+		snprintf(s->live_size, sizeof s->live_size, "%s", _("a few GB"));
 	fprintf(stderr, "flstore: live warning for %s: %s\n", s->live_name, s->live_size);
 	s->live_act = act;
 	s->live_ask = 1;
@@ -2184,7 +2184,7 @@ static void run_action(struct St *s)
 		struct rview v;
 		rview(s, s->cur.app, &v);
 		app_run(s, v.id);
-		say(s, 0, "Starting %s", v.name);
+		say(s, 0, _("Starting %s"), v.name);
 		break;
 	}
 	case A_SHOT:
@@ -2206,7 +2206,7 @@ static void run_action(struct St *s)
 		break;
 	case A_UPDATE_ALL:
 		if (s->nupd)
-			chg_add(s, CK_FUPDATE_ALL, "all", "all apps");
+			chg_add(s, CK_FUPDATE_ALL, "all", _("all apps"));
 		for (size_t i = 0; i < s->npkrepo; i++)
 			if (s->pkrepo[i].state == ST_OLDER && valid_name(s->pkrepo[i].name))
 				chg_add(s, CK_PKINSTALL, s->pkrepo[i].name, s->pkrepo[i].name);
@@ -2270,7 +2270,7 @@ static void run_action(struct St *s)
 			kill(s->job[J_CHANGE].pid, SIGINT);
 		s->nq = 0;
 		break;
-	case A_UNUSED: chg_add(s, CK_FUNUSED, "unused", "unused runtimes"); break;
+	case A_UNUSED: chg_add(s, CK_FUNUSED, "unused", _("unused runtimes")); break;
 	}
 	fl_win_redraw(s->win);
 }
@@ -2352,7 +2352,7 @@ static void on_close(fl_win *w, void *ud)
 {
 	struct St *s = ud;
 	if (s->running) {
-		say(s, 1, "Wait until the change is finished");
+		say(s, 1, "%s", _("Wait until the change is finished"));
 		return;
 	}
 	fl_app_quit(s->app);
@@ -2403,6 +2403,13 @@ static void open_hook(struct St *s)
 	}
 	if (getenv("FLSTORE_SHOT"))
 		s->cur.shot = atoi(getenv("FLSTORE_SHOT"));
+}
+
+static void conf_changed(void *ud)
+{
+	struct St *s = ud;
+	if (s->win)
+		fl_win_set_title(s->win, _("Software Store"));
 }
 
 int main(int argc, char **argv)
@@ -2456,7 +2463,7 @@ int main(int argc, char **argv)
 	s->note_timer = fl_timer_new(s->app, note_hide, s);
 	s->pump_timer = fl_timer_new(s->app, pump_fire, s);
 	fl_win_opts o = {
-		.title = "Software Store", .app_id = "flstore", .w = 980, .h = 640, .min_w = 760, .min_h = 480,
+		.title = _("Software Store"), .app_id = "flstore", .w = 980, .h = 640, .min_w = 760, .min_h = 480,
 		.decorated = 1, .resizable = 1, .draw = draw, .focus = on_focus, .close = on_close, .ud = s,
 	};
 	s->win = fl_win_new(s->app, &o);
@@ -2473,7 +2480,7 @@ int main(int argc, char **argv)
 	fl_load_fin(s);
 	pk_load(s);
 	open_hook(s);
-	fl_app_watch_conf(s->app, NULL, NULL);
+	fl_app_watch_conf(s->app, conf_changed, s);
 	fl_app_run(s->app);
 	fl_app_free(s->app);
 	return 0;

@@ -46,10 +46,10 @@ void flyout_draw(fl_ui *ui, void *ud)
 
 	/* caption and level */
 	char txt[16];
-	snprintf(txt, sizeof txt, "%s", !known ? "No sound" : p->vol_muted ? "Muted" : "");
+	snprintf(txt, sizeof txt, "%s", !known ? _("No sound") : p->vol_muted ? _("Muted") : "");
 	if (known && !p->vol_muted)
 		snprintf(txt, sizeof txt, "%d%%", pct);
-	fl_text(cv, p->f_cap, 12, 14, fl_th.dim, "Volume", -1);
+	fl_text(cv, p->f_cap, 12, 14, fl_th.dim, _("Volume"), -1);
 	int tw = fl_text_width(ui->f_med, txt, -1);
 	fl_text(cv, ui->f_med, FLY_W - 12 - tw, 11, dim ? fl_th.dim : fl_th.text, txt, -1);
 

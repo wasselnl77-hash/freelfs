@@ -248,28 +248,27 @@ static void bar_indeterminate(fl_ui *ui, fl_rect bar)
 /* The live system: no Flathub unless asked for. Plain words, the installer, and the room that is left. */
 static void live_notice(fl_ui *ui, struct St *s, int x, int y, int w)
 {
-	y = notice(ui, s, x, y, w, "Apps can be installed after you install FreeLFS",
-	           "This is the live system: everything it writes, apps and their downloads included, is kept in "
+	y = notice(ui, s, x, y, w, _("Apps can be installed after you install FreeLFS"),
+	           _("This is the live system: everything it writes, apps and their downloads included, is kept in "
 	           "memory and is gone at shutdown. One Flatpak app with its runtime takes 1 to 2 GB, more than "
 	           "most computers have to spare here. Install FreeLFS on this computer first; then the whole "
-	           "Flathub catalog is yours to use.");
+	           "Flathub catalog is yours to use."));
 	y += 18;
 	int bx = x;
 	if (access("/usr/bin/flinstall", X_OK) == 0) {
-		if (fl_button(ui, ID_LIVE_INSTALL, fl_r(bx, y, 170, 34), "Install FreeLFS", FL_BTN_ACCENT))
+		if (fl_button(ui, ID_LIVE_INSTALL, fl_r(bx, y, 170, 34), _("Install FreeLFS"), FL_BTN_ACCENT))
 			queue(s, A_LIVE_INSTALL, 0);
 		bx += 182;
 	}
-	if (fl_button(ui, ID_LIVE_TRY, fl_r(bx, y, 220, 34), "Try one small app anyway", FL_BTN_OUTLINE))
+	if (fl_button(ui, ID_LIVE_TRY, fl_r(bx, y, 220, 34), _("Try one small app anyway"), FL_BTN_OUTLINE))
 		queue(s, A_LIVE_TRY, 0);
 	y += 50;
 	long mb = free_mb_home();
 	char t[200];
 	if (mb >= 0)
-		snprintf(t, sizeof t, "Room left for apps and downloads right now: %ld MB (memory). \"Try\" loads the Flathub "
-		         "catalog, which takes about 100 MB of it.", mb);
+		snprintf(t, sizeof t, _("Room left for apps and downloads right now: %ld MB (memory). \"Try\" loads the Flathub catalog, which takes about 100 MB of it."), mb);
 	else
-		snprintf(t, sizeof t, "\"Try\" loads the Flathub catalog, which takes about 100 MB of memory.");
+		snprintf(t, sizeof t, "%s", _("\"Try\" loads the Flathub catalog, which takes about 100 MB of memory."));
 	text_block(ui, s->small, x, y, w, fl_th.dim, t, 4);
 }
 
@@ -282,17 +281,17 @@ static void catalog_notice(fl_ui *ui, struct St *s, fl_rect body)
 		return;
 	}
 	if (s->idx_state == IDX_ERR) {
-		y = notice(ui, s, x, y, w, "The Flathub catalog could not be loaded.", s->idx_err);
+		y = notice(ui, s, x, y, w, _("The Flathub catalog could not be loaded."), s->idx_err);
 		y += 8;
 		y += text_block(ui, s->small, x, y, w, fl_th.dim,
-		                "Check the network connection. Installed apps and FreeLFS packages still work.", 3);
-		if (fl_button(ui, ID_RETRY, fl_r(x, y + 14, 110, 32), "Try again", FL_BTN_ACCENT))
+		                _(_("Check the network connection. Installed apps and FreeLFS packages still work.")), 3);
+		if (fl_button(ui, ID_RETRY, fl_r(x, y + 14, 110, 32), _("Try again"), FL_BTN_ACCENT))
 			queue(s, A_RETRY, 0);
 		return;
 	}
-	const char *head = s->idx_state == IDX_FETCH ? "Downloading the Flathub catalog..." : "Preparing the catalog...";
-	const char *sub = s->idx_state == IDX_FETCH ? "The first time this takes a minute (about 11 MB); after that it is kept up to date in the background." :
-	                                              "Reading the app list. This happens once after each update of the catalog.";
+	const char *head = s->idx_state == IDX_FETCH ? _("Downloading the Flathub catalog...") : _("Preparing the catalog...");
+	const char *sub = s->idx_state == IDX_FETCH ? _("The first time this takes a minute (about 11 MB); after that it is kept up to date in the background.") :
+	                                              _("Reading the app list. This happens once after each update of the catalog.");
 	y = notice(ui, s, x, y, w, head, sub);
 	bar_indeterminate(ui, fl_r(x, y + 16, w > 420 ? 420 : w, 4));
 }
@@ -311,12 +310,12 @@ static void draw_home(fl_ui *ui, struct St *s, fl_rect body)
 	struct sc c;
 	scroll_begin(ui, s, body, &c);
 	int y = c.y + PAD - 6;
-	heading(ui, s, c.x, y, "Featured");
+	heading(ui, s, c.x, y, _("Featured"));
 	y += fl_font_height(s->big) + 14;
 	y += draw_grid(ui, s, body, c.x, y, c.w - SB_W - 4, s->feat, s->nfeat, ID_CARD);
 	y += 34;
 	if (s->nrecent) {
-		heading(ui, s, c.x, y, "Recently updated");
+		heading(ui, s, c.x, y, _("Recently updated"));
 		y += fl_font_height(s->big) + 14;
 		y += draw_grid(ui, s, body, c.x, y, c.w - SB_W - 4, s->recent, s->nrecent, ID_CARD + NFEAT);
 	}
@@ -328,13 +327,13 @@ static void pager(fl_ui *ui, struct St *s, int x, int y, int w, int pages)
 	if (pages <= 1)
 		return;
 	char t[48];
-	snprintf(t, sizeof t, "Page %d of %d", s->cur.pg + 1, pages);
+	snprintf(t, sizeof t, _("Page %d of %d"), s->cur.pg + 1, pages);
 	int tw = fl_text_width(ui->f_reg, t, -1);
 	int mid = x + w / 2;
-	if (s->cur.pg > 0 && fl_button(ui, ID_PG_PREV, fl_r(mid - tw / 2 - 16 - 104, y, 104, 32), "Previous", FL_BTN_OUTLINE))
+	if (s->cur.pg > 0 && fl_button(ui, ID_PG_PREV, fl_r(mid - tw / 2 - 16 - 104, y, 104, 32), _("Previous"), FL_BTN_OUTLINE))
 		queue(s, A_PAGE, -1);
 	fl_text(&ui->cv, ui->f_reg, mid - tw / 2, y + 7, fl_th.dim, t, -1);
-	if (s->cur.pg < pages - 1 && fl_button(ui, ID_PG_NEXT, fl_r(mid + tw / 2 + 16, y, 104, 32), "Next", FL_BTN_OUTLINE))
+	if (s->cur.pg < pages - 1 && fl_button(ui, ID_PG_NEXT, fl_r(mid + tw / 2 + 16, y, 104, 32), _("Next"), FL_BTN_OUTLINE))
 		queue(s, A_PAGE, 1);
 }
 
@@ -359,27 +358,27 @@ static void draw_list_page(fl_ui *ui, struct St *s, fl_rect body)
 		else
 			npk++;
 	if (page == PG_CAT) {
-		snprintf(title, sizeof title, "%s", cat_names[s->cur.cat]);
-		snprintf(sub, sizeof sub, "%d apps from Flathub. Verified apps and apps with screenshots come first.", nfh);
+		snprintf(title, sizeof title, "%s", fl_tr(cat_names[s->cur.cat]));
+		snprintf(sub, sizeof sub, fl_trn("%d app from Flathub. Verified apps and apps with screenshots come first.", "%d apps from Flathub. Verified apps and apps with screenshots come first.", (unsigned long)nfh), nfh);
 	} else if (page == PG_PKGS) {
-		snprintf(title, sizeof title, "FreeLFS packages");
-		snprintf(sub, sizeof sub, "%d packages in the FreeLFS repository%s", npk,
-		         s->npkupd ? ", some can be updated" : "");
+		snprintf(title, sizeof title, "%s", _("FreeLFS packages"));
+		snprintf(sub, sizeof sub, fl_trn("%d package in the FreeLFS repository%s", "%d packages in the FreeLFS repository%s", (unsigned long)npk), npk,
+		         s->npkupd ? _(", some can be updated") : "");
 	} else {
-		snprintf(title, sizeof title, "Results for \"%s\"", s->cur.query);
+		snprintf(title, sizeof title, _("Results for \"%s\""), s->cur.query);
 		if (live_pk)
-			snprintf(sub, sizeof sub, "%d FreeLFS package%s. Flathub apps can be installed after you install FreeLFS.", npk, npk == 1 ? "" : "s");
+			snprintf(sub, sizeof sub, fl_trn("%d FreeLFS package. Flathub apps can be installed after you install FreeLFS.", "%d FreeLFS packages. Flathub apps can be installed after you install FreeLFS.", (unsigned long)npk), npk);
 		else if (npk)
-			snprintf(sub, sizeof sub, "%d apps on Flathub, %d FreeLFS package%s", nfh, npk, npk == 1 ? "" : "s");
+			snprintf(sub, sizeof sub, fl_trn("%d apps on Flathub, %d FreeLFS package", "%d apps on Flathub, %d FreeLFS packages", (unsigned long)npk), nfh, npk);
 		else
-			snprintf(sub, sizeof sub, "%d apps on Flathub", nfh);
+			snprintf(sub, sizeof sub, fl_trn("%d app on Flathub", "%d apps on Flathub", (unsigned long)nfh), nfh);
 	}
 	fl_text(&ui->cv, s->title, c.x, y, fl_th.strong, title, -1);
 	y += fl_font_height(s->title) + 6;
 	fl_text(&ui->cv, s->small, c.x, y, fl_th.dim, sub, -1);
 	y += fl_font_height(s->small) + 22;
 	if (page == PG_SEARCH) {
-		static const char *const names[] = {"All", "FreeLFS", "Flathub", "Nix"};
+		static const char *const names[] = {N_("All"), "FreeLFS", "Flathub", "Nix"};
 		int cx = c.x;
 		for (int i = 0; i < 4; i++) {
 			int tw = fl_text_width(s->small, names[i], -1) + 24;
@@ -397,16 +396,16 @@ static void draw_list_page(fl_ui *ui, struct St *s, fl_rect body)
 	}
 	if (s->nlist == 0) {
 		if (page == PG_PKGS && !s->repo_cfg)
-			notice(ui, s, c.x, y, w, "No package repository is configured.",
-			       "FreeLFS has nowhere to get its own packages from yet. Add a line \"repo NAME URL\" to "
-			       "/etc/flpkg.conf and sync the index (flpkg sync, as root). Apps from Flathub work without it.");
+			notice(ui, s, c.x, y, w, _("No package repository is configured."),
+			       _("FreeLFS has nowhere to get its own packages from yet. Add a line \"repo NAME URL\" to "
+			       "/etc/flpkg.conf and sync the index (flpkg sync, as root). Apps from Flathub work without it."));
 		else if (page == PG_PKGS && !s->pkrepo_loaded)
-			notice(ui, s, c.x, y, w, "Loading...", NULL);
+			notice(ui, s, c.x, y, w, _("Loading..."), NULL);
 		else if (page == PG_PKGS)
-			notice(ui, s, c.x, y, w, "The repository has no packages.", "Sync the index with flpkg sync (as root).");
+			notice(ui, s, c.x, y, w, _("The repository has no packages."), _("Sync the index with flpkg sync (as root)."));
 		else
-			notice(ui, s, c.x, y, w, page == PG_SEARCH ? "Nothing found." : "No apps in this category.",
-			       page == PG_SEARCH ? "Try fewer or different words." : NULL);
+			notice(ui, s, c.x, y, w, page == PG_SEARCH ? _("Nothing found.") : _("No apps in this category."),
+			       page == PG_SEARCH ? _("Try fewer or different words.") : NULL);
 		scroll_end(ui, s, &c, y + 80);
 		return;
 	}
@@ -429,7 +428,7 @@ static void pretty_license(const char *in, char *out, size_t cap)
 	if (eq)
 		*eq = 0;
 	if (!strncmp(out, "LicenseRef-proprietary", 22))
-		snprintf(out, cap, "Proprietary");
+		snprintf(out, cap, "%s", _("Proprietary"));
 	else if (!strncmp(out, "LicenseRef-", 11))
 		memmove(out, out + 11, strlen(out + 11) + 1);
 }
@@ -492,7 +491,7 @@ static void draw_app_header(fl_ui *ui, struct St *s, fl_rect hdr)
 	char meta[300];
 	const char *ver = v.ver[0] ? v.ver : kv_get(s, "Version", NULL) ? kv_get(s, "Version", NULL) : "";
 	const char *who = v.app && v.app->dev[0] ? v.app->dev : v.src == SRC_PR || v.src == SRC_PI ? "FreeLFS" : v.src == SRC_NX ? "Nix" : "";
-	snprintf(meta, sizeof meta, "%s%s%s%s%s", who, who[0] && ver[0] ? "   " : "", ver[0] ? "Version " : "", ver,
+	snprintf(meta, sizeof meta, "%s%s%s%s%s", who, who[0] && ver[0] ? "   " : "", ver[0] ? _("Version ") : "", ver,
 	         v.state != ST_AVAIL ? (who[0] || ver[0] ? "   " : "") : "");
 	int mw = fl_text_width(s->small, meta, -1);
 	fl_text(cv, s->small, tx, y + 32, fl_th.dim, meta, -1);
@@ -508,9 +507,9 @@ static void draw_app_header(fl_ui *ui, struct St *s, fl_rect hdr)
 	if (busy) {
 		int fr = busy == 2 ? progress_of(s) : -1;
 		char t[80];
-		snprintf(t, sizeof t, busy == 2 ? (s->run.kind == CK_FREMOVE || s->run.kind == CK_PKREMOVE ? "Removing..." :
-		                                   s->run.kind == CK_FUPDATE ? "Updating..." : "Installing...") :
-		                                  "Waiting for the other changes...");
+		snprintf(t, sizeof t, "%s", busy == 2 ? (s->run.kind == CK_FREMOVE || s->run.kind == CK_PKREMOVE ? _("Removing...") :
+		                                   s->run.kind == CK_FUPDATE ? _("Updating...") : _("Installing...")) :
+		                                  _("Waiting for the other changes..."));
 		fl_text_in(cv, ui->f_med, fl_r(tx, by, 190, 34), FL_LEFT, 0, fl_th.text, t);
 		fl_rect bar = fl_r(tx + 200, by + 15, tw - 200 > 260 ? 260 : tw - 200, 4);
 		fl_fill_rect(cv, bar, fl_th.line);
@@ -520,50 +519,50 @@ static void draw_app_header(fl_ui *ui, struct St *s, fl_rect hdr)
 			bar_indeterminate(ui, bar);
 	} else if (flat && !s->fl_have) {
 		fl_text_in(cv, ui->f_reg, fl_r(tx, by, tw, 34), FL_LEFT, 0, fl_th.dim,
-		           "Flatpak is not installed, so Flathub apps cannot be installed here.");
+		           _("Flatpak is not installed, so Flathub apps cannot be installed here."));
 	} else if (flat && s->fl_remote == 0 && v.state == ST_AVAIL) {
-		if (fl_button(ui, ID_ADD_REMOTE, fl_r(tx, by, 150, 34), "Add Flathub first", FL_BTN_ACCENT))
+		if (fl_button(ui, ID_ADD_REMOTE, fl_r(tx, by, 150, 34), _("Add Flathub first"), FL_BTN_ACCENT))
 			queue(s, A_ADD_REMOTE, 0);
 	} else if (s->ask_remove) {
 		char q[200];
-		snprintf(q, sizeof q, "Remove %s?", v.name);
+		snprintf(q, sizeof q, _("Remove %s?"), v.name);
 		fl_text_in(cv, ui->f_med, fl_r(tx, by, 300, 34), FL_LEFT, 0, fl_th.text, q);
 		int qw = fl_text_width(ui->f_med, q, -1) + 18;
-		if (fl_button(ui, ID_CONFIRM, fl_r(tx + qw, by, 100, 34), "Remove", FL_BTN_ACCENT))
+		if (fl_button(ui, ID_CONFIRM, fl_r(tx + qw, by, 100, 34), _("Remove"), FL_BTN_ACCENT))
 			queue(s, A_REMOVE, 0);
-		if (fl_button(ui, ID_CANCEL, fl_r(tx + qw + 108, by, 100, 34), "Cancel", FL_BTN_OUTLINE))
+		if (fl_button(ui, ID_CANCEL, fl_r(tx + qw + 108, by, 100, 34), _("Cancel"), FL_BTN_OUTLINE))
 			queue(s, A_CANCEL, 0);
 	} else {
 		int bx = tx;
 		if (v.state == ST_AVAIL) {
 			int unlisted = flat && !s->fl_have;
-			if (!unlisted && fl_button(ui, ID_PRIMARY, fl_r(bx, by, 128, 34), "Install", FL_BTN_ACCENT))
+			if (!unlisted && fl_button(ui, ID_PRIMARY, fl_r(bx, by, 128, 34), _("Install"), FL_BTN_ACCENT))
 				queue(s, A_INSTALL, 0);
 			bx += 136;
 			if (flat && !unlisted) {
 				/* what an install costs: the runtimes come along (often 1 to 2 GB the first time) */
 				char hint[300], fr[40] = "";
 				if (s->free_mb >= 0)
-					snprintf(fr, sizeof fr, "%.1f GB free. ", (double)s->free_mb / 1024.0);
-				snprintf(hint, sizeof hint, "%sRuntimes come along: 1 to 2 GB the first time.", fr);
+					snprintf(fr, sizeof fr, _("%.1f GB free. "), (double)s->free_mb / 1024.0);
+				snprintf(hint, sizeof hint, _("%sRuntimes come along: 1 to 2 GB the first time."), fr);
 				text_fit(ui, s->small, bx + 4, by + (s->live ? 0 : 9), tx + tw - bx - 4,
 				         s->free_mb >= 0 && s->free_mb < 1536 ? fl_th.err : fl_th.dim, hint);
 				if (s->live)
 					text_fit(ui, s->small, bx + 4, by + 17, tx + tw - bx - 4, fl_th.dim,
-					         "Live system: apps stay in memory, gone at shutdown.");
+					         _("Live system: apps stay in memory, gone at shutdown."));
 			}
 		} else {
 			if (v.state == ST_OLDER) {
-				if (fl_button(ui, ID_PRIMARY, fl_r(bx, by, 128, 34), "Update", FL_BTN_ACCENT))
+				if (fl_button(ui, ID_PRIMARY, fl_r(bx, by, 128, 34), _("Update"), FL_BTN_ACCENT))
 					queue(s, A_UPDATE, 0);
 				bx += 136;
 			}
 			if (flat) {
-				if (fl_button(ui, ID_SECOND, fl_r(bx, by, 110, 34), "Open", v.state == ST_INST ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
+				if (fl_button(ui, ID_SECOND, fl_r(bx, by, 110, 34), _("Open"), v.state == ST_INST ? FL_BTN_ACCENT : FL_BTN_OUTLINE))
 					queue(s, A_OPEN_APP, 0);
 				bx += 118;
 			}
-			if (fl_button(ui, ID_THIRD, fl_r(bx, by, 110, 34), "Remove", FL_BTN_OUTLINE))
+			if (fl_button(ui, ID_THIRD, fl_r(bx, by, 110, 34), _("Remove"), FL_BTN_OUTLINE))
 				queue(s, A_ASK_REMOVE, 0);
 		}
 	}
@@ -595,7 +594,7 @@ static void draw_shots(fl_ui *ui, struct St *s, int x, int *y, int w, fl_rect vi
 			for (int i = 0; i < IMG_MAX; i++)
 				if (!strcmp(s->im[i].key, key) && s->im[i].state == IM_FAILED)
 					failed = 1;
-			fl_text_in(cv, ui->f_reg, box, FL_CENTER, 0, fl_th.dim, failed ? "This screenshot is not available." : "Loading screenshot...");
+			fl_text_in(cv, ui->f_reg, box, FL_CENTER, 0, fl_th.dim, failed ? _("This screenshot is not available.") : _("Loading screenshot..."));
 		}
 		if (n > 1) {
 			int aw = 36;
@@ -640,51 +639,51 @@ static void draw_app(fl_ui *ui, struct St *s, fl_rect area)
 	int x = c.x, w = c.w - SB_W - 6, y = c.y + 26;
 	draw_shots(ui, s, x, &y, w, area);
 	int tw = w > 720 ? 720 : w;
-	heading(ui, s, x, y, "About");
+	heading(ui, s, x, y, _("About"));
 	y += fl_font_height(s->big) + 10;
 	const char *desc = s->det_ok && s->det.desc && s->det.desc[0] ? s->det.desc : NULL;
 	if (desc)
 		y += text_block(ui, ui->f_reg, x, y, tw, fl_th.text, desc, 60);
 	else
-		y += text_block(ui, ui->f_reg, x, y, tw, fl_th.text, v.sum[0] ? v.sum : "No description available.", 3);
+		y += text_block(ui, ui->f_reg, x, y, tw, fl_th.text, v.sum[0] ? v.sum : _("No description available."), 3);
 	y += 30;
-	heading(ui, s, x, y, "Details");
+	heading(ui, s, x, y, _("Details"));
 	y += fl_font_height(s->big) + 14;
 	int flat = v.src == SRC_FH || v.src == SRC_FI;
 	const char *ver = v.ver[0] ? v.ver : kv_get(s, "Version", NULL);
-	info_row(ui, s, x, &y, tw, "VERSION", ver);
+	info_row(ui, s, x, &y, tw, _("VERSION"), ver);
 	char lic[200] = "";
 	if (v.app && v.app->lic[0])
 		pretty_license(v.app->lic, lic, sizeof lic);
 	else if (kv_get(s, "License", "Licenses"))
 		pretty_license(kv_get(s, "License", "Licenses"), lic, sizeof lic);
-	info_row(ui, s, x, &y, tw, "LICENSE", lic);
+	info_row(ui, s, x, &y, tw, _("LICENSE"), lic);
 	const char *dl = kv_get(s, "Download", NULL), *inst = kv_get(s, "Installed", NULL);
 	if (flat || dl || inst) {
-		info_row(ui, s, x, &y, tw, "DOWNLOAD SIZE", dl ? dl : s->info_ok ? NULL : "Loading...");
-		info_row(ui, s, x, &y, tw, v.state == ST_AVAIL ? "INSTALLED SIZE" : "SIZE ON DISK",
-		         inst ? inst : s->info_ok ? NULL : "Loading...");
+		info_row(ui, s, x, &y, tw, _("DOWNLOAD SIZE"), dl ? dl : s->info_ok ? NULL : _("Loading..."));
+		info_row(ui, s, x, &y, tw, v.state == ST_AVAIL ? _("INSTALLED SIZE") : _("SIZE ON DISK"),
+		         inst ? inst : s->info_ok ? NULL : _("Loading..."));
 	}
-	info_row(ui, s, x, &y, tw, "SOURCE", flat ? "Flathub (installed for your account only)"
-	         : v.src == SRC_NX ? "Nix (nixpkgs), installed for your account only" : "FreeLFS repository");
+	info_row(ui, s, x, &y, tw, _("SOURCE"), flat ? _("Flathub (installed for your account only)")
+	         : v.src == SRC_NX ? _("Nix (nixpkgs), installed for your account only") : _("FreeLFS repository"));
 	if (v.app && v.app->dev[0])
-		info_row(ui, s, x, &y, tw, "DEVELOPER", v.app->dev);
+		info_row(ui, s, x, &y, tw, _("DEVELOPER"), v.app->dev);
 	if (s->det_ok && s->det.home)
-		info_row(ui, s, x, &y, tw, "WEBSITE", s->det.home);
+		info_row(ui, s, x, &y, tw, _("WEBSITE"), s->det.home);
 	else if (kv_get(s, "URL", NULL))
-		info_row(ui, s, x, &y, tw, "WEBSITE", kv_get(s, "URL", NULL));
+		info_row(ui, s, x, &y, tw, _("WEBSITE"), kv_get(s, "URL", NULL));
 	if (v.app && v.app->cats) {
 		char cats[200] = "";
 		for (int i = 0; i < NCATS; i++)
 			if (v.app->cats & (1u << i))
 				snprintf(cats + strlen(cats), sizeof cats - strlen(cats), "%s%s", cats[0] ? ", " : "", cat_names[i]);
-		info_row(ui, s, x, &y, tw, "CATEGORIES", cats);
+		info_row(ui, s, x, &y, tw, _("CATEGORIES"), cats);
 	}
 	if (!flat) {
-		info_row(ui, s, x, &y, tw, "DEPENDS ON", kv_get(s, "Depends on", NULL));
-		info_row(ui, s, x, &y, tw, "GROUPS", kv_get(s, "Groups", NULL));
+		info_row(ui, s, x, &y, tw, _("DEPENDS ON"), kv_get(s, "Depends on", NULL));
+		info_row(ui, s, x, &y, tw, _("GROUPS"), kv_get(s, "Groups", NULL));
 	}
-	info_row(ui, s, x, &y, tw, flat ? "APPLICATION ID" : "PACKAGE", v.id);
+	info_row(ui, s, x, &y, tw, flat ? _("APPLICATION ID") : _("PACKAGE"), v.id);
 	scroll_end(ui, s, &c, y);
 	draw_app_header(ui, s, hdr);
 }
@@ -714,7 +713,7 @@ static void draw_row(fl_ui *ui, fl_rect r, int i, int hover, int selected, void 
 	char tag[48] = "";
 	int tagw = 0;
 	if (rc->updates || v.state == ST_OLDER) {
-		snprintf(tag, sizeof tag, "Update available");
+		snprintf(tag, sizeof tag, "%s", _("Update available"));
 		tagw = fl_text_width(s->small, tag, -1);
 		fl_text(cv, s->small, row.x + row.w - PAD - SB_W - 8 - tagw, row.y + 12, fl_th.accent, tag, -1);
 	}
@@ -728,7 +727,7 @@ static void draw_row(fl_ui *ui, fl_rect r, int i, int hover, int selected, void 
 			if (!strcmp(s->pkinst[k].name, v.name))
 				old = &s->pkinst[k];
 	if (old)
-		snprintf(sub, sizeof sub, "%s to %s   %s", old->ver, v.ver, source_name(v.src));
+		snprintf(sub, sizeof sub, _("%s to %s   %s"), old->ver, v.ver, source_name(v.src));
 	else
 		snprintf(sub, sizeof sub, "%s%s%s", v.ver, v.ver[0] ? "   " : "", source_name(v.src));
 	if (v.sum[0])
@@ -766,29 +765,29 @@ static void draw_installed(fl_ui *ui, struct St *s, fl_rect body)
 	fl_rect top = fl_cut_top(&body, 64);
 	int x = top.x + PAD, y = top.y + 16;
 	char a[48], b[48];
-	snprintf(a, sizeof a, "Apps  %d", s->niapp);
-	snprintf(b, sizeof b, "System packages  %d", s->nipk);
+	snprintf(a, sizeof a, _("Apps  %d"), s->niapp);
+	snprintf(b, sizeof b, _("System packages  %d"), s->nipk);
 	chip(ui, s, fl_r(x, y, fl_text_width(ui->f_med, a, -1) + 32, 32), ID_CHIP0, a, s->cur.inst_mode == 0, 0);
 	x += fl_text_width(ui->f_med, a, -1) + 32 + 8;
 	chip(ui, s, fl_r(x, y, fl_text_width(ui->f_med, b, -1) + 32, 32), ID_CHIP1, b, s->cur.inst_mode == 1, 1);
 	if (s->cur.inst_mode == 0 && s->fl_have && !s->running &&
-	    fl_button(ui, ID_UNUSED, fl_r(top.x + top.w - PAD - 190, y, 190, 32), "Remove unused runtimes", FL_BTN_OUTLINE))
+	    fl_button(ui, ID_UNUSED, fl_r(top.x + top.w - PAD - 190, y, 190, 32), _("Remove unused runtimes"), FL_BTN_OUTLINE))
 		queue(s, A_UNUSED, 0);
 	fl_fill_rect(cv, fl_r(top.x, top.y + top.h - 1, top.w, 1), fl_th.line);
 	if (s->nilist == 0) {
 		int x2 = body.x + PAD, w = body.w - 2 * PAD;
 		if (s->cur.inst_mode == 0 && !s->fl_have)
-			notice(ui, s, x2, body.y + 28, w, "Flatpak is not installed.",
-			       "Flathub apps run through Flatpak. Install the flatpak package first.");
+			notice(ui, s, x2, body.y + 28, w, _("Flatpak is not installed."),
+			       _("Flathub apps run through Flatpak. Install the flatpak package first."));
 		else if (!(s->cur.inst_mode == 0 ? s->fin_loaded : s->pkinst_loaded))
-			notice(ui, s, x2, body.y + 28, w, "Loading...", NULL);
+			notice(ui, s, x2, body.y + 28, w, _("Loading..."), NULL);
 		else if (s->query[0])
-			notice(ui, s, x2, body.y + 28, w, "Nothing installed matches.", NULL);
+			notice(ui, s, x2, body.y + 28, w, _("Nothing installed matches."), NULL);
 		else if (s->cur.inst_mode == 0)
-			notice(ui, s, x2, body.y + 28, w, "No apps installed yet.",
-			       "Find one in Explore and press Install. Apps from Flathub are installed for your account only.");
+			notice(ui, s, x2, body.y + 28, w, _("No apps installed yet."),
+			       _("Find one in Explore and press Install. Apps from Flathub are installed for your account only."));
 		else
-			notice(ui, s, x2, body.y + 28, w, "No packages are installed.", NULL);
+			notice(ui, s, x2, body.y + 28, w, _("No packages are installed."), NULL);
 		return;
 	}
 	list_view(ui, s, body, ID_ILIST, s->ilist, s->nilist, &s->ils, 0);
@@ -803,24 +802,24 @@ static void draw_updates(fl_ui *ui, struct St *s, fl_rect body)
 		       job_running(&s->job[J_PKUPD]);
 	char t[120], sub[160] = "";
 	if (checking)
-		snprintf(t, sizeof t, "Checking for updates...");
+		snprintf(t, sizeof t, "%s", _("Checking for updates..."));
 	else if (s->nulist)
-		snprintf(t, sizeof t, "%d update%s available", s->nulist, s->nulist == 1 ? "" : "s");
+		snprintf(t, sizeof t, fl_trn("%d update available", "%d updates available", (unsigned long)s->nulist), s->nulist);
 	else
-		snprintf(t, sizeof t, "Everything is up to date");
+		snprintf(t, sizeof t, "%s", _("Everything is up to date"));
 	if (!checking && s->checked) {
 		struct tm tm;
 		localtime_r(&s->checked, &tm);
 		char hm[16];
 		strftime(hm, sizeof hm, "%H:%M", &tm);
-		snprintf(sub, sizeof sub, "Last checked at %s. Flatpak apps and FreeLFS packages. Nothing is installed until you say so.", hm);
+		snprintf(sub, sizeof sub, _("Last checked at %s. Flatpak apps and FreeLFS packages. Nothing is installed until you say so."), hm);
 	}
 	fl_text(cv, s->big, top.x + PAD, top.y + 16, fl_th.strong, t, -1);
 	fl_text(cv, s->small, top.x + PAD, top.y + 16 + fl_font_height(s->big) + 6, fl_th.dim, sub, -1);
 	int bx = top.x + top.w - PAD - 110;
-	if (s->nulist && !s->running && fl_button(ui, ID_UPD_ALL, fl_r(bx - 124, top.y + 16, 116, 34), "Update all", FL_BTN_ACCENT))
+	if (s->nulist && !s->running && fl_button(ui, ID_UPD_ALL, fl_r(bx - 124, top.y + 16, 116, 34), _("Update all"), FL_BTN_ACCENT))
 		queue(s, A_UPDATE_ALL, 0);
-	if (!checking && fl_button(ui, ID_CHECK, fl_r(bx, top.y + 16, 110, 34), "Check now", FL_BTN_OUTLINE))
+	if (!checking && fl_button(ui, ID_CHECK, fl_r(bx, top.y + 16, 110, 34), _("Check now"), FL_BTN_OUTLINE))
 		queue(s, A_CHECK, 0);
 	fl_fill_rect(cv, fl_r(top.x, top.y + top.h - 1, top.w, 1), fl_th.line);
 	if (checking)
@@ -844,13 +843,13 @@ static void draw_bar(fl_ui *ui, struct St *s, fl_rect b)
 	fl_fill_rect(cv, b, fl_th.panel);
 	fl_fill_rect(cv, fl_r(b.x, b.y, b.w, 1), fl_th.line);
 	int bw = 84, rx = b.x + b.w - 14;
-	if (!s->running && fl_button(ui, ID_BAR_CLOSE, fl_r(rx - bw, b.y + 10, bw, 30), "Close", FL_BTN_OUTLINE))
+	if (!s->running && fl_button(ui, ID_BAR_CLOSE, fl_r(rx - bw, b.y + 10, bw, 30), _("Close"), FL_BTN_OUTLINE))
 		queue(s, A_BAR_CLOSE, 0);
 	if (s->running && s->run.kind != CK_PKINSTALL && s->run.kind != CK_PKREMOVE &&
-	    fl_button(ui, ID_BAR_CANCEL, fl_r(rx - bw, b.y + 10, bw, 30), "Cancel", FL_BTN_OUTLINE))
+	    fl_button(ui, ID_BAR_CANCEL, fl_r(rx - bw, b.y + 10, bw, 30), _("Cancel"), FL_BTN_OUTLINE))
 		queue(s, A_BAR_CANCEL, 0);
 	int dw = 90;
-	if (fl_button(ui, ID_BAR_DETAILS, fl_r(rx - bw - 8 - dw, b.y + 10, dw, 30), s->bar_log ? "Hide log" : "Show log",
+	if (fl_button(ui, ID_BAR_DETAILS, fl_r(rx - bw - 8 - dw, b.y + 10, dw, 30), s->bar_log ? _("Hide log") : _("Show log"),
 	              FL_BTN_OUTLINE))
 		queue(s, A_BAR_LOG, 0);
 	int lw = b.w - 28 - bw - dw - 24;
@@ -862,7 +861,7 @@ static void draw_bar(fl_ui *ui, struct St *s, fl_rect b)
 		int fr = progress_of(s);
 		int st = 0, tot = 0;
 		if (j->buf[0] && steps_of(j->buf[0], j->n[0], &st, &tot))
-			snprintf(sub, sizeof sub, "Step %d of %d", st, tot);
+			snprintf(sub, sizeof sub, _("Step %d of %d"), st, tot);
 		if (s->run.kind != CK_PKINSTALL && s->run.kind != CK_PKREMOVE && s->run.kind != CK_FREMOVE &&
 		    s->run.kind != CK_FUNUSED) {
 			/* flatpak says nothing while it downloads: show what the network brings in */
@@ -872,18 +871,24 @@ static void draw_bar(fl_ui *ui, struct St *s, fl_rect b)
 			size_t l = strlen(sub);
 			if (got >= 1024.0 * 1024.0) {
 				fmt_bytes(got, b, sizeof b);
-				snprintf(sub + l, sizeof sub - l, "%s%s received", l ? "   " : "", b);
+				char rcv[80];
+				snprintf(rcv, sizeof rcv, _("%s received"), b);
+				snprintf(sub + l, sizeof sub - l, "%s%s", l ? "   " : "", rcv);
 				l = strlen(sub);
 				if (s->net_rate > 1024.0) {
 					fmt_bytes(s->net_rate, b, sizeof b);
 					snprintf(sub + l, sizeof sub - l, "   %s/s", b);
 				}
 			} else if (mono_secs_running(s) > 6) {
-				snprintf(sub + l, sizeof sub - l, "%swaiting for the network", l ? "   " : "");
+				snprintf(sub + l, sizeof sub - l, "%s%s", l ? "   " : "", _("waiting for the network"));
 			}
 		}
 		if (s->nq)
-			snprintf(sub + strlen(sub), sizeof sub - strlen(sub), "%s%d more waiting", sub[0] ? "   " : "", s->nq);
+			{
+			char mw[48];
+			snprintf(mw, sizeof mw, _("%d more waiting"), s->nq);
+			snprintf(sub + strlen(sub), sizeof sub - strlen(sub), "%s%s", sub[0] ? "   " : "", mw);
+		}
 		if (fr >= 0)
 			fl_fill_rect(cv, fl_r(bar.x, bar.y, bar.w * fr / 1000, bar.h), fl_th.accent);
 		else
@@ -922,7 +927,7 @@ static void draw_bar(fl_ui *ui, struct St *s, fl_rect b)
 			i += len + 1;
 		}
 		if (n == 0)
-			fl_text(cv, s->mono, body.x, y, fl_th.dim, s->running ? "Waiting for output..." : "No output.", -1);
+			fl_text(cv, s->mono, body.x, y, fl_th.dim, s->running ? _("Waiting for output...") : _("No output."), -1);
 		cv->clip = save;
 	}
 }
@@ -942,11 +947,11 @@ static void draw_top(fl_ui *ui, struct St *s, fl_rect top)
 	x += 44;
 	char updl[40];
 	int nupd = (int)s->nupd + (int)s->npkupd;
-	struct { const char *label; int id, tab; } tabs[3] = {{"Explore", ID_TAB_EXPLORE, TAB_EXPLORE},
-	                                                      {"Installed", ID_TAB_INST, TAB_INST},
-	                                                      {"Updates", ID_TAB_UPD, TAB_UPD}};
+	struct { const char *label; int id, tab; } tabs[3] = {{N_("Explore"), ID_TAB_EXPLORE, TAB_EXPLORE},
+	                                                      {N_("Installed"), ID_TAB_INST, TAB_INST},
+	                                                      {N_("Updates"), ID_TAB_UPD, TAB_UPD}};
 	for (int i = 0; i < 3; i++) {
-		const char *label = tabs[i].label;
+		const char *label = fl_tr(tabs[i].label);
 		int tw = fl_text_width(ui->f_semi, label, -1);
 		int badge = i == 2 && nupd > 0;
 		snprintf(updl, sizeof updl, "%d", nupd);
@@ -974,7 +979,7 @@ static void draw_top(fl_ui *ui, struct St *s, fl_rect top)
 		sw = 180;
 	fl_rect sr = fl_r(top.x + top.w - 12 - sw, top.y + 10, sw, 32);
 	if (s->tab != TAB_UPD) {
-		const char *hint = s->tab == TAB_INST ? "Filter installed" : "Search apps and packages";
+		const char *hint = s->tab == TAB_INST ? _("Filter installed") : _("Search apps and packages");
 		int r = fl_textfield(ui, ID_SEARCH, sr, s->query, sizeof s->query, hint, ui->f_reg);
 		if (r & FL_EDIT_CHANGED) {
 			if (s->tab == TAB_INST)
@@ -998,9 +1003,9 @@ static void draw_side(fl_ui *ui, struct St *s, fl_rect side)
 	enum { RH = 34 };
 	int cur_row = s->cur.page == PG_HOME ? 0 : s->cur.page == PG_CAT ? s->cur.cat + 1 : s->cur.page == PG_PKGS ? NCATS + 1 : -1;
 	for (int i = 0; i < NCATS + 2; i++) {
-		const char *label = i == 0 ? "Home" : i == NCATS + 1 ? "FreeLFS packages" : cat_names[i - 1];
+		const char *label = i == 0 ? _("Home") : i == NCATS + 1 ? _("FreeLFS packages") : fl_tr(cat_names[i - 1]);
 		if (i == 1) {
-			fl_text_ex(cv, s->tiny, side.x + 18, y + 12, fl_th.dim, "CATEGORIES", -1, 64 * 1);
+			fl_text_ex(cv, s->tiny, side.x + 18, y + 12, fl_th.dim, _("CATEGORIES"), -1, 64 * 1);
 			y += 34;
 		}
 		if (i == NCATS + 1) {
@@ -1048,7 +1053,7 @@ static void live_warn_dialog(fl_ui *ui, struct St *s, fl_rect c)
 	fl_fill_rect(cv, b, fl_th.panel);
 	fl_stroke_rect(cv, b, 1, fl_th.line);
 	int x = b.x + 20, w = b.w - 40, y = b.y + 18;
-	fl_text_in(cv, ui->f_med, fl_r(x, y, w, 26), FL_LEFT, 0, fl_th.text, "Install on a live system?");
+	fl_text_in(cv, ui->f_med, fl_r(x, y, w, 26), FL_LEFT, 0, fl_th.text, _("Install on a live system?"));
 	char ram[64] = "", t[360];
 	/* the room is the smaller of the free RAM and the free space of the RAM disk the home folder lives on (half of the
 	 * RAM): a download that needs more than that stops with "Delta requires 1.0 GB free space" */
@@ -1056,14 +1061,13 @@ static void live_warn_dialog(fl_ui *ui, struct St *s, fl_rect c)
 	if (hm >= 0 && (mb < 0 || hm < mb))
 		mb = hm;
 	if (mb >= 0)
-		snprintf(ram, sizeof ram, " Room left for apps: %.1f GB.", (double)mb / 1024.0);
-	snprintf(t, sizeof t, "This is a live system. %s and what it needs (%s) will be stored in RAM and lost at "
-	         "shutdown.%s", s->live_name, s->live_size, ram);
+		snprintf(ram, sizeof ram, _(" Room left for apps: %.1f GB."), (double)mb / 1024.0);
+	snprintf(t, sizeof t, _("This is a live system. %s and what it needs (%s) will be stored in RAM and lost at shutdown.%s"), s->live_name, s->live_size, ram);
 	text_block(ui, s->small, x, y + 36, w, fl_th.dim, t, 4);
 	int by = b.y + bh - 54;
-	if (fl_button(ui, ID_LIVE_GO, fl_r(x, by, 160, 34), "Install anyway", FL_BTN_ACCENT))
+	if (fl_button(ui, ID_LIVE_GO, fl_r(x, by, 160, 34), _("Install anyway"), FL_BTN_ACCENT))
 		queue(s, A_LIVE_GO, 0);
-	if (fl_button(ui, ID_LIVE_STOP, fl_r(x + 172, by, 110, 34), "Cancel", FL_BTN_OUTLINE))
+	if (fl_button(ui, ID_LIVE_STOP, fl_r(x + 172, by, 110, 34), _("Cancel"), FL_BTN_OUTLINE))
 		queue(s, A_LIVE_STOP, 0);
 }
 

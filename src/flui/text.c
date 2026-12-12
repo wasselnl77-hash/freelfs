@@ -13,9 +13,12 @@
 #include <hb-ft.h>
 #include <hb.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+
+static void cut_log(const char *kind, const char *s, int w, int cell);
 
 struct glyph {
 	uint32_t gid; /* + 1, 0 = empty slot */
@@ -478,7 +481,11 @@ int fl_text_width(fl_font *f, const char *s, int len)
 
 int fl_text(fl_canvas *cv, fl_font *f, int x, int y, fl_color c, const char *s, int len)
 {
-	return text_run(cv, f, x, y, c, s, len, 0, 1);
+	int adv = text_run(cv, f, x, y, c, s, len, 0, 1);
+	/* FLUI_CUT_LOG: a line that starts inside the clip and runs out of it on the right was cut by the window edge */
+	if (cv->px && s && len < 0 && x >= cv->clip.x && x < cv->clip.x + cv->clip.w && x + adv > cv->clip.x + cv->clip.w + 1)
+		cut_log("run", s, x + adv - cv->clip.x, cv->clip.w);
+	return adv;
 }
 
 int fl_text_ex(fl_canvas *cv, fl_font *f, int x, int y, fl_color c, const char *s, int len, int sp)
@@ -493,6 +500,8 @@ void fl_text_in(fl_canvas *cv, fl_font *f, fl_rect r, int align, int pad, fl_col
 	fl_rect save = cv->clip;
 	fl_clip(cv, r);
 	int w = fl_text_width(f, s, -1);
+	if (w + pad > r.w)
+		cut_log("clip", s, w + pad, r.w);
 	int x = r.x + pad;
 	if (align == FL_CENTER)
 		x = r.x + (r.w - w) / 2;
@@ -517,6 +526,22 @@ int fl_glyph(fl_canvas *cv, fl_font *f, int x, int y, fl_color c, uint32_t cp)
 	return f->cell;
 }
 
+/* FLUI_CUT_LOG=FILE: every string that did not fit its cell (cut with an ellipsis by fl_text_fit, or clipped by fl_text_in) is
+ * appended to FILE as "kind<TAB>width<TAB>cell<TAB>text": the translation tests look for them (build/m38) */
+static void cut_log(const char *kind, const char *s, int w, int cell)
+{
+	static const char *path = (const char *)1;
+	if (path == (const char *)1)
+		path = getenv("FLUI_CUT_LOG");
+	if (!path || !*path)
+		return;
+	FILE *f = fopen(path, "a");
+	if (!f)
+		return;
+	fprintf(f, "%s\t%d\t%d\t%s\n", kind, w, cell, s);
+	fclose(f);
+}
+
 int fl_text_fit(fl_font *f, const char *s, int w, char *out, size_t cap)
 {
 	size_t n = strlen(s);
@@ -527,6 +552,7 @@ int fl_text_fit(fl_font *f, const char *s, int w, char *out, size_t cap)
 		out[n] = 0;
 		return (int)n;
 	}
+	cut_log("fit", s, fl_text_width(f, s, -1), w);
 	int ew = fl_text_width(f, "\xe2\x80\xa6", -1);
 	size_t best = 0, i = 0;
 	while (i < n) {

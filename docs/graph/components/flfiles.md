@@ -9,7 +9,7 @@ flfiles [FOLDER]
 
 ## Source files
 
-- [[docs/graph/files/flfiles/flfiles.c|src/flfiles/flfiles.c]] -- 4429 lines -- 153 fn
+- [[docs/graph/files/flfiles/flfiles.c|src/flfiles/flfiles.c]] -- 4435 lines -- 153 fn
 
 ## Uses
 

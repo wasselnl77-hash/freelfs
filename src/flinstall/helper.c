@@ -125,6 +125,118 @@ struct op {
 static struct op ops[MAXOP];
 static int nops;
 
+/* ---- translation ------------------------------------------------------------------------------- */
+
+/* _() and N_() only MARK a string here (build/i18n-extract.py finds them); what the window shows is looked up with tr().
+ * The catalog is the one libflui reads (src/flui/i18n.c): /usr/share/locale-fl/LANG/flinstall.cat, lines "english TAB text",
+ * escapes \\ \n \t. The report for bug hunting and the log stay English. The window sends "set lang" (setcfg). */
+#define _(s) (s)
+#define N_(s) (s)
+
+/* "de_DE.UTF-8" -> "de"; en_GB and pt_BR keep the country (the desktop language codes of libflui, i18n.c) */
+static void lang_code(const char *loc, char *out, size_t cap)
+{
+	snprintf(out, cap, "%s", loc);
+	char *e = strpbrk(out, ".@");
+	if (e)
+		*e = 0;
+	if (strcmp(out, "en_GB") && strcmp(out, "pt_BR") && strncmp(out, "en", 2)) {
+		char *u = strchr(out, '_');
+		if (u)
+			*u = 0;
+	}
+	if (!strncmp(out, "en", 2) && strcmp(out, "en_GB"))
+		snprintf(out, cap, "en_US");
+}
+
+
+struct tr_ent {
+	const char *id, *str;
+};
+static char *tr_blob;
+static struct tr_ent *tr_tab;
+static int tr_n;
+
+static void tr_unescape(char *s)
+{
+	char *o = s;
+	for (; *s; s++) {
+		if (*s == '\\' && s[1]) {
+			s++;
+			*o++ = *s == 'n' ? '\n' : *s == 't' ? '\t' : *s;
+		} else
+			*o++ = *s;
+	}
+	*o = 0;
+}
+
+static int tr_cmp(const void *a, const void *b)
+{
+	return strcmp(((const struct tr_ent *)a)->id, ((const struct tr_ent *)b)->id);
+}
+
+static void tr_load(const char *loc)
+{
+	free(tr_blob);
+	free(tr_tab);
+	tr_blob = NULL;
+	tr_tab = NULL;
+	tr_n = 0;
+	char code[16], path[PATH_MAX];
+	lang_code(loc, code, sizeof code);
+	if (!strcmp(code, "en_US"))
+		return;
+	const char *dir = elevated ? NULL : getenv("FL_LOCALE_DIR");
+	snprintf(path, sizeof path, "%s/%s/flinstall.cat", dir && *dir ? dir : "/usr/share/locale-fl", code);
+	FILE *f = fopen(path, "r");
+	if (!f)
+		return;
+	fseek(f, 0, SEEK_END);
+	long sz = ftell(f);
+	rewind(f);
+	if (sz <= 0 || sz > (4 << 20) || !(tr_blob = malloc((size_t)sz + 1))) {
+		fclose(f);
+		return;
+	}
+	size_t got = fread(tr_blob, 1, (size_t)sz, f);
+	fclose(f);
+	tr_blob[got] = 0;
+	int lines = 1;
+	for (size_t i = 0; i < got; i++)
+		lines += tr_blob[i] == '\n';
+	tr_tab = malloc((size_t)lines * sizeof *tr_tab);
+	if (!tr_tab)
+		return;
+	for (char *p = tr_blob; *p;) {
+		char *nl = strchr(p, '\n'), *tab = strchr(p, '\t');
+		if (nl)
+			*nl = 0;
+		if (tab && (!nl || tab < nl)) {
+			*tab = 0;
+			tr_unescape(p);
+			tr_unescape(tab + 1);
+			char *c2 = strchr(tab + 1, 2); /* a plural entry: the first form */
+			if (c2)
+				*c2 = 0;
+			if (tab[1])
+				tr_tab[tr_n++] = (struct tr_ent){p, tab + 1};
+		}
+		if (!nl)
+			break;
+		p = nl + 1;
+	}
+	qsort(tr_tab, (size_t)tr_n, sizeof *tr_tab, tr_cmp);
+}
+
+static const char *tr(const char *s)
+{
+	if (!tr_n)
+		return s;
+	struct tr_ent k = {s, NULL};
+	struct tr_ent *r = bsearch(&k, tr_tab, (size_t)tr_n, sizeof *r, tr_cmp);
+	return r ? r->str : s;
+}
+
 /* ---- output ----------------------------------------------------------------------------------- */
 
 /* The install log: a line per step, command, message and exit code, with the seconds since the install began.
@@ -185,15 +297,29 @@ static void clean(char *s)
 			*s = ' ';
 }
 
+static void fail_out(const char *fmt, ...);
+
 static void err(const char *fmt, ...)
 {
 	char b[400];
 	va_list ap;
 	va_start(ap, fmt);
-	vsnprintf(b, sizeof b, fmt, ap);
+	vsnprintf(b, sizeof b, tr(fmt), ap);
 	va_end(ap);
 	clean(b);
 	out("ERR\t%s", b);
+}
+
+/* FAIL <text>: the reason the window shows */
+static void fail_out(const char *fmt, ...)
+{
+	char b[500];
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(b, sizeof b, strcmp(fmt, "%s") ? tr(fmt) : fmt, ap);
+	va_end(ap);
+	clean(b);
+	out("FAIL\t%s", b);
 }
 
 static void cmdf(const char *fmt, ...)
@@ -893,7 +1019,7 @@ static int perr(const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
-	vsnprintf(plan.errbuf, sizeof plan.errbuf, fmt, ap);
+	vsnprintf(plan.errbuf, sizeof plan.errbuf, tr(fmt), ap);
 	va_end(ap);
 	return -1;
 }
@@ -1667,6 +1793,13 @@ static int customise(void)
 	         cfg.lang);
 	if (put_file("/etc/profile.d/20-lang.sh", buf, 0644, "language") < 0)
 		return -1;
+	{
+		char lc[16];
+		lang_code(cfg.lang, lc, sizeof lc);
+		snprintf(buf, sizeof buf, "%s\n", lc);
+		if (put_file("/etc/freelfs/language", buf, 0644, "desktop language, the default for every user and for the login screen") < 0)
+			return -1;
+	}
 	snprintf(buf, sizeof buf, "%s\n", cfg.tz);
 	if (put_file("/etc/timezone", buf, 0644, "time zone") < 0)
 		return -1;
@@ -1796,9 +1929,29 @@ static int customise(void)
 			if (d)
 				closedir(d);
 		}
+		/* the desktop language of the new user: language= in ~/.config/freelfs/desktop.conf (the same key Settings writes) */
+		char cd[PATH_MAX], lc[16];
+		lang_code(cfg.lang, lc, sizeof lc);
+		snprintf(cd, sizeof cd, "%s/.config", home);
+		mkdir(cd, 0755);
+		if (own)
+			chown(cd, new_uid, new_gid);
+		snprintf(cd, sizeof cd, "%s/.config/freelfs", home);
+		mkdir(cd, 0755);
+		if (own)
+			chown(cd, new_uid, new_gid);
+		snprintf(cd, sizeof cd, "%s/.config/freelfs/desktop.conf", home);
+		FILE *cf = fopen(cd, "a");
+		if (cf) {
+			fprintf(cf, "language=%s\n", lc);
+			fclose(cf);
+			if (own)
+				chown(cd, new_uid, new_gid);
+		}
 		if (!own)
 			logline("image mode: the home keeps the owner of the person running the test");
 	}
+	cmdf("# language=%s in the new user's desktop.conf", cfg.lang);
 	/* Wi-Fi networks the live system knows */
 	const char *iwd = iwd_arg[0] ? iwd_arg : (image_path[0] ? NULL : "/var/lib/iwd");
 	if (iwd) {
@@ -1885,7 +2038,7 @@ static int ntimg;
 
 static void step(const char *text)
 {
-	out("STEP\t%d\t%d\t%s", ++nstep, total_steps, text);
+	out("STEP\t%d\t%d\t%s", ++nstep, total_steps, tr(text));
 }
 
 static int sum_cb(const char *path, const struct stat *st, int type, struct FTW *ftw)
@@ -2289,14 +2442,18 @@ static int hw_bad, hw_warn, hw_quiet;
 
 static void hw(const char *level, const char *label, const char *fmt, ...)
 {
-	char t[400];
-	va_list ap;
+	char t[400], tu[400];
+	va_list ap, ap2;
 	va_start(ap, fmt);
+	va_copy(ap2, ap);
 	vsnprintf(t, sizeof t, fmt, ap);
+	vsnprintf(tu, sizeof tu, tr(fmt), ap2); /* what the window shows; the report below stays English */
 	va_end(ap);
+	va_end(ap2);
 	clean(t);
+	clean(tu);
 	if (!hw_quiet)
-		out("HW\t%s\t%s\t%s", level, label, t);
+		out("HW\t%s\t%s\t%s", level, tr(label), tu);
 	size_t n = strlen(hw_text);
 	snprintf(hw_text + n, sizeof hw_text - n, "%-5s %-14s %s\n", !strcmp(level, "ok") ? "OK" : !strcmp(level, "warn") ? "WARN" : "BAD",
 	         label, t);
@@ -2354,14 +2511,14 @@ static void hw_memory(void)
 			kb = atoll(m + 9);
 	}
 	if (kb <= 0)
-		hw("warn", "Memory", "could not be read.");
+		hw("warn", _("Memory"), _("could not be read."));
 	else if (kb < FI_MIN_RAM_KB)
-		hw("bad", "Memory", "%.1f GiB is too little. FreeLFS needs at least 1 GB of RAM to install, and runs best with 2 GB or more.",
+		hw("bad", _("Memory"), _("%.1f GiB is too little. FreeLFS needs at least 1 GB of RAM to install, and runs best with 2 GB or more."),
 		   (double)kb / (1024 * 1024));
 	else if (kb < FI_WARN_RAM_KB)
-		hw("warn", "Memory", "%.1f GiB. This works, but 2 GB or more is better. The install may be slow.", (double)kb / (1024 * 1024));
+		hw("warn", _("Memory"), _("%.1f GiB. This works, but 2 GB or more is better. The install may be slow."), (double)kb / (1024 * 1024));
 	else
-		hw("ok", "Memory", "%.1f GiB", (double)kb / (1024 * 1024));
+		hw("ok", _("Memory"), _("%.1f GiB"), (double)kb / (1024 * 1024));
 }
 
 static void hw_cpu(void)
@@ -2388,11 +2545,11 @@ static void hw_cpu(void)
 		}
 	}
 	if (n <= 0)
-		hw("warn", "Processor", "could not be read.");
+		hw("warn", _("Processor"), _("could not be read."));
 	else if (!lm)
-		hw("bad", "Processor", "%s is not a 64-bit x86 processor. FreeLFS needs x86-64.", model[0] ? model : "This processor");
+		hw("bad", _("Processor"), _("%s is not a 64-bit x86 processor. FreeLFS needs x86-64."), model[0] ? model : "This processor");
 	else
-		hw("ok", "Processor", "%s (64-bit x86-64)", model[0] ? model : "x86-64");
+		hw("ok", _("Processor"), _("%s (64-bit x86-64)"), model[0] ? model : "x86-64");
 }
 
 static void hw_boot(void)
@@ -2400,11 +2557,11 @@ static void hw_boot(void)
 	char p[PATH_MAX];
 	sys_path(p, sizeof p, "firmware/efi");
 	if (access(p, F_OK) != 0) {
-		hw("bad", "Boot mode", "This computer started in BIOS (legacy) mode. FreeLFS boots with UEFI only. Restart, open the "
-		   "firmware setup, turn off Legacy or CSM mode, and start this stick again in UEFI mode.");
+		hw("bad", _("Boot mode"), _("This computer started in BIOS (legacy) mode. FreeLFS boots with UEFI only. Restart, open the "
+		   "firmware setup, turn off Legacy or CSM mode, and start this stick again in UEFI mode."));
 		return;
 	}
-	hw("ok", "Boot mode", "UEFI");
+	hw("ok", _("Boot mode"), _("UEFI"));
 	/* Secure Boot: the SecureBoot variable is 4 bytes of attributes and one byte, 1 when on */
 	char v[PATH_MAX];
 	sys_path(v, sizeof v, "firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c");
@@ -2414,12 +2571,12 @@ static void hw_boot(void)
 	if (fd >= 0)
 		close(fd);
 	if (n >= 5 && d[4] == 1)
-		hw("warn", "Secure Boot", "is ON. FreeLFS has no signed boot loader yet, so the installed system will not start. "
-		   "Turn Secure Boot off in the firmware setup before you restart into it.");
+		hw("warn", _("Secure Boot"), _("is ON. FreeLFS has no signed boot loader yet, so the installed system will not start. "
+		   "Turn Secure Boot off in the firmware setup before you restart into it."));
 	else if (n >= 5)
-		hw("ok", "Secure Boot", "off");
+		hw("ok", _("Secure Boot"), "off");
 	else
-		hw("warn", "Secure Boot", "could not be read. If the installed system does not start, turn Secure Boot off in the firmware setup.");
+		hw("warn", _("Secure Boot"), _("could not be read. If the installed system does not start, turn Secure Boot off in the firmware setup."));
 }
 
 static void hw_graphics(void)
@@ -2460,15 +2617,15 @@ static void hw_graphics(void)
 	if (dd)
 		closedir(dd);
 	if (!any)
-		hw("warn", "Graphics", "no graphics driver found. The desktop may use basic graphics only, or not start.");
+		hw("warn", _("Graphics"), _("no graphics driver found. The desktop may use basic graphics only, or not start."));
 	else if (!real && basic)
-		hw("warn", "Graphics", "basic graphics (%s). It works, but slowly and without 3D. A graphics driver may be missing for this hardware.", first);
+		hw("warn", _("Graphics"), _("basic graphics (%s). It works, but slowly and without 3D. A graphics driver may be missing for this hardware."), first);
 	else if (virt)
-		hw("ok", "Graphics", "virtual machine graphics (%s)", first);
+		hw("ok", _("Graphics"), _("virtual machine graphics (%s)"), first);
 	else if (nouveau)
-		hw("warn", "Graphics", "%s%snouveau (open NVIDIA driver). It works; 3D is slow.", vname, vname[0] ? " " : "");
+		hw("warn", _("Graphics"), _("%s%snouveau (open NVIDIA driver). It works; 3D is slow."), vname, vname[0] ? " " : "");
 	else
-		hw("ok", "Graphics", "%s%s%s", vname, vname[0] ? " " : "", first);
+		hw("ok", _("Graphics"), "%s%s%s", vname, vname[0] ? " " : "", first);
 	(void)virt;
 }
 
@@ -2493,9 +2650,9 @@ static void hw_wifi(void)
 	if (dd)
 		closedir(dd);
 	if (found[0])
-		hw("ok", "Wi-Fi", "%s (you can connect in the next step)", found);
+		hw("ok", _("Wi-Fi"), _("%s (you can connect in the next step)"), found);
 	else
-		hw("warn", "Wi-Fi", "no Wi-Fi card found, or its driver did not load. A network cable works; Wi-Fi may need a firmware or driver later.");
+		hw("warn", _("Wi-Fi"), _("no Wi-Fi card found, or its driver did not load. A network cable works; Wi-Fi may need a firmware or driver later."));
 }
 
 static void hw_battery(void)
@@ -2524,13 +2681,13 @@ static void hw_battery(void)
 	if (dd)
 		closedir(dd);
 	if (!found)
-		hw("ok", "Battery", "none (a desktop computer)");
+		hw("ok", _("Battery"), _("none (a desktop computer)"));
 	else if (pct >= 0 && pct < 30 && !strcmp(st, "Discharging"))
-		hw("warn", "Battery", "%d%%, not charging. Plug in the charger before you install.", pct);
+		hw("warn", _("Battery"), _("%d%%, not charging. Plug in the charger before you install."), pct);
 	else if (pct >= 0)
-		hw("ok", "Battery", "%d%%%s%s", pct, st[0] ? ", " : "", st);
+		hw("ok", _("Battery"), "%d%%%s%s", pct, st[0] ? ", " : "", st);
 	else
-		hw("ok", "Battery", "present");
+		hw("ok", _("Battery"), "present");
 }
 
 /* the biggest disk an install could use */
@@ -2556,13 +2713,13 @@ static void hw_disk(void)
 	long long best = biggest_usable_disk(nm, sizeof nm);
 	human(best, sz, sizeof sz);
 	if (!best)
-		hw("bad", "Disk", "no disk to install on was found (the installation medium itself cannot be used).");
+		hw("bad", _("Disk"), _("no disk to install on was found (the installation medium itself cannot be used)."));
 	else if (best < FI_MIN_DISK_BYTES)
-		hw("bad", "Disk", "the biggest disk (%s) is %s. FreeLFS needs at least 8 GB.", nm, sz);
+		hw("bad", _("Disk"), _("the biggest disk (%s) is %s. FreeLFS needs at least 8 GB."), nm, sz);
 	else if (best < FI_WARN_DISK_BYTES)
-		hw("warn", "Disk", "the biggest disk (%s) is %s. FreeLFS fits, but updates, snapshots and Flatpak apps will fill it quickly.", nm, sz);
+		hw("warn", _("Disk"), _("the biggest disk (%s) is %s. FreeLFS fits, but updates, snapshots and Flatpak apps will fill it quickly."), nm, sz);
 	else
-		hw("ok", "Disk", "%s (%s)", sz, nm);
+		hw("ok", _("Disk"), "%s (%s)", sz, nm);
 }
 
 static void collect_hw(void)
@@ -2668,7 +2825,7 @@ static void cmd_report(void)
 	int st = 0;
 	waitpid(pid, &st, 0);
 	if (!res[0])
-		err("The report could not be written.");
+		err(_("The report could not be written."));
 	else
 		out("REPORT\t%s", res);
 }
@@ -2740,31 +2897,31 @@ static void do_install(void)
 		collect_hw_quiet();
 	open_log();
 	if (check_config(why, sizeof why) < 0) {
-		out("FAIL\t%s", why);
+		fail_out("%s", why);
 		return;
 	}
 	if (build_plan() < 0) {
-		out("FAIL\t%s", plan.errbuf);
+		fail_out("%s", plan.errbuf);
 		return;
 	}
 	if (hw_refusal(why, sizeof why, plan.d) < 0) {
-		out("FAIL\t%s", why);
+		fail_out("%s", why);
 		return;
 	}
 	char kernel[PATH_MAX];
 	if (find_kernel(kernel, sizeof kernel) < 0) {
-		out("FAIL\tThis installer medium has no kernel for the new system (looked in /run/live/iso/live and /boot).");
+		fail_out(_("This installer medium has no kernel for the new system (looked in /run/live/iso/live and /boot)."));
 		return;
 	}
 	static const char *const need[] = {"sfdisk", "wipefs", "mkfs.btrfs", "mkfs.fat", "mcopy", "flboot-install", "mkswap",
 	                                   "mkfs.ext4", NULL};
 	for (int i = 0; need[i] && !fake_dir[0]; i++)
 		if (!tool_exists(need[i])) {
-			out("FAIL\tThe tool %s is missing on this system.", need[i]);
+			fail_out(_("The tool %s is missing on this system."), need[i]);
 			return;
 		}
 	if (!dry && !image_path[0] && !fake_dir[0] && access("/usr/lib/flboot/flboot.efi", R_OK)) {
-		out("FAIL\tflboot.efi is missing on this system.");
+		fail_out(_("flboot.efi is missing on this system."));
 		return;
 	}
 	nstep = 0;
@@ -2780,13 +2937,13 @@ static void do_install(void)
 			snprintf(t, sizeof t, "%s.work.XXXXXX", image_path);
 		}
 		if (!mkdtemp(t)) {
-			out("FAIL\tcannot make a work directory: %s", strerror(errno));
+			fail_out("cannot make a work directory: %s", strerror(errno));
 			return;
 		}
 		snprintf(workdir, sizeof workdir, "%s", t);
 	}
 	int bad = 0, fsw = fail_switch();
-	step("Preparing the disk");
+	step(_("Preparing the disk"));
 	bad = partition_disk() < 0;
 	if (!bad && fsw == nstep)
 		{
@@ -2794,7 +2951,7 @@ static void do_install(void)
 		bad = 1;
 	}
 	if (!bad) {
-		step("Formatting");
+		step(_("Formatting"));
 		for (int i = 0; i < plan.nf && !bad; i++)
 			if (plan.f[i].is_new || plan.f[i].fmt)
 				bad = format_one(&plan.f[i]) < 0;
@@ -2805,7 +2962,7 @@ static void do_install(void)
 	}
 	}
 	if (!bad) {
-		step("Copying the system");
+		step(_("Copying the system"));
 		progress(0);
 		bad = populate_root() < 0;
 		if (!bad && fsw == nstep)
@@ -2815,7 +2972,7 @@ static void do_install(void)
 	}
 	}
 	if (!bad) {
-		step("Installing the boot loader");
+		step(_("Installing the boot loader"));
 		bad = install_boot() < 0;
 		if (!bad && fsw == nstep)
 			{
@@ -2824,7 +2981,7 @@ static void do_install(void)
 	}
 	}
 	if (!bad) {
-		step("Writing to the disk");
+		step(_("Writing to the disk"));
 		if (image_path[0] && !dry)
 			bad = commit_images() < 0;
 		else if (!dry) {
@@ -2849,7 +3006,7 @@ static void do_install(void)
 	explicit_bzero(cfg.password, sizeof cfg.password);
 	explicit_bzero(cfg.rootpw, sizeof cfg.rootpw);
 	if (bad)
-		out("FAIL\tThe installation stopped. The messages above say where.");
+		fail_out(_("The installation stopped. The messages above say where."));
 	else {
 		install_failed = 0;
 		out(dry ? "DONE\tdry run" : "DONE");
@@ -2905,8 +3062,10 @@ static void setcfg(char *key, char *val)
 		cfg.root_own = !strcmp(val, "own");
 	else if (!strcmp(key, "rootpassword"))
 		snprintf(cfg.rootpw, sizeof cfg.rootpw, "%s", val);
-	else if (!strcmp(key, "lang"))
+	else if (!strcmp(key, "lang")) {
 		snprintf(cfg.lang, sizeof cfg.lang, "%s", val);
+		tr_load(cfg.lang);
+	}
 	else if (!strcmp(key, "keyboard"))
 		snprintf(cfg.keyboard, sizeof cfg.keyboard, "%s", val);
 	else if (!strcmp(key, "tz"))
@@ -3118,18 +3277,18 @@ int main(int argc, char **argv)
 			cmd_check();
 		else if (!strcmp(line, "install")) {
 			if (!dry && real_mode && !live_system()) {
-				out("FAIL\tThis is not the live system.");
+				fail_out(_("This is not the live system."));
 				continue;
 			}
 			/* the window answers NEEDAUTH by running flauth (class disk-write) and sends install again;
 			 * this session is kept, so the settings it sent are still here */
 			if (!install_allowed()) {
 				out("NEEDAUTH\tdisk-write");
-				out("FAIL\tYour password is needed to install (flauth). Nothing was changed.");
+				fail_out(_("Your password is needed to install (flauth). Nothing was changed."));
 				continue;
 			}
 			if (install_ran) {
-				out("FAIL\tThe installation already ran in this session.");
+				fail_out(_("The installation already ran in this session."));
 				continue;
 			}
 			do_install();

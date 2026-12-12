@@ -50,9 +50,9 @@ static struct dlg {
 static const struct {
 	const char *cmd, *verb, *now, *head;
 } power[POW_LOGOUT + 1] = {
-	{"flpower off", "Shut down", "Shut down now", "Shut down in %d s"},
-	{"flpower restart", "Restart", "Restart now", "Restart in %d s"},
-	{"flpower logout", "Log out", "Log out now", "Log out in %d s"},
+	{"flpower off", N_("Shut down"), N_("Shut down now"), N_("Shut down in %d s")},
+	{"flpower restart", N_("Restart"), N_("Restart now"), N_("Restart in %d s")},
+	{"flpower logout", N_("Log out"), N_("Log out now"), N_("Log out in %d s")},
 };
 
 static void dlg_destroy(void)
@@ -180,10 +180,10 @@ static void on_out(void *ud, int fd, short rev)
 	if (D.text[0])
 		snprintf(msg, sizeof msg, "%s", D.text);
 	else if (code > 0)
-		snprintf(msg, sizeof msg, "The command failed with status %d.", code);
+		snprintf(msg, sizeof msg, _("The command failed with status %d."), code);
 	else
-		snprintf(msg, sizeof msg, "The command did not finish.");
-	snprintf(head, sizeof head, "%s did not work", power[D.what].verb);
+		snprintf(msg, sizeof msg, "%s", _("The command did not finish."));
+	snprintf(head, sizeof head, _("%s did not work"), fl_tr(power[D.what].verb));
 	dlg_error(D.p, head, msg);
 }
 
@@ -192,11 +192,11 @@ static void power_run(void)
 	int e[2], s[2], what = D.what;
 	D.text[0] = 0;
 	if (pipe2(e, O_CLOEXEC) < 0)
-		return dlg_error(D.p, "Could not run it", "No pipe for the command.");
+		return dlg_error(D.p, _("Could not run it"), _("No pipe for the command."));
 	if (pipe2(s, O_CLOEXEC) < 0) {
 		close(e[0]);
 		close(e[1]);
-		return dlg_error(D.p, "Could not run it", "No pipe for the command.");
+		return dlg_error(D.p, _("Could not run it"), _("No pipe for the command."));
 	}
 	pid_t pid = fork();
 	if (pid < 0) {
@@ -204,7 +204,7 @@ static void power_run(void)
 		close(e[1]);
 		close(s[0]);
 		close(s[1]);
-		return dlg_error(D.p, "Could not run it", "fork failed.");
+		return dlg_error(D.p, _("Could not run it"), _("fork failed."));
 	}
 	if (pid == 0) {
 		int dn = open("/dev/null", O_RDWR);
@@ -228,7 +228,7 @@ static void power_run(void)
 		close(D.err_fd);
 		close(D.st_fd);
 		D.err_fd = D.st_fd = -1;
-		return dlg_error(D.p, "Could not run it", "The panel cannot watch the command.");
+		return dlg_error(D.p, _("Could not run it"), _("The panel cannot watch the command."));
 	}
 	D.running = 1;
 	fl_timer_arm(D.tick, 0, 0);
@@ -268,7 +268,7 @@ void dlg_power(struct panel *p, int what)
 	ensure(p);
 	D.what = what;
 	D.left = COUNT_S;
-	open_window(power[what].verb, POW_H, DLG_POWER);
+	open_window(fl_tr(power[what].verb), POW_H, DLG_POWER);
 	if (!D.w)
 		return;
 	fl_timer_arm(D.tick, 1000, 1000);
@@ -279,7 +279,7 @@ void dlg_error(struct panel *p, const char *title, const char *text)
 {
 	char keep[TEXT_MAX], head[64];
 	snprintf(keep, sizeof keep, "%s", text ? text : "");
-	snprintf(head, sizeof head, "%s", title ? title : "Error");
+	snprintf(head, sizeof head, "%s", title ? title : _("Error"));
 	ensure(p);
 	snprintf(D.text, sizeof D.text, "%s", keep);
 	D.what = -1;
@@ -297,7 +297,7 @@ void dlg_name(struct panel *p, const char *title, const char *initial, int kind,
 		snprintf(D.ctx, sizeof D.ctx, "%s", ctx);
 	snprintf(D.field, sizeof D.field, "%s", initial ? initial : "");
 	D.what = kind;
-	open_window(title ? title : "Name", NAME_H, DLG_NAME);
+	open_window(title ? title : _("Name"), NAME_H, DLG_NAME);
 	if (!D.w)
 		return;
 	fl_win_ui(D.w)->focus = ID_FIELD;
@@ -329,44 +329,44 @@ static void dlg_draw(fl_ui *ui, void *ud)
 	if (D.kind == DLG_POWER) {
 		char head[80];
 		if (D.running)
-			snprintf(head, sizeof head, "Running %s", power[D.what].verb);
+			snprintf(head, sizeof head, _("Running %s"), fl_tr(power[D.what].verb));
 		else
-			snprintf(head, sizeof head, power[D.what].head, D.left);
+			snprintf(head, sizeof head, fl_tr(power[D.what].head), D.left);
 		fl_text_in(cv, ui->f_semi, R(20, 22, DLG_W - 40, 26), FL_LEFT, 0, fl_th.text, head);
 		fl_text_in(cv, ui->f_reg, R(20, 58, DLG_W - 40, 40), FL_LEFT, 0, fl_th.dim,
-		           D.running ? "Waiting for the system to answer." : "Unsaved work in open windows is lost.");
+		           D.running ? _("Waiting for the system to answer.") : _("Unsaved work in open windows is lost."));
 		if (D.running)
 			return;
-		int aw = fl_text_width(ui->f_reg, power[D.what].now, -1) + 28;
-		if (fl_button(ui, ID_CANCEL, R(DLG_W - 20 - aw - 8 - 104, by, 104, BTN_H), "Cancel", FL_BTN_PLAIN) || esc) {
+		int aw = fl_text_width(ui->f_reg, fl_tr(power[D.what].now), -1) + 28;
+		if (fl_button(ui, ID_CANCEL, R(DLG_W - 20 - aw - 8 - 104, by, 104, BTN_H), _("Cancel"), FL_BTN_PLAIN) || esc) {
 			D.act = ACT_CLOSE;
 			fl_timer_arm(D.later, 1, 0);
 			return;
 		}
-		if (fl_button(ui, ID_GO, R(DLG_W - 20 - aw, by, aw, BTN_H), power[D.what].now, FL_BTN_ACCENT) || enter) {
+		if (fl_button(ui, ID_GO, R(DLG_W - 20 - aw, by, aw, BTN_H), fl_tr(power[D.what].now), FL_BTN_ACCENT) || enter) {
 			D.act = ACT_GO;
 			fl_timer_arm(D.later, 1, 0);
 		}
 	} else if (D.kind == DLG_PKEY) {
-		fl_text_in(cv, ui->f_semi, R(20, 22, DLG_W - 40, 26), FL_LEFT, 0, fl_th.text, "What should the computer do?");
-		fl_text_in(cv, ui->f_reg, R(20, 58, DLG_W - 40, 40), FL_LEFT, 0, fl_th.dim, "Unsaved work is lost on Restart and Shut down.");
+		fl_text_in(cv, ui->f_semi, R(20, 22, DLG_W - 40, 26), FL_LEFT, 0, fl_th.text, _("What should the computer do?"));
+		fl_text_in(cv, ui->f_reg, R(20, 58, DLG_W - 40, 40), FL_LEFT, 0, fl_th.dim, _("Unsaved work is lost on Restart and Shut down."));
 		int can = power_can_sleep(D.p), x = DLG_W - 20, pick = 0;
-		int ws = fl_text_width(ui->f_reg, "Sleep", -1) + 28, wr = fl_text_width(ui->f_reg, "Restart", -1) + 28;
-		int wo = fl_text_width(ui->f_reg, "Shut down", -1) + 28, wc = fl_text_width(ui->f_reg, "Cancel", -1) + 28;
+		int ws = fl_text_width(ui->f_reg, _("Sleep"), -1) + 28, wr = fl_text_width(ui->f_reg, _("Restart"), -1) + 28;
+		int wo = fl_text_width(ui->f_reg, _("Shut down"), -1) + 28, wc = fl_text_width(ui->f_reg, _("Cancel"), -1) + 28;
 		if (can) {
 			x -= ws;
-			if (fl_button(ui, ID_PK_SLEEP, R(x, by, ws, BTN_H), "Sleep", FL_BTN_ACCENT) || (enter && !pick))
+			if (fl_button(ui, ID_PK_SLEEP, R(x, by, ws, BTN_H), _("Sleep"), FL_BTN_ACCENT) || (enter && !pick))
 				pick = POW_SLEEP + 1;
 			x -= 8;
 		}
 		x -= wr;
-		if (fl_button(ui, ID_PK_RESTART, R(x, by, wr, BTN_H), "Restart", FL_BTN_OUTLINE))
+		if (fl_button(ui, ID_PK_RESTART, R(x, by, wr, BTN_H), _("Restart"), FL_BTN_OUTLINE))
 			pick = POW_RESTART + 1;
 		x -= 8 + wo;
-		if (fl_button(ui, ID_PK_OFF, R(x, by, wo, BTN_H), "Shut down", can ? FL_BTN_OUTLINE : FL_BTN_ACCENT) || (enter && !can))
+		if (fl_button(ui, ID_PK_OFF, R(x, by, wo, BTN_H), _("Shut down"), can ? FL_BTN_OUTLINE : FL_BTN_ACCENT) || (enter && !can))
 			pick = POW_OFF + 1;
 		x -= 8 + wc;
-		if (fl_button(ui, ID_CANCEL, R(x, by, wc, BTN_H), "Cancel", FL_BTN_PLAIN) || esc) {
+		if (fl_button(ui, ID_CANCEL, R(x, by, wc, BTN_H), _("Cancel"), FL_BTN_PLAIN) || esc) {
 			D.act = ACT_CLOSE;
 			fl_timer_arm(D.later, 1, 0);
 			return;
@@ -390,18 +390,18 @@ static void dlg_draw(fl_ui *ui, void *ud)
 			fl_text_in(cv, ui->f_reg, R(20, 52 + i * 20, DLG_W - 40, 20), FL_LEFT, 0, fl_th.text, fit);
 			line = nl ? nl + 1 : NULL;
 		}
-		if (fl_button(ui, ID_GO, R(DLG_W - 20 - 96, by, 96, BTN_H), "OK", FL_BTN_ACCENT) || esc || enter) {
+		if (fl_button(ui, ID_GO, R(DLG_W - 20 - 96, by, 96, BTN_H), _("OK"), FL_BTN_ACCENT) || esc || enter) {
 			D.act = ACT_CLOSE;
 			fl_timer_arm(D.later, 1, 0);
 		}
 	} else if (D.kind == DLG_NAME) {
 		int ev = fl_textfield(ui, ID_FIELD, R(20, 20, DLG_W - 40, 34), D.field, sizeof D.field, NULL, ui->f_reg);
-		if (fl_button(ui, ID_CANCEL, R(DLG_W - 20 - 96 - 8 - 96, by, 96, BTN_H), "Cancel", FL_BTN_PLAIN) || esc) {
+		if (fl_button(ui, ID_CANCEL, R(DLG_W - 20 - 96 - 8 - 96, by, 96, BTN_H), _("Cancel"), FL_BTN_PLAIN) || esc) {
 			D.act = ACT_CLOSE;
 			fl_timer_arm(D.later, 1, 0);
 			return;
 		}
-		if (fl_button(ui, ID_GO, R(DLG_W - 20 - 96, by, 96, BTN_H), "OK", FL_BTN_ACCENT) || enter || (ev & FL_EDIT_ENTER)) {
+		if (fl_button(ui, ID_GO, R(DLG_W - 20 - 96, by, 96, BTN_H), _("OK"), FL_BTN_ACCENT) || enter || (ev & FL_EDIT_ENTER)) {
 			D.act = ACT_GO;
 			fl_timer_arm(D.later, 1, 0);
 		}
@@ -412,7 +412,7 @@ void dlg_powerkey(struct panel *p)
 {
 	ensure(p);
 	D.what = POW_SLEEP;
-	open_window("Power", POW_H, DLG_PKEY);
+	open_window(_("Power"), POW_H, DLG_PKEY);
 	if (D.w)
 		fl_win_redraw(D.w);
 }

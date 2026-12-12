@@ -102,27 +102,27 @@ static const char *check_password(const char *user, const char *pw)
 {
 	struct spwd *sp = getspnam(user);
 	if (!sp)
-		return "This account cannot log in (no shadow entry).";
+		return _("This account cannot log in (no shadow entry).");
 	const char *hash = sp->sp_pwdp;
 	if (sp->sp_expire >= 0 && (long)(time(NULL) / 86400) > sp->sp_expire)
-		return "This account has expired.";
+		return _("This account has expired.");
 	if (hash[0] == 0) {
 		/* an empty password logs in only as the live session's tester, and only on the live system (/run/live);
 		 * anywhere else it is refused, so a broken shadow edit never opens an account */
 		if (!strcmp(user, "tester") && access("/run/live", F_OK) == 0)
 			return NULL;
-		return "This account has no password and cannot log in. Set one first.";
+		return _("This account has no password and cannot log in. Set one first.");
 	}
 	if (hash[0] == '!' || hash[0] == '*')
-		return "This account is locked.";
+		return _("This account is locked.");
 	struct crypt_data *cd = calloc(1, sizeof *cd);
 	if (!cd)
-		return "Out of memory.";
+		return _("Out of memory.");
 	char *r = crypt_r(pw, hash, cd);
 	int good = r && r[0] != '*' && ct_equal(r, hash);
 	explicit_bzero(cd, sizeof *cd);
 	free(cd);
-	return good ? NULL : "Wrong password.";
+	return good ? NULL : _("Wrong password.");
 }
 
 static void report_user(struct G *g, const char *name)
@@ -401,7 +401,7 @@ static void shut_out(void *ud, int fd, short rev)
 	for (char *c = g->shut_msg; *c; c++)
 		if (*c == '\n')
 			*c = ' ';
-	snprintf(g->err, sizeof g->err, "Shut down failed: %s", g->shut_msg[0] ? g->shut_msg : "no answer");
+	snprintf(g->err, sizeof g->err, _("Shut down failed: %s"), g->shut_msg[0] ? g->shut_msg : _("no answer"));
 	g->shut_armed = 0;
 	g->shut_msg[0] = 0;
 }
@@ -412,14 +412,14 @@ static void start_shutdown(struct G *g)
 	if (g->shut_fd >= 0)
 		return; /* already running */
 	if (pipe2(e, O_CLOEXEC) < 0) {
-		snprintf(g->err, sizeof g->err, "Shut down failed: no pipe");
+		snprintf(g->err, sizeof g->err, "%s", _("Shut down failed: no pipe"));
 		return;
 	}
 	pid_t p = fork();
 	if (p < 0) {
 		close(e[0]);
 		close(e[1]);
-		snprintf(g->err, sizeof g->err, "Shut down failed: fork");
+		snprintf(g->err, sizeof g->err, "%s", _("Shut down failed: fork"));
 		return;
 	}
 	if (p == 0) {
@@ -433,7 +433,7 @@ static void start_shutdown(struct G *g)
 	g->shut_fd = e[0];
 	g->shut_msg[0] = 0;
 	g->err[0] = 0;
-	snprintf(g->err, sizeof g->err, "Shutting down...");
+	snprintf(g->err, sizeof g->err, "%s", _("Shutting down..."));
 	if (fl_fd_add(g->app, e[0], POLLIN, shut_out, g) < 0) {
 		close(e[0]);
 		g->shut_fd = -1;
@@ -491,7 +491,7 @@ static void draw(fl_ui *ui, void *ud)
 	/* the title is the wordmark at rest (drawn last, over the fading card, see the end of draw) */
 	float wm_x1 = (float)x, wm_b1 = (float)(y + fl_font_ascent(g->title));
 	y += 36 + 4;
-	fl_text(cv, ui->f_reg, x, y, fl_th.dim, g->nusers ? "Log in" : "No accounts yet", -1);
+	fl_text(cv, ui->f_reg, x, y, fl_th.dim, g->nusers ? _("Log in") : _("No accounts yet"), -1);
 	y += 18 + 28;
 
 	/* the password field and the buttons first: Enter belongs to the field, not the list */
@@ -547,18 +547,18 @@ static void draw(fl_ui *ui, void *ud)
 		}
 	} else {
 		fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 52), FL_LEFT, 0, fl_th.dim,
-		           "Log in as root on another console to add one.");
+		           _("Log in as root on another console to add one."));
 	}
 	y += list_h + 24;
-	fl_text(cv, g->small, x, y, fl_th.dim, "Password", -1);
+	fl_text(cv, g->small, x, y, fl_th.dim, _("Password"), -1);
 
 	y = pw_y + 44 + 8;
 	if (g->err[0])
 		fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 20), FL_LEFT, 0, fl_th.err, g->err);
 	y += 20 + 14;
 
-	int shut = fl_button(ui, ID_SHUT, fl_r(x, y, 150, 40), g->shut_armed ? "Click again" : "Shut down", FL_BTN_OUTLINE);
-	int login = fl_button(ui, ID_LOGIN, fl_r(x + w - 108, y, 108, 40), "Log in", FL_BTN_ACCENT);
+	int shut = fl_button(ui, ID_SHUT, fl_r(x, y, 150, 40), g->shut_armed ? _("Click again") : _("Shut down"), FL_BTN_OUTLINE);
+	int login = fl_button(ui, ID_LOGIN, fl_r(x + w - 108, y, 108, 40), _("Log in"), FL_BTN_ACCENT);
 	if (shut) {
 		if (!g->shut_armed) {
 			g->shut_armed = 1;
@@ -671,7 +671,7 @@ int main(int argc, char **argv)
 		}
 	}
 	fl_win_opts o = {
-		.title = "Log in", .app_id = "flgreet", .w = ow, .h = oh, .fullscreen = 1, .font_px = 14,
+		.title = _("Log in"), .app_id = "flgreet", .w = ow, .h = oh, .fullscreen = 1, .font_px = 14,
 		.draw = draw, .close = NULL, .ud = g,
 	};
 	fl_win *w = fl_win_new(g->app, &o);

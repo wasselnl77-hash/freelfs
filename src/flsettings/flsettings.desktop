@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Settings
+Name[de]=Einstellungen
+GenericName=System Settings
+GenericName[de]=Systemeinstellungen
 Icon=flsettings
 Comment=Display, Wi-Fi, sound, keyboard
+Comment[de]=Anzeige, WLAN, Ton, Tastatur
 Exec=flsettings
 Categories=Settings;
 X-FreeLFS-Glyph=≡

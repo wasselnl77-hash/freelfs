@@ -42,7 +42,7 @@
 #include "workspaces.h"
 
 enum { ID_DARK = 1, ID_LIGHT, ID_LABELS, ID_SOUNDS, ID_SOUND_TEST, ID_THEMES, ID_PAGE_GENERAL, ID_PAGE_WIFI, ID_PAGE_DISPLAY, ID_PAGE_INPUT,
-       ID_PAGE_KEYBOARD, ID_PAGE_DATETIME, ID_PAGE_SNAPSHOTS, ID_PAGE_ABOUT, ID_PAGE_WORKSPACES, ID_SCROLL, ID_PAGE_BLUETOOTH = 17, ID_PAGE_PRINTERS, ID_PAGE_POWER, ID_KBD = 20, ID_ACCENT = 60 /* .. 65 */ };
+       ID_PAGE_KEYBOARD, ID_PAGE_DATETIME, ID_PAGE_SNAPSHOTS, ID_PAGE_ABOUT, ID_PAGE_WORKSPACES, ID_SCROLL, ID_PAGE_BLUETOOTH = 17, ID_PAGE_PRINTERS, ID_PAGE_POWER, ID_KBD = 20, ID_ACCENT = 60 /* .. 65 */, ID_LANG = 79 /* the button */, ID_LANGS = 80 /* .. 91: the languages */ };
 enum { PAGE_GENERAL, PAGE_DISPLAY, PAGE_INPUT, PAGE_KEYBOARD, PAGE_WIFI, PAGE_DATETIME, PAGE_SNAPSHOTS, PAGE_ABOUT,
        PAGE_WORKSPACES, PAGE_BLUETOOTH, PAGE_PRINTERS, PAGE_POWER };
 #define SIDEBAR 168
@@ -54,6 +54,7 @@ struct settings {
 	fl_font *head, *small;
 	int page;
 	struct pages *pg;
+	int lang_open;	/* the list of languages is unfolded */
 	int scroll, content_h;	/* the pages of pages.c scroll when they do not fit */
 	fl_win *win;
 	struct wifi *wifi;
@@ -85,6 +86,14 @@ static void set_page(struct settings *s, int page)
 	pages_show(s->pg, page >= PAGE_DISPLAY && page <= PAGE_KEYBOARD ? page - PAGE_DISPLAY : -1);
 	if (s->win)
 		fl_win_redraw(s->win);
+}
+
+/* desktop.conf changed (the language may have): the window title follows */
+static void conf_changed(void *ud)
+{
+	struct settings *s = ud;
+	if (s->win)
+		fl_win_set_title(s->win, _("Settings"));
 }
 
 static void on_global(void *ud, struct wl_registry *reg, uint32_t name, const char *iface, uint32_t ver)
@@ -119,9 +128,9 @@ static void draw_accents(fl_ui *ui, struct settings *s, int x, int y, int w)
 	const char *cur = fl_conf_get("accent", "green");
 	int sel = fl_accent_find(cur), sz = 28, gap = 10;
 	char sub[96];
-	snprintf(sub, sizeof sub, "Buttons, selections and highlights: %s",
-	         sel >= 0 ? fl_accents[sel].name : "custom");
-	row_text(ui, s, x, y, w - (FL_ACCENT_COUNT * (sz + gap) + 20), "Accent colour", sub);
+	snprintf(sub, sizeof sub, _("Buttons, selections and highlights: %s"),
+	         sel >= 0 ? fl_tr(fl_accents[sel].name) : _("custom"));
+	row_text(ui, s, x, y, w - (FL_ACCENT_COUNT * (sz + gap) + 20), _("Accent color"), sub);
 	for (int i = 0; i < FL_ACCENT_COUNT; i++) {
 		fl_rect r = fl_r(x + w - (FL_ACCENT_COUNT - i) * (sz + gap) + gap, y + (56 - sz) / 2, sz, sz);
 		int res = fl_widget(ui, ID_ACCENT + (uint32_t)i, r, FL_FOCUSABLE | FL_NO_FOCUS_RING);
@@ -171,47 +180,96 @@ static void spawn(const char *prog, const char *a1, const char *a2)
 	spawn_detached(prog, a1, a2);
 }
 
-static void draw_general(fl_ui *ui, struct settings *s, fl_rect c)
+/* The desktop languages: the same twelve as the installer. The code is what language= in desktop.conf holds
+ * (src/flui/i18n.c); the names are written in the language itself, so a person can always find theirs. */
+static const struct { const char *code, *name; } LANGS[] = {
+	{"en_US", "English (US)"}, {"en_GB", "English (UK)"}, {"de", "Deutsch"}, {"fr", "Fran\xc3\xa7" "ais"},
+	{"es", "Espa\xc3\xb1ol"}, {"it", "Italiano"}, {"pt_BR", "Portugu\xc3\xaas (Brasil)"}, {"nl", "Nederlands"},
+	{"pl", "Polski"}, {"cs", "\xc4\x8c" "e\xc5\xa1tina"}, {"sv", "Svenska"}, {"tr", "T\xc3\xbcrk\xc3\xa7" "e"},
+};
+#define NLANGS ((int)(sizeof LANGS / sizeof LANGS[0]))
+
+static int lang_index(void)
+{
+	const char *cur = fl_lang();
+	for (int i = 0; i < NLANGS; i++)
+		if (!strcmp(cur[0] ? cur : "en_US", LANGS[i].code))
+			return i;
+	return 0;
+}
+
+/* the Language section: one row with the current language; it unfolds into a grid of twelve */
+static int draw_language(fl_ui *ui, struct settings *s, int x, int y, int w)
+{
+	section(ui, s, x, y, w, _("Language"));
+	y += 28;
+	int cur = lang_index();
+	row_text(ui, s, x, y, w - 250, _("Language of the desktop"), _("Menus, windows and messages"));
+	if (fl_button(ui, ID_LANG, fl_r(x + w - 236, y + 12, 236, 32), LANGS[cur].name, FL_BTN_OUTLINE))
+		s->lang_open = !s->lang_open;
+	y += 56;
+	if (s->lang_open) {
+		int cols = 3, gap = 6, cw = (w - (cols - 1) * gap) / cols;
+		for (int i = 0; i < NLANGS; i++) {
+			fl_rect r = fl_r(x + (i % cols) * (cw + gap), y + (i / cols) * 38, cw, 32);
+			if (choice(ui, ID_LANGS + (uint32_t)i, r, LANGS[i].name, i == cur) && i != cur) {
+				fl_conf_set("language", LANGS[i].code);
+				s->lang_open = 0;
+			}
+		}
+		y += ((NLANGS + cols - 1) / cols) * 38 + 8;
+		fl_text_in(&ui->cv, s->small, fl_r(x, y, w, 36), FL_LEFT, 0, fl_th.dim, _("Open programs follow at once; a new login makes sure everything does."));
+		y += 40;
+	} else {
+		y += 4;
+	}
+	return y + 20;
+}
+
+static int draw_general(fl_ui *ui, struct settings *s, fl_rect c)
 {
 	int x = c.x + 28, w = c.w - 56, y = c.y + 24;
 
-	section(ui, s, x, y, w, "Appearance");
+	y = draw_language(ui, s, x, y, w);
+
+	section(ui, s, x, y, w, _("Appearance"));
 	y += 28;
-	row_text(ui, s, x, y, w - 190, "Theme", "Colours of the panel, windows and menus");
+	row_text(ui, s, x, y, w - 190, _("Theme"), _("Colors of the panel, windows and menus"));
 	int dark = fl_th.dark;
 	fl_rect d = fl_r(x + w - 176, y + 12, 86, 32), l = fl_r(x + w - 86, y + 12, 86, 32);
-	if (choice(ui, ID_DARK, d, "Dark", dark) && !dark) {
+	if (choice(ui, ID_DARK, d, _("Dark"), dark) && !dark) {
 		fl_conf_set("theme", "dark");
 		spawn("fltheme", "--hints", NULL); /* GTK settings.ini follows (Flatpak apps); a no-op without Themes */
 	}
-	if (choice(ui, ID_LIGHT, l, "Light", !dark) && dark) {
+	if (choice(ui, ID_LIGHT, l, _("Light"), !dark) && dark) {
 		fl_conf_set("theme", "light");
 		spawn("fltheme", "--hints", NULL);
 	}
 	y += 56;
 	draw_accents(ui, s, x, y, w);
 	y += 56;
-	row_text(ui, s, x, y, w - 190, "More in Themes", "Fonts, window buttons, panel, animations and presets");
-	if (fl_button(ui, ID_THEMES, fl_r(x + w - 176, y + 12, 176, 32), "Open Themes", FL_BTN_OUTLINE))
+	row_text(ui, s, x, y, w - 190, _("More in Themes"), _("Fonts, window buttons, panel, animations and presets"));
+	if (fl_button(ui, ID_THEMES, fl_r(x + w - 176, y + 12, 176, 32), _("Open Themes"), FL_BTN_OUTLINE))
 		spawn("fltheme", NULL, NULL);
 	y += 56 + 24;
 
-	section(ui, s, x, y, w, "Panel");
+	section(ui, s, x, y, w, _("Panel"));
 	y += 28;
-	row_text(ui, s, x, y, w - 60, "Show names", "Put the window's name next to its icon in the panel");
+	row_text(ui, s, x, y, w - 60, _("Show names"), _("Put the window's name next to its icon in the panel"));
 	int labels = fl_conf_int("panel_labels", 0);
 	if (fl_switch(ui, ID_LABELS, fl_r(x + w - 40, y + 18, 40, 20), &labels))
 		fl_conf_set("panel_labels", labels ? "1" : "0");
 	y += 56 + 24;
 
-	section(ui, s, x, y, w, "Sounds");
+	section(ui, s, x, y, w, _("Sounds"));
 	y += 28;
-	row_text(ui, s, x, y, w - 150, "System sounds", "Quiet sounds for sign-in, alerts, volume and screenshots");
+	row_text(ui, s, x, y, w - 150, _("System sounds"), _("Quiet sounds for sign-in, alerts, volume and screenshots"));
 	int snd = fl_conf_int("sounds", 1);
 	if (fl_switch(ui, ID_SOUNDS, fl_r(x + w - 40, y + 18, 40, 20), &snd))
 		fl_conf_set("sounds", snd ? "1" : "0");
-	if (snd && fl_button(ui, ID_SOUND_TEST, fl_r(x + w - 40 - 16 - 72, y + 12, 72, 32), "Test", FL_BTN_OUTLINE))
+	if (snd && fl_button(ui, ID_SOUND_TEST, fl_r(x + w - 40 - 16 - 72, y + 12, 72, 32), _("Test"), FL_BTN_OUTLINE))
 		play_test();
+	return y + 56 + 12 - c.y;
 }
 
 /* The pages of pages.c can be taller than the window: they scroll (wheel or bar). Widgets that
@@ -234,7 +292,9 @@ static void draw_scrolled(fl_ui *ui, struct settings *s, fl_rect view)
 	if (!fl_in(view, mx, my))
 		ui->mx = ui->my = -10000;
 	fl_rect c = fl_r(view.x, view.y - s->scroll, view.w - sbw, view.h);
-	if (s->page == PAGE_DATETIME)
+	if (s->page == PAGE_GENERAL)
+		s->content_h = draw_general(ui, s, c);
+	else if (s->page == PAGE_DATETIME)
 		s->content_h = dt_draw(s->dt, ui, c);
 	else if (s->page == PAGE_SNAPSHOTS)
 		s->content_h = snap_draw(s->snap, ui, c);
@@ -314,27 +374,25 @@ static void draw(fl_ui *ui, void *ud)
 	fl_fill_rect(&ui->cv, side, fl_th.bg);
 	fl_fill_rect(&ui->cv, fl_r(side.x + side.w - 1, side.y, 1, side.h), fl_th.line);
 	static const struct { int page, id; const char *name; } items[] = {
-		{PAGE_GENERAL, ID_PAGE_GENERAL, "General"},
-		{PAGE_DISPLAY, ID_PAGE_DISPLAY, "Display"},
-		{PAGE_POWER, ID_PAGE_POWER, "Power"},
-		{PAGE_INPUT, ID_PAGE_INPUT, "Mouse & touchpad"},
-		{PAGE_KEYBOARD, ID_PAGE_KEYBOARD, "Keyboard"},
-		{PAGE_WORKSPACES, ID_PAGE_WORKSPACES, "Workspaces"},
-		{PAGE_DATETIME, ID_PAGE_DATETIME, "Date & time"},
-		{PAGE_WIFI, ID_PAGE_WIFI, "Wi-Fi"},
-		{PAGE_BLUETOOTH, ID_PAGE_BLUETOOTH, "Bluetooth"},
-		{PAGE_PRINTERS, ID_PAGE_PRINTERS, "Printers"},
-		{PAGE_SNAPSHOTS, ID_PAGE_SNAPSHOTS, "Snapshots"},
-		{PAGE_ABOUT, ID_PAGE_ABOUT, "About"},
+		{PAGE_GENERAL, ID_PAGE_GENERAL, N_("General")},
+		{PAGE_DISPLAY, ID_PAGE_DISPLAY, N_("Display")},
+		{PAGE_POWER, ID_PAGE_POWER, N_("Power")},
+		{PAGE_INPUT, ID_PAGE_INPUT, N_("Mouse & touchpad")},
+		{PAGE_KEYBOARD, ID_PAGE_KEYBOARD, N_("Keyboard")},
+		{PAGE_WORKSPACES, ID_PAGE_WORKSPACES, N_("Workspaces")},
+		{PAGE_DATETIME, ID_PAGE_DATETIME, N_("Date & time")},
+		{PAGE_WIFI, ID_PAGE_WIFI, N_("Wi-Fi")},
+		{PAGE_BLUETOOTH, ID_PAGE_BLUETOOTH, N_("Bluetooth")},
+		{PAGE_PRINTERS, ID_PAGE_PRINTERS, N_("Printers")},
+		{PAGE_SNAPSHOTS, ID_PAGE_SNAPSHOTS, N_("Snapshots")},
+		{PAGE_ABOUT, ID_PAGE_ABOUT, N_("About")},
 	};
 	for (int i = 0; i < (int)(sizeof items / sizeof items[0]); i++)
 		if (sidebar_item(ui, (uint32_t)items[i].id, fl_r(side.x, side.y + 12 + i * 40, side.w - 1, 40), items[i].page,
-		                 items[i].name, s->page == items[i].page))
+		                 fl_tr(items[i].name), s->page == items[i].page))
 			set_page(s, items[i].page);
 	if (s->page == PAGE_WIFI) {
 		wifi_draw(s->wifi, ui, c);
-	} else if (s->page == PAGE_GENERAL) {
-		draw_general(ui, s, c);
 	} else {
 		draw_scrolled(ui, s, c);
 	}
@@ -463,7 +521,7 @@ int main(int argc, char **argv)
 	s.small = fl_font_ui(400, 12);
 
 	fl_win_opts o = {
-		.title = "Settings", .app_id = "flsettings", .w = 780, .h = 640, .min_w = 660, .min_h = 540,
+		.title = _("Settings"), .app_id = "flsettings", .w = 780, .h = 640, .min_w = 660, .min_h = 540,
 		.decorated = 1, .resizable = 1, .draw = draw, .ud = &s,
 	};
 	pages_start(s.pg, s.app, s.head, s.small);
@@ -505,7 +563,7 @@ int main(int argc, char **argv)
 	wifi_show(s.wifi, s.page == PAGE_WIFI);
 	if (!getenv("FLUI_PPM"))
 		listen_for_pages(&s);
-	fl_app_watch_conf(s.app, NULL, NULL);
+	fl_app_watch_conf(s.app, conf_changed, &s);
 	fl_app_run(s.app);
 	if (s.sock >= 0) {
 		struct sockaddr_un a;

@@ -1,0 +1,179 @@
+# FreeLFS translation catalog: flcrash, template
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py flcrash
+
+#: src/flcrash/flcrash.c:56
+msgid "oh no."
+msgstr ""
+
+#: src/flcrash/flcrash.c:88
+msgid "The display server crashed (a memory access bug, \"segmentation fault\")."
+msgstr ""
+
+#: src/flcrash/flcrash.c:89
+msgid "The display server stopped itself after an internal error."
+msgstr ""
+
+#: src/flcrash/flcrash.c:90
+msgid "The display server crashed on a memory or graphics driver fault (bus error)."
+msgstr ""
+
+#: src/flcrash/flcrash.c:91
+msgid "The display server tried an instruction this processor cannot run."
+msgstr ""
+
+#: src/flcrash/flcrash.c:92
+msgid "The display server crashed on an arithmetic error."
+msgstr ""
+
+#: src/flcrash/flcrash.c:93
+msgid "The display server was killed, most likely by the kernel's out-of-memory killer because the computer ran out of memory."
+msgstr ""
+
+#: src/flcrash/flcrash.c:94
+msgid "The display server lost its terminal and was told to hang up."
+msgstr ""
+
+#: src/flcrash/flcrash.c:95
+msgid "The display server was stopped by signal %d."
+msgstr ""
+
+#: src/flcrash/flcrash.c:96
+msgid "The display server could not get access to the screen and keyboard. The seat service (seatd) is not running, or this account is not in the group seat."
+msgstr ""
+
+#: src/flcrash/flcrash.c:97
+msgid "No usable screen was found. The graphics driver did not start, or no display is connected."
+msgstr ""
+
+#: src/flcrash/flcrash.c:98
+msgid "The display server could not create its socket. The runtime folder (XDG_RUNTIME_DIR) is missing or not writable."
+msgstr ""
+
+#: src/flcrash/flcrash.c:99
+msgid "The display server could not get enough memory to start."
+msgstr ""
+
+#: src/flcrash/flcrash.c:100
+msgid "The desktop failed to start: it stopped within a few seconds. The log says why."
+msgstr ""
+
+#: src/flcrash/flcrash.c:101
+msgid "The display server ended with an error (status %d)."
+msgstr ""
+
+#: src/flcrash/flcrash.c:102
+msgid "The desktop crashed three times within a minute. Starting it again would most likely crash it again, so look at the log first or restart the computer."
+msgstr ""
+
+#: src/flcrash/flcrash.c:146
+msgid "Programs that were open have been closed and unsaved work in them may be lost. Your files are safe."
+msgstr ""
+
+#: src/flcrash/flcrash.c:147
+msgid "Your files are safe."
+msgstr ""
+
+#: src/flcrash/flcrash.c:150
+msgid " To get a desktop anyway: restart and choose \"FreeLFS (Safe graphics)\" in the boot menu."
+msgstr ""
+
+#: src/flcrash/flcrash.c:154
+msgid " A report for bug hunting was saved (see Report below)."
+msgstr ""
+
+#: src/flcrash/flcrash.c:222
+msgid "(no log: nothing was written to it)"
+msgstr ""
+
+#: src/flcrash/flcrash.c:243
+msgid "(the log is empty)"
+msgstr ""
+
+#: src/flcrash/flcrash.c:423
+msgid "Something went wrong"
+msgstr ""
+
+#: src/flcrash/flcrash.c:441
+msgid "Restart the desktop"
+msgstr ""
+
+#: src/flcrash/flcrash.c:441
+#: src/flcrash/flcrash.c:446
+msgid "Restart the computer"
+msgstr ""
+
+#: src/flcrash/flcrash.c:442
+#: src/flcrash/flcrash.c:446
+msgid "Show what the system wrote down"
+msgstr ""
+
+#: src/flcrash/flcrash.c:442
+#: src/flcrash/flcrash.c:447
+msgid "Go to the text console"
+msgstr ""
+
+#: src/flcrash/flcrash.c:447
+msgid "Try the desktop once more"
+msgstr ""
+
+#: src/flcrash/flcrash.c:462
+msgid "%ld h %ld min"
+msgstr ""
+
+#: src/flcrash/flcrash.c:464
+msgid "%ld min"
+msgstr ""
+
+#: src/flcrash/flcrash.c:466
+msgid "%ld s"
+msgstr ""
+
+#: src/flcrash/flcrash.c:470
+msgid "Code"
+msgstr ""
+
+#: src/flcrash/flcrash.c:472
+msgid "Last crash"
+msgstr ""
+
+#: src/flcrash/flcrash.c:473
+msgid "Program"
+msgstr ""
+
+#: src/flcrash/flcrash.c:474
+msgid "Status"
+msgstr ""
+
+#: src/flcrash/flcrash.c:476
+msgid "Ran for"
+msgstr ""
+
+#: src/flcrash/flcrash.c:477
+msgid "Log"
+msgstr ""
+
+#: src/flcrash/flcrash.c:479
+msgid "Report"
+msgstr ""
+
+#: src/flcrash/flcrash.c:505
+msgid "What the system wrote down"
+msgstr ""
+
+#: src/flcrash/flcrash.c:530
+msgid "Up, Down, Page Up, Page Down scroll     Esc or S  back"
+msgstr ""
+
+#: src/flcrash/flcrash.c:533
+msgid "lines %d-%d of %d"
+msgstr ""
+
+#: src/flcrash/flcrash.c:1215
+msgid "Never mind"
+msgstr ""
+
+#: src/flcrash/flcrash.c:1215
+msgid "Continue"
+msgstr ""

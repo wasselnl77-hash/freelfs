@@ -186,11 +186,23 @@ static void look_apply(void)
 	fl_text_set_look(l.ui_font, l.font_px / 13.0f);
 }
 
+static int conf_loaded;
+
 void fl_conf_load(void)
 {
+	conf_loaded = 1;
 	read_file();
 	fl_theme_set(strcmp(fl_conf_get("theme", "dark"), "light") != 0);
 	look_apply();
+	fl_lang_conf_changed();
+}
+
+void fl_conf_ensure(void)
+{
+	if (!conf_loaded) {
+		conf_loaded = 1;
+		read_file();
+	}
 }
 
 const char *fl_conf_get(const char *key, const char *def)
@@ -252,8 +264,10 @@ int fl_conf_set_many(const char *const *pairs, int n)
 		unlink(tmp);
 		return -1;
 	}
+	conf_loaded = 1;
 	fl_theme_set(strcmp(fl_conf_get("theme", "dark"), "light") != 0);
 	look_apply();
+	fl_lang_conf_changed();
 	return 0;
 }
 

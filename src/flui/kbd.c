@@ -536,7 +536,7 @@ static void pick_row(fl_ui *ui, fl_rect r, int index, int hover, int selected, v
 int fl_xkb_picker_run(fl_ui *ui, uint32_t id_base, fl_rect r, fl_xkb_picker *p)
 {
 	int changed = 0;
-	int ed = fl_textfield(ui, id_base, fl_r(r.x, r.y, r.w, 36), p->query, sizeof p->query, "Search: type a language, country or layout", ui->f_reg);
+	int ed = fl_textfield(ui, id_base, fl_r(r.x, r.y, r.w, 36), p->query, sizeof p->query, _("Search: type a language, country or layout"), ui->f_reg);
 	if (strcmp(p->query, p->last) || !p->idx) {
 		pick_filter(p);
 		p->ls.sel = 0;
@@ -556,7 +556,7 @@ int fl_xkb_picker_run(fl_ui *ui, uint32_t id_base, fl_rect r, fl_xkb_picker *p)
 			}
 	}
 	if (!p->n) {
-		fl_text_in(&ui->cv, ui->f_reg, lr, FL_CENTER, 0, fl_th.dim, "No layout with that name");
+		fl_text_in(&ui->cv, ui->f_reg, lr, FL_CENTER, 0, fl_th.dim, _("No layout with that name"));
 		return 0;
 	}
 	struct pick_ud ud = {p};

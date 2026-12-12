@@ -975,7 +975,7 @@ int fl_worldmap_draw(fl_ui *ui, uint32_t id, fl_rect r, fl_worldmap *m, int sel,
 int fl_tzsearch_field(fl_ui *ui, uint32_t id, fl_rect r, fl_tzsearch *s, char *buf, size_t cap)
 {
 	s->field = r;
-	int ed = fl_textfield(ui, id, r, buf, cap, "Search for a city or country", ui->f_reg);
+	int ed = fl_textfield(ui, id, r, buf, cap, _("Search for a city or country"), ui->f_reg);
 	int focused = ui->focus == id;
 	if (strcmp(buf, s->last)) {
 		snprintf(s->last, sizeof s->last, "%s", buf);
@@ -1032,7 +1032,7 @@ int fl_tzsearch_popup(fl_ui *ui, uint32_t id_base, fl_tzsearch *s, char *buf)
 	fl_stroke_rect(&ui->cv, pop, 1, fl_th.line);
 	if (!s->n) {
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(pop.x + 1, pop.y + 1, pop.w - 2, POP_ROW), FL_LEFT, 12, fl_th.dim,
-		           "No place with that name");
+		           _("No place with that name"));
 		return -1;
 	}
 	for (int i = 0; i < s->n; i++) {

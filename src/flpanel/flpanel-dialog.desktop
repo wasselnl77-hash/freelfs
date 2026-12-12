@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Power
+Name[de]=Energie
+GenericName=Power Dialog
+GenericName[de]=Energie-Dialog
 Icon=flde
 Comment=Dialogs of the panel (power, rename, errors)
+Comment[de]=Dialoge der Leiste (Energie, Umbenennen, Fehler)
 NoDisplay=true
 Exec=flpanel

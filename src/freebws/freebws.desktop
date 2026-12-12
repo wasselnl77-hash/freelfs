@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Web Browser
+Name[de]=Webbrowser
+GenericName=Web Browser
+GenericName[de]=Webbrowser
 Icon=freebws
 Comment=Browse the web
+Comment[de]=Im Web surfen
 Exec=freebws %u
 Categories=Network;WebBrowser;
 X-FreeLFS-Glyph=W

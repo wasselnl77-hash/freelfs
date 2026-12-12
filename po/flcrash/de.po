@@ -1,0 +1,179 @@
+# FreeLFS translation catalog: flcrash, de
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flcrash/de.po
+
+#: src/flcrash/flcrash.c:56
+msgid "oh no."
+msgstr "oh nein."
+
+#: src/flcrash/flcrash.c:88
+msgid "The display server crashed (a memory access bug, \"segmentation fault\")."
+msgstr "Der Anzeigeserver ist abgestürzt (ein Speicherzugriffsfehler, „Segmentation Fault“)."
+
+#: src/flcrash/flcrash.c:89
+msgid "The display server stopped itself after an internal error."
+msgstr "Der Anzeigeserver hat sich nach einem internen Fehler selbst beendet."
+
+#: src/flcrash/flcrash.c:90
+msgid "The display server crashed on a memory or graphics driver fault (bus error)."
+msgstr "Der Anzeigeserver ist wegen eines Speicher- oder Grafiktreiberfehlers abgestürzt (Bus-Fehler)."
+
+#: src/flcrash/flcrash.c:91
+msgid "The display server tried an instruction this processor cannot run."
+msgstr "Der Anzeigeserver wollte einen Befehl ausführen, den dieser Prozessor nicht kennt."
+
+#: src/flcrash/flcrash.c:92
+msgid "The display server crashed on an arithmetic error."
+msgstr "Der Anzeigeserver ist wegen eines Rechenfehlers abgestürzt."
+
+#: src/flcrash/flcrash.c:93
+msgid "The display server was killed, most likely by the kernel's out-of-memory killer because the computer ran out of memory."
+msgstr "Der Anzeigeserver wurde beendet, höchstwahrscheinlich vom Out-of-Memory-Killer des Kernels, weil dem Computer der Speicher ausgegangen ist."
+
+#: src/flcrash/flcrash.c:94
+msgid "The display server lost its terminal and was told to hang up."
+msgstr "Der Anzeigeserver hat sein Terminal verloren und sollte auflegen."
+
+#: src/flcrash/flcrash.c:95
+msgid "The display server was stopped by signal %d."
+msgstr "Der Anzeigeserver wurde durch das Signal %d beendet."
+
+#: src/flcrash/flcrash.c:96
+msgid "The display server could not get access to the screen and keyboard. The seat service (seatd) is not running, or this account is not in the group seat."
+msgstr "Der Anzeigeserver hatte keinen Zugriff auf Bildschirm und Tastatur. Der Seat-Dienst (seatd) läuft nicht, oder dieses Konto ist nicht in der Gruppe seat."
+
+#: src/flcrash/flcrash.c:97
+msgid "No usable screen was found. The graphics driver did not start, or no display is connected."
+msgstr "Es wurde kein nutzbarer Bildschirm gefunden. Der Grafiktreiber ist nicht gestartet, oder es ist kein Monitor angeschlossen."
+
+#: src/flcrash/flcrash.c:98
+msgid "The display server could not create its socket. The runtime folder (XDG_RUNTIME_DIR) is missing or not writable."
+msgstr "Der Anzeigeserver konnte seinen Socket nicht anlegen. Der Laufzeitordner (XDG_RUNTIME_DIR) fehlt oder ist nicht beschreibbar."
+
+#: src/flcrash/flcrash.c:99
+msgid "The display server could not get enough memory to start."
+msgstr "Der Anzeigeserver hatte nicht genug Speicher zum Starten."
+
+#: src/flcrash/flcrash.c:100
+msgid "The desktop failed to start: it stopped within a few seconds. The log says why."
+msgstr "Der Desktop konnte nicht starten: Er wurde schon nach wenigen Sekunden beendet. Das Protokoll sagt, warum."
+
+#: src/flcrash/flcrash.c:101
+msgid "The display server ended with an error (status %d)."
+msgstr "Der Anzeigeserver wurde mit einem Fehler beendet (Status %d)."
+
+#: src/flcrash/flcrash.c:102
+msgid "The desktop crashed three times within a minute. Starting it again would most likely crash it again, so look at the log first or restart the computer."
+msgstr "Der Desktop ist innerhalb einer Minute dreimal abgestürzt. Ein erneuter Start würde ihn wohl wieder abstürzen lassen. Sehen Sie zuerst ins Protokoll oder starten Sie den Computer neu."
+
+#: src/flcrash/flcrash.c:146
+msgid "Programs that were open have been closed and unsaved work in them may be lost. Your files are safe."
+msgstr "Geöffnete Programme wurden geschlossen, nicht gespeicherte Arbeit darin kann verloren sein. Ihre Dateien sind sicher."
+
+#: src/flcrash/flcrash.c:147
+msgid "Your files are safe."
+msgstr "Ihre Dateien sind sicher."
+
+#: src/flcrash/flcrash.c:150
+msgid " To get a desktop anyway: restart and choose \"FreeLFS (Safe graphics)\" in the boot menu."
+msgstr " Um trotzdem einen Desktop zu bekommen: Neu starten und im Bootmenü „FreeLFS (Safe graphics)“ wählen."
+
+#: src/flcrash/flcrash.c:154
+msgid " A report for bug hunting was saved (see Report below)."
+msgstr " Ein Bericht für die Fehlersuche wurde gespeichert (siehe Bericht unten)."
+
+#: src/flcrash/flcrash.c:222
+msgid "(no log: nothing was written to it)"
+msgstr "(kein Protokoll: Es wurde nichts hineingeschrieben)"
+
+#: src/flcrash/flcrash.c:243
+msgid "(the log is empty)"
+msgstr "(das Protokoll ist leer)"
+
+#: src/flcrash/flcrash.c:423
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+#: src/flcrash/flcrash.c:441
+msgid "Restart the desktop"
+msgstr "Desktop neu starten"
+
+#: src/flcrash/flcrash.c:441
+#: src/flcrash/flcrash.c:446
+msgid "Restart the computer"
+msgstr "Computer neu starten"
+
+#: src/flcrash/flcrash.c:442
+#: src/flcrash/flcrash.c:446
+msgid "Show what the system wrote down"
+msgstr "Anzeigen, was das System notiert hat"
+
+#: src/flcrash/flcrash.c:442
+#: src/flcrash/flcrash.c:447
+msgid "Go to the text console"
+msgstr "Zur Textkonsole wechseln"
+
+#: src/flcrash/flcrash.c:447
+msgid "Try the desktop once more"
+msgstr "Desktop noch einmal versuchen"
+
+#: src/flcrash/flcrash.c:462
+msgid "%ld h %ld min"
+msgstr "%ld Std. %ld Min."
+
+#: src/flcrash/flcrash.c:464
+msgid "%ld min"
+msgstr "%ld Min."
+
+#: src/flcrash/flcrash.c:466
+msgid "%ld s"
+msgstr "%ld s"
+
+#: src/flcrash/flcrash.c:470
+msgid "Code"
+msgstr "Code"
+
+#: src/flcrash/flcrash.c:472
+msgid "Last crash"
+msgstr "Letzter Absturz"
+
+#: src/flcrash/flcrash.c:473
+msgid "Program"
+msgstr "Programm"
+
+#: src/flcrash/flcrash.c:474
+msgid "Status"
+msgstr "Status"
+
+#: src/flcrash/flcrash.c:476
+msgid "Ran for"
+msgstr "Lief seit"
+
+#: src/flcrash/flcrash.c:477
+msgid "Log"
+msgstr "Protokoll"
+
+#: src/flcrash/flcrash.c:479
+msgid "Report"
+msgstr "Bericht"
+
+#: src/flcrash/flcrash.c:505
+msgid "What the system wrote down"
+msgstr "Was das System notiert hat"
+
+#: src/flcrash/flcrash.c:530
+msgid "Up, Down, Page Up, Page Down scroll     Esc or S  back"
+msgstr "Hoch, Runter, Bild hoch, Bild runter blättern     Esc oder S  zurück"
+
+#: src/flcrash/flcrash.c:533
+msgid "lines %d-%d of %d"
+msgstr "Zeilen %d–%d von %d"
+
+#: src/flcrash/flcrash.c:1215
+msgid "Never mind"
+msgstr "Schon gut"
+
+#: src/flcrash/flcrash.c:1215
+msgid "Continue"
+msgstr "Weiter"

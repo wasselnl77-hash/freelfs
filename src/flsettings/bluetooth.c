@@ -97,7 +97,7 @@ static void start(struct bluetooth *b, int kind, const struct cmd_line *L, int n
 	if (!b->job) {
 		b->job_kind = JOB_NONE;
 		b->busy[0] = 0;
-		snprintf(b->msg, sizeof b->msg, "Cannot start bluetoothctl.");
+		snprintf(b->msg, sizeof b->msg, "%s", _("Cannot start bluetoothctl."));
 		b->msg_err = 1;
 		if (kind == JOB_SHOW)
 			b->state = BT_NOADAPTER;
@@ -111,7 +111,7 @@ static void start_refresh(struct bluetooth *b)
 {
 	struct cmd_line L;
 	mk(&L, 0, "show", NULL, NULL, NULL);
-	start(b, JOB_SHOW, &L, 1, 10000, "Looking at the Bluetooth adapter...");
+	start(b, JOB_SHOW, &L, 1, 10000, _("Looking at the Bluetooth adapter..."));
 }
 
 static void start_info(struct bluetooth *b)
@@ -119,7 +119,7 @@ static void start_info(struct bluetooth *b)
 	struct cmd_line L;
 	char busy[96];
 	mk(&L, 0, "info", b->dev[b->info_i].mac, NULL, NULL);
-	snprintf(busy, sizeof busy, "Reading %s...", b->dev[b->info_i].name);
+	snprintf(busy, sizeof busy, _("Reading %s..."), b->dev[b->info_i].name);
 	start(b, JOB_INFO, &L, 1, 10000, busy);
 }
 
@@ -225,7 +225,7 @@ static void on_done(void *ud, int failed, const struct cmd_result *r)
 		b->state = BT_OK;
 		b->powered = has_yes(r->out, "Powered");
 		mk(&L, 0, "devices", NULL, NULL, NULL);
-		start(b, JOB_DEVICES, &L, 1, 10000, "Looking for known devices...");
+		start(b, JOB_DEVICES, &L, 1, 10000, _("Looking for known devices..."));
 		return;
 	case JOB_DEVICES:
 		copy = strdup(r->out);
@@ -263,7 +263,7 @@ static void on_done(void *ud, int failed, const struct cmd_result *r)
 		b->scanned = 1;
 		if (failed >= 0) {
 			cmd_message(r, m, sizeof m);
-			snprintf(b->msg, sizeof b->msg, "The search did not work: %s", m);
+			snprintf(b->msg, sizeof b->msg, _("The search did not work: %s"), m);
 			b->msg_err = 1;
 		}
 		start_refresh(b);
@@ -289,9 +289,9 @@ static void tick_cb(void *ud)
 static const char *dev_state(const struct dev *d, char *buf, size_t n)
 {
 	if (d->battery >= 0)
-		snprintf(buf, n, "%s, battery %d%%", d->connected ? "Connected" : "Not connected", d->battery);
+		snprintf(buf, n, _("%s, battery %d%%"), d->connected ? _("Connected") : _("Not connected"), d->battery);
 	else
-		snprintf(buf, n, "%s", d->connected ? "Connected" : "Not connected");
+		snprintf(buf, n, "%s", d->connected ? _("Connected") : _("Not connected"));
 	return buf;
 }
 
@@ -301,34 +301,34 @@ int bt_draw(struct bluetooth *b, fl_ui *ui, fl_rect c)
 	char buf[96];
 
 	if (b->state == BT_NOADAPTER) {
-		fl_text_in(&ui->cv, ui->f_med, fl_r(x, y, w, ROW), FL_LEFT, 0, fl_th.text, "No Bluetooth adapter found");
+		fl_text_in(&ui->cv, ui->f_med, fl_r(x, y, w, ROW), FL_LEFT, 0, fl_th.text, _("No Bluetooth adapter found"));
 		return y + ROW - c.y;
 	}
 	if (b->state == BT_LOADING) {
 		pg_spinner(ui, x + 8, y + 20, b->phase);
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x + 32, y + 8, w - 32, 32), FL_LEFT, 0, fl_th.dim,
-		           "Looking for the Bluetooth adapter...");
+		           _("Looking for the Bluetooth adapter..."));
 		return y + 40 - c.y;
 	}
 
-	pg_section(ui, b->head, x, y, w, "Bluetooth");
+	pg_section(ui, b->head, x, y, w, _("Bluetooth"));
 	y += 28;
-	pg_row_text(ui, b->small, x, y, w - 60, "Bluetooth", b->powered ? "On: other devices can find this computer" : "Off");
+	pg_row_text(ui, b->small, x, y, w - 60, _("Bluetooth"), b->powered ? _("On: other devices can find this computer") : _("Off"));
 	on = b->powered;
 	if (fl_switch(ui, ID_BT_POWER, fl_r(x + w - 40, y + 18, 40, 20), &on) && !b->job) {
 		struct cmd_line L;
 		mk(&L, 1, "power", on ? "on" : "off", NULL, NULL);
-		start(b, JOB_ACT, &L, 1, 15000, on ? "Turning Bluetooth on..." : "Turning Bluetooth off...");
+		start(b, JOB_ACT, &L, 1, 15000, on ? _("Turning Bluetooth on...") : _("Turning Bluetooth off..."));
 	}
 	y += ROW + 24;
 	if (!b->powered) {
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim,
-		           "Turn Bluetooth on to pair and connect devices.");
+		           _("Turn Bluetooth on to pair and connect devices."));
 		y += 32 + 12;
 	} else {
 		int any = 0;
 
-		pg_section(ui, b->head, x, y, w, "Paired devices");
+		pg_section(ui, b->head, x, y, w, _("Paired devices"));
 		y += 28;
 		for (int i = 0; i < b->ndev; i++) {
 			struct dev *d = &b->dev[i];
@@ -338,50 +338,50 @@ int bt_draw(struct bluetooth *b, fl_ui *ui, fl_rect c)
 			any = 1;
 			pg_glyph(ui, icon_svg[d->kind], x + 4, y + 16, 24, fl_th.dim);
 			if (b->ask_forget == i) {
-				snprintf(what, sizeof what, "Remove the pairing with this computer?");
+				snprintf(what, sizeof what, "%s", _("Remove the pairing with this computer?"));
 			} else {
 				dev_state(d, what, sizeof what);
 			}
 			pg_row_text(ui, b->small, x + 44, y, w - 44 - 260, d->name, what);
 			if (b->ask_forget == i) {
-				if (fl_button(ui, ID_BT_YES, fl_r(x + w - 232, y + 12, 116, 32), "Forget", FL_BTN_ACCENT) && !b->job) {
+				if (fl_button(ui, ID_BT_YES, fl_r(x + w - 232, y + 12, 116, 32), _("Forget"), FL_BTN_ACCENT) && !b->job) {
 					struct cmd_line L;
-					snprintf(buf, sizeof buf, "Forgetting %s...", d->name);
+					snprintf(buf, sizeof buf, _("Forgetting %s..."), d->name);
 					mk(&L, 1, "remove", d->mac, NULL, NULL);
 					b->ask_forget = -1;
 					start(b, JOB_ACT, &L, 1, 15000, buf);
 				}
-				if (fl_button(ui, ID_BT_NO, fl_r(x + w - 106, y + 12, 106, 32), "Cancel", FL_BTN_OUTLINE))
+				if (fl_button(ui, ID_BT_NO, fl_r(x + w - 106, y + 12, 106, 32), _("Cancel"), FL_BTN_OUTLINE))
 					b->ask_forget = -1;
 			} else {
 				if (fl_button(ui, ID_BT_ACT + (uint32_t)i, fl_r(x + w - 232, y + 12, 116, 32),
-				              d->connected ? "Disconnect" : "Connect", FL_BTN_OUTLINE) && !b->job) {
+				              d->connected ? _("Disconnect") : _("Connect"), FL_BTN_OUTLINE) && !b->job) {
 					struct cmd_line L;
-					snprintf(buf, sizeof buf, "%s %s...", d->connected ? "Disconnecting from" : "Connecting to", d->name);
+					snprintf(buf, sizeof buf, d->connected ? _("Disconnecting from %s...") : _("Connecting to %s..."), d->name);
 					mk(&L, 1, d->connected ? "disconnect" : "connect", d->mac, NULL, NULL);
 					start(b, JOB_ACT, &L, 1, 30000, buf);
 				}
-				if (fl_button(ui, ID_BT_FORGET + (uint32_t)i, fl_r(x + w - 106, y + 12, 106, 32), "Forget", FL_BTN_OUTLINE))
+				if (fl_button(ui, ID_BT_FORGET + (uint32_t)i, fl_r(x + w - 106, y + 12, 106, 32), _("Forget"), FL_BTN_OUTLINE))
 					b->ask_forget = i;
 			}
 			y += ROW;
 		}
 		if (!any) {
-			fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim, "No paired devices yet.");
+			fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim, _("No paired devices yet."));
 			y += 32;
 		}
 		y += 24;
 
-		pg_section(ui, b->head, x, y, w, "Nearby devices");
+		pg_section(ui, b->head, x, y, w, _("Nearby devices"));
 		y += 28;
-		pg_row_text(ui, b->small, x, y, w - 200, "Search",
-		            b->scanned ? "Devices that are not paired yet" : "Look for devices for 10 seconds");
+		pg_row_text(ui, b->small, x, y, w - 200, _("Search"),
+		            b->scanned ? _("Devices that are not paired yet") : _("Look for devices for 10 seconds"));
 		if (b->job_kind == JOB_SCAN)
 			pg_spinner(ui, x + w - 150, y + 28, b->phase);
-		if (fl_button(ui, ID_BT_SEARCH, fl_r(x + w - 120, y + 12, 120, 32), "Search", FL_BTN_OUTLINE) && !b->job) {
+		if (fl_button(ui, ID_BT_SEARCH, fl_r(x + w - 120, y + 12, 120, 32), _("Search"), FL_BTN_OUTLINE) && !b->job) {
 			struct cmd_line L;
 			mk(&L, 0, "--timeout", "10", "scan", "on");
-			start(b, JOB_SCAN, &L, 1, 20000, "Searching for 10 seconds...");
+			start(b, JOB_SCAN, &L, 1, 20000, _("Searching for 10 seconds..."));
 		}
 		y += ROW;
 		if (b->scanned) {
@@ -393,9 +393,9 @@ int bt_draw(struct bluetooth *b, fl_ui *ui, fl_rect c)
 				nany = 1;
 				pg_glyph(ui, icon_svg[d->kind], x + 4, y + 16, 24, fl_th.dim);
 				pg_row_text(ui, b->small, x + 44, y, w - 44 - 140, d->name, d->mac);
-				if (fl_button(ui, ID_BT_PAIR + (uint32_t)i, fl_r(x + w - 106, y + 12, 106, 32), "Pair", FL_BTN_ACCENT) && !b->job) {
+				if (fl_button(ui, ID_BT_PAIR + (uint32_t)i, fl_r(x + w - 106, y + 12, 106, 32), _("Pair"), FL_BTN_ACCENT) && !b->job) {
 					struct cmd_line L[3];
-					snprintf(buf, sizeof buf, "Pairing with %s...", d->name);
+					snprintf(buf, sizeof buf, _("Pairing with %s..."), d->name);
 					mk(&L[0], 1, "pair", d->mac, NULL, NULL);
 					mk(&L[1], 1, "trust", d->mac, NULL, NULL);
 					mk(&L[2], 1, "connect", d->mac, NULL, NULL);
@@ -405,7 +405,7 @@ int bt_draw(struct bluetooth *b, fl_ui *ui, fl_rect c)
 			}
 			if (!nany) {
 				fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim,
-				           "No devices found. Put the device in pairing mode and search again.");
+				           _("No devices found. Put the device in pairing mode and search again."));
 				y += 32;
 			}
 		}

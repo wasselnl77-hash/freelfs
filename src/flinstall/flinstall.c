@@ -34,7 +34,13 @@
 #define RESTART_DEFAULT "/usr/bin/flpower restart"
 
 enum { ST_LANG, ST_KBD, ST_WIFI, ST_CHECK, ST_DISK, ST_USER, ST_TZ, ST_SUMMARY, ST_INSTALL, ST_COUNT };
-static const char *const step_name[ST_COUNT] = {"Language", "Keyboard", "Wi-Fi", "Check", "Disk", "Account", "Time zone", "Summary", "Install"};
+static const char *const step_name[ST_COUNT] = {N_("Language"), N_("Keyboard"), N_("Wi-Fi"), N_("Check"), N_("Disk"), N_("Account"), N_("Time zone"), N_("Summary"), NC_("step", "Install")};
+
+static const char *step_title(int i)
+{
+	/* TR: the step in the list on the left (the noun, "Installation"), not the button */
+	return i == ST_INSTALL ? _C("step", "Install") : fl_tr(step_name[i]);
+}
 
 enum {
 	ID_LANG = 100, ID_KBD = 140 /* 140, 141: the layout search and list */, ID_TRY = 150, ID_RECHECK = 151, ID_BACK = 160, ID_NEXT = 161, ID_STEP = 170,
@@ -54,18 +60,18 @@ struct lang {
 };
 
 static const struct lang LANGS[] = {
-	{"en_US.UTF-8", "English", "United States", "us", "America/New_York"},
-	{"en_GB.UTF-8", "English", "United Kingdom", "gb", "Europe/London"},
-	{"de_DE.UTF-8", "Deutsch", "German", "de", "Europe/Berlin"},
-	{"fr_FR.UTF-8", "Fran\xc3\xa7" "ais", "French", "fr", "Europe/Paris"},
-	{"es_ES.UTF-8", "Espa\xc3\xb1ol", "Spanish", "es", "Europe/Madrid"},
-	{"it_IT.UTF-8", "Italiano", "Italian", "it", "Europe/Rome"},
-	{"pt_BR.UTF-8", "Portugu\xc3\xaas (Brasil)", "Portuguese", "br", "America/Sao_Paulo"},
-	{"nl_NL.UTF-8", "Nederlands", "Dutch", "us", "Europe/Amsterdam"},
-	{"pl_PL.UTF-8", "Polski", "Polish", "pl", "Europe/Warsaw"},
-	{"cs_CZ.UTF-8", "\xc4\x8c" "e\xc5\xa1tina", "Czech", "cz", "Europe/Prague"},
-	{"sv_SE.UTF-8", "Svenska", "Swedish", "se", "Europe/Stockholm"},
-	{"tr_TR.UTF-8", "T\xc3\xbcrk\xc3\xa7" "e", "Turkish", "tr", "Europe/Istanbul"},
+	{"en_US.UTF-8", "English", N_("United States"), "us", "America/New_York"},
+	{"en_GB.UTF-8", "English", N_("United Kingdom"), "gb", "Europe/London"},
+	{"de_DE.UTF-8", "Deutsch", N_("German"), "de", "Europe/Berlin"},
+	{"fr_FR.UTF-8", "Fran\xc3\xa7" "ais", N_("French"), "fr", "Europe/Paris"},
+	{"es_ES.UTF-8", "Espa\xc3\xb1ol", N_("Spanish"), "es", "Europe/Madrid"},
+	{"it_IT.UTF-8", "Italiano", N_("Italian"), "it", "Europe/Rome"},
+	{"pt_BR.UTF-8", "Portugu\xc3\xaas (Brasil)", N_("Portuguese"), "br", "America/Sao_Paulo"},
+	{"nl_NL.UTF-8", "Nederlands", N_("Dutch"), "us", "Europe/Amsterdam"},
+	{"pl_PL.UTF-8", "Polski", N_("Polish"), "pl", "Europe/Warsaw"},
+	{"cs_CZ.UTF-8", "\xc4\x8c" "e\xc5\xa1tina", N_("Czech"), "cz", "Europe/Prague"},
+	{"sv_SE.UTF-8", "Svenska", N_("Swedish"), "se", "Europe/Stockholm"},
+	{"tr_TR.UTF-8", "T\xc3\xbcrk\xc3\xa7" "e", N_("Turkish"), "tr", "Europe/Istanbul"},
 };
 #define NLANG ((int)(sizeof LANGS / sizeof LANGS[0]))
 
@@ -165,6 +171,7 @@ struct S {
 	int check_deferred;
 	char check_err[300];
 	char plan[16][200];
+	char plan_erase[16]; /* the plan line destroys something: drawn in the error colour */
 	int nplan;
 	int confirm;
 	/* install */
@@ -304,20 +311,24 @@ static void on_line(char *line)
 			char *dn = strrchr(dev, '/');
 			dn = dn && strncmp(act, "newtable", 8) ? dn + 1 : dev;
 			if (!strcmp(act, "newtable"))
-				snprintf(S.plan[S.nplan], sizeof S.plan[0], "Erase the partition table of %s", dev);
+				snprintf(S.plan[S.nplan], sizeof S.plan[0], _("Erase the partition table of %s"), dev);
 			else if (!strcmp(act, "delete"))
-				snprintf(S.plan[S.nplan], sizeof S.plan[0], "Delete partition %s", dn);
+				snprintf(S.plan[S.nplan], sizeof S.plan[0], _("Delete partition %s"), dn);
 			else if (!strcmp(act, "keep"))
-				snprintf(S.plan[S.nplan], sizeof S.plan[0], "Keep %s as it is (%s%s%s)%s%s", dn, size, strcmp(fs, "-") ? ", " : "",
-				         strcmp(fs, "-") ? fs : "", strcmp(mp, "-") ? ", used at " : "", strcmp(mp, "-") ? mp : "");
+				snprintf(S.plan[S.nplan], sizeof S.plan[0], strcmp(mp, "-") ? _("Keep %s as it is (%s%s%s), used at %s") : _("Keep %s as it is (%s%s%s)"), dn, size,
+				         strcmp(fs, "-") ? ", " : "", strcmp(fs, "-") ? fs : "", mp);
 			else {
-				const char *what = !strcmp(mp, "/") ? "system" : !strcmp(mp, "/boot") ? "boot" : !strcmp(mp, "swap") ? "swap" : "data";
-				snprintf(S.plan[S.nplan], sizeof S.plan[0], "%s %s partition, %s%s%s%s%s",
-				         !strcmp(act, "format") ? "Format the" : "Make a new", what, size, strcmp(fs, "swap") ? " " : "",
-				         strcmp(fs, "swap") ? fs : "",
-				         strcmp(mp, "-") && strcmp(mp, "swap") ? ", used at " : "", strcmp(mp, "-") && strcmp(mp, "swap") ? mp : "");
+				int fmt = !strcmp(act, "format"), at = strcmp(mp, "-") && strcmp(mp, "swap");
+				const char *f = !strcmp(mp, "/") ? (fmt ? _("Format the system partition, %s%s%s") : _("Make a new system partition, %s%s%s"))
+				                : !strcmp(mp, "/boot") ? (fmt ? _("Format the boot partition, %s%s%s") : _("Make a new boot partition, %s%s%s"))
+				                : !strcmp(mp, "swap") ? (fmt ? _("Format the swap partition, %s%s%s") : _("Make a new swap partition, %s%s%s"))
+				                : (fmt ? _("Format the data partition, %s%s%s") : _("Make a new data partition, %s%s%s"));
+				int l = snprintf(S.plan[S.nplan], sizeof S.plan[0], f, size, strcmp(fs, "swap") ? " " : "", strcmp(fs, "swap") ? fs : "");
+				if (at && l > 0 && (size_t)l < sizeof S.plan[0])
+					snprintf(S.plan[S.nplan] + l, sizeof S.plan[0] - (size_t)l, _(", used at %s"), mp);
 			}
 			(void)text;
+			S.plan_erase[S.nplan] = !strcmp(act, "newtable") || !strcmp(act, "delete") || !strcmp(act, "format");
 			S.nplan++;
 		}
 	} else if (!strcmp(cmd, "OK")) {
@@ -401,15 +412,15 @@ static void helper_event(void *ud, int fd, short rev)
 			S.hw_state = 0;
 		if (S.report_state == 1) {
 			S.report_state = 3;
-			snprintf(S.report_err, sizeof S.report_err, "The installer helper is not running any more.");
+			snprintf(S.report_err, sizeof S.report_err, "%s", _("The installer helper is not running any more."));
 		}
 		if (S.inst == 1) {
 			S.inst = 3;
-			snprintf(S.fail_msg, sizeof S.fail_msg, "The installer helper stopped unexpectedly.");
+			snprintf(S.fail_msg, sizeof S.fail_msg, "%s", _("The installer helper stopped unexpectedly."));
 		}
 		if (S.check_state == 1) {
 			S.check_state = 3;
-			snprintf(S.check_err, sizeof S.check_err, "The installer helper is not running.");
+			snprintf(S.check_err, sizeof S.check_err, "%s", _("The installer helper is not running."));
 		}
 		redraw();
 		return;
@@ -444,13 +455,13 @@ static void auth_done(void *ud, int fd, short rev)
 	} else {
 		static const char *const msg[] = {
 		    "",
-		    "The password was not right. Nothing was changed on the disk. Start the installer again to retry.",
-		    "The password question was cancelled. Nothing was changed on the disk.",
-		    "The password check is locked for now (too many wrong tries) or could not run. Nothing was changed on the disk. Wait a minute and start the installer again.",
-		    "This account has no password, so the installation cannot be confirmed. Set a password first. Nothing was changed on the disk.",
+		    N_("The password was not right. Nothing was changed on the disk. Start the installer again to retry."),
+		    N_("The password question was canceled. Nothing was changed on the disk."),
+		    N_("The password check is locked for now (too many wrong tries) or could not run. Nothing was changed on the disk. Wait a minute and start the installer again."),
+		    N_("This account has no password, so the installation cannot be confirmed. Set a password first. Nothing was changed on the disk."),
 		};
 		S.inst = 3;
-		snprintf(S.fail_msg, sizeof S.fail_msg, "%s", rc >= 1 && rc <= 4 ? msg[rc] : msg[3]);
+		snprintf(S.fail_msg, sizeof S.fail_msg, "%s", fl_tr(rc >= 1 && rc <= 4 ? msg[rc] : msg[3]));
 	}
 	redraw();
 }
@@ -470,7 +481,7 @@ static void auth_start(void)
 			waitpid(pid, NULL, 0);
 		}
 		S.inst = 3;
-		snprintf(S.fail_msg, sizeof S.fail_msg, "The password question could not be started. Nothing was changed on the disk.");
+		snprintf(S.fail_msg, sizeof S.fail_msg, "%s", _("The password question could not be started. Nothing was changed on the disk."));
 		return;
 	}
 	S.apid = pid;
@@ -521,6 +532,8 @@ static void ask_hw(void)
 	S.nhw = 0;
 	S.hw_state = 1;
 	S.hw_bad = S.hw_warn = 0;
+	hsend("set lang %s", LANGS[S.lang].id); /* the helper words the rows in the chosen language */
+	S.expect_ok++;
 	hsend("hwcheck");
 }
 
@@ -731,7 +744,7 @@ static const char *ed_problem(void)
 	const struct dsk *d = cur_disk();
 	int root = -1, boot = -1;
 	if (!d)
-		return "No disk.";
+		return _("No disk.");
 	for (int i = 0; i < S.nep; i++) {
 		if (S.ep[i].role == R_ROOT)
 			root = i;
@@ -739,21 +752,21 @@ static const char *ed_problem(void)
 			boot = i;
 	}
 	if (!S.newtable && strcmp(d->label, "gpt"))
-		return "This disk needs a GPT partition table: choose \"New partition table\".";
+		return _("This disk needs a GPT partition table: choose \"New partition table\".");
 	if (root < 0)
-		return "Choose a partition for the system (use it as \"/\").";
+		return _("Choose a partition for the system (use it as \"/\").");
 	if (S.ep[root].size < FI_MIN_ROOT_BYTES) {
 		char sz[32];
 		fmt_size(FI_MIN_ROOT_BYTES, sz, sizeof sz);
-		snprintf(b, sizeof b, "The system partition needs at least %s.", sz);
+		snprintf(b, sizeof b, _("The system partition needs at least %s."), sz);
 		return b;
 	}
 	if (boot < 0)
-		return "Choose a partition for the boot files (use it as \"/boot\").";
+		return _("Choose a partition for the boot files (use it as \"/boot\").");
 	if (S.ep[boot].size < FI_MIN_BOOT_BYTES)
-		return "The boot partition needs at least 200 MiB.";
+		return _("The boot partition needs at least 200 MiB.");
 	if (!S.ep[boot].fmt && strcmp(S.ep[boot].fsnow, "vfat"))
-		return "The boot partition must be FAT32: format it.";
+		return _("The boot partition must be FAT32: format it.");
 	return NULL;
 }
 
@@ -896,6 +909,16 @@ static void use_keyboard(int k)
 	fl_xkb_picker_set(&S.kpick, k);
 	fl_xkb_name(k, n, sizeof n);
 	fl_app_set_layout(S.app, n);
+}
+
+/* a pick the user made: the installer itself switches to it at once (the first guess in main() does not force a language) */
+static void pick_lang(int i);
+static void pick_language(int i)
+{
+	pick_lang(i);
+	fl_lang_set(LANGS[i].id);
+	if (S.win)
+		fl_win_set_title(S.win, _("FreeLFS install"));
 }
 
 static void pick_lang(int i)
@@ -1052,14 +1075,14 @@ static void step_language(fl_ui *ui, fl_rect b)
 	for (int i = 0; i < NLANG; i++) {
 		fl_rect t = fl_r(b.x + (i % cols) * (tw + gap), b.y + (i / cols) * (th + gap), tw, th);
 		char sub[80];
-		snprintf(sub, sizeof sub, "%s", LANGS[i].english);
+		snprintf(sub, sizeof sub, "%s", fl_tr(LANGS[i].english));
 		if (choice_row(ui, ID_LANG + (uint32_t)i, t, LANGS[i].native, sub, i == S.lang, 1, 0))
-			pick_lang(i);
+			pick_language(i);
 	}
 	int y = b.y + ((NLANG + cols - 1) / cols) * (th + gap) + 14;
 	paragraph(ui, S.small, b.x, y, b.w, fl_th.dim,
-	          "FreeLFS itself is in English for now. This sets the language for dates and numbers, "
-	          "and for programs that come with a translation.");
+	          _("This sets the language of the installer, the desktop and the installed system, and of dates and numbers. "
+	          "A program without a translation yet stays in English."));
 }
 
 static void step_keyboard(fl_ui *ui, fl_rect b)
@@ -1081,7 +1104,7 @@ static void step_keyboard(fl_ui *ui, fl_rect b)
 	y += 42 + rows * 34 + 2 + 14;
 	fl_xkb_preview(ui, x, y, S.kpick.sel);
 	y += 3 * 42 + 2 * 5 + 14;
-	label_above(ui, x, y, "Try it: click here and type something");
+	label_above(ui, x, y, _("Try it: click here and type something"));
 	y += 20;
 	fl_textfield(ui, ID_TRY, fl_r(x, y, w, 40), S.trial, sizeof S.trial, NULL, S.mono);
 }
@@ -1103,7 +1126,7 @@ static void step_check(fl_ui *ui, fl_rect b)
 	fl_canvas *cv = &ui->cv;
 	int x = b.x, w = b.w, y = b.y, lw = 120;
 	if (S.hw_state != 2) {
-		text_at(ui, ui->f_reg, x, y + 8, fl_th.dim, S.helper_dead ? "The installer helper is not running." : "Checking this computer...");
+		text_at(ui, ui->f_reg, x, y + 8, fl_th.dim, S.helper_dead ? _("The installer helper is not running.") : _("Checking this computer..."));
 		return;
 	}
 	for (int i = 0; i < S.nhw; i++) {
@@ -1117,13 +1140,13 @@ static void step_check(fl_ui *ui, fl_rect b)
 	fl_fill_rect(cv, fl_r(x, y, w, 1), fl_th.line);
 	y += 14;
 	if (S.hw_bad)
-		y += paragraph(ui, ui->f_med, x, y, w, fl_th.err, "FreeLFS cannot be installed on this computer as it is. Fix the red items, then check again.");
+		y += paragraph(ui, ui->f_med, x, y, w, fl_th.err, _("FreeLFS cannot be installed on this computer as it is. Fix the red items, then check again."));
 	else if (S.hw_warn)
-		y += paragraph(ui, ui->f_med, x, y, w, 0xffe0a030u, "You can install, but please read the amber items first.");
+		y += paragraph(ui, ui->f_med, x, y, w, 0xffe0a030u, _("You can install, but please read the amber items first."));
 	else
-		y += paragraph(ui, ui->f_med, x, y, w, fl_th.accent, "This computer is ready for FreeLFS.");
+		y += paragraph(ui, ui->f_med, x, y, w, fl_th.accent, _("This computer is ready for FreeLFS."));
 	y += 8;
-	if (fl_button(ui, ID_RECHECK, fl_r(x, y, 130, 36), "Check again", FL_BTN_OUTLINE) && !S.helper_dead)
+	if (fl_button(ui, ID_RECHECK, fl_r(x, y, 130, 36), _("Check again"), FL_BTN_OUTLINE) && !S.helper_dead)
 		ask_hw();
 }
 
@@ -1141,17 +1164,17 @@ static void step_disk(fl_ui *ui, fl_rect b)
 {
 	fl_canvas *cv = &ui->cv;
 	if (S.disks_state == 0) {
-		text_at(ui, ui->f_reg, b.x, b.y + 8, fl_th.dim, "Looking for disks...");
+		text_at(ui, ui->f_reg, b.x, b.y + 8, fl_th.dim, _("Looking for disks..."));
 		return;
 	}
 	if (S.disks_state == 2 || !S.ndisks) {
 		int y = b.y + 8;
 		text_at(ui, ui->f_med, b.x, y, S.disks_state == 2 ? fl_th.err : fl_th.text,
-		        S.disks_state == 2 ? "The installer could not look at the disks." : "No disk was found.");
+		        S.disks_state == 2 ? _("The installer could not look at the disks.") : _("No disk was found."));
 		y += 26;
 		if (S.helper_msg[0])
 			y += paragraph(ui, S.small, b.x, y, b.w, fl_th.dim, S.helper_msg) + 8;
-		if (fl_button(ui, ID_RESCAN, fl_r(b.x, y + 8, 100, 36), "Try again", FL_BTN_OUTLINE) && !S.helper_dead)
+		if (fl_button(ui, ID_RESCAN, fl_r(b.x, y + 8, 100, 36), _("Try again"), FL_BTN_OUTLINE) && !S.helper_dead)
 			ask_disks();
 		return;
 	}
@@ -1172,11 +1195,11 @@ static void step_disk(fl_ui *ui, fl_rect b)
 		snprintf(title, sizeof title, "%s   %s", d->model, sz);
 		if (d->np) {
 			size_t n = 0;
-			n += (size_t)snprintf(sub + n, sizeof sub - n, "%d partition%s: ", d->np, d->np == 1 ? "" : "s");
+			n += (size_t)snprintf(sub + n, sizeof sub - n, fl_trn("%d partition: ", "%d partitions: ", (unsigned long)d->np), d->np);
 			for (int k = 0; k < d->np && n < sizeof sub - 40; k++)
-				n += (size_t)snprintf(sub + n, sizeof sub - n, "%s%s", k ? ", " : "", d->p[k].label[0] ? d->p[k].label : (d->p[k].fs[0] ? d->p[k].fs : "unknown"));
+				n += (size_t)snprintf(sub + n, sizeof sub - n, "%s%s", k ? ", " : "", d->p[k].label[0] ? d->p[k].label : (d->p[k].fs[0] ? d->p[k].fs : _("unknown")));
 		} else
-			snprintf(sub, sizeof sub, "%s", d->label[0] ? "No partitions" : "Empty, no partition table");
+			snprintf(sub, sizeof sub, "%s", d->label[0] ? _("No partitions") : _("Empty, no partition table"));
 		int click = choice_row(ui, ID_DISK + (uint32_t)i, r, title, sub, i == S.sel_disk, enabled, 1);
 		if (click && i != S.sel_disk) {
 			S.sel_disk = i;
@@ -1184,21 +1207,21 @@ static void step_disk(fl_ui *ui, fl_rect b)
 		}
 		fl_icon_draw(cv, FL_ICON_DRIVE, r.x + r.w - 40, r.y + (r.h - 20) / 2 - 0, 20, fl_th.dim);
 		if (d->live)
-			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Installation medium", fl_th.dim);
+			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), _("Installation medium"), fl_th.dim);
 		else if (d->busy)
-			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "In use", fl_th.dim);
+			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), _("In use"), fl_th.dim);
 		else if (d->ro)
-			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Read-only", fl_th.dim);
+			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), _("Read-only"), fl_th.dim);
 		else if (d->small)
-			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Too small: 8 GB needed", fl_th.err);
+			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), _("Too small: 8 GB needed"), fl_th.err);
 		else if (d->removable)
-			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), "Removable", fl_th.dim);
+			disk_tag(ui, fl_r(r.x, r.y, r.w - 40, r.h), _("Removable"), fl_th.dim);
 		y += rh + 8;
 	}
 	y += 8;
 	const struct dsk *d = cur_disk();
 	if (!d || !disk_usable(d)) {
-		text_at(ui, ui->f_reg, b.x, y, fl_th.err, "None of these disks can be used.");
+		text_at(ui, ui->f_reg, b.x, y, fl_th.err, _("None of these disks can be used."));
 		return;
 	}
 	char free_sz[32], need[32], t[200];
@@ -1207,22 +1230,22 @@ static void step_disk(fl_ui *ui, fl_rect b)
 	fmt_size(need_b, need, sizeof need);
 	int free_ok = lf >= need_b && (!d->label[0] || !strcmp(d->label, "gpt"));
 	int mh = 54;
-	snprintf(t, sizeof t, "Erases everything on this disk. FreeLFS gets all of it.");
-	if (choice_row(ui, ID_MODE, fl_r(b.x, y, b.w, mh), "Use the whole disk", t, S.mode == 0, 1, 1))
+	snprintf(t, sizeof t, "%s", _("Erases everything on this disk. FreeLFS gets all of it."));
+	if (choice_row(ui, ID_MODE, fl_r(b.x, y, b.w, mh), _("Use the whole disk"), t, S.mode == 0, 1, 1))
 		S.mode = 0;
 	y += mh + 8;
 	if (!d->label[0])
-		snprintf(t, sizeof t, "The disk is empty: this is the same as using the whole disk.");
+		snprintf(t, sizeof t, "%s", _("The disk is empty: this is the same as using the whole disk."));
 	else if (strcmp(d->label, "gpt"))
-		snprintf(t, sizeof t, "Not possible: this disk has an old (MBR) partition table.");
+		snprintf(t, sizeof t, "%s", _("Not possible: this disk has an old (MBR) partition table."));
 	else if (!free_ok)
-		snprintf(t, sizeof t, "Not possible: the largest free space is %s; FreeLFS needs %s.", free_sz, need);
+		snprintf(t, sizeof t, _("Not possible: the largest free space is %s; FreeLFS needs %s."), free_sz, need);
 	else
-		snprintf(t, sizeof t, "Nothing is erased. FreeLFS uses free space only (%s free in the largest piece).", free_sz);
-	if (choice_row(ui, ID_MODE + 1, fl_r(b.x, y, b.w, mh), "Install next to existing partitions", t, S.mode == 1, free_ok || !d->label[0], 1))
+		snprintf(t, sizeof t, _("Nothing is erased. FreeLFS uses free space only (%s free in the largest piece)."), free_sz);
+	if (choice_row(ui, ID_MODE + 1, fl_r(b.x, y, b.w, mh), _("Install next to existing partitions"), t, S.mode == 1, free_ok || !d->label[0], 1))
 		S.mode = 1;
 	y += mh + 8;
-	if (choice_row(ui, ID_MODE + 2, fl_r(b.x, y, b.w, mh), "Manual", "Make, delete and format partitions, and choose where each is used.", S.mode == 2, 1, 1))
+	if (choice_row(ui, ID_MODE + 2, fl_r(b.x, y, b.w, mh), _("Manual"), _("Make, delete and format partitions, and choose where each is used."), S.mode == 2, 1, 1))
 		S.mode = 2;
 	y += mh + 14;
 	if (S.mode == 0 || (S.mode == 1 && !d->label[0])) {
@@ -1235,22 +1258,22 @@ static void step_disk(fl_ui *ui, fl_rect b)
 		}
 		char msg[600];
 		if (d->np)
-			snprintf(msg, sizeof msg, "Everything on %s will be erased: %s.", d->model, list);
+			snprintf(msg, sizeof msg, _("Everything on %s will be erased: %s."), d->model, list);
 		else
-			snprintf(msg, sizeof msg, "Nothing is on %s now.", d->model);
+			snprintf(msg, sizeof msg, _("Nothing is on %s now."), d->model);
 		paragraph(ui, S.small, b.x, y, b.w, d->np ? fl_th.err : fl_th.dim, msg);
 	} else if (S.mode == 2) {
-		if (fl_button(ui, ID_EDIT, fl_r(b.x, y, 180, 38), "Edit partitions...", FL_BTN_OUTLINE)) {
+		if (fl_button(ui, ID_EDIT, fl_r(b.x, y, 180, 38), _("Edit partitions..."), FL_BTN_OUTLINE)) {
 			if (S.ed_for != S.sel_disk) {
 				ed_load();
 				S.ed_sel = 0;
 			}
 			S.editing = 1;
 		}
-		const char *pr = S.ed_for == S.sel_disk ? ed_problem() : "Open the editor and choose the system and boot partitions.";
-		paragraph(ui, S.small, b.x + 196, y + 4, b.w - 196, pr ? fl_th.dim : fl_th.accent, pr ? pr : "The layout is ready.");
+		const char *pr = S.ed_for == S.sel_disk ? ed_problem() : _(_("Open the editor and choose the system and boot partitions."));
+		paragraph(ui, S.small, b.x + 196, y + 4, b.w - 196, pr ? fl_th.dim : fl_th.accent, pr ? pr : _("The layout is ready."));
 	} else {
-		paragraph(ui, S.small, b.x, y, b.w, fl_th.dim, "Existing partitions are not touched.");
+		paragraph(ui, S.small, b.x, y, b.w, fl_th.dim, _("Existing partitions are not touched."));
 	}
 }
 
@@ -1276,12 +1299,12 @@ static const fl_color *seg_colour(const struct epart *e, fl_color *tmp)
 static const char *role_name(const struct epart *e, char *buf, size_t cap)
 {
 	switch (e->role) {
-	case R_ROOT: return "System  /";
-	case R_BOOT: return "Boot  /boot";
-	case R_SWAP: return "Swap";
-	case R_DATA: snprintf(buf, cap, "Data  /drives/%s", e->dname); return buf;
+	case R_ROOT: return _("System  /");
+	case R_BOOT: return _("Boot  /boot");
+	case R_SWAP: return _("Swap");
+	case R_DATA: snprintf(buf, cap, _("Data  /drives/%s"), e->dname); return buf;
 	}
-	return "Not used";
+	return _("Not used");
 }
 
 static void ed_view(fl_ui *ui, fl_rect b)
@@ -1319,10 +1342,10 @@ static void ed_view(fl_ui *ui, fl_rect b)
 	fl_stroke_rect(cv, tr, 1, fl_th.line);
 	fl_clip(cv, tr);
 	int cx0 = tr.x + 12, cx1 = tr.x + 150, cx2 = tr.x + 232, cx3 = tr.x + 330;
-	text_at(ui, S.small, cx0, tr.y + 5, fl_th.dim, "Partition");
-	text_at(ui, S.small, cx1, tr.y + 5, fl_th.dim, "Size");
-	text_at(ui, S.small, cx2, tr.y + 5, fl_th.dim, "Holds");
-	text_at(ui, S.small, cx3, tr.y + 5, fl_th.dim, "Use");
+	text_at(ui, S.small, cx0, tr.y + 5, fl_th.dim, _("Partition"));
+	text_at(ui, S.small, cx1, tr.y + 5, fl_th.dim, _("Size"));
+	text_at(ui, S.small, cx2, tr.y + 5, fl_th.dim, _("Holds"));
+	text_at(ui, S.small, cx3, tr.y + 5, fl_th.dim, _("Use"));
 	int vis = (tr.h - head) / rh;
 	int first = S.ed_sel >= vis ? S.ed_sel - vis + 1 : 0;
 	for (int i = first; i < nrows && i < first + vis; i++) {
@@ -1342,14 +1365,14 @@ static void ed_view(fl_ui *ui, fl_rect b)
 		if (rows[i].part >= 0) {
 			struct epart *e = &S.ep[rows[i].part];
 			const char *dn = strrchr(e->key, '/');
-			snprintf(nm, sizeof nm, "%s", e->is_new ? "New partition" : (dn ? dn + 1 : e->key));
+			snprintf(nm, sizeof nm, "%s", e->is_new ? _("New partition") : (dn ? dn + 1 : e->key));
 			if (e->fmt)
-				snprintf(hold, sizeof hold, "%s (new)", e->fs);
+				snprintf(hold, sizeof hold, _("%s (new)"), e->fs);
 			else
 				snprintf(hold, sizeof hold, "%s", e->fsnow[0] ? e->fsnow : "-");
 			fl_text_in(cv, S.small, fl_r(cx3, r.y, r.x + r.w - cx3 - 8, rh), FL_LEFT, 0, e->role ? fl_th.strong : fl_th.dim, role_name(e, usebuf, sizeof usebuf));
 		} else {
-			snprintf(nm, sizeof nm, "Free space");
+			snprintf(nm, sizeof nm, "%s", _("Free space"));
 			hold[0] = 0;
 			tc = fl_th.dim;
 		}
@@ -1361,9 +1384,9 @@ static void ed_view(fl_ui *ui, fl_rect b)
 		char del[300] = "";
 		size_t n = 0;
 		if (S.newtable)
-			n += (size_t)snprintf(del + n, sizeof del - n, "All old partitions will be removed.");
+			n += (size_t)snprintf(del + n, sizeof del - n, "%s", _("All old partitions will be removed."));
 		else {
-			n += (size_t)snprintf(del + n, sizeof del - n, "Will be deleted: ");
+			n += (size_t)snprintf(del + n, sizeof del - n, "%s", _("Will be deleted: "));
 			for (int i = 0; i < S.ndeleted && n < sizeof del - 40; i++) {
 				const char *dn = strrchr(S.deleted[i], '/');
 				n += (size_t)snprintf(del + n, sizeof del - n, "%s%s", i ? ", " : "", dn ? dn + 1 : S.deleted[i]);
@@ -1382,23 +1405,23 @@ static void ed_view(fl_ui *ui, fl_rect b)
 		char sz[32];
 		fmt_size(r->size, sz, sizeof sz);
 		if (r->part < 0) {
-			text_at(ui, ui->f_semi, px, py, fl_th.strong, "Free space");
+			text_at(ui, ui->f_semi, px, py, fl_th.strong, _("Free space"));
 			py += 22;
 			text_at(ui, S.small, px, py, fl_th.dim, sz);
 			py += 28;
-			label_above(ui, px, py, "Make a partition for");
+			label_above(ui, px, py, _("Make a partition for"));
 			py += 20;
-			static const char *const kinds[] = {"System", "Boot", "Swap", "Data"};
+			static const char *const kinds[] = {N_("System"), N_("Boot"), N_("Swap"), N_("Data")};
 			int cw = (pw - 3 * 6) / 4;
 			for (int k = 0; k < 4; k++)
-				if (chip(ui, ID_ED + (uint32_t)k, fl_r(px + k * (cw + 6), py, cw, 28), kinds[k], S.ed_kind == k, 1))
+				if (chip(ui, ID_ED + (uint32_t)k, fl_r(px + k * (cw + 6), py, cw, 28), fl_tr(kinds[k]), S.ed_kind == k, 1))
 					S.ed_kind = k;
 			py += 28 + 14;
-			label_above(ui, px, py, "Size in GiB (empty: all)");
+			label_above(ui, px, py, _("Size in GiB (empty: all)"));
 			py += 20;
 			fl_textfield(ui, ID_EDSIZE, fl_r(px, py, pw, 34), S.ed_size, sizeof S.ed_size, NULL, S.mono);
 			py += 34 + 14;
-			if (fl_button(ui, ID_ED + 10, fl_r(px, py, pw, 36), "Make partition", FL_BTN_ACCENT)) {
+			if (fl_button(ui, ID_ED + 10, fl_r(px, py, pw, 36), _("Make partition"), FL_BTN_ACCENT)) {
 				static const char *const kk[] = {"root", "esp", "swap", "data"};
 				long long want = r->size;
 				if (S.ed_size[0]) {
@@ -1406,7 +1429,7 @@ static void ed_view(fl_ui *ui, fl_rect b)
 					want = g > 0 ? (long long)(g * FI_GIB) : 0;
 				}
 				if (want < FI_MIB)
-					snprintf(S.ed_msg, sizeof S.ed_msg, "Enter a size of at least 1 MiB.");
+					snprintf(S.ed_msg, sizeof S.ed_msg, "%s", _("Enter a size of at least 1 MiB."));
 				else {
 					struct row copy = *r;
 					int n = ed_create(&copy, kk[S.ed_kind], want);
@@ -1419,31 +1442,31 @@ static void ed_view(fl_ui *ui, fl_rect b)
 			if (!strcmp(d->label, "gpt") || S.newtable)
 				;
 			else
-				py += paragraph(ui, S.small, px, py, pw, fl_th.dim, "This disk has no GPT partition table. Make a new one below first.");
+				py += paragraph(ui, S.small, px, py, pw, fl_th.dim, _("This disk has no GPT partition table. Make a new one below first."));
 		} else {
 			struct epart *e = &S.ep[r->part];
 			int busy = 0;
 			for (int k = 0; k < d->np; k++)
 				if (!strcmp(d->p[k].dev, e->key))
 					busy = d->p[k].busy;
-			text_at(ui, ui->f_semi, px, py, fl_th.strong, e->is_new ? "New partition" : e->key);
+			text_at(ui, ui->f_semi, px, py, fl_th.strong, e->is_new ? _("New partition") : e->key);
 			py += 22;
 			char info[120];
-			snprintf(info, sizeof info, "%s%s%s", sz, e->fsnow[0] && !e->is_new ? ", holds " : "", e->is_new ? "" : e->fsnow);
+			snprintf(info, sizeof info, "%s%s%s", sz, e->fsnow[0] && !e->is_new ? _(", holds ") : "", e->is_new ? "" : e->fsnow);
 			text_at(ui, S.small, px, py, fl_th.dim, info);
 			py += 26;
-			label_above(ui, px, py, "Use as");
+			label_above(ui, px, py, _("Use as"));
 			py += 20;
-			static const char *const roles[] = {"Not used", "System /", "Boot /boot", "Swap", "Data"};
+			static const char *const roles[] = {N_("Not used"), N_("System /"), N_("Boot /boot"), N_("Swap"), N_("Data")};
 			int cw = (pw - 6) / 2;
 			for (int k = 0; k < 5; k++) {
 				fl_rect cr = fl_r(px + (k % 2) * (cw + 6), py + (k / 2) * 34, k == 4 ? cw : cw, 28);
-				if (chip(ui, ID_ED + 20 + (uint32_t)k, cr, roles[k], e->role == k, !busy))
+				if (chip(ui, ID_ED + 20 + (uint32_t)k, cr, fl_tr(roles[k]), e->role == k, !busy))
 					ed_set_role(e, k);
 			}
 			py += 3 * 34 + 6;
 			if (e->role == R_DATA) {
-				label_above(ui, px, py, "Folder name in /drives");
+				label_above(ui, px, py, _("Folder name in /drives"));
 				py += 20;
 				fl_textfield(ui, ID_EDNAME, fl_r(px, py, pw, 34), e->dname, sizeof e->dname, NULL, S.mono);
 				for (char *c = e->dname; *c; c++)
@@ -1462,39 +1485,39 @@ static void ed_view(fl_ui *ui, fl_rect b)
 			if (e->role != R_NONE && e->role != R_ROOT && !e->is_new) {
 				int on = e->fmt, forced = e->role == R_ROOT || (e->role == R_BOOT && strcmp(e->fsnow, "vfat")) ||
 				                           (e->role == R_SWAP && strcmp(e->fsnow, "swap")) || (e->role == R_DATA && !e->fsnow[0]);
-				if (chip(ui, ID_ED + 35, fl_r(px, py, pw, 28), on ? "Format: contents will be erased" : "Keep what is on it", on, !forced))
+				if (chip(ui, ID_ED + 35, fl_r(px, py, pw, 28), on ? _("Format: contents will be erased") : _("Keep what is on it"), on, !forced))
 					e->fmt = !e->fmt;
 				py += 28 + 8;
 			} else if (e->role == R_ROOT)
-				py += paragraph(ui, S.small, px, py, pw, fl_th.dim, "Formatted as btrfs with the FreeLFS layout.") + 6;
+				py += paragraph(ui, S.small, px, py, pw, fl_th.dim, _("Formatted as btrfs with the FreeLFS layout.")) + 6;
 			else if (e->role == R_NONE && !e->is_new)
-				py += paragraph(ui, S.small, px, py, pw, fl_th.dim, "Left alone.") + 6;
-			if (fl_button(ui, ID_ED + 40, fl_r(px, pr.y + pr.h - 52, pw, 36), "Delete partition", FL_BTN_OUTLINE) && !busy) {
+				py += paragraph(ui, S.small, px, py, pw, fl_th.dim, _("Left alone.")) + 6;
+			if (fl_button(ui, ID_ED + 40, fl_r(px, pr.y + pr.h - 52, pw, 36), _("Delete partition"), FL_BTN_OUTLINE) && !busy) {
 				ed_delete(r->part);
 				S.ed_sel = 0;
 			}
 			if (busy)
-				text_at(ui, S.small, px, pr.y + pr.h - 72, fl_th.err, "In use: cannot be changed.");
+				text_at(ui, S.small, px, pr.y + pr.h - 72, fl_th.err, _("In use: cannot be changed."));
 		}
 	}
 	/* below */
 	int by = b.y + b.h - 40;
-	if (fl_button(ui, ID_ED + 50, fl_r(b.x, by, 190, 36), "New partition table", FL_BTN_OUTLINE)) {
+	if (fl_button(ui, ID_ED + 50, fl_r(b.x, by, 190, 36), _("New partition table"), FL_BTN_OUTLINE)) {
 		ed_newtable();
-		snprintf(S.ed_msg, sizeof S.ed_msg, "All partitions of this disk are removed.");
+		snprintf(S.ed_msg, sizeof S.ed_msg, "%s", _("All partitions of this disk are removed."));
 	}
-	if (fl_button(ui, ID_ED + 51, fl_r(b.x + 198, by, 80, 36), "Reset", FL_BTN_PLAIN)) {
+	if (fl_button(ui, ID_ED + 51, fl_r(b.x + 198, by, 80, 36), _("Reset"), FL_BTN_PLAIN)) {
 		ed_load();
 		S.ed_sel = 0;
 	}
-	if (fl_button(ui, ID_ED + 52, fl_r(b.x + b.w - 100, by, 100, 36), "Done", FL_BTN_ACCENT))
+	if (fl_button(ui, ID_ED + 52, fl_r(b.x + b.w - 100, by, 100, 36), _("Done"), FL_BTN_ACCENT))
 		S.editing = 0;
 	const char *pb = ed_problem();
 	const char *msg = S.ed_msg[0] ? S.ed_msg : pb;
 	if (msg)
 		fl_text_in(cv, S.small, fl_r(b.x + 290, by, b.w - 400, 36), FL_LEFT, 0, S.ed_msg[0] ? fl_th.err : fl_th.dim, msg);
 	else
-		fl_text_in(cv, S.small, fl_r(b.x + 290, by, b.w - 400, 36), FL_LEFT, 0, fl_th.accent, "The layout is ready.");
+		fl_text_in(cv, S.small, fl_r(b.x + 290, by, b.w - 400, 36), FL_LEFT, 0, fl_th.accent, _("The layout is ready."));
 }
 
 /* ---- account ------------------------------------------------------------------------------------------------- */
@@ -1532,11 +1555,11 @@ static void step_user(fl_ui *ui, fl_rect b)
 	if (cw > 400)
 		cw = 400;
 	int x = b.x, w = cw, y = b.y, x2 = b.x + cw + gap;
-	label_above(ui, x, y, "Your name");
-	fl_textfield(ui, ID_FULL, fl_r(x, y + 20, w, 38), S.full, sizeof S.full, "Your full name (optional)", ui->f_reg);
+	label_above(ui, x, y, _("Your name"));
+	fl_textfield(ui, ID_FULL, fl_r(x, y + 20, w, 38), S.full, sizeof S.full, _("Your full name (optional)"), ui->f_reg);
 	y += 20 + 38 + 18;
-	label_above(ui, x, y, "User name");
-	int r = fl_textfield(ui, ID_NAME, fl_r(x, y + 20, w, 38), S.user, sizeof S.user, "for example anna", S.mono);
+	label_above(ui, x, y, _("User name"));
+	int r = fl_textfield(ui, ID_NAME, fl_r(x, y + 20, w, 38), S.user, sizeof S.user, _("for example anna"), S.mono);
 	if (r & FL_EDIT_CHANGED)
 		S.user_edited = 1;
 	y += 20 + 38;
@@ -1544,60 +1567,60 @@ static void step_user(fl_ui *ui, fl_rect b)
 	if (up)
 		fl_text_in(&ui->cv, S.small, fl_r(x, y + 4, w, 20), FL_LEFT, 0, fl_th.err, up);
 	else if (S.user[0])
-		text_at(ui, S.small, x, y + 6, fl_th.dim, "Your folder will be /home/<name>.");
+		text_at(ui, S.small, x, y + 6, fl_th.dim, _("Your folder will be /home/<name>."));
 	else
-		fl_text_in(&ui->cv, S.small, fl_r(x, y + 4, w, 20), FL_LEFT, 0, fl_th.dim, "Lowercase letters, digits, - and _.");
+		fl_text_in(&ui->cv, S.small, fl_r(x, y + 4, w, 20), FL_LEFT, 0, fl_th.dim, _("Lowercase letters, digits, - and _."));
 	y += 18 + 18;
-	label_above(ui, x, y, "Password");
+	label_above(ui, x, y, _("Password"));
 	pw_field(ui, ID_PW, fl_r(x, y + 20, w, 38), S.pw, sizeof S.pw);
 	y += 20 + 38 + 18;
-	label_above(ui, x, y, "Password again");
+	label_above(ui, x, y, _("Password again"));
 	pw_field(ui, ID_PW2, fl_r(x, y + 20, w, 38), S.pw2, sizeof S.pw2);
 	y += 20 + 38;
 	const char *pe = S.pw[0] ? fi_password_error(S.pw) : NULL;
 	if (pe)
 		text_at(ui, S.small, x, y + 6, fl_th.err, pe);
 	else if (S.pw2[0] && strcmp(S.pw, S.pw2))
-		text_at(ui, S.small, x, y + 6, fl_th.err, "The two passwords are not the same.");
+		text_at(ui, S.small, x, y + 6, fl_th.err, _("The two passwords are not the same."));
 	else if (S.pw[0] && !strcmp(S.pw, S.pw2))
-		text_at(ui, S.small, x, y + 6, fl_th.accent, "The passwords match.");
+		text_at(ui, S.small, x, y + 6, fl_th.accent, _("The passwords match."));
 
 	/* right column */
 	int y2 = b.y;
-	label_above(ui, x2, y2, "Computer name");
-	int hr = fl_textfield(ui, ID_HOST, fl_r(x2, y2 + 20, w, 38), S.host, sizeof S.host, "for example anna-freelfs", S.mono);
+	label_above(ui, x2, y2, _("Computer name"));
+	int hr = fl_textfield(ui, ID_HOST, fl_r(x2, y2 + 20, w, 38), S.host, sizeof S.host, _("for example anna-freelfs"), S.mono);
 	if (hr & FL_EDIT_CHANGED)
 		S.host_edited = 1;
 	y2 += 20 + 38;
-	const char *he = S.host[0] ? fi_hostname_error(S.host) : "Pick a computer name.";
+	const char *he = S.host[0] ? fi_hostname_error(S.host) : _("Pick a computer name.");
 	if (he)
 		fl_text_in(&ui->cv, S.small, fl_r(x2, y2 + 4, w, 20), FL_LEFT, 0, fl_th.err, he);
 	else
-		fl_text_in(&ui->cv, S.small, fl_r(x2, y2 + 4, w, 20), FL_LEFT, 0, fl_th.dim, "How this computer is called on the network.");
+		fl_text_in(&ui->cv, S.small, fl_r(x2, y2 + 4, w, 20), FL_LEFT, 0, fl_th.dim, _("How this computer is called on the network."));
 	y2 += 18 + 18;
-	checkbox(ui, ID_AUTO, x2, y2, w, &S.autologin, "Log in automatically");
+	checkbox(ui, ID_AUTO, x2, y2, w, &S.autologin, _("Log in automatically"));
 	y2 += 30;
 	y2 += paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim,
-	                S.autologin ? "The desktop starts after power-on without the password question. The lock screen still asks."
-	                            : "Off: the login screen asks for your password at every start.") + 14;
-	checkbox(ui, ID_ROOTSAME, x2, y2, w, &S.root_same, "Same password for the administrator (root)");
+	                S.autologin ? _("The desktop starts after power-on without the password question. The lock screen still asks.")
+	                            : _("Off: the login screen asks for your password at every start.")) + 14;
+	checkbox(ui, ID_ROOTSAME, x2, y2, w, &S.root_same, _("Same password for the administrator (root)"));
 	y2 += 34;
 	if (S.root_same) {
-		paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim, "The administrator account (root) logs in with your password.");
+		paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim, _("The administrator account (root) logs in with your password."));
 	} else {
-		label_above(ui, x2, y2, "Administrator (root) password");
+		label_above(ui, x2, y2, _("Administrator (root) password"));
 		pw_field(ui, ID_RPW, fl_r(x2, y2 + 20, w, 34), S.rpw, sizeof S.rpw);
 		y2 += 20 + 34 + 10;
-		label_above(ui, x2, y2, "Administrator password again");
+		label_above(ui, x2, y2, _("Administrator password again"));
 		pw_field(ui, ID_RPW2, fl_r(x2, y2 + 20, w, 34), S.rpw2, sizeof S.rpw2);
 		y2 += 20 + 34;
 		const char *re = S.rpw[0] ? fi_password_error(S.rpw) : NULL;
 		if (re)
 			text_at(ui, S.small, x2, y2 + 6, fl_th.err, re);
 		else if (S.rpw2[0] && strcmp(S.rpw, S.rpw2))
-			text_at(ui, S.small, x2, y2 + 6, fl_th.err, "The two administrator passwords are not the same.");
+			text_at(ui, S.small, x2, y2 + 6, fl_th.err, _("The two administrator passwords are not the same."));
 		else if (S.rpw[0] && !strcmp(S.rpw, S.rpw2))
-			text_at(ui, S.small, x2, y2 + 6, fl_th.accent, "The passwords match.");
+			text_at(ui, S.small, x2, y2 + 6, fl_th.accent, _("The passwords match."));
 	}
 	if (!S.user_edited && ui->focus != ID_NAME) {
 		/* suggest a user name from the full name until the person types one */
@@ -1674,7 +1697,7 @@ static void step_tz(fl_ui *ui, fl_rect b)
 		text_at(ui, ui->f_reg, x + tw + 16, y + 1, fl_th.text, line);
 		text_at(ui, S.small, x, y + 22, fl_th.dim, z->name);
 	} else
-		text_at(ui, ui->f_reg, x, y, fl_th.dim, "Click the map or search for a city.");
+		text_at(ui, ui->f_reg, x, y, fl_th.dim, _("Click the map or search for a city."));
 	(void)cv;
 }
 
@@ -1700,29 +1723,29 @@ static void step_summary(fl_ui *ui, fl_rect b)
 	char sz[32];
 	struct { const char *k; char v[260]; } rows[10];
 	int n = 0;
-	rows[n].k = "Language";
-	snprintf(rows[n++].v, 260, "%s (%s)", LANGS[S.lang].native, LANGS[S.lang].english);
-	rows[n].k = "Keyboard";
+	rows[n].k = _("Language");
+	snprintf(rows[n++].v, 260, "%s (%s)", LANGS[S.lang].native, fl_tr(LANGS[S.lang].english));
+	rows[n].k = _("Keyboard");
 	{
 		const fl_xkb_entry *ke = fl_xkb_get(S.kpick.sel);
 		snprintf(rows[n++].v, 260, "%s (%s%s%s)", ke ? ke->desc : "?", ke ? ke->layout : "", ke && ke->variant[0] ? ", " : "",
 		         ke ? ke->variant : "");
 	}
-	rows[n].k = "Disk";
+	rows[n].k = _("Disk");
 	if (d) {
 		fmt_size(d->size, sz, sizeof sz);
-		snprintf(rows[n++].v, 260, "%s, %s: %s", d->model, sz, S.mode == 0 ? "the whole disk" : S.mode == 1 ? "next to existing partitions" : "partitions set by hand");
+		snprintf(rows[n++].v, 260, "%s, %s: %s", d->model, sz, S.mode == 0 ? _("the whole disk") : S.mode == 1 ? _("next to existing partitions") : _("partitions set by hand"));
 	} else
 		snprintf(rows[n++].v, 260, "-");
-	rows[n].k = "Account";
+	rows[n].k = _("Account");
 	snprintf(rows[n++].v, 260, "%s (%s)", S.user, S.full[0] ? S.full : S.user);
-	rows[n].k = "Computer name";
+	rows[n].k = _("Computer name");
 	snprintf(rows[n++].v, 260, "%s", S.host);
-	rows[n].k = "Login";
-	snprintf(rows[n++].v, 260, "%s", S.autologin ? "Automatic: the desktop starts without the password question" : "The login screen asks for the password");
-	rows[n].k = "Time zone";
+	rows[n].k = _("Login");
+	snprintf(rows[n++].v, 260, "%s", S.autologin ? _("Automatic: the desktop starts without the password question") : _("The login screen asks for the password"));
+	rows[n].k = _("Time zone");
 	snprintf(rows[n++].v, 260, "%s", tz_name());
-	rows[n].k = "Memory";
+	rows[n].k = _("Memory");
 	{
 		long long kb = 0;
 		FILE *mf = fopen("/proc/meminfo", "r");
@@ -1736,9 +1759,9 @@ static void step_summary(fl_ui *ui, fl_rect b)
 		if (zk > 8LL * 1024 * 1024)
 			zk = 8LL * 1024 * 1024;
 		if (S.zram)
-			snprintf(rows[n++].v, 260, "zram: %.1f GiB of compressed swap in RAM (zstd, half of the memory, at most 8 GiB)", (double)zk / (1024 * 1024));
+			snprintf(rows[n++].v, 260, _("zram: %.1f GiB of compressed swap in RAM (zstd, half of the memory, at most 8 GiB)"), (double)zk / (1024 * 1024));
 		else
-			snprintf(rows[n++].v, 260, "zram is off");
+			snprintf(rows[n++].v, 260, "%s", _("zram is off"));
 	}
 	for (int i = 0; i < n; i++) {
 		text_at(ui, ui->f_reg, x, y, fl_th.dim, rows[i].k);
@@ -1746,29 +1769,29 @@ static void step_summary(fl_ui *ui, fl_rect b)
 		y += 25;
 	}
 	y += 4;
-	checkbox(ui, ID_ZRAM, x, y, w, &S.zram, "Use zram (compressed swap in RAM; makes small memories go further)");
+	checkbox(ui, ID_ZRAM, x, y, w, &S.zram, _("Use zram (compressed swap in RAM; makes small memories go further)"));
 	y += 34;
 	fl_fill_rect(cv, fl_r(x, y, w, 1), fl_th.line);
 	y += 12;
-	text_at(ui, ui->f_semi, x, y, fl_th.strong, "What will happen");
+	text_at(ui, ui->f_semi, x, y, fl_th.strong, _("What will happen"));
 	y += 24;
 	if (S.check_state == 1)
-		text_at(ui, ui->f_reg, x, y, fl_th.dim, "Checking...");
+		text_at(ui, ui->f_reg, x, y, fl_th.dim, _("Checking..."));
 	else if (S.check_state == 3) {
 		y += paragraph(ui, ui->f_reg, x, y, w, fl_th.err, S.check_err);
 		y += 6;
-		paragraph(ui, S.small, x, y, w, fl_th.dim, "Go back and change it.");
+		paragraph(ui, S.small, x, y, w, fl_th.dim, _("Go back and change it."));
 	} else if (S.check_state == 2) {
 		for (int i = 0; i < S.nplan; i++) {
-			int erase = !strncmp(S.plan[i], "Erase", 5) || !strncmp(S.plan[i], "Delete", 6) || !strncmp(S.plan[i], "Format", 6);
+			int erase = S.plan_erase[i];
 			fl_fill_rect(cv, fl_r(x, y + 7, 5, 5), erase ? fl_th.err : fl_th.accent);
 			fl_text_in(cv, ui->f_reg, fl_r(x + 16, y - 4, w - 16, 24), FL_LEFT, 0, erase ? fl_th.err : fl_th.text, S.plan[i]);
 			y += 22;
 		}
-		text_at(ui, S.small, x + 16, y + 2, fl_th.dim, "Then copy FreeLFS, install the boot loader and set up the account.");
+		text_at(ui, S.small, x + 16, y + 2, fl_th.dim, _("Then copy FreeLFS, install the boot loader and set up the account."));
 		y += 30;
 		if (S.dry) {
-			text_at(ui, S.small, x, y, fl_th.dim, "Dry run: the helper only lists what it would do. Nothing is written.");
+			text_at(ui, S.small, x, y, fl_th.dim, _("Dry run: the helper only lists what it would do. Nothing is written."));
 			y += 22;
 		}
 		if (summary_erases() && !S.dry) {
@@ -1777,7 +1800,7 @@ static void step_summary(fl_ui *ui, fl_rect b)
 			fl_stroke_rect(cv, fl_r(x, y + 12, 18, 18), 1, S.confirm ? fl_th.accent : fl_th.dim);
 			if (S.confirm)
 				fl_fill_rect(cv, fl_r(x + 4, y + 16, 10, 10), fl_th.accent);
-			text_at(ui, ui->f_reg, x + 30, y + 12, fl_th.text, "I understand that the changes above cannot be undone.");
+			text_at(ui, ui->f_reg, x + 30, y + 12, fl_th.text, _("I understand that the changes above cannot be undone."));
 			if ((res & FL_CLICK) || ((res & FL_FOCUS) && ui->key == XKB_KEY_space))
 				S.confirm = !S.confirm;
 		}
@@ -1807,14 +1830,14 @@ static void restart_machine(void)
 		_exit(127);
 	}
 	if (pid < 0)
-		snprintf(S.restart_err, sizeof S.restart_err, "Could not restart: %s", strerror(errno));
+		snprintf(S.restart_err, sizeof S.restart_err, _("Could not restart: %s"), strerror(errno));
 }
 
 static void step_install(fl_ui *ui, fl_rect b)
 {
 	fl_canvas *cv = &ui->cv;
 	int x = b.x, w = b.w, y = b.y;
-	static const char *const names[] = {"Preparing the disk", "Formatting", "Copying the system", "Installing the boot loader", "Writing to the disk"};
+	static const char *const names[] = {N_("Preparing the disk"), N_("Formatting"), N_("Copying the system"), N_("Installing the boot loader"), N_("Writing to the disk")};
 	for (int i = 0; i < 5; i++) {
 		int done = S.inst == 2 || S.cur_step > i + 1, now = S.cur_step == i + 1 && S.inst == 1, failed = S.cur_step == i + 1 && S.inst == 3;
 		fl_rect dot = fl_r(x, y + 3, 14, 14);
@@ -1825,7 +1848,7 @@ static void step_install(fl_ui *ui, fl_rect b)
 			fl_fill_rect(cv, fl_inset(dot, 5, 5), fl_th.accent);
 		else if (failed)
 			fl_fill_rect(cv, fl_inset(dot, 4, 4), fl_th.err);
-		text_at(ui, ui->f_reg, x + 28, y, failed ? fl_th.err : done || now ? fl_th.text : fl_th.dim, names[i]);
+		text_at(ui, ui->f_reg, x + 28, y, failed ? fl_th.err : done || now ? fl_th.text : fl_th.dim, fl_tr(names[i]));
 		if (now && i == 2) {
 			char p[16];
 			snprintf(p, sizeof p, "%d %%", S.pct);
@@ -1843,52 +1866,52 @@ static void step_install(fl_ui *ui, fl_rect b)
 	fl_fill_rect(cv, fl_r(pb.x, pb.y, pb.w * part / 100, pb.h), S.inst == 3 ? fl_th.err : fl_th.accent);
 	y += 10 + 22;
 	if (S.inst == 2) {
-		text_at(ui, ui->f_semi, x, y, fl_th.strong, S.dry ? "Dry run finished. Nothing was written." : "FreeLFS is installed.");
+		text_at(ui, ui->f_semi, x, y, fl_th.strong, S.dry ? _("Dry run finished. Nothing was written.") : _("FreeLFS is installed."));
 		y += 28;
 		if (!S.dry)
-			y += paragraph(ui, ui->f_reg, x, y, w, fl_th.dim, "Remove the installation medium, then restart. Your account is ready to log in.");
+			y += paragraph(ui, ui->f_reg, x, y, w, fl_th.dim, _("Remove the installation medium, then restart. Your account is ready to log in."));
 		y += 12;
-		if (!S.dry && fl_button(ui, ID_RESTART, fl_r(x, y, 160, 40), "Restart now", FL_BTN_ACCENT))
+		if (!S.dry && fl_button(ui, ID_RESTART, fl_r(x, y, 160, 40), _("Restart now"), FL_BTN_ACCENT))
 			restart_machine();
 		if (S.restart_err[0])
 			text_at(ui, S.small, x + 176, y + 12, fl_th.err, S.restart_err);
 		y += 54;
 	} else if (S.inst == 3) {
-		text_at(ui, ui->f_semi, x, y, fl_th.err, "The installation did not finish.");
+		text_at(ui, ui->f_semi, x, y, fl_th.err, _("The installation did not finish."));
 		y += 26;
 		y += paragraph(ui, ui->f_reg, x, y, w, fl_th.text, S.fail_msg) + 6;
-		y += paragraph(ui, S.small, x, y, w, fl_th.dim, "The disk may be partly changed. Start the installer again to retry.") + 10;
+		y += paragraph(ui, S.small, x, y, w, fl_th.dim, _("The disk may be partly changed. Start the installer again to retry.")) + 10;
 		if (S.report_state == 0 || S.report_state == 3) {
-			if (fl_button(ui, ID_REPORT, fl_r(x, y, 150, 38), "Save report", FL_BTN_ACCENT)) {
+			if (fl_button(ui, ID_REPORT, fl_r(x, y, 150, 38), _("Save report"), FL_BTN_ACCENT)) {
 				if (S.helper_dead) {
 					S.report_state = 3;
-					snprintf(S.report_err, sizeof S.report_err, "The installer helper is not running any more.");
+					snprintf(S.report_err, sizeof S.report_err, "%s", _("The installer helper is not running any more."));
 				} else {
 					S.report_state = 1;
 					hsend("report");
 				}
 			}
 			paragraph(ui, S.small, x + 166, y + 2, w - 166, fl_th.dim,
-			          "Writes a file with the install log, the hardware check and the kernel messages, to send to the developers.");
+			          _("Writes a file with the install log, the hardware check and the kernel messages, to send to the developers."));
 			y += 46;
 			if (S.report_state == 3)
 				y += paragraph(ui, S.small, x, y, w, fl_th.err, S.report_err) + 6;
 		} else if (S.report_state == 1) {
-			text_at(ui, ui->f_reg, x, y + 8, fl_th.dim, "Writing the report...");
+			text_at(ui, ui->f_reg, x, y + 8, fl_th.dim, _("Writing the report..."));
 			y += 38;
 		} else {
 			char t[420];
-			snprintf(t, sizeof t, "Report saved: %s", S.report_paths[0]);
+			snprintf(t, sizeof t, _("Report saved: %s"), S.report_paths[0]);
 			y += paragraph(ui, ui->f_reg, x, y, w, fl_th.accent, t) + 2;
 			if (S.report_paths[1][0]) {
-				snprintf(t, sizeof t, "A copy is on the stick: %s", S.report_paths[1]);
+				snprintf(t, sizeof t, _("A copy is on the stick: %s"), S.report_paths[1]);
 				y += paragraph(ui, ui->f_reg, x, y, w, fl_th.text, t) + 2;
 			} else
-				y += paragraph(ui, S.small, x, y, w, fl_th.dim, "No stick was found to copy it to: the file in /var/log only lasts until you restart.") + 2;
+				y += paragraph(ui, S.small, x, y, w, fl_th.dim, _("No stick was found to copy it to: the file in /var/log only lasts until you restart.")) + 2;
 			y += 8;
 		}
 	} else {
-		text_at(ui, ui->f_reg, x, y, fl_th.dim, "This takes a few minutes. Please do not turn the computer off.");
+		text_at(ui, ui->f_reg, x, y, fl_th.dim, _("This takes a few minutes. Please do not turn the computer off."));
 		y += 28;
 	}
 	/* the helper's last lines */
@@ -1919,36 +1942,36 @@ static int can_next(const char **why)
 	case ST_DISK: {
 		const struct dsk *d = cur_disk();
 		if (S.disks_state != 1 || !d || !disk_usable(d)) {
-			*why = "Choose a disk.";
+			*why = _("Choose a disk.");
 			return 0;
 		}
 		if (S.editing) {
-			*why = "Press Done first.";
+			*why = _("Press Done first.");
 			return 0;
 		}
 		if (S.mode == 2 && (S.ed_for != S.sel_disk || ed_problem())) {
-			*why = "Set up the partitions first.";
+			*why = _("Set up the partitions first.");
 			return 0;
 		}
 		if (S.mode == 1 && d->label[0] && !(largest_free(d) >= FI_ESP_BYTES + FI_MIN_ROOT_BYTES && !strcmp(d->label, "gpt"))) {
-			*why = "There is not enough free space on this disk.";
+			*why = _("There is not enough free space on this disk.");
 			return 0;
 		}
 		return 1;
 	}
 	case ST_CHECK:
 		if (S.hw_state != 2) {
-			*why = "Checking...";
+			*why = _("Checking...");
 			return 0;
 		}
 		if (S.hw_bad) {
-			*why = "Fix the red items first.";
+			*why = _("Fix the red items first.");
 			return 0;
 		}
 		return 1;
 	case ST_USER:
 		if (!user_ok()) {
-			*why = fi_hostname_error(S.host) && S.user[0] && !user_problem() ? "Pick a valid computer name." : "Fill in a user name and the same password twice (at least 8 characters).";
+			*why = fi_hostname_error(S.host) && S.user[0] && !user_problem() ? _("Pick a valid computer name.") : _("Fill in a user name and the same password twice (at least 8 characters).");
 			return 0;
 		}
 		return 1;
@@ -1965,8 +1988,8 @@ static void draw_sidebar(fl_ui *ui, fl_rect sb)
 	fl_canvas *cv = &ui->cv;
 	fl_fill_rect(cv, sb, fl_th.panel);
 	fl_fill_rect(cv, fl_r(sb.x + sb.w - 1, sb.y, 1, sb.h), fl_th.line);
-	text_at(ui, S.head, sb.x + 24, sb.y + 26, fl_th.strong, "FreeLFS");
-	text_at(ui, S.small, sb.x + 24, sb.y + 48, fl_th.dim, S.dry ? "install (dry run)" : "install");
+	text_at(ui, S.head, sb.x + 24, sb.y + 26, fl_th.strong, _("FreeLFS"));
+	text_at(ui, S.small, sb.x + 24, sb.y + 48, fl_th.dim, S.dry ? _("install (dry run)") : "install");
 	int y = sb.y + 92;
 	for (int i = 0; i < ST_COUNT; i++) {
 		fl_rect r = fl_r(sb.x, y, sb.w - 1, 36);
@@ -1983,7 +2006,7 @@ static void draw_sidebar(fl_ui *ui, fl_rect sb)
 		fl_stroke_rect(cv, dot, 1, cur || done ? fl_th.accent : fl_th.line);
 		if (done)
 			fl_fill_rect(cv, fl_inset(dot, 3, 3), fl_th.accent);
-		fl_text_in(cv, ui->f_reg, fl_r(sb.x + 50, y, sb.w - 56, 36), FL_LEFT, 0, cur ? fl_th.strong : done ? fl_th.text : fl_th.dim, step_name[i]);
+		fl_text_in(cv, ui->f_reg, fl_r(sb.x + 50, y, sb.w - 56, 36), FL_LEFT, 0, cur ? fl_th.strong : done ? fl_th.text : fl_th.dim, step_title(i));
 		if (res & FL_CLICK)
 			goto_step(i);
 		y += 38;
@@ -1991,9 +2014,9 @@ static void draw_sidebar(fl_ui *ui, fl_rect sb)
 }
 
 static const char *const step_sub[ST_COUNT] = {
-	"Which language do you speak?", "Which keyboard do you have?", "Connect to a network (you can skip this)",
-	"Can this computer run FreeLFS?", "Where should FreeLFS go?", "Who will use this computer?", "Where are you?",
-	"Check it before anything is written", "Installing",
+	N_("Which language do you speak?"), N_("Which keyboard do you have?"), N_("Connect to a network (you can skip this)"),
+	N_("Can this computer run FreeLFS?"), N_("Where should FreeLFS go?"), N_("Who will use this computer?"), N_("Where are you?"),
+	N_("Check it before anything is written"), N_("Installing"),
 };
 
 static void draw(fl_ui *ui, void *ud)
@@ -2005,10 +2028,10 @@ static void draw(fl_ui *ui, void *ud)
 	fl_rect sb = fl_r(c.x, c.y, sw, c.h);
 	draw_sidebar(ui, sb);
 	int mx = c.x + sw + 40, mw = c.w - sw - 80;
-	fl_text(cv, S.title, mx, c.y + 28, fl_th.strong, S.step == ST_INSTALL && S.inst == 2 ? "Done" : step_name[S.step], -1);
-	const char *sub = step_sub[S.step];
+	fl_text(cv, S.title, mx, c.y + 28, fl_th.strong, S.step == ST_INSTALL && S.inst == 2 ? _("Done") : step_title(S.step), -1);
+	const char *sub = fl_tr(step_sub[S.step]);
 	if (S.step == ST_INSTALL)
-		sub = S.inst == 2 ? "All set" : S.inst == 3 ? "Something went wrong" : "Installing";
+		sub = S.inst == 2 ? _("All set") : S.inst == 3 ? _("Something went wrong") : _("Installing");
 	fl_text(cv, ui->f_reg, mx, c.y + 28 + 34, fl_th.dim, sub, -1);
 	int top = c.y + 28 + 34 + 34, bar_h = 72;
 	fl_rect body = fl_r(mx, top, mw, c.y + c.h - bar_h - top - 10);
@@ -2032,13 +2055,13 @@ static void draw(fl_ui *ui, void *ud)
 	cv->clip = clip;
 	int by = c.y + c.h - bar_h + 16;
 	if (S.step != ST_INSTALL) {
-		if (S.step > 0 && fl_button(ui, ID_BACK, fl_r(mx, by, 110, 40), "Back", FL_BTN_OUTLINE)) {
+		if (S.step > 0 && fl_button(ui, ID_BACK, fl_r(mx, by, 110, 40), _("Back"), FL_BTN_OUTLINE)) {
 			if (S.step == ST_DISK && S.editing)
 				S.editing = 0;
 			else
 				goto_step(S.step - 1);
 		}
-		const char *label = S.step == ST_SUMMARY ? (summary_erases() ? "Erase and install" : "Install") : "Continue";
+		const char *label = S.step == ST_SUMMARY ? (summary_erases() ? _("Erase and install") : _("Install")) : _("Continue");
 		int w = S.step == ST_SUMMARY ? 190 : 130;
 		fl_rect nr = fl_r(mx + mw - w, by, w, 40);
 		if (next_ok) {
@@ -2128,7 +2151,7 @@ static void apply_test(const char *spec)
 			snprintf(S.rpw2, sizeof S.rpw2, "%s", t + 7);
 		}
 		else if (!strncmp(t, "lang=", 5))
-			pick_lang(atoi(t + 5));
+			pick_language(atoi(t + 5));
 		else if (!strncmp(t, "kbd=", 4)) { /* kbd=fr or kbd=fr:azerty */
 			char l[40], *v;
 			snprintf(l, sizeof l, "%s", t + 4);
@@ -2226,14 +2249,23 @@ int main(int argc, char **argv)
 	if (fl_xkb_conf_read() >= 0)
 		S.kbd_touched = 1; /* the live system already has one: the language does not change it */
 	S.map = fl_worldmap_new();
-	pick_lang(0); /* the first guess for the time zone; the keyboard keeps what the live system has */
+	{
+		int li = 0; /* the desktop language the live session runs in is the first pick */
+		const char *cl = fl_lang();
+		for (int i = 0; cl[0] && i < NLANG; i++)
+			if (!strncmp(LANGS[i].id, cl, strlen(cl))) {
+				li = i;
+				break;
+			}
+		pick_lang(li); /* the first guess for the time zone; the keyboard keeps what the live system has */
+	}
 	/* the names the live system already uses */
 	fi_reserved_file(&S.res, "/etc/passwd");
 	fi_reserved_file(&S.res, "/etc/group");
 	fi_reserved_dir(&S.res, "/home");
 
 	fl_win_opts o = {
-		.title = "FreeLFS install", .app_id = "flinstall", .w = 1080, .h = 720, .min_w = 900, .min_h = 640,
+		.title = _("FreeLFS install"), .app_id = "flinstall", .w = 1080, .h = 720, .min_w = 900, .min_h = 640,
 		.decorated = 1, .resizable = 1, .font_px = 14, .draw = draw, .close = closed, .ud = NULL,
 	};
 	S.win = fl_win_new(S.app, &o);
@@ -2243,7 +2275,7 @@ int main(int argc, char **argv)
 	wifi_set_win(S.wifi, S.win);
 	if (helper_start() < 0) {
 		S.disks_state = 2;
-		snprintf(S.helper_msg, sizeof S.helper_msg, "Could not start the installer helper.");
+		snprintf(S.helper_msg, sizeof S.helper_msg, "%s", _("Could not start the installer helper."));
 	} else
 		ask_disks();
 	if (fl_app_ppm(S.app)) {

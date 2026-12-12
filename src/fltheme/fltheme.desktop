@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Themes
+Name[de]=Designs
+GenericName=Appearance
+GenericName[de]=Erscheinungsbild
 Icon=fltheme
 Comment=Colour scheme, accent, fonts, window buttons, panel, animations
+Comment[de]=Farben, Akzent, Schriften, Fensterknöpfe, Leiste
 Exec=fltheme
 Categories=Settings;
 X-FreeLFS-Glyph=T

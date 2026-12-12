@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 1. The welcome window: Captain Captain, getting started, help and links
+Version 0.1, release 2. The welcome window: Captain Captain, getting started, help and links
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

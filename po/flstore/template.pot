@@ -1,0 +1,603 @@
+# FreeLFS translation catalog: flstore, template
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py flstore
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:716
+msgid "Update available"
+msgstr ""
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:951
+msgid "Installed"
+msgstr ""
+
+#: src/flstore/flstore.c:795
+msgid "Cannot start the catalog indexer"
+msgstr ""
+
+#: src/flstore/flstore.c:828
+msgid "Cannot start curl"
+msgstr ""
+
+#: src/flstore/flstore.c:880
+msgid "Could not reach Flathub (curl status %d)"
+msgstr ""
+
+#: src/flstore/flstore.c:892
+msgid "The catalog could not be read"
+msgstr ""
+
+#: src/flstore/flstore.c:1662
+msgid "Flatpak is not installed"
+msgstr ""
+
+#: src/flstore/flstore.c:1719
+msgid "Cannot start %s: %s"
+msgstr ""
+
+#: src/flstore/flstore.c:1777
+msgid "The change failed"
+msgstr ""
+
+#: src/flstore/flstore.c:1782
+msgid "Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)"
+msgstr ""
+
+#: src/flstore/flstore.c:1783
+msgid "Not enough free disk space for this app"
+msgstr ""
+
+#: src/flstore/flstore.c:1786
+msgid "Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log"
+msgstr ""
+
+#: src/flstore/flstore.c:1790
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Installed %s"
+msgstr ""
+
+#: src/flstore/flstore.c:1790
+msgid "Updated %s"
+msgstr ""
+
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Removed %s"
+msgstr ""
+
+#: src/flstore/flstore.c:1794
+msgid "Flatpak apps are up to date"
+msgstr ""
+
+#: src/flstore/flstore.c:1796
+msgid "Unused runtimes removed"
+msgstr ""
+
+#: src/flstore/flstore.c:1798
+msgid "Flathub added"
+msgstr ""
+
+#: src/flstore/flstore.c:1807
+#: src/flstore/flstore.c:2273
+msgid "unused runtimes"
+msgstr ""
+
+#: src/flstore/flstore.c:2064
+msgid "~%.1f GB"
+msgstr ""
+
+#: src/flstore/flstore.c:2066
+msgid "~%.0f MB"
+msgstr ""
+
+#: src/flstore/flstore.c:2068
+msgid "under 1 MB"
+msgstr ""
+
+#: src/flstore/flstore.c:2087
+msgid "%s download, %s installed"
+msgstr ""
+
+#: src/flstore/flstore.c:2091
+msgid "a few GB"
+msgstr ""
+
+#: src/flstore/flstore.c:2187
+msgid "Starting %s"
+msgstr ""
+
+#: src/flstore/flstore.c:2209
+msgid "all apps"
+msgstr ""
+
+#: src/flstore/flstore.c:2355
+msgid "Wait until the change is finished"
+msgstr ""
+
+#: src/flstore/flstore.c:2412
+#: src/flstore/flstore.c:2466
+msgid "Software Store"
+msgstr ""
+
+#: src/flstore/index.c:28
+msgid "Games"
+msgstr ""
+
+#: src/flstore/index.c:28
+msgid "Internet and chat"
+msgstr ""
+
+#: src/flstore/index.c:28
+msgid "Office"
+msgstr ""
+
+#: src/flstore/index.c:28
+msgid "Graphics and photo"
+msgstr ""
+
+#: src/flstore/index.c:29
+msgid "Audio and video"
+msgstr ""
+
+#: src/flstore/index.c:29
+msgid "Development"
+msgstr ""
+
+#: src/flstore/index.c:29
+msgid "Education and science"
+msgstr ""
+
+#: src/flstore/index.c:30
+msgid "Utilities and system"
+msgstr ""
+
+#: src/flstore/views.c:251
+msgid "Apps can be installed after you install FreeLFS"
+msgstr ""
+
+#: src/flstore/views.c:252
+msgid "This is the live system: everything it writes, apps and their downloads included, is kept in memory and is gone at shutdown. One Flatpak app with its runtime takes 1 to 2 GB, more than most computers have to spare here. Install FreeLFS on this computer first; then the whole Flathub catalog is yours to use."
+msgstr ""
+
+#: src/flstore/views.c:259
+msgid "Install FreeLFS"
+msgstr ""
+
+#: src/flstore/views.c:263
+msgid "Try one small app anyway"
+msgstr ""
+
+#: src/flstore/views.c:269
+msgid "Room left for apps and downloads right now: %ld MB (memory). \"Try\" loads the Flathub catalog, which takes about 100 MB of it."
+msgstr ""
+
+#: src/flstore/views.c:271
+msgid "\"Try\" loads the Flathub catalog, which takes about 100 MB of memory."
+msgstr ""
+
+#: src/flstore/views.c:284
+msgid "The Flathub catalog could not be loaded."
+msgstr ""
+
+#: src/flstore/views.c:287
+msgid "Check the network connection. Installed apps and FreeLFS packages still work."
+msgstr ""
+
+#: src/flstore/views.c:288
+msgid "Try again"
+msgstr ""
+
+#: src/flstore/views.c:292
+msgid "Downloading the Flathub catalog..."
+msgstr ""
+
+#: src/flstore/views.c:292
+msgid "Preparing the catalog..."
+msgstr ""
+
+#: src/flstore/views.c:293
+msgid "The first time this takes a minute (about 11 MB); after that it is kept up to date in the background."
+msgstr ""
+
+#: src/flstore/views.c:294
+msgid "Reading the app list. This happens once after each update of the catalog."
+msgstr ""
+
+#: src/flstore/views.c:313
+msgid "Featured"
+msgstr ""
+
+#: src/flstore/views.c:318
+msgid "Recently updated"
+msgstr ""
+
+#: src/flstore/views.c:330
+msgid "Page %d of %d"
+msgstr ""
+
+#: src/flstore/views.c:333
+msgid "Previous"
+msgstr ""
+
+#: src/flstore/views.c:336
+msgid "Next"
+msgstr ""
+
+#: src/flstore/views.c:362
+msgid "%d app from Flathub. Verified apps and apps with screenshots come first."
+msgid_plural "%d apps from Flathub. Verified apps and apps with screenshots come first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/flstore/views.c:364
+#: src/flstore/views.c:1006
+msgid "FreeLFS packages"
+msgstr ""
+
+#: src/flstore/views.c:365
+msgid "%d package in the FreeLFS repository%s"
+msgid_plural "%d packages in the FreeLFS repository%s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/flstore/views.c:366
+msgid ", some can be updated"
+msgstr ""
+
+#: src/flstore/views.c:368
+msgid "Results for \"%s\""
+msgstr ""
+
+#: src/flstore/views.c:370
+msgid "%d FreeLFS package. Flathub apps can be installed after you install FreeLFS."
+msgid_plural "%d FreeLFS packages. Flathub apps can be installed after you install FreeLFS."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/flstore/views.c:372
+msgid "%d apps on Flathub, %d FreeLFS package"
+msgid_plural "%d apps on Flathub, %d FreeLFS packages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/flstore/views.c:374
+msgid "%d app on Flathub"
+msgid_plural "%d apps on Flathub"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/flstore/views.c:381
+msgid "All"
+msgstr ""
+
+#: src/flstore/views.c:399
+msgid "No package repository is configured."
+msgstr ""
+
+#: src/flstore/views.c:400
+msgid "FreeLFS has nowhere to get its own packages from yet. Add a line \"repo NAME URL\" to /etc/flpkg.conf and sync the index (flpkg sync, as root). Apps from Flathub work without it."
+msgstr ""
+
+#: src/flstore/views.c:403
+#: src/flstore/views.c:663
+#: src/flstore/views.c:665
+msgid "Loading..."
+msgstr ""
+
+#: src/flstore/views.c:405
+msgid "The repository has no packages."
+msgstr ""
+
+#: src/flstore/views.c:405
+msgid "Sync the index with flpkg sync (as root)."
+msgstr ""
+
+#: src/flstore/views.c:407
+msgid "Nothing found."
+msgstr ""
+
+#: src/flstore/views.c:407
+msgid "No apps in this category."
+msgstr ""
+
+#: src/flstore/views.c:408
+msgid "Try fewer or different words."
+msgstr ""
+
+#: src/flstore/views.c:431
+msgid "Proprietary"
+msgstr ""
+
+#: src/flstore/views.c:494
+msgid "Version "
+msgstr ""
+
+#: src/flstore/views.c:510
+msgid "Removing..."
+msgstr ""
+
+#: src/flstore/views.c:511
+msgid "Updating..."
+msgstr ""
+
+#: src/flstore/views.c:511
+msgid "Installing..."
+msgstr ""
+
+#: src/flstore/views.c:512
+msgid "Waiting for the other changes..."
+msgstr ""
+
+#: src/flstore/views.c:522
+msgid "Flatpak is not installed, so Flathub apps cannot be installed here."
+msgstr ""
+
+#: src/flstore/views.c:524
+msgid "Add Flathub first"
+msgstr ""
+
+#: src/flstore/views.c:528
+msgid "Remove %s?"
+msgstr ""
+
+#: src/flstore/views.c:531
+#: src/flstore/views.c:565
+msgid "Remove"
+msgstr ""
+
+#: src/flstore/views.c:533
+#: src/flstore/views.c:849
+#: src/flstore/views.c:1070
+msgid "Cancel"
+msgstr ""
+
+#: src/flstore/views.c:539
+msgid "Install"
+msgstr ""
+
+#: src/flstore/views.c:546
+msgid "%.1f GB free. "
+msgstr ""
+
+#: src/flstore/views.c:547
+msgid "%sRuntimes come along: 1 to 2 GB the first time."
+msgstr ""
+
+#: src/flstore/views.c:552
+msgid "Live system: apps stay in memory, gone at shutdown."
+msgstr ""
+
+#: src/flstore/views.c:556
+msgid "Update"
+msgstr ""
+
+#: src/flstore/views.c:561
+msgid "Open"
+msgstr ""
+
+#: src/flstore/views.c:597
+msgid "This screenshot is not available."
+msgstr ""
+
+#: src/flstore/views.c:597
+msgid "Loading screenshot..."
+msgstr ""
+
+#: src/flstore/views.c:642
+msgid "About"
+msgstr ""
+
+#: src/flstore/views.c:648
+msgid "No description available."
+msgstr ""
+
+#: src/flstore/views.c:650
+msgid "Details"
+msgstr ""
+
+#: src/flstore/views.c:654
+msgid "VERSION"
+msgstr ""
+
+#: src/flstore/views.c:660
+msgid "LICENSE"
+msgstr ""
+
+#: src/flstore/views.c:663
+msgid "DOWNLOAD SIZE"
+msgstr ""
+
+#: src/flstore/views.c:664
+msgid "INSTALLED SIZE"
+msgstr ""
+
+#: src/flstore/views.c:664
+msgid "SIZE ON DISK"
+msgstr ""
+
+#: src/flstore/views.c:667
+msgid "SOURCE"
+msgstr ""
+
+#: src/flstore/views.c:667
+msgid "Flathub (installed for your account only)"
+msgstr ""
+
+#: src/flstore/views.c:668
+msgid "Nix (nixpkgs), installed for your account only"
+msgstr ""
+
+#: src/flstore/views.c:668
+msgid "FreeLFS repository"
+msgstr ""
+
+#: src/flstore/views.c:670
+msgid "DEVELOPER"
+msgstr ""
+
+#: src/flstore/views.c:672
+#: src/flstore/views.c:674
+msgid "WEBSITE"
+msgstr ""
+
+#: src/flstore/views.c:680
+#: src/flstore/views.c:1008
+msgid "CATEGORIES"
+msgstr ""
+
+#: src/flstore/views.c:683
+msgid "DEPENDS ON"
+msgstr ""
+
+#: src/flstore/views.c:684
+msgid "GROUPS"
+msgstr ""
+
+#: src/flstore/views.c:686
+msgid "APPLICATION ID"
+msgstr ""
+
+#: src/flstore/views.c:686
+msgid "PACKAGE"
+msgstr ""
+
+#: src/flstore/views.c:730
+msgid "%s to %s   %s"
+msgstr ""
+
+#: src/flstore/views.c:768
+msgid "Apps  %d"
+msgstr ""
+
+#: src/flstore/views.c:769
+msgid "System packages  %d"
+msgstr ""
+
+#: src/flstore/views.c:774
+msgid "Remove unused runtimes"
+msgstr ""
+
+#: src/flstore/views.c:780
+msgid "Flatpak is not installed."
+msgstr ""
+
+#: src/flstore/views.c:781
+msgid "Flathub apps run through Flatpak. Install the flatpak package first."
+msgstr ""
+
+#: src/flstore/views.c:785
+msgid "Nothing installed matches."
+msgstr ""
+
+#: src/flstore/views.c:787
+msgid "No apps installed yet."
+msgstr ""
+
+#: src/flstore/views.c:788
+msgid "Find one in Explore and press Install. Apps from Flathub are installed for your account only."
+msgstr ""
+
+#: src/flstore/views.c:790
+msgid "No packages are installed."
+msgstr ""
+
+#: src/flstore/views.c:805
+msgid "Checking for updates..."
+msgstr ""
+
+#: src/flstore/views.c:807
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/flstore/views.c:809
+msgid "Everything is up to date"
+msgstr ""
+
+#: src/flstore/views.c:815
+msgid "Last checked at %s. Flatpak apps and FreeLFS packages. Nothing is installed until you say so."
+msgstr ""
+
+#: src/flstore/views.c:820
+msgid "Update all"
+msgstr ""
+
+#: src/flstore/views.c:822
+msgid "Check now"
+msgstr ""
+
+#: src/flstore/views.c:846
+msgid "Close"
+msgstr ""
+
+#: src/flstore/views.c:852
+msgid "Hide log"
+msgstr ""
+
+#: src/flstore/views.c:852
+msgid "Show log"
+msgstr ""
+
+#: src/flstore/views.c:864
+msgid "Step %d of %d"
+msgstr ""
+
+#: src/flstore/views.c:875
+msgid "%s received"
+msgstr ""
+
+#: src/flstore/views.c:883
+msgid "waiting for the network"
+msgstr ""
+
+#: src/flstore/views.c:889
+msgid "%d more waiting"
+msgstr ""
+
+#: src/flstore/views.c:930
+msgid "Waiting for output..."
+msgstr ""
+
+#: src/flstore/views.c:930
+msgid "No output."
+msgstr ""
+
+#: src/flstore/views.c:950
+msgid "Explore"
+msgstr ""
+
+#: src/flstore/views.c:952
+msgid "Updates"
+msgstr ""
+
+#: src/flstore/views.c:982
+msgid "Filter installed"
+msgstr ""
+
+#: src/flstore/views.c:982
+msgid "Search apps and packages"
+msgstr ""
+
+#: src/flstore/views.c:1006
+msgid "Home"
+msgstr ""
+
+#: src/flstore/views.c:1056
+msgid "Install on a live system?"
+msgstr ""
+
+#: src/flstore/views.c:1064
+msgid " Room left for apps: %.1f GB."
+msgstr ""
+
+#: src/flstore/views.c:1065
+msgid "This is a live system. %s and what it needs (%s) will be stored in RAM and lost at shutdown.%s"
+msgstr ""
+
+#: src/flstore/views.c:1068
+msgid "Install anyway"
+msgstr ""

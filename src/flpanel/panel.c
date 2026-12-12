@@ -619,15 +619,13 @@ void menu_close(struct panel *p)
 
 static void clock_text(struct panel *p, char *out, size_t cap)
 {
-	if (p->demo) {
-		snprintf(out, cap, "Thu 5 Nov  14:32");
-		return;
+	struct tm tm = {.tm_year = 126, .tm_mon = 10, .tm_mday = 5, .tm_wday = 4, .tm_hour = 14, .tm_min = 32};
+	if (!p->demo) { /* the demo always shows Thursday 5 November 2026, 14:32 */
+		time_t t = time(NULL);
+		tzset(); /* localtime_r does not look at /etc/localtime again; Settings > Date & time changes it */
+		localtime_r(&t, &tm);
 	}
-	time_t t = time(NULL);
-	struct tm tm;
-	tzset(); /* localtime_r does not look at /etc/localtime again; Settings > Date & time changes it */
-	localtime_r(&t, &tm);
-	strftime(out, cap, fl_conf_int("clock_24h", 1) ? "%a %-d %b  %H:%M" : "%a %-d %b  %-I:%M %p", &tm);
+	fl_strftime(out, cap, fl_conf_int("clock_24h", 1) ? /* TR: a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates */ _C("date format", "%a %-d %b  %H:%M") : _C("date format", "%a %-d %b  %-I:%M %p"), &tm);
 }
 
 static void clock_arm(struct panel *p)
@@ -680,23 +678,23 @@ static void task_menu(struct panel *p, struct win *w, int cx)
 	struct ctx_item it[16];
 	char lab[8][40];
 	int n = 0, k = 0;
-	it[n++] = (struct ctx_item){w->minimized ? "Restore" : "Minimize", 1, TK_MIN};
+	it[n++] = (struct ctx_item){w->minimized ? _("Restore") : _("Minimize"), 1, TK_MIN};
 	/* the other workspaces, the nearest first (eight at most); Maximize has no request in fl_shell yet */
 	int total = p->ws_cols * p->ws_rows;
 	if (p->shell_ver >= 5 && total > 1) {
 		it[n++] = (struct ctx_item){NULL, 0, 0};
 		for (int j = 1; j < total && k < 8; j++) {
 			int idx = (w->ws + j) % total;
-			snprintf(lab[k], sizeof lab[k], "Move to workspace %d", idx + 1);
+			snprintf(lab[k], sizeof lab[k], _("Move to workspace %d"), idx + 1);
 			it[n++] = (struct ctx_item){lab[k], 1, TK_WS + idx};
 			k++;
 		}
 	}
 	it[n++] = (struct ctx_item){NULL, 0, 0};
 	if (pins_app_known(p, w->app_id))
-		it[n++] = (struct ctx_item){pins_is(p, w->app_id) ? "Unpin from taskbar" : "Pin to taskbar", 1,
+		it[n++] = (struct ctx_item){pins_is(p, w->app_id) ? _("Unpin from taskbar") : _("Pin to taskbar"), 1,
 					    pins_is(p, w->app_id) ? TK_UNPIN : TK_PIN};
-	it[n++] = (struct ctx_item){"Close", 1, TK_CLOSE};
+	it[n++] = (struct ctx_item){_("Close"), 1, TK_CLOSE};
 	ctx_open(p, cx, it, n, task_pick, (uintptr_t)w->id);
 }
 
@@ -718,7 +716,7 @@ static void pin_pick(struct panel *p, uintptr_t ud, int code)
 static void pin_menu(struct panel *p, int k, int cx)
 {
 	preview_close(p);
-	struct ctx_item it[3] = { { "Open", 1, 1 }, { NULL, 0, 0 }, { "Unpin from taskbar", 1, 2 } };
+	struct ctx_item it[3] = { { _("Open"), 1, 1 }, { NULL, 0, 0 }, { _("Unpin from taskbar"), 1, 2 } };
 	ctx_open(p, cx, it, 3, pin_pick, (uintptr_t)k);
 }
 

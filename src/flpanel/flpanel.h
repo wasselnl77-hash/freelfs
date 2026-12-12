@@ -16,6 +16,7 @@ enum { CAT_ALL, CAT_INTERNET, CAT_OFFICE, CAT_SYSTEM, CAT_SETTINGS, CAT_RECENT, 
 
 struct entry {
 	char name[64], what[96], exec[256], glyph[8], icon[128]; /* icon: Icon= (icons.c) */
+	char en[64], what_en[96]; /* Name= and Comment= without a language: the search finds both */
 	char path[300];	/* the .desktop file (empty for a recent file): copied for "Add to desktop", dragged to the desktop or taskbar */
 	char id[64];	/* the .desktop file name without .desktop: the program's app_id (pins.c) */
 	unsigned cats; /* bit per CAT_* */

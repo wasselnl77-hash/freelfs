@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flsettings|flsettings]] -- 527 lines
+Component: [[docs/graph/components/flsettings|flsettings]] -- 585 lines
 
 ## Includes
 
@@ -26,6 +26,6 @@ Component: [[docs/graph/components/flsettings|flsettings]] -- 527 lines
 
 ## Functions (best effort)
 
-- `set_page`, `on_global`, `section`, `row_text`, `choice`, `draw_accents`, `spawn_detached`, `play_test`, `spawn`, `draw_general`, `draw_scrolled`, `side_name`, `draw_side_icon`, `sidebar_item`, `draw`, `sock_path`, `page_by_name`, `hand_over`, `on_client`, `listen_for_pages`, `main`
+- `set_page`, `conf_changed`, `on_global`, `section`, `row_text`, `choice`, `draw_accents`, `spawn_detached`, `play_test`, `spawn`, `lang_index`, `draw_language`, `draw_general`, `draw_scrolled`, `side_name`, `draw_side_icon`, `sidebar_item`, `draw`, `sock_path`, `page_by_name`, `hand_over`, `on_client`, `listen_for_pages`, `main`
 
 See also: [flsettings component](../../components/flsettings.md) · [src/flsettings/flsettings.c](../../../../src/flsettings/flsettings.c)

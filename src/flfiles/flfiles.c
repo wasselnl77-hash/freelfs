@@ -320,15 +320,15 @@ static void unique_name(const char *dir, const char *name, int is_dir, char *out
 static int valid_name(const char *s, char *why, size_t cap)
 {
 	if (!*s) {
-		snprintf(why, cap, "Type a name.");
+		snprintf(why, cap, "%s", _("Type a name."));
 		return 0;
 	}
 	if (strchr(s, '/')) {
-		snprintf(why, cap, "A name cannot contain a slash.");
+		snprintf(why, cap, "%s", _("A name cannot contain a slash."));
 		return 0;
 	}
 	if (!strcmp(s, ".") || !strcmp(s, "..")) {
-		snprintf(why, cap, "That name is not allowed.");
+		snprintf(why, cap, "%s", _("That name is not allowed."));
 		return 0;
 	}
 	return 1;
@@ -678,18 +678,18 @@ static const char *ext_of(const char *n)
 static void type_of(const struct entry *e, char *out, size_t cap)
 {
 	if (e->dir) {
-		snprintf(out, cap, "Folder");
+		snprintf(out, cap, "%s", _("Folder"));
 		return;
 	}
 	const char *x = ext_of(e->name);
 	if (!*x) {
-		snprintf(out, cap, "File");
+		snprintf(out, cap, "%s", _("File"));
 		return;
 	}
 	size_t i = 0;
 	for (; x[i] && i < 8 && i + 6 < cap; i++)
 		out[i] = (char)toupper((unsigned char)x[i]);
-	snprintf(out + i, cap - i, " file");
+	snprintf(out + i, cap - i, "%s", _(" file"));
 }
 
 /* folders first always; then the column; ties by name */
@@ -835,13 +835,13 @@ static int load_dir(struct F *f, const char *path, int push)
 	char rp[PATH_MAX];
 	if (!realpath(path, rp)) {
 		int e = errno;
-		say(f, 1, "Cannot open %s: %s", path, strerror(e));
+		say(f, 1, _("Cannot open %s: %s"), path, strerror(e));
 		io_error_remount(f, path, e);
 		return -1;
 	}
 	struct stat st;
 	if (stat(rp, &st) < 0 || !S_ISDIR(st.st_mode)) {
-		say(f, 1, "%s is not a folder", rp);
+		say(f, 1, _("%s is not a folder"), rp);
 		return -1;
 	}
 	char old[PATH_MAX];
@@ -852,7 +852,7 @@ static int load_dir(struct F *f, const char *path, int push)
 		snprintf(f->cwd, sizeof f->cwd, "%s", old);
 		if (old[0])
 			scan(f);
-		say(f, 1, "Cannot open %s: %s", rp, strerror(e));
+		say(f, 1, _("Cannot open %s: %s"), rp, strerror(e));
 		io_error_remount(f, rp, e);
 		return -1;
 	}
@@ -985,19 +985,19 @@ static void places_load(struct F *f)
 	f->nplaces = 0;
 	const char *home = getenv("HOME");
 	if (home && *home && is_dir_path(home))
-		place_add(f, "Home", home, FL_ICON_HOME);
+		place_add(f, _("Home"), home, FL_ICON_HOME);
 	static const struct { const char *key, *label; } ud[] = {
-		{"DESKTOP", "Desktop"}, {"DOCUMENTS", "Documents"}, {"DOWNLOAD", "Downloads"},
-		{"MUSIC", "Music"}, {"PICTURES", "Pictures"}, {"VIDEOS", "Videos"},
+		{"DESKTOP", N_("Desktop")}, {"DOCUMENTS", N_("Documents")}, {"DOWNLOAD", N_("Downloads")},
+		{"MUSIC", N_("Music")}, {"PICTURES", N_("Pictures")}, {"VIDEOS", N_("Videos")},
 	};
 	for (size_t i = 0; i < sizeof ud / sizeof *ud && home; i++) {
 		char p[PATH_MAX];
 		if (fl_user_dir(ud[i].key, ud[i].label, p, sizeof p) <= 0 || !strcmp(p, home))
 			continue;
-		place_add(f, ud[i].label, p, FL_ICON_FOLDER);
+		place_add(f, fl_tr(ud[i].label), p, FL_ICON_FOLDER);
 	}
 	if (f->trash_files[0])
-		place_add(f, "Trash", f->trash_files, FL_ICON_TRASH);
+		place_add(f, _("Trash"), f->trash_files, FL_ICON_TRASH);
 }
 
 /* ---- actions ----------------------------------------------------------------------------------------- */
@@ -1056,7 +1056,7 @@ static void run_flarchive(struct F *f, const char *mode, char **paths, int n)
 	}
 	free(argv);
 	if (pid < 0)
-		say(f, 1, "Cannot start Archives: %s", strerror(errno));
+		say(f, 1, _("Cannot start Archives: %s"), strerror(errno));
 }
 
 /* "Extract here" (compress == 0: the selected archives) and "Compress" (everything selected) */
@@ -1311,7 +1311,7 @@ static int spawn_desktop(struct F *f, const char *desktop, const char *path, con
 	if (pipe2(ep, O_CLOEXEC) < 0) {
 		for (int i = 0; argv[i]; i++)
 			free(argv[i]);
-		say(f, 1, "Cannot start %s: %s", prog, strerror(errno));
+		say(f, 1, _("Cannot start %s: %s"), prog, strerror(errno));
 		return 1;
 	}
 	pid_t pid = fork();
@@ -1335,7 +1335,7 @@ static int spawn_desktop(struct F *f, const char *desktop, const char *path, con
 		free(argv[i]);
 	if (pid < 0) {
 		close(ep[0]);
-		say(f, 1, "Cannot start %s: %s", prog, strerror(errno));
+		say(f, 1, _("Cannot start %s: %s"), prog, strerror(errno));
 		return 1;
 	}
 	int e = 0;
@@ -1345,7 +1345,7 @@ static int spawn_desktop(struct F *f, const char *desktop, const char *path, con
 	while (r < 0 && errno == EINTR);
 	close(ep[0]);
 	if (r == (ssize_t)sizeof e)
-		say(f, 1, "Cannot start %s for %s: %s", prog, name, strerror(e));
+		say(f, 1, _("Cannot start %s for %s: %s"), prog, name, strerror(e));
 	return 1;
 }
 
@@ -1382,7 +1382,7 @@ static void open_entry(struct F *f, int i)
 	if (open_by_mime(f, p, f->ents[i].name))
 		return;
 	if (!is_text_name(f->ents[i].name) && !sniff_text(p)) {
-		say(f, 0, "No app to open %s", f->ents[i].name);
+		say(f, 0, _("No app to open %s"), f->ents[i].name);
 		return;
 	}
 	pid_t pid = fork();
@@ -1394,7 +1394,7 @@ static void open_entry(struct F *f, int i)
 		_exit(127);
 	}
 	if (pid < 0)
-		say(f, 1, "Cannot start the editor: %s", strerror(errno));
+		say(f, 1, _("Cannot start the editor: %s"), strerror(errno));
 }
 
 static void go_history(struct F *f, int d)
@@ -1452,7 +1452,7 @@ static void do_copy(struct F *f, int cut)
 	}
 	if (c) {
 		fl_clipboard_set(f->app, buf, len);
-		say(f, 0, "%s %d item%s", cut ? "Cut" : "Copied", c, c == 1 ? "" : "s");
+		say(f, 0, cut ? fl_trn("Cut %d item", "Cut %d items", (unsigned long)c) : fl_trn("Copied %d item", "Copied %d items", (unsigned long)c), c);
 	}
 	free(buf);
 }
@@ -1672,14 +1672,14 @@ static void job_free(struct job *j)
 	free(j);
 }
 
-static const char *job_verb(int op)
+static const char *job_done(int op, unsigned long n)
 {
 	switch (op) {
-	case JOB_COPY: return "Copied";
-	case JOB_MOVE: return "Moved";
-	case JOB_TRASH: return "Trashed";
-	case JOB_RESTORE: return "Restored";
-	default: return "Deleted";
+	case JOB_COPY: return fl_trn("Copied %d item", "Copied %d items", n);
+	case JOB_MOVE: return fl_trn("Moved %d item", "Moved %d items", n);
+	case JOB_TRASH: return fl_trn("Moved %d item to the Trash", "Moved %d items to the Trash", n);
+	case JOB_RESTORE: return fl_trn("Restored %d item", "Restored %d items", n);
+	default: return fl_trn("Deleted %d item", "Deleted %d items", n);
 	}
 }
 
@@ -1703,11 +1703,11 @@ static void job_end(struct F *f)
 	close(j->rfd);
 	int stopped = j->cancelled || j->cancel_req;
 	if (stopped)
-		say(f, 0, "Stopped. %d item%s done", j->ok, j->ok == 1 ? "" : "s");
+		say(f, 0, fl_trn("Stopped. %d item done", "Stopped. %d items done", (unsigned long)j->ok), j->ok);
 	else if (j->bad)
-		say(f, 1, "%d item%s failed: %s", j->bad, j->bad == 1 ? "" : "s", j->err[0] ? j->err : "error");
+		say(f, 1, fl_trn("%d item failed: %s", "%d items failed: %s", (unsigned long)j->bad), j->bad, j->err[0] ? j->err : _("error"));
 	else
-		say(f, 0, "%s %d item%s", job_verb(j->op), j->ok, j->ok == 1 ? "" : "s");
+		say(f, 0, job_done(j->op, (unsigned long)j->ok), j->ok);
 	if (j->clear_clip && !stopped && !j->bad)
 		fl_clipboard_set(f->app, "", 0);
 	refresh(f);
@@ -1756,7 +1756,7 @@ static void job_start(struct F *f)
 	f->npend = 0;
 	if (f->job) {
 		job_free_items(it, n);
-		say(f, 1, "Wait for the current job to finish");
+		say(f, 1, "%s", _("Wait for the current job to finish"));
 		return;
 	}
 	struct job *j = calloc(1, sizeof *j);
@@ -1764,7 +1764,7 @@ static void job_start(struct F *f)
 	if (!j || pipe2(fds, O_CLOEXEC) < 0) {
 		free(j);
 		job_free_items(it, n);
-		say(f, 1, "Cannot start: %s", strerror(errno));
+		say(f, 1, _("Cannot start: %s"), strerror(errno));
 		return;
 	}
 	j->op = op;
@@ -1772,9 +1772,13 @@ static void job_start(struct F *f)
 	j->it = it;
 	j->rfd = fds[0];
 	j->clear_clip = f->pend_clip;
-	const char *what = op == JOB_COPY ? "Copying" : op == JOB_MOVE ? "Moving" : op == JOB_TRASH ? "Moving to the Trash"
-	                   : op == JOB_RESTORE ? "Restoring" : "Deleting";
-	snprintf(j->title, sizeof j->title, "%s %d item%s", what, n, n == 1 ? "" : "s");
+	unsigned long un = (unsigned long)n;
+	const char *what = op == JOB_COPY ? fl_trn("Copying %d item", "Copying %d items", un)
+	                   : op == JOB_MOVE ? fl_trn("Moving %d item", "Moving %d items", un)
+	                   : op == JOB_TRASH ? fl_trn("Moving %d item to the Trash", "Moving %d items to the Trash", un)
+	                   : op == JOB_RESTORE ? fl_trn("Restoring %d item", "Restoring %d items", un)
+	                   : fl_trn("Deleting %d item", "Deleting %d items", un);
+	snprintf(j->title, sizeof j->title, what, n);
 	j->pid = fork();
 	if (j->pid == 0) {
 		close(fds[0]);
@@ -1783,7 +1787,7 @@ static void job_start(struct F *f)
 	close(fds[1]);
 	if (j->pid < 0) {
 		close(fds[0]);
-		say(f, 1, "Cannot start: %s", strerror(errno));
+		say(f, 1, _("Cannot start: %s"), strerror(errno));
 		job_free(j);
 		return;
 	}
@@ -1836,7 +1840,7 @@ static void request_job(struct F *f, int op, const char *dir, struct jitem *it, 
 {
 	if (f->job || f->npend) {
 		job_free_items(it, n);
-		say(f, 1, "Wait for the current job to finish");
+		say(f, 1, "%s", _("Wait for the current job to finish"));
 		return;
 	}
 	int first = -1;
@@ -1845,7 +1849,7 @@ static void request_job(struct F *f, int op, const char *dir, struct jitem *it, 
 		struct stat st;
 		int isdir = lstat(x->src, &st) == 0 && S_ISDIR(st.st_mode);
 		if ((op == JOB_COPY || op == JOB_MOVE) && dir && isdir && inside_dir(dir, x->src)) {
-			say(f, 1, "Cannot put a folder inside itself");
+			say(f, 1, "%s", _("Cannot put a folder inside itself"));
 			job_free_items(it, n);
 			return;
 		}
@@ -1903,7 +1907,7 @@ static void clash_cancel(struct F *f)
 	f->pend = NULL;
 	f->npend = 0;
 	f->ov = OV_NONE;
-	say(f, 0, "Cancelled. Nothing was changed.");
+	say(f, 0, "%s", _("Canceled. Nothing was changed."));
 }
 
 /* the selected entries as jitems; dir (or NULL) gives each one's destination */
@@ -1994,17 +1998,17 @@ static void ask_permanent(struct F *f)
 	if (!c)
 		return;
 	if (!egg_ok_selection(f)) {
-		say(f, 0, "Left it where it is");
+		say(f, 0, "%s", _("Left it where it is"));
 		return;
 	}
 	f->ov = OV_CONFIRM;
-	snprintf(f->confirm_title, sizeof f->confirm_title, "Delete permanently");
+	snprintf(f->confirm_title, sizeof f->confirm_title, "%s", _("Delete permanently"));
 	if (c == 1 && f->cur >= 0 && f->sel[f->cur])
-		snprintf(f->confirm_text, sizeof f->confirm_text, "Delete \"%s\" for good? This cannot be undone.",
+		snprintf(f->confirm_text, sizeof f->confirm_text, _("Delete \"%s\" for good? This cannot be undone."),
 		         f->ents[f->cur].name);
 	else
-		snprintf(f->confirm_text, sizeof f->confirm_text, "Delete %d items for good? This cannot be undone.", c);
-	snprintf(f->confirm_btn, sizeof f->confirm_btn, "Delete");
+		snprintf(f->confirm_text, sizeof f->confirm_text, fl_trn("Delete %d item for good? This cannot be undone.", "Delete %d items for good? This cannot be undone.", (unsigned long)c), c);
+	snprintf(f->confirm_btn, sizeof f->confirm_btn, "%s", _("Delete"));
 	f->confirm_act = A_DO_DELETE;
 }
 
@@ -2014,7 +2018,7 @@ static void drop_selection(struct F *f, const char *dir, int copy)
 	int n = 0;
 	if (!strcmp(dir, f->trash_files)) {
 		if (!egg_ok_selection(f)) {
-			say(f, 0, "Left it where it is");
+			say(f, 0, "%s", _("Left it where it is"));
 			return;
 		}
 		struct jitem *it = sel_items(f, NULL, &n);
@@ -2118,7 +2122,7 @@ static void drives_rebuild(struct F *f, const char *list)
 	struct drive *s = &f->drv2[n++];
 	s->system = 1;
 	s->mounted = 1;
-	snprintf(s->label, sizeof s->label, "System");
+	snprintf(s->label, sizeof s->label, "%s", _("System"));
 	snprintf(s->path, sizeof s->path, "%s", is_dir_path("/sysflfs") ? "/sysflfs" : "/");
 	if (list) {
 		char *copy = strdup(list);
@@ -2220,9 +2224,9 @@ static void hlp_done(struct hlp *h)
 				load_dir(f, mp, 1);
 		} else {
 			char text[700];
-			snprintf(text, sizeof text, "%s", err[0] ? err : "flmount did not finish.");
+			snprintf(text, sizeof text, "%s", err[0] ? err : _("flmount did not finish."));
 			char title[120];
-			snprintf(title, sizeof title, "Could not mount %s", h->label);
+			snprintf(title, sizeof title, _("Could not mount %s"), h->label);
 			show_msg(f, title, text);
 		}
 		break;
@@ -2231,12 +2235,12 @@ static void hlp_done(struct hlp *h)
 		if (f->opr == h)
 			f->opr = NULL;
 		if (ok) {
-			say(f, 0, "Ejected %s. It is safe to remove.", h->label);
+			say(f, 0, _("Ejected %s. It is safe to remove."), h->label);
 		} else {
 			char text[700];
-			snprintf(text, sizeof text, "%s", err[0] ? err : "flmount did not finish.");
+			snprintf(text, sizeof text, "%s", err[0] ? err : _("flmount did not finish."));
 			char title[120];
-			snprintf(title, sizeof title, "Could not eject %s", h->label);
+			snprintf(title, sizeof title, _("Could not eject %s"), h->label);
 			show_msg(f, title, text);
 		}
 		drive_refresh(f);
@@ -2342,7 +2346,7 @@ static void io_error_remount(struct F *f, const char *path, int err)
 		struct drive *d = &f->drv[i];
 		if (!d->mounted || !d->dev[0] || !d->path[0] || !path_in(path, d->path))
 			continue;
-		say(f, 0, "%s answered with an error, mounting it again...", d->label);
+		say(f, 0, _("%s answered with an error, mounting it again..."), d->label);
 		f->opr = hlp_spawn(f, HK_MOUNT, "remount", d->dev);
 		if (f->opr)
 			snprintf(f->opr->label, sizeof f->opr->label, "%s", d->label);
@@ -2384,7 +2388,7 @@ static void do_paste(struct F *f)
 	size_t n = 0;
 	char *clip = fl_clipboard_get(f->app, &n);
 	if (!clip) {
-		say(f, 0, "Nothing to paste");
+		say(f, 0, "%s", _("Nothing to paste"));
 		return;
 	}
 	char *text = malloc(n + 1);
@@ -2401,7 +2405,7 @@ static void do_paste(struct F *f)
 	char *save = NULL;
 	char *line = strtok_r(text, "\n", &save);
 	if (!line || (strcmp(line, "x-flfiles/copy") && strcmp(line, "x-flfiles/cut"))) {
-		say(f, 0, "Nothing to paste");
+		say(f, 0, "%s", _("Nothing to paste"));
 		free(text);
 		return;
 	}
@@ -2421,7 +2425,7 @@ static void do_paste(struct F *f)
 	free(text);
 	if (!k) {
 		free(it);
-		say(f, 0, "Nothing to paste");
+		say(f, 0, "%s", _("Nothing to paste"));
 		return;
 	}
 	request_job(f, cut ? JOB_MOVE : JOB_COPY, f->cwd, it, k, cut);
@@ -2450,7 +2454,7 @@ static void open_terminal(struct F *f, const char *dir)
 		_exit(127);
 	}
 	if (pid < 0)
-		say(f, 1, "Cannot start a terminal: %s", strerror(errno));
+		say(f, 1, _("Cannot start a terminal: %s"), strerror(errno));
 }
 
 /* an app for Open with: a .desktop file that is not hidden */
@@ -2597,20 +2601,20 @@ static void props_fill(struct F *f, int i)
 	memset(f->pr, 0, sizeof f->pr);
 	snprintf(f->pr[0], sizeof f->pr[0], "%s", e->name);
 	if (e->dir) {
-		snprintf(f->pr[1], sizeof f->pr[1], "Folder");
+		snprintf(f->pr[1], sizeof f->pr[1], "%s", _("Folder"));
 		snprintf(f->pr[2], sizeof f->pr[2], "-");
 	} else {
 		char m[128];
 		if (mime_of_name(e->name, m, sizeof m) == 0)
 			snprintf(f->pr[1], sizeof f->pr[1], "%s", m);
 		else
-			snprintf(f->pr[1], sizeof f->pr[1], "%s", is_text_name(e->name) ? "text/plain" : "Unknown type");
+			snprintf(f->pr[1], sizeof f->pr[1], "%s", is_text_name(e->name) ? "text/plain" : _("Unknown type"));
 		fmt_size(e->size, sz, sizeof sz);
-		snprintf(f->pr[2], sizeof f->pr[2], "%s (%lld bytes)", sz, (long long)e->size);
+		snprintf(f->pr[2], sizeof f->pr[2], _("%s (%lld bytes)"), sz, (long long)e->size);
 	}
 	struct tm tm;
 	localtime_r(&e->mtime, &tm);
-	strftime(f->pr[3], sizeof f->pr[3], "%-d %b %Y  %H:%M", &tm);
+	fl_strftime(f->pr[3], sizeof f->pr[3], /* TR: a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates */ _C("date format", "%-d %b %Y  %H:%M"), &tm);
 	if (lstat(p, &st) == 0) {
 		char rwx[10];
 		mode_str(st.st_mode, rwx);
@@ -2641,25 +2645,25 @@ static void run_action(struct F *f)
 		break;
 	case A_NEWDIR:
 		if (in_trash(f))
-			say(f, 0, "Cannot create folders in the Trash");
+			say(f, 0, "%s", _("Cannot create folders in the Trash"));
 		else {
 			char nn[NAME_MAX + 1];
-			next_free(f->cwd, "New folder", nn, sizeof nn);
-			open_prompt(f, A_DO_MKDIR, "New folder", nn);
+			next_free(f->cwd, _("New folder"), nn, sizeof nn);
+			open_prompt(f, A_DO_MKDIR, _("New folder"), nn);
 		}
 		break;
 	case A_NEWFILE:
 		if (in_trash(f))
-			say(f, 0, "Cannot create files in the Trash");
+			say(f, 0, "%s", _("Cannot create files in the Trash"));
 		else {
 			char nn[NAME_MAX + 1];
-			next_free(f->cwd, "New file", nn, sizeof nn);
-			open_prompt(f, A_DO_NEWFILE, "New empty file", nn);
+			next_free(f->cwd, _("New file"), nn, sizeof nn);
+			open_prompt(f, A_DO_NEWFILE, _("New empty file"), nn);
 		}
 		break;
 	case A_RENAME:
 		if (count_sel(f) == 1 && f->cur >= 0 && f->sel[f->cur])
-			open_prompt(f, A_DO_RENAME, "Rename", f->ents[f->cur].name);
+			open_prompt(f, A_DO_RENAME, _("Rename"), f->ents[f->cur].name);
 		break;
 	case A_TRASH: {
 		if (!count_sel(f))
@@ -2669,7 +2673,7 @@ static void run_action(struct F *f)
 			break;
 		}
 		if (!egg_ok_selection(f)) {
-			say(f, 0, "Left it where it is");
+			say(f, 0, "%s", _("Left it where it is"));
 			break;
 		}
 		int n = 0;
@@ -2694,9 +2698,9 @@ static void run_action(struct F *f)
 	}
 	case A_EMPTY:
 		f->ov = OV_CONFIRM;
-		snprintf(f->confirm_title, sizeof f->confirm_title, "Empty Trash");
-		snprintf(f->confirm_text, sizeof f->confirm_text, "Everything in the Trash is deleted for good. This cannot be undone.");
-		snprintf(f->confirm_btn, sizeof f->confirm_btn, "Empty");
+		snprintf(f->confirm_title, sizeof f->confirm_title, "%s", _("Empty Trash"));
+		snprintf(f->confirm_text, sizeof f->confirm_text, "%s", _("Everything in the Trash is deleted for good. This cannot be undone."));
+		snprintf(f->confirm_btn, sizeof f->confirm_btn, "%s", _("Empty"));
 		f->confirm_act = A_DO_EMPTY;
 		break;
 	case A_DO_EMPTY: {
@@ -2706,7 +2710,7 @@ static void run_action(struct F *f)
 			request_job(f, JOB_DELETE, NULL, it, n, 0);
 		else {
 			free(it);
-			say(f, 0, "The Trash is empty");
+			say(f, 0, "%s", _("The Trash is empty"));
 		}
 		break;
 	}
@@ -2717,7 +2721,7 @@ static void run_action(struct F *f)
 			request_job(f, JOB_RESTORE, NULL, it, n, 0);
 		else {
 			free(it);
-			say(f, 0, "Nothing selected");
+			say(f, 0, "%s", _("Nothing selected"));
 		}
 		break;
 	}
@@ -2748,7 +2752,7 @@ static void run_action(struct F *f)
 			break;
 		join(f->ac_file, sizeof f->ac_file, f->cwd, f->ents[i].name);
 		if (!apps_for_file(f, f->ents[i].name, f->ac_file)) {
-			say(f, 0, "No app is set up to open %s", f->ents[i].name);
+			say(f, 0, _("No app is set up to open %s"), f->ents[i].name);
 			break;
 		}
 		f->ov = OV_OPENWITH;
@@ -2791,7 +2795,7 @@ static void run_action(struct F *f)
 		}
 		refresh(f);
 		select_name(f, f->prompt_text);
-		say(f, 0, "Created %s", f->prompt_text);
+		say(f, 0, _("Created %s"), f->prompt_text);
 		break;
 	}
 	case A_DO_NEWFILE: {
@@ -2811,7 +2815,7 @@ static void run_action(struct F *f)
 		close(fd);
 		refresh(f);
 		select_name(f, f->prompt_text);
-		say(f, 0, "Created %s", f->prompt_text);
+		say(f, 0, _("Created %s"), f->prompt_text);
 		break;
 	}
 	case A_DO_RENAME: {
@@ -2828,7 +2832,7 @@ static void run_action(struct F *f)
 		join(from, sizeof from, f->cwd, f->ents[f->cur].name);
 		join(to, sizeof to, f->cwd, f->prompt_text);
 		if (path_exists(to)) {
-			snprintf(f->prompt_err, sizeof f->prompt_err, "A file with that name already exists.");
+			snprintf(f->prompt_err, sizeof f->prompt_err, "%s", _("A file with that name already exists."));
 			f->ov = OV_PROMPT;
 			break;
 		}
@@ -2852,19 +2856,19 @@ static void run_action(struct F *f)
 		if (f->act_idx < 0 || f->act_idx >= f->ndrv || !f->drv[f->act_idx].dev[0])
 			break;
 		if (f->opr) {
-			say(f, 0, "flmount is busy, try again in a moment");
+			say(f, 0, "%s", _("flmount is busy, try again in a moment"));
 			break;
 		}
 		struct drive *d = &f->drv[f->act_idx];
 		int mount = act == A_MOUNT;
 		if (!mount && d->path[0])
 			go_home_if(f, d->path);	/* never stay in a folder of the drive that goes away */
-		say(f, 0, "%s %s...", mount ? "Mounting" : "Ejecting", d->label);
+		say(f, 0, mount ? _("Mounting %s...") : _("Ejecting %s..."), d->label);
 		f->opr = hlp_spawn(f, mount ? HK_MOUNT : HK_EJECT, mount ? "mount" : "eject", d->dev);
 		if (f->opr)
 			snprintf(f->opr->label, sizeof f->opr->label, "%s", d->label);
 		else
-			say(f, 1, "Cannot start flmount");
+			say(f, 1, "%s", _("Cannot start flmount"));
 		break;
 	}
 	}
@@ -2885,33 +2889,33 @@ static void menu_open(struct F *f, int x, int y, int on_item)
 	f->ctx_item = on_item;
 	if (on_item) {
 		if (trash) {
-			f->menu[k++] = (struct menu_item){"Restore", "", A_RESTORE, c > 0, 1};
-			f->menu[k++] = (struct menu_item){"Copy", "Ctrl+C", A_COPY, 1, 0};
-			f->menu[k++] = (struct menu_item){"Delete for good", "Del", A_PERMDEL, 1, 0};
+			f->menu[k++] = (struct menu_item){_("Restore"), "", A_RESTORE, c > 0, 1};
+			f->menu[k++] = (struct menu_item){_("Copy"), "Ctrl+C", A_COPY, 1, 0};
+			f->menu[k++] = (struct menu_item){_("Delete for good"), "Del", A_PERMDEL, 1, 0};
 		} else {
-			f->menu[k++] = (struct menu_item){"Open", "Enter", A_OPEN, one, 0};
-			f->menu[k++] = (struct menu_item){"Open with...", "", A_OPENWITH, file1, 1};
-			f->menu[k++] = (struct menu_item){"Cut", "Ctrl+X", A_CUT, 1, 0};
-			f->menu[k++] = (struct menu_item){"Copy", "Ctrl+C", A_COPY, 1, 0};
-			f->menu[k++] = (struct menu_item){"Paste", "Ctrl+V", A_PASTE, 1, 1};
-			f->menu[k++] = (struct menu_item){"Rename", "F2", A_RENAME, one, 0};
-			f->menu[k++] = (struct menu_item){"Move to Trash", "Del", A_TRASH, 1, 0};
-			f->menu[k++] = (struct menu_item){"Delete permanently", "Shift+Del", A_PERMDEL, 1, 1};
-			f->menu[k++] = (struct menu_item){"Extract here", "", A_EXTRACT,
+			f->menu[k++] = (struct menu_item){_("Open"), "Enter", A_OPEN, one, 0};
+			f->menu[k++] = (struct menu_item){_("Open with..."), "", A_OPENWITH, file1, 1};
+			f->menu[k++] = (struct menu_item){_("Cut"), "Ctrl+X", A_CUT, 1, 0};
+			f->menu[k++] = (struct menu_item){_("Copy"), "Ctrl+C", A_COPY, 1, 0};
+			f->menu[k++] = (struct menu_item){_("Paste"), "Ctrl+V", A_PASTE, 1, 1};
+			f->menu[k++] = (struct menu_item){_("Rename"), "F2", A_RENAME, one, 0};
+			f->menu[k++] = (struct menu_item){_("Move to Trash"), "Del", A_TRASH, 1, 0};
+			f->menu[k++] = (struct menu_item){_("Delete permanently"), "Shift+Del", A_PERMDEL, 1, 1};
+			f->menu[k++] = (struct menu_item){_("Extract here"), "", A_EXTRACT,
 			                                  file1 && is_archive_name(f->ents[ai].name), 0};
-			f->menu[k++] = (struct menu_item){"Compress", "", A_COMPRESS, 1, 1};
+			f->menu[k++] = (struct menu_item){_("Compress"), "", A_COMPRESS, 1, 1};
 		}
-		f->menu[k++] = (struct menu_item){"Properties", "", A_PROPS, one, 0};
-		f->menu[k++] = (struct menu_item){"Open terminal here", "", A_TERMINAL, 1, 0};
+		f->menu[k++] = (struct menu_item){_("Properties"), "", A_PROPS, one, 0};
+		f->menu[k++] = (struct menu_item){_("Open terminal here"), "", A_TERMINAL, 1, 0};
 	} else {
-		f->menu[k++] = (struct menu_item){"New folder", "Ctrl+Shift+N", A_NEWDIR, !trash, 0};
-		f->menu[k++] = (struct menu_item){"New empty file", "", A_NEWFILE, !trash, 0};
-		f->menu[k++] = (struct menu_item){"Paste", "Ctrl+V", A_PASTE, 1, 1};
-		f->menu[k++] = (struct menu_item){"Open terminal here", "", A_TERMINAL, 1, 1};
-		f->menu[k++] = (struct menu_item){f->show_hidden ? "Hide hidden files" : "Show hidden files", "Ctrl+H",
+		f->menu[k++] = (struct menu_item){_("New folder"), "Ctrl+Shift+N", A_NEWDIR, !trash, 0};
+		f->menu[k++] = (struct menu_item){_("New empty file"), "", A_NEWFILE, !trash, 0};
+		f->menu[k++] = (struct menu_item){_("Paste"), "Ctrl+V", A_PASTE, 1, 1};
+		f->menu[k++] = (struct menu_item){_("Open terminal here"), "", A_TERMINAL, 1, 1};
+		f->menu[k++] = (struct menu_item){f->show_hidden ? _("Hide hidden files") : _("Show hidden files"), "Ctrl+H",
 		                                  A_HIDDEN, 1, 0};
 		if (trash)
-			f->menu[k++] = (struct menu_item){"Empty Trash", "", A_EMPTY, 1, 0};
+			f->menu[k++] = (struct menu_item){_("Empty Trash"), "", A_EMPTY, 1, 0};
 	}
 	f->nmenu = k;
 	f->menu_x = x;
@@ -3023,8 +3027,8 @@ static void draw_prompt(fl_ui *ui, struct F *f)
 	if (f->prompt_err[0])
 		fl_text_in(cv, f->small, fl_r(x, y, w, 18), FL_LEFT, 0, fl_th.err, f->prompt_err);
 	int by = box.y + box.h - 24 - 34;
-	int ok = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), "OK", FL_BTN_ACCENT);
-	int cancel = fl_button(ui, ID_DLG + 2, fl_r(x + w - 96 - 8 - 96, by, 96, 34), "Cancel", FL_BTN_OUTLINE);
+	int ok = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), _("OK"), FL_BTN_ACCENT);
+	int cancel = fl_button(ui, ID_DLG + 2, fl_r(x + w - 96 - 8 - 96, by, 96, 34), _("Cancel"), FL_BTN_OUTLINE);
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
 		cancel = 1;
@@ -3050,7 +3054,7 @@ static void draw_confirm(fl_ui *ui, struct F *f)
 	fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 20), FL_LEFT, 0, fl_th.text, f->confirm_text);
 	int by = box.y + box.h - 24 - 34;
 	int ok = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), f->confirm_btn, FL_BTN_ACCENT);
-	int cancel = fl_button(ui, ID_DLG + 2, fl_r(x + w - 96 - 8 - 96, by, 96, 34), "Cancel", FL_BTN_OUTLINE);
+	int cancel = fl_button(ui, ID_DLG + 2, fl_r(x + w - 96 - 8 - 96, by, 96, 34), _("Cancel"), FL_BTN_OUTLINE);
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
 		cancel = 1;
@@ -3078,21 +3082,21 @@ static void draw_clash(fl_ui *ui, struct F *f)
 		dir[1] = 0;
 	else if (s)
 		*s = 0;
-	fl_text(cv, ui->f_semi, x, y, fl_th.strong, "Name clash", -1);
+	fl_text(cv, ui->f_semi, x, y, fl_th.strong, _("Name clash"), -1);
 	y += 28;
-	snprintf(line, sizeof line, "\"%s\" is already in \"%s\".", it->name, dir);
+	snprintf(line, sizeof line, _("\"%s\" is already in \"%s\"."), it->name, dir);
 	fl_text_fit(ui->f_reg, line, w, fit, sizeof fit);
 	fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 20), FL_LEFT, 0, fl_th.text, fit);
 	y += 26;
-	fl_text_in(cv, f->small, fl_r(x, y, w, 18), FL_LEFT, 0, fl_th.dim, "Replace it, keep both, or skip it.");
+	fl_text_in(cv, f->small, fl_r(x, y, w, 18), FL_LEFT, 0, fl_th.dim, _("Replace it, keep both, or skip it."));
 	y += 30;
 	fl_switch(ui, ID_DLG + 5, fl_r(x, y, 40, 22), &f->clash_all);
-	fl_text_in(cv, f->small, fl_r(x + 50, y, w - 50, 22), FL_LEFT, 0, fl_th.text, "Do the same for the rest");
+	fl_text_in(cv, f->small, fl_r(x + 50, y, w - 50, 22), FL_LEFT, 0, fl_th.text, _("Do the same for the rest"));
 	int by = box.y + box.h - 24 - 34;
-	int rep = fl_button(ui, ID_DLG + 1, fl_r(x, by, 96, 34), "Replace", FL_BTN_ACCENT);
-	int keep = fl_button(ui, ID_DLG + 2, fl_r(x + 102, by, 96, 34), "Keep both", FL_BTN_OUTLINE);
-	int skip = fl_button(ui, ID_DLG + 3, fl_r(x + 204, by, 96, 34), "Skip", FL_BTN_OUTLINE);
-	int stop = fl_button(ui, ID_DLG + 4, fl_r(x + 306, by, 96, 34), "Cancel", FL_BTN_PLAIN);
+	int rep = fl_button(ui, ID_DLG + 1, fl_r(x, by, 96, 34), _("Replace"), FL_BTN_ACCENT);
+	int keep = fl_button(ui, ID_DLG + 2, fl_r(x + 102, by, 96, 34), _("Keep both"), FL_BTN_OUTLINE);
+	int skip = fl_button(ui, ID_DLG + 3, fl_r(x + 204, by, 96, 34), _("Skip"), FL_BTN_OUTLINE);
+	int stop = fl_button(ui, ID_DLG + 4, fl_r(x + 306, by, 96, 34), _("Cancel"), FL_BTN_PLAIN);
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
 		stop = 1;
@@ -3115,10 +3119,10 @@ static void draw_openwith(fl_ui *ui, struct F *f)
 	int rows = f->nac ? f->nac : 1;
 	dialog_frame(ui, f, 420, 150 + 38 * rows, &box);
 	int x = box.x + 24, w = box.w - 48, y = box.y + 22;
-	fl_text(cv, ui->f_semi, x, y, fl_th.strong, "Open with", -1);
+	fl_text(cv, ui->f_semi, x, y, fl_th.strong, _("Open with"), -1);
 	y += 28;
 	char line[PATH_MAX + 80], fit[PATH_MAX + 90];
-	snprintf(line, sizeof line, "Choose an app for \"%s\" (%s).", base_name(f->ac_file), f->ac_mime);
+	snprintf(line, sizeof line, _("Choose an app for \"%s\" (%s)."), base_name(f->ac_file), f->ac_mime);
 	fl_text_fit(ui->f_reg, line, w, fit, sizeof fit);
 	fl_text_in(cv, ui->f_reg, fl_r(x, y, w, 20), FL_LEFT, 0, fl_th.text, fit);
 	y += 26;
@@ -3129,7 +3133,7 @@ static void draw_openwith(fl_ui *ui, struct F *f)
 		y += 38;
 	}
 	int by = box.y + box.h - 24 - 34;
-	int cancel = fl_button(ui, ID_DLG + 2, fl_r(x + w - 96, by, 96, 34), "Cancel", FL_BTN_OUTLINE);
+	int cancel = fl_button(ui, ID_DLG + 2, fl_r(x + w - 96, by, 96, 34), _("Cancel"), FL_BTN_OUTLINE);
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
 		cancel = 1;
@@ -3148,18 +3152,18 @@ static void draw_props(fl_ui *ui, struct F *f)
 	fl_rect box;
 	dialog_frame(ui, f, 440, 262, &box);
 	int x = box.x + 24, w = box.w - 48, y = box.y + 22;
-	fl_text(cv, ui->f_semi, x, y, fl_th.strong, "Properties", -1);
+	fl_text(cv, ui->f_semi, x, y, fl_th.strong, _("Properties"), -1);
 	y += 30;
-	static const char *const lab[6] = {"Name", "Type", "Size", "Modified", "Permissions", "Location"};
+	static const char *const lab[6] = {N_("Name"), N_("Type"), N_("Size"), N_("Modified"), N_("Permissions"), N_("Location")};
 	for (int i = 0; i < 6; i++) {
 		char fit[PATH_MAX + 80];
-		fl_text(cv, f->small, x, y + 3, fl_th.dim, lab[i], -1);
+		fl_text(cv, f->small, x, y + 3, fl_th.dim, fl_tr(lab[i]), -1);
 		fl_text_fit(ui->f_reg, f->pr[i], w - 104, fit, sizeof fit);
 		fl_text_in(cv, ui->f_reg, fl_r(x + 104, y, w - 104, 20), FL_LEFT, 0, fl_th.text, fit);
 		y += 24;
 	}
 	int by = box.y + box.h - 24 - 34;
-	int close = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), "Close", FL_BTN_OUTLINE);
+	int close = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), _("Close"), FL_BTN_OUTLINE);
 	if (ui->key == XKB_KEY_Escape) {
 		ui->key = 0;
 		close = 1;
@@ -3209,7 +3213,7 @@ static void draw_msg(fl_ui *ui, struct F *f)
 		s = e ? e + 1 : NULL;
 	}
 	int by = box.y + box.h - 24 - 34;
-	int ok = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), "OK", FL_BTN_ACCENT);
+	int ok = fl_button(ui, ID_DLG + 1, fl_r(x + w - 96, by, 96, 34), _("OK"), FL_BTN_ACCENT);
 	if (ui->key == XKB_KEY_Escape || ui->key == XKB_KEY_Return || ui->key == XKB_KEY_KP_Enter) {
 		ui->key = 0;
 		ok = 1;
@@ -3386,7 +3390,7 @@ static void draw_row(fl_ui *ui, struct F *f, fl_rect r, int i, int hover)
 	if (cw[COL_MOD]) {
 		struct tm tm;
 		localtime_r(&e->mtime, &tm);
-		strftime(buf, sizeof buf, "%-d %b %Y  %H:%M", &tm);
+		fl_strftime(buf, sizeof buf, _C("date format", "%-d %b %Y  %H:%M"), &tm);
 		fl_text_in(cv, f->small, fl_r(r.x + cx[COL_MOD] + 12, r.y, cw[COL_MOD] - 12, r.h), FL_LEFT, 0, dim, buf);
 	}
 	if (cw[COL_TYPE]) {
@@ -3403,7 +3407,7 @@ static void draw_list_header(fl_ui *ui, struct F *f, fl_rect h)
 	fl_fill_rect(cv, fl_r(h.x, h.y + h.h - 1, h.w, 1), fl_th.line);
 	int cx[4], cw[4];
 	list_cols(h.w, cx, cw);
-	static const char *const names[4] = {"Name", "Size", "Modified", "Type"};
+	static const char *const names[4] = {N_("Name"), N_("Size"), N_("Modified"), N_("Type")};
 	for (int c = 0; c < 4; c++) {
 		if (!cw[c])
 			continue;
@@ -3414,9 +3418,9 @@ static void draw_list_header(fl_ui *ui, struct F *f, fl_rect h)
 		int on = f->sort_col == c;
 		int tx = c == COL_NAME ? r.x + 12 + ROW_ICON + 10 : c == COL_SIZE ? r.x : r.x + 12;
 		fl_rect tr = fl_r(tx, r.y, r.x + r.w - tx, r.h);
-		fl_text_in(cv, f->head, tr, c == COL_SIZE ? FL_RIGHT : FL_LEFT, c == COL_SIZE ? 12 : 0, on ? fl_th.strong : fl_th.dim, names[c]);
+		fl_text_in(cv, f->head, tr, c == COL_SIZE ? FL_RIGHT : FL_LEFT, c == COL_SIZE ? 12 : 0, on ? fl_th.strong : fl_th.dim, fl_tr(names[c]));
 		if (on) {	/* the arrow: up for A to Z, small to large, old to new */
-			int w = fl_text_width(f->head, names[c], -1);
+			int w = fl_text_width(f->head, fl_tr(names[c]), -1);
 			int ax = c == COL_SIZE ? r.x + r.w - 12 - w - 14 : tx + w + 8, ay = r.y + r.h / 2;
 			int up = !f->sort_desc;
 			fl_path *p = fl_path_new();
@@ -3596,7 +3600,7 @@ static void draw_toolbar(fl_ui *ui, struct F *f, fl_rect tb)
 	}
 	if (ui->focus != ID_PATH)
 		snprintf(f->pathbuf, sizeof f->pathbuf, "%s", f->cwd);
-	int r = fl_textfield(ui, ID_PATH, pr, f->pathbuf, sizeof f->pathbuf, "Path", ui->f_reg);
+	int r = fl_textfield(ui, ID_PATH, pr, f->pathbuf, sizeof f->pathbuf, _("Path"), ui->f_reg);
 	if (r & FL_EDIT_ENTER) {
 		char p[PATH_MAX];
 		const char *t = f->pathbuf;
@@ -3661,7 +3665,7 @@ static void draw_sidebar(fl_ui *ui, struct F *f, fl_rect sb)
 	fl_fill_rect(cv, sb, fl_th.panel);
 	fl_fill_rect(cv, fl_r(sb.x + sb.w - 1, sb.y, 1, sb.h), fl_th.line);
 	int y = sb.y + 14;
-	fl_text_ex(cv, f->head, sb.x + 16, y, fl_th.dim, "PLACES", -1, 56);
+	fl_text_ex(cv, f->head, sb.x + 16, y, fl_th.dim, _("PLACES"), -1, 56);
 	y += fl_font_height(f->head) + 8;
 	for (int i = 0; i < f->nplaces; i++) {
 		struct place *p = &f->places[i];
@@ -3692,7 +3696,7 @@ static void draw_sidebar(fl_ui *ui, struct F *f, fl_rect sb)
 		y += 30;
 	}
 	y += 14;
-	fl_text_ex(cv, f->head, sb.x + 16, y, fl_th.dim, "DRIVES", -1, 56);
+	fl_text_ex(cv, f->head, sb.x + 16, y, fl_th.dim, _("DRIVES"), -1, 56);
 	y += fl_font_height(f->head) + 8;
 	for (int i = 0; i < f->ndrv; i++) {
 		struct drive *d = &f->drv[i];
@@ -3718,7 +3722,7 @@ static void draw_sidebar(fl_ui *ui, struct F *f, fl_rect sb)
 		} else if (d->system) {
 			snprintf(sub, sizeof sub, "%s", d->path);
 		} else if (!d->mounted) {
-			snprintf(sub, sizeof sub, "click to mount");
+			snprintf(sub, sizeof sub, "%s", _("click to mount"));
 		}
 		fl_text_in(cv, f->small, fl_r(r.x + 42, r.y + 21, r.w - 48, 14), FL_LEFT, 0, fl_th.dim, sub);
 		if (res & FL_CLICK) {
@@ -3774,7 +3778,7 @@ static void draw_job(fl_ui *ui, struct F *f, fl_rect area)
 		fl_fill_rect(cv, fl_r(track.x, track.y, fw, track.h), fl_th.accent);
 	}
 	if (fl_button(ui, ID_JOB, fl_r(box.x + box.w - 14 - 88, box.y + 66, 88, 28),
-	              j->cancel_req ? "Stopping" : "Stop", FL_BTN_OUTLINE))
+	              j->cancel_req ? _("Stopping") : _("Stop"), FL_BTN_OUTLINE))
 		job_stop(f);
 }
 
@@ -3823,9 +3827,9 @@ static void drag_out_end(void *ud, int action)
 	struct F *f = ud;
 	if (action == FL_DND_MOVE) {
 		refresh(f);
-		say(f, 0, "Moved");
+		say(f, 0, "%s", _("Moved"));
 	} else if (action == FL_DND_COPY) {
-		say(f, 0, "Copied");
+		say(f, 0, "%s", _("Copied"));
 	}
 	fl_win_redraw(f->win);
 }
@@ -3849,7 +3853,7 @@ static void drag_out(struct F *f)
 		c++;
 	}
 	char lab[64];
-	snprintf(lab, sizeof lab, "%d item%s", c, c == 1 ? "" : "s");
+	snprintf(lab, sizeof lab, fl_trn("%d item", "%d items", (unsigned long)c), c);
 	if (c && fl_drag_start(f->win, lab, "text/uri-list", list, len, FL_DND_COPY | FL_DND_MOVE, drag_out_end, f) == 0)
 		f->dr_state = 0;
 	free(list);
@@ -3939,7 +3943,7 @@ static void drag_update(fl_ui *ui, struct F *f)
 		fl_stroke_rect(cv, f->dr_rect, 2, fl_th.accent);
 	int c = count_sel(f);
 	char lab[64];
-	snprintf(lab, sizeof lab, "%s %d item%s", (fl_app_mods(f->app) & FL_MOD_CTRL) ? "Copy" : "Move", c, c == 1 ? "" : "s");
+	snprintf(lab, sizeof lab, (fl_app_mods(f->app) & FL_MOD_CTRL) ? fl_trn("Copy %d item", "Copy %d items", (unsigned long)c) : fl_trn("Move %d item", "Move %d items", (unsigned long)c), c);
 	fl_rect g = fl_r(ui->mx + 14, ui->my + 14, fl_text_width(f->small, lab, -1) + 20, 24);
 	fl_fill_rect(cv, g, fl_th.raised);
 	fl_stroke_rect(cv, g, 1, fl_th.line);
@@ -3984,11 +3988,11 @@ static void draw_status(fl_ui *ui, struct F *f, fl_rect st)
 		char sz[32] = "", when[48];
 		struct tm tm;
 		localtime_r(&e->mtime, &tm);
-		strftime(when, sizeof when, "%-d %b %Y  %H:%M", &tm);
+		fl_strftime(when, sizeof when, _C("date format", "%-d %b %Y  %H:%M"), &tm);
 		if (!e->dir)
 			fmt_size(e->size, sz, sizeof sz);
 		else
-			snprintf(sz, sizeof sz, "Folder");
+			snprintf(sz, sizeof sz, "%s", _("Folder"));
 		snprintf(s, sizeof s, "%s   %s   %s", e->name, sz, when);
 	} else if (c > 1) {
 		long long bytes = 0;
@@ -3998,11 +4002,13 @@ static void draw_status(fl_ui *ui, struct F *f, fl_rect st)
 		char tot[32];
 		fmt_size((off_t)bytes, tot, sizeof tot);
 		if (c < f->n)
-			snprintf(s, sizeof s, "%d items, %s   (of %d)", c, tot, f->n);
+			snprintf(s, sizeof s, _("%d items, %s   (of %d)"), c, tot, f->n);
 		else
-			snprintf(s, sizeof s, "%d items, %s", c, tot);
+			snprintf(s, sizeof s, _("%d items, %s"), c, tot);
 	} else {
-		snprintf(s, sizeof s, "%d item%s%s", f->n, f->n == 1 ? "" : "s", f->show_hidden ? "  (hidden files shown)" : "");
+		char cnt[48];
+		snprintf(cnt, sizeof cnt, fl_trn("%d item", "%d items", (unsigned long)f->n), f->n);
+		snprintf(s, sizeof s, "%s%s", cnt, f->show_hidden ? _("  (hidden files shown)") : "");
 	}
 	debug_note(f, s);
 	int mw = f->msg[0] ? fl_text_width(f->small, f->msg, -1) : 0;
@@ -4266,7 +4272,7 @@ static void draw_grid(fl_ui *ui, struct F *f, fl_rect g)
 		fl_scrollbar(ui, ID_SCROLL, fl_r(g.x + g.w - 6, g.y + 2, 4, sbh), &f->scroll, content, g.h);
 	}
 	if (f->n == 0)
-		fl_text_in(cv, ui->f_reg, g, FL_CENTER, 0, fl_th.dim, "This folder is empty");
+		fl_text_in(cv, ui->f_reg, g, FL_CENTER, 0, fl_th.dim, _("This folder is empty"));
 	if (f->list_view)
 		draw_list_header(ui, f, hdr);
 }
@@ -4391,7 +4397,7 @@ int main(int argc, char **argv)
 	fl_timer_arm(f->tick, 3000, 3000);
 
 	fl_win_opts o = {
-		.title = "Files", .app_id = "flfiles", .w = 860, .h = 560, .min_w = 520, .min_h = 320,
+		.title = _("Files"), .app_id = "flfiles", .w = 860, .h = 560, .min_w = 520, .min_h = 320,
 		.decorated = 1, .resizable = 1, .draw = draw, .focus = on_focus, .ud = f,
 	};
 	f->win = fl_win_new(f->app, &o);

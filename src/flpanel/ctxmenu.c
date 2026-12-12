@@ -149,7 +149,7 @@ static void ctx_open_xy(struct panel *p, int at, int cx, int cy, const struct ct
 		C.sep[i] = items[i].label == NULL;
 		C.on[i] = items[i].on && !C.sep[i];
 		C.code[i] = items[i].code;
-		snprintf(C.lab[i], sizeof C.lab[i], "%s", items[i].label ? items[i].label : "");
+		snprintf(C.lab[i], sizeof C.lab[i], "%s", items[i].label ? fl_tr(items[i].label) : "");
 		C.h += row_h(i);
 	}
 	C.sel = first_enabled(0, 1);

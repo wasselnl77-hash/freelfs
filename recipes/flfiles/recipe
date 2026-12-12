@@ -1,7 +1,7 @@
 # flfiles, from src/flfiles in the FreeLFS tree.
 pkgname=flfiles
 version=0.1
-release=13
+release=14
 summary="FreeLFS file manager: places, drives, icon grid, trash"
 license=(MIT)
 arch=(x86_64)
@@ -21,4 +21,6 @@ build() {
 package() {
 	cd "$srcdir/flfiles"
 	make DESTDIR="$pkgdir" install
+	# the translations of flfiles (po/flfiles/*.po): /usr/share/locale-fl/LANG/flfiles.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flfiles
 }

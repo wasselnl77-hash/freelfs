@@ -2,7 +2,7 @@
 # The welcome window at login (/etc/xdg/autostart/flwelcome.desktop, run by the session script).
 pkgname=flwelcome
 version=0.1
-release=1
+release=2
 summary="The welcome window: Captain Captain, getting started, help and links"
 license=(MIT)
 arch=(x86_64)
@@ -22,4 +22,6 @@ build() {
 package() {
 	cd "$srcdir/flwelcome"
 	make DESTDIR="$pkgdir" install
+	# the translations of flwelcome (po/flwelcome/*.po): /usr/share/locale-fl/LANG/flwelcome.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flwelcome
 }

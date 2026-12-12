@@ -11,7 +11,7 @@ export PKG_CONFIG_SYSROOT_DIR=$R PKG_CONFIG_LIBDIR=$R/usr/lib/pkgconfig:$R/usr/s
 CF="-std=c17 -D_GNU_SOURCE -O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation"
 rm -rf "$HB"; mkdir -p "$HB/lib"
 cd "$T/src/flui"
-for f in gfx text conf ui icons kbd worldmap worldmap_data wl xdg-shell-protocol; do
+for f in gfx text conf i18n ui icons kbd worldmap worldmap_data wl xdg-shell-protocol; do
 	gcc --sysroot=$R $CF -Werror -fPIC -fvisibility=hidden $(pkg-config --cflags wayland-client freetype2 harfbuzz fontconfig xkbcommon libpng) -c -o "$HB/lib/$f.o" $f.c
 done
 gcc --sysroot=$R -shared -o "$HB/lib/libflui.so" "$HB"/lib/*.o $(pkg-config --libs wayland-client freetype2 harfbuzz fontconfig xkbcommon libpng) -lm

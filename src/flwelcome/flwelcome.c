@@ -159,8 +159,12 @@ static void read_version(char *out, size_t n)
 			snprintf(build, sizeof build, "%s", val);
 	}
 	fclose(f);
-	if (pretty[0])
-		snprintf(out, n, "%s%s%s", pretty, build[0] ? ", build " : "", build);
+	if (pretty[0]) {
+		if (build[0])
+			snprintf(out, n, _("%s, build %s"), pretty, build);
+		else
+			snprintf(out, n, "%s", pretty);
+	}
 }
 
 static void tick(void *ud)
@@ -316,14 +320,14 @@ static void draw(fl_ui *ui, void *ud)
 	/* right: title, one line, version, memory */
 	int x = left_w + 20, w = W - x - PAD;
 	int y = 36;
-	fl_text(cv, s->title, x, y, fl_th.strong, "Thanks for trying FreeLFS!", -1);
+	fl_text(cv, s->title, x, y, fl_th.strong, _("Thanks for trying FreeLFS!"), -1);
 	y += fl_font_height(s->title) + 8;
-	fl_text(cv, s->body, x, y, fl_th.text, "An independent Linux distribution, built from scratch.", -1);
+	fl_text(cv, s->body, x, y, fl_th.text, _("An independent Linux distribution, built from scratch."), -1);
 	y += fl_font_height(s->body) + 10;
 	fl_text(cv, s->small, x, y, fl_th.dim, s->version, -1);
 	y += fl_font_height(s->small) + 4;
 	char live[96];
-	snprintf(live, sizeof live, "FreeLFS is using %ld MB of RAM", s->used_mb);
+	snprintf(live, sizeof live, _("FreeLFS is using %ld MB of RAM"), s->used_mb);
 	fl_text(cv, s->small, x, y, fl_th.accent, live, -1);
 	y += fl_font_height(s->small) + 22;
 
@@ -332,15 +336,15 @@ static void draw(fl_ui *ui, void *ud)
 		int id;
 		const char *label;
 	} items[] = {
-		{ID_TOUR, "Getting started"}, {ID_SETTINGS, "Settings"}, {ID_STORE, "Software Store"}, {ID_MANUAL, "Manual and help"},
-		{ID_BUG, "Report a bug"},     {ID_SITE, "Website"},     {ID_SOURCE, "Source code"},
+		{ID_TOUR, N_("Getting started")}, {ID_SETTINGS, N_("Settings")}, {ID_STORE, N_("Software Store")}, {ID_MANUAL, N_("Manual and help")},
+		{ID_BUG, N_("Report a bug")},     {ID_SITE, N_("Website")},     {ID_SOURCE, N_("Source code")},
 	};
 	const int gap = 10, BH = 38;
 	int bw = (w - gap) / 2;
 	int clicked = 0;
 	for (int i = 0; i < 7; i++) {
 		fl_rect r = fl_r(x + (i % 2) * (bw + gap), y + (i / 2) * (BH + gap), bw, BH);
-		if (fl_button(ui, (uint32_t)items[i].id, r, items[i].label, FL_BTN_OUTLINE))
+		if (fl_button(ui, (uint32_t)items[i].id, r, fl_tr(items[i].label), FL_BTN_OUTLINE))
 			clicked = items[i].id;
 	}
 	switch (clicked) {
@@ -376,9 +380,9 @@ static void draw(fl_ui *ui, void *ud)
 	/* the switch and Close on one line */
 	int by = H - PAD - 36;
 	fl_switch(ui, ID_SHOW, fl_r(PAD, by + 7, 44, 22), &s->show);
-	fl_text(cv, s->body, PAD + 56, by + (36 - fl_font_height(s->body)) / 2, fl_th.text, "Show this at every login", -1);
+	fl_text(cv, s->body, PAD + 56, by + (36 - fl_font_height(s->body)) / 2, fl_th.text, _("Show this at every login"), -1);
 	fl_rect r_close = fl_r(W - PAD - 120, by, 120, 36);
-	if (fl_button(ui, ID_CLOSE, r_close, "Close", FL_BTN_ACCENT))
+	if (fl_button(ui, ID_CLOSE, r_close, _("Close"), FL_BTN_ACCENT))
 		finish(s);
 }
 
@@ -419,7 +423,7 @@ int main(int argc, char **argv)
 
 	fl_timer *t = fl_timer_new(s.app, tick, &s);
 	fl_win_opts o = {
-		.title = "Welcome to FreeLFS", .app_id = "flwelcome", .w = W_WIN, .h = H_WIN,
+		.title = _("Welcome to FreeLFS"), .app_id = "flwelcome", .w = W_WIN, .h = H_WIN,
 		.resizable = 0, .font_px = 14, .draw = draw, .close = closed, .ud = &s,
 	};
 	s.win = fl_win_new(s.app, &o);

@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 6. FreeLFS Themes: colour scheme (dark, light), accent, fonts, window controls, panel, animations, presets
+Version 0.1, release 7. FreeLFS Themes: colour scheme (dark, light), accent, fonts, window controls, panel, animations, presets
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

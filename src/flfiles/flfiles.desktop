@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Files
+Name[de]=Dateien
+GenericName=File Manager
+GenericName[de]=Dateiverwaltung
 Comment=Browse folders and drives
+Comment[de]=Ordner und Laufwerke durchsuchen
 Exec=flfiles
 Icon=flfiles
 Categories=System;FileManager;

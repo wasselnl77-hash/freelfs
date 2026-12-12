@@ -178,9 +178,9 @@ static void on_generic(DBusPendingCall *pc, void *ud)
 	DBusMessage *r = reply_of(pc, &err);
 	if (err) {
 		if (is_err(err, "org.freedesktop.DBus.Error.AccessDenied"))
-			set_msg(w, 1, "You are not allowed to change Wi-Fi settings.");
+			set_msg(w, 1, "%s", _("You are not allowed to change Wi-Fi settings."));
 		else
-			set_msg(w, 1, "That did not work (%s).", strrchr(err, '.') ? strrchr(err, '.') + 1 : err);
+			set_msg(w, 1, _("That did not work (%s)."), strrchr(err, '.') ? strrchr(err, '.') + 1 : err);
 	}
 	if (r)
 		dbus_message_unref(r);
@@ -567,7 +567,7 @@ static DBusHandlerResult agent_msg(DBusConnection *c, DBusMessage *m, void *ud)
 	}
 	if (!strcmp(mem, "RequestPrivateKeyPassphrase") || !strcmp(mem, "RequestUserNameAndPassword") ||
 	    !strcmp(mem, "RequestUserPassword")) {
-		set_msg(w, 1, "This network needs sign-in details that Settings cannot ask for yet.");
+		set_msg(w, 1, "%s", _("This network needs sign-in details that Settings cannot ask for yet."));
 		agent_reply_error(c, m, "net.connman.iwd.Agent.Error.Canceled");
 		return DBUS_HANDLER_RESULT_HANDLED;
 	}
@@ -625,19 +625,19 @@ static void on_connect(DBusPendingCall *pc, void *ud)
 	} else if (w->canceled) {
 		w->msg[0] = 0;
 	} else if (is_err(err, "net.connman.iwd.Failed") || is_err(err, "net.connman.iwd.InvalidArguments")) {
-		set_msg(w, 1, "Could not connect to %s. The password may be wrong.", name);
+		set_msg(w, 1, _("Could not connect to %s. The password may be wrong."), name);
 	} else if (is_err(err, "net.connman.iwd.InProgress") || is_err(err, "net.connman.iwd.Busy")) {
-		set_msg(w, 1, "Wi-Fi is busy. Try again in a moment.");
+		set_msg(w, 1, "%s", _("Wi-Fi is busy. Try again in a moment."));
 	} else if (is_err(err, "net.connman.iwd.NoAgent")) {
-		set_msg(w, 1, "Could not ask for the password: no password agent.");
+		set_msg(w, 1, "%s", _("Could not ask for the password: no password agent."));
 	} else if (is_err(err, "net.connman.iwd.NotSupported")) {
-		set_msg(w, 1, "%s uses a kind of security that is not supported.", name);
+		set_msg(w, 1, _("%s uses a kind of security that is not supported."), name);
 	} else if (is_err(err, "net.connman.iwd.Aborted")) {
 		w->msg[0] = 0;
 	} else if (is_err(err, "org.freedesktop.DBus.Error.AccessDenied")) {
-		set_msg(w, 1, "You are not allowed to use Wi-Fi.");
+		set_msg(w, 1, "%s", _("You are not allowed to use Wi-Fi."));
 	} else {
-		set_msg(w, 1, "Could not connect to %s.", name);
+		set_msg(w, 1, _("Could not connect to %s."), name);
 	}
 	w->canceled = 0;
 	if (r)
@@ -655,7 +655,7 @@ static void do_connect(struct wifi *w, const struct wnet *n)
 	w->msg[0] = 0;
 	if (!call(w, method(n->path, IWD ".Network", "Connect"), on_connect)) {
 		w->connecting[0] = 0;
-		set_msg(w, 1, "Cannot reach the Wi-Fi service.");
+		set_msg(w, 1, "%s", _("Cannot reach the Wi-Fi service."));
 	}
 	redraw(w);
 }
@@ -830,17 +830,20 @@ static void status_text(const struct wifi *w, const struct wdev *p, char *out, s
 {
 	const struct wnet *c = p->conn[0] ? net_by_path(w, p->conn) : NULL;
 	if (!p->powered)
-		snprintf(out, cap, "Turned off");
+		snprintf(out, cap, "%s", _("Turned off"));
 	else if (!strcmp(p->state, "connected") || !strcmp(p->state, "roaming"))
-		snprintf(out, cap, "Connected to %s", c ? c->name : "a network");
+		snprintf(out, cap, _("Connected to %s"), c ? c->name : _("a network"));
 	else if (!strcmp(p->state, "connecting") || w->connecting[0])
-		snprintf(out, cap, "Connecting%s%s...", w->connecting[0] ? " to " : "", w->connecting);
+		if (w->connecting[0])
+			snprintf(out, cap, _("Connecting to %s..."), w->connecting);
+		else
+			snprintf(out, cap, "%s", _("Connecting..."));
 	else if (!strcmp(p->state, "disconnecting"))
-		snprintf(out, cap, "Disconnecting...");
+		snprintf(out, cap, "%s", _("Disconnecting..."));
 	else
-		snprintf(out, cap, "Not connected");
+		snprintf(out, cap, "%s", _("Not connected"));
 	if (p->powered && p->scanning)
-		snprintf(out + strlen(out), cap - strlen(out), " (scanning)");
+		snprintf(out + strlen(out), cap - strlen(out), "%s", _(" (scanning)"));
 }
 
 /* a full-width message in the middle of the list area */
@@ -859,11 +862,11 @@ static void draw_prompt(fl_ui *ui, struct wifi *w, fl_rect a)
 	fl_stroke_rect(cv, a, 1, fl_th.line);
 	int x = a.x + 20, cw = a.w - 40, y = a.y + 18;
 	char t[160], fit[160];
-	snprintf(t, sizeof t, "Password for %s", w->prompt_name);
+	snprintf(t, sizeof t, _("Password for %s"), w->prompt_name);
 	fl_text_fit(ui->f_med, t, cw, fit, sizeof fit);
 	fl_text(cv, ui->f_med, x, y, fl_th.strong, fit, -1);
 	y += fl_font_height(ui->f_med) + 4;
-	snprintf(t, sizeof t, "%d to %d characters", PWMIN, PWMAX);
+	snprintf(t, sizeof t, _("%d to %d characters"), PWMIN, PWMAX);
 	fl_text(cv, w->small, x, y, fl_th.dim, t, -1);
 	y += fl_font_height(w->small) + 12;
 
@@ -961,14 +964,14 @@ static void draw_prompt(fl_ui *ui, struct wifi *w, fl_rect a)
 	fl_rect cancel = fl_cut_right(&row, 84);
 	fl_cut_right(&row, 8);
 	fl_rect show = fl_cut_right(&row, 76);
-	if (fl_button(ui, ID_SHOW, show, w->show ? "Hide" : "Show", FL_BTN_OUTLINE))
+	if (fl_button(ui, ID_SHOW, show, w->show ? _("Hide") : _("Show"), FL_BTN_OUTLINE))
 		w->show = !w->show;
-	if (fl_button(ui, ID_CANCEL, cancel, "Cancel", FL_BTN_OUTLINE) ||
+	if (fl_button(ui, ID_CANCEL, cancel, _("Cancel"), FL_BTN_OUTLINE) ||
 	    (ui->key == XKB_KEY_Escape && w->agent_req)) {
 		ui->key = 0;
 		w->canceled = 1;
 		drop_prompt(w, 1);
-	} else if (fl_button(ui, ID_OK, ok, "Connect", FL_BTN_ACCENT) && w->pwlen >= PWMIN) {
+	} else if (fl_button(ui, ID_OK, ok, _("Connect"), FL_BTN_ACCENT) && w->pwlen >= PWMIN) {
 		send_passphrase(w);
 	}
 }
@@ -1001,25 +1004,25 @@ static void draw_row(fl_ui *ui, struct wifi *w, fl_rect r, int i)
 	if (!open)
 		draw_lock(cv, left_end - 18 - 12 - 12, r.y + (r.h - 13) / 2, fl_th.dim);
 
-	const char *kind = open ? "Open" : !strcmp(n->type, "psk") ? "WPA" : !strcmp(n->type, "8021x") ? "Enterprise"
+	const char *kind = open ? _("Open") : !strcmp(n->type, "psk") ? "WPA" : !strcmp(n->type, "8021x") ? _("Enterprise")
 	                 : !strcmp(n->type, "wep") ? "WEP" : n->type;
 	char sub[96];
-	snprintf(sub, sizeof sub, "%s%s%s", is_conn ? "Connected, " : this_busy ? "Connecting..., " : n->known[0] ? "Saved, " : "",
+	snprintf(sub, sizeof sub, "%s%s%s", is_conn ? _("Connected, ") : this_busy ? _("Connecting..., ") : n->known[0] ? _("Saved, ") : "",
 	         kind, "");
-	row_text(ui, w, r.x + 14, r.y, r.h, left_end - 18 - 24 - 14 - r.x - 14, n->name[0] ? n->name : "(hidden)", sub);
+	row_text(ui, w, r.x + 14, r.y, r.h, left_end - 18 - 24 - 14 - r.x - 14, n->name[0] ? n->name : _("(hidden)"), sub);
 
 	if (is_conn) {
-		if (fl_button(ui, ID_ROW + i * 4, main_btn, "Disconnect", FL_BTN_OUTLINE)) {
+		if (fl_button(ui, ID_ROW + i * 4, main_btn, _("Disconnect"), FL_BTN_OUTLINE)) {
 			const struct wdev *p = primary(w);
 			if (p)
 				simple_call(w, p->path, IWD ".Station", "Disconnect");
 		}
-	} else if (fl_button(ui, ID_ROW + i * 4, main_btn, "Connect", this_busy ? FL_BTN_PLAIN : FL_BTN_ACCENT) && !busy) {
+	} else if (fl_button(ui, ID_ROW + i * 4, main_btn, _("Connect"), this_busy ? FL_BTN_PLAIN : FL_BTN_ACCENT) && !busy) {
 		do_connect(w, n);
 	}
-	if (has_forget && fl_button(ui, ID_ROW + i * 4 + 1, forget_btn, "Forget", FL_BTN_OUTLINE)) {
+	if (has_forget && fl_button(ui, ID_ROW + i * 4 + 1, forget_btn, _("Forget"), FL_BTN_OUTLINE)) {
 		simple_call(w, n->known, IWD ".KnownNetwork", "Forget");
-		set_msg(w, 0, "Forgot %s.", n->name);
+		set_msg(w, 0, _("Forgot %s."), n->name);
 	}
 }
 
@@ -1030,39 +1033,39 @@ void wifi_draw(struct wifi *w, fl_ui *ui, fl_rect c)
 	char buf[200];
 
 	/* ---- connection status: wired, then Wi-Fi */
-	section(ui, w, x, y, cw, "Connection");
+	section(ui, w, x, y, cw, _("Connection"));
 	y += 28;
-	snprintf(buf, sizeof buf, "%s", w->wired == 2 ? "Connected" : w->wired == 1 ? "No cable plugged in" : "No wired adapter");
+	snprintf(buf, sizeof buf, "%s", w->wired == 2 ? _("Connected") : w->wired == 1 ? _("No cable plugged in") : _("No wired adapter"));
 	if (w->wired_name[0])
 		snprintf(buf + strlen(buf), sizeof buf - strlen(buf), " (%s)", w->wired_name);
 	fl_icon_draw(cv, FL_ICON_ETHERNET, x, y + 16, 16, w->wired == 2 ? fl_th.accent : fl_th.dim);
-	row_text(ui, w, x + 28, y, 48, cw - 28, "Wired", buf);
+	row_text(ui, w, x + 28, y, 48, cw - 28, _("Wired"), buf);
 	y += 48;
 
 	const struct wdev *p = w->state == WS_OK ? primary(w) : NULL;
 	fl_icon_draw(cv, FL_ICON_WIFI, x, y + 18, 16, p && p->powered && !strcmp(p->state, "connected") ? fl_th.accent : fl_th.dim);
 	if (p) {
 		status_text(w, p, buf, sizeof buf);
-		row_text(ui, w, x + 28, y, 56, cw - 28 - 56, "Wi-Fi", buf);
+		row_text(ui, w, x + 28, y, 56, cw - 28 - 56, _("Wi-Fi"), buf);
 		int on = p->powered;
 		if (fl_switch(ui, ID_SW, fl_r(x + cw - 40, y + 18, 40, 20), &on)) {
 			do_power(w, p, on);
 			w->msg[0] = 0;
 		}
 	} else {
-		const char *what = w->state == WS_LOADING ? "Looking for the Wi-Fi service..."
-		                 : w->state == WS_OK ? "No Wi-Fi hardware found"
-		                 : w->state == WS_DENIED ? "Not allowed to use Wi-Fi"
-		                 : w->state == WS_NOBUS ? "System message bus not available" : "Wi-Fi service not running";
-		row_text(ui, w, x + 28, y, 56, cw - 28, "Wi-Fi", what);
+		const char *what = w->state == WS_LOADING ? _("Looking for the Wi-Fi service...")
+		                 : w->state == WS_OK ? _("No Wi-Fi hardware found")
+		                 : w->state == WS_DENIED ? _("Not allowed to use Wi-Fi")
+		                 : w->state == WS_NOBUS ? _("System message bus not available") : _("Wi-Fi service not running");
+		row_text(ui, w, x + 28, y, 56, cw - 28, _("Wi-Fi"), what);
 	}
 	y += 56 + 16;
 
 	/* ---- networks */
-	section(ui, w, x, y, cw, "Networks");
+	section(ui, w, x, y, cw, _("Networks"));
 	if (p && p->powered) {
 		fl_rect sb = fl_r(x + cw - 96, y - 6, 96, 25);
-		if (fl_button(ui, ID_SCAN, sb, p->scanning ? "Scanning..." : "Scan", FL_BTN_OUTLINE) && !p->scanning) {
+		if (fl_button(ui, ID_SCAN, sb, p->scanning ? _("Scanning...") : _("Scan"), FL_BTN_OUTLINE) && !p->scanning) {
 			simple_call(w, p->path, IWD ".Station", "Scan");
 			w->msg[0] = 0;
 		}
@@ -1077,27 +1080,27 @@ void wifi_draw(struct wifi *w, fl_ui *ui, fl_rect c)
 		const char *l1, *l2;
 		switch (w->state) {
 		case WS_NOBUS:
-			l1 = "The system message bus is not running";
-			l2 = "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start";
+			l1 = _("The system message bus is not running");
+			l2 = _("Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start");
 			break;
 		case WS_NOIWD:
-			l1 = "The Wi-Fi service (iwd) is not running";
-			l2 = "An administrator can start it: /etc/rc.d/init.d/iwd start";
+			l1 = _("The Wi-Fi service (iwd) is not running");
+			l2 = _("An administrator can start it: /etc/rc.d/init.d/iwd start");
 			break;
 		case WS_DENIED:
-			l1 = "You are not allowed to use Wi-Fi";
-			l2 = "Your account needs to be in the group seat (or netdev).";
+			l1 = _("You are not allowed to use Wi-Fi");
+			l2 = _("Your account needs to be in the group seat (or netdev).");
 			break;
 		default:
-			l1 = "Looking for the Wi-Fi service...";
+			l1 = _("Looking for the Wi-Fi service...");
 			l2 = "";
 		}
 		centered(ui, w, area, l1, l2);
 	} else if (!p) {
-		centered(ui, w, area, "No Wi-Fi hardware found",
-		         "This computer has no Wi-Fi adapter, or its driver or firmware did not load.");
+		centered(ui, w, area, _("No Wi-Fi hardware found"),
+		         _("This computer has no Wi-Fi adapter, or its driver or firmware did not load."));
 	} else if (!p->powered) {
-		centered(ui, w, area, "Wi-Fi is turned off", "Use the switch above to turn it on.");
+		centered(ui, w, area, _("Wi-Fi is turned off"), _("Use the switch above to turn it on."));
 	} else {
 		/* only the networks of the primary device; whole rows only, scrolled by rows */
 		int idx[MAXNET], n = 0;
@@ -1108,8 +1111,8 @@ void wifi_draw(struct wifi *w, fl_ui *ui, fl_rect c)
 		if (rows < 1)
 			rows = 1;
 		if (n == 0) {
-			centered(ui, w, area, p->scanning ? "Looking for networks..." : "No networks found",
-			         p->scanning ? "" : "Press Scan to look again.");
+			centered(ui, w, area, p->scanning ? _("Looking for networks...") : _("No networks found"),
+			         p->scanning ? "" : _("Press Scan to look again."));
 		} else {
 			int maxfirst = n > rows ? n - rows : 0;
 			if (ui->wheel && fl_in(area, ui->mx, ui->my)) {

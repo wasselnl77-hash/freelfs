@@ -21,16 +21,16 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 - [[docs/graph/files/flsettings/display.h|src/flsettings/display.h]] -- 19 lines
 - [[docs/graph/files/flsettings/fl-shell-client-protocol.h|src/flsettings/fl-shell-client-protocol.h]] -- 867 lines (generated)
 - [[docs/graph/files/flsettings/fl-shell-protocol.c|src/flsettings/fl-shell-protocol.c]] -- 105 lines (generated)
-- [[docs/graph/files/flsettings/flsettings.c|src/flsettings/flsettings.c]] -- 527 lines -- 21 fn
-- [[docs/graph/files/flsettings/pages.c|src/flsettings/pages.c]] -- 719 lines -- 41 fn
+- [[docs/graph/files/flsettings/flsettings.c|src/flsettings/flsettings.c]] -- 585 lines -- 24 fn
+- [[docs/graph/files/flsettings/pages.c|src/flsettings/pages.c]] -- 730 lines -- 42 fn
 - [[docs/graph/files/flsettings/pages.h|src/flsettings/pages.h]] -- 48 lines
 - [[docs/graph/files/flsettings/printers.c|src/flsettings/printers.c]] -- 478 lines -- 15 fn
 - [[docs/graph/files/flsettings/printers.h|src/flsettings/printers.h]] -- 18 lines
-- [[docs/graph/files/flsettings/snapshots.c|src/flsettings/snapshots.c]] -- 315 lines -- 10 fn
+- [[docs/graph/files/flsettings/snapshots.c|src/flsettings/snapshots.c]] -- 317 lines -- 10 fn
 - [[docs/graph/files/flsettings/snapshots.h|src/flsettings/snapshots.h]] -- 18 lines
 - [[docs/graph/files/flsettings/wallpaper.c|src/flsettings/wallpaper.c]] -- 766 lines -- 28 fn
 - [[docs/graph/files/flsettings/wallpaper.h|src/flsettings/wallpaper.h]] -- 25 lines
-- [[docs/graph/files/flsettings/wifi.c|src/flsettings/wifi.c]] -- 1136 lines -- 52 fn
+- [[docs/graph/files/flsettings/wifi.c|src/flsettings/wifi.c]] -- 1139 lines -- 52 fn
 - [[docs/graph/files/flsettings/wifi.h|src/flsettings/wifi.h]] -- 23 lines
 - [[docs/graph/files/flsettings/workspaces.c|src/flsettings/workspaces.c]] -- 220 lines -- 9 fn
 - [[docs/graph/files/flsettings/workspaces.h|src/flsettings/workspaces.h]] -- 21 lines
@@ -78,10 +78,10 @@ Pages behind a sidebar: General (theme, panel labels), Display, Mouse & touchpad
 
 ## Recent changes
 
+- `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
 - `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
-- `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 
 See also: [src/flsettings/README](../../../src/flsettings/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

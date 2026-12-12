@@ -85,7 +85,7 @@ static void start(struct printers *p, int kind, const struct cmd_line *L, int n,
 	if (!p->job) {
 		p->job_kind = JOB_NONE;
 		p->busy[0] = 0;
-		snprintf(p->msg, sizeof p->msg, "Cannot start the printing tools.");
+		snprintf(p->msg, sizeof p->msg, "%s", _("Cannot start the printing tools."));
 		p->msg_err = 1;
 		if (kind == JOB_LIST)
 			p->state = PR_NOTINSTALLED;
@@ -100,7 +100,7 @@ static void start_list(struct printers *p)
 	struct cmd_line L;
 	const char *const w[] = {"lpstat", "-p", "-d", NULL};
 	mkv(&L, 0, w);
-	start(p, JOB_LIST, &L, 1, 10000, "Looking at the printers...");
+	start(p, JOB_LIST, &L, 1, 10000, _("Looking at the printers..."));
 }
 
 /* "printer NAME is idle.", "printer NAME disabled since ...", "system default destination: NAME" */
@@ -121,7 +121,7 @@ static void parse_lpstat(struct printers *p, char *text)
 			snprintf(q->name, sizeof q->name, "%.*s", (int)(sp ? sp - (s + 8) : (long)strlen(s + 8)), s + 8);
 			q->disabled = strstr(s, "disabled") != NULL;
 			snprintf(q->status, sizeof q->status, "%s",
-			         q->disabled ? "Disabled" : strstr(s, "printing") ? "Printing" : "Idle");
+			         q->disabled ? _("Disabled") : strstr(s, "printing") ? _("Printing") : _("Idle"));
 			p->npr++;
 		} else if (!strncmp(s, "system default destination: ", 28)) {
 			snprintf(p->defname, sizeof p->defname, "%s", s + 28);
@@ -174,7 +174,7 @@ static void name_from_uri(const char *uri, char *out, size_t n)
 	}
 	out[j] = 0;
 	if (!j)
-		snprintf(out, n, "Printer");
+		snprintf(out, n, "%s", _("Printer"));
 }
 
 /* the name is not taken by a printer already: NAME, NAME-2, ... */
@@ -216,7 +216,7 @@ static void start_test(struct printers *p, const char *name)
 		fd = mkstemp(p->tmp);
 		if (fd < 0) {
 			p->tmp[0] = 0;
-			snprintf(p->msg, sizeof p->msg, "Cannot make the test page: %s", strerror(errno));
+			snprintf(p->msg, sizeof p->msg, _("Cannot make the test page: %s"), strerror(errno));
 			p->msg_err = 1;
 			return;
 		}
@@ -230,7 +230,7 @@ static void start_test(struct printers *p, const char *name)
 		const char *const w[] = {"lp", "-d", name, file, NULL};
 		mkv(&L, 0, w);
 	}
-	start(p, JOB_ACT, &L, 1, 20000, "Sending the test page...");
+	start(p, JOB_ACT, &L, 1, 20000, _("Sending the test page..."));
 }
 
 static void on_done(void *ud, int failed, const struct cmd_result *r)
@@ -261,7 +261,7 @@ static void on_done(void *ud, int failed, const struct cmd_result *r)
 		p->searched = 1;
 		if (failed >= 0) {
 			cmd_message(r, m, sizeof m);
-			snprintf(p->msg, sizeof p->msg, "Looking for printers failed: %s", m);
+			snprintf(p->msg, sizeof p->msg, _("Looking for printers failed: %s"), m);
 			p->msg_err = 1;
 			p->nfd = 0;
 		} else {
@@ -313,21 +313,21 @@ int pr_draw(struct printers *p, fl_ui *ui, fl_rect c)
 	char buf[160];
 
 	if (p->state == PR_NOTINSTALLED) {
-		fl_text_in(&ui->cv, ui->f_med, fl_r(x, y, w, ROW), FL_LEFT, 0, fl_th.text, "Printing is not installed");
+		fl_text_in(&ui->cv, ui->f_med, fl_r(x, y, w, ROW), FL_LEFT, 0, fl_th.text, _("Printing is not installed"));
 		return y + ROW - c.y;
 	}
 	if (p->state == PR_LOADING) {
 		pg_spinner(ui, x + 8, y + 20, p->phase);
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x + 32, y + 8, w - 32, 32), FL_LEFT, 0, fl_th.dim,
-		           "Looking at the printers...");
+		           _("Looking at the printers..."));
 		return y + 40 - c.y;
 	}
 
-	pg_section(ui, p->head, x, y, w, "Printers");
+	pg_section(ui, p->head, x, y, w, _("Printers"));
 	y += 28;
 	if (!p->npr) {
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim,
-		           "No printers are set up yet. Add one below.");
+		           _("No printers are set up yet. Add one below."));
 		y += 32 + 12;
 	}
 	for (int i = 0; i < p->npr; i++) {
@@ -338,63 +338,63 @@ int pr_draw(struct printers *p, fl_ui *ui, fl_rect c)
 		y += ROW - 8;
 		if (p->ask_remove == i) {
 			fl_text_in(&ui->cv, p->small, fl_r(x, y + 8, w - 240, 32), FL_LEFT, 0, fl_th.dim,
-			           "Remove this printer? Its queue and settings go.");
-			if (fl_button(ui, ID_PR_YES, fl_r(x + w - 232, y + 8, 116, 32), "Remove", FL_BTN_ACCENT) && !p->job) {
+			           _("Remove this printer? Its queue and settings go."));
+			if (fl_button(ui, ID_PR_YES, fl_r(x + w - 232, y + 8, 116, 32), _("Remove"), FL_BTN_ACCENT) && !p->job) {
 				const char *const wv[] = {"lpadmin", "-x", q->name, NULL};
 				struct cmd_line L;
 				mkv(&L, 0, wv);
 				p->ask_remove = -1;
-				snprintf(buf, sizeof buf, "Removing %s...", q->name);
+				snprintf(buf, sizeof buf, _("Removing %s..."), q->name);
 				start(p, JOB_ACT, &L, 1, 20000, buf);
 			}
-			if (fl_button(ui, ID_PR_NO, fl_r(x + w - 106, y + 8, 106, 32), "Cancel", FL_BTN_OUTLINE))
+			if (fl_button(ui, ID_PR_NO, fl_r(x + w - 106, y + 8, 106, 32), _("Cancel"), FL_BTN_OUTLINE))
 				p->ask_remove = -1;
 		} else {
 			int bx = x;
 			if (!q->isdefault) {
-				if (fl_button(ui, ID_PR_DEF + (uint32_t)i, fl_r(bx, y + 8, 96, 32), "Default", FL_BTN_OUTLINE) && !p->job) {
+				if (fl_button(ui, ID_PR_DEF + (uint32_t)i, fl_r(bx, y + 8, 96, 32), _("Default"), FL_BTN_OUTLINE) && !p->job) {
 					const char *const wv[] = {"lpoptions", "-d", q->name, NULL};
 					struct cmd_line L;
 					mkv(&L, 0, wv);
-					start(p, JOB_ACT, &L, 1, 10000, "Setting the default printer...");
+					start(p, JOB_ACT, &L, 1, 10000, _("Setting the default printer..."));
 				}
 				bx += 104;
 			}
-			if (fl_button(ui, ID_PR_TEST + (uint32_t)i, fl_r(bx, y + 8, 92, 32), "Test page", FL_BTN_OUTLINE) && !p->job)
+			if (fl_button(ui, ID_PR_TEST + (uint32_t)i, fl_r(bx, y + 8, 92, 32), _("Test page"), FL_BTN_OUTLINE) && !p->job)
 				start_test(p, q->name);
 			bx += 100;
-			if (fl_button(ui, ID_PR_CANCEL + (uint32_t)i, fl_r(bx, y + 8, 108, 32), "Cancel jobs", FL_BTN_OUTLINE) && !p->job) {
+			if (fl_button(ui, ID_PR_CANCEL + (uint32_t)i, fl_r(bx, y + 8, 108, 32), _("Cancel jobs"), FL_BTN_OUTLINE) && !p->job) {
 				const char *const wv[] = {"cancel", "-a", q->name, NULL};
 				struct cmd_line L;
 				mkv(&L, 0, wv);
-				start(p, JOB_ACT, &L, 1, 10000, "Cancelling the jobs...");
+				start(p, JOB_ACT, &L, 1, 10000, _("Canceling the jobs..."));
 			}
 			bx += 116;
-			if (fl_button(ui, ID_PR_REMOVE + (uint32_t)i, fl_r(bx, y + 8, 84, 32), "Remove", FL_BTN_OUTLINE) && !p->job)
+			if (fl_button(ui, ID_PR_REMOVE + (uint32_t)i, fl_r(bx, y + 8, 84, 32), _("Remove"), FL_BTN_OUTLINE) && !p->job)
 				p->ask_remove = i;
 		}
 		y += 44 + 12;
 	}
 	y += 12;
 
-	pg_section(ui, p->head, x, y, w, "Add a printer");
+	pg_section(ui, p->head, x, y, w, _("Add a printer"));
 	y += 28;
-	pg_row_text(ui, p->small, x, y, w - 200, "Find printers",
-	            p->searched ? "On the network and on USB" : "Looks on the network and on USB, about 10 seconds");
+	pg_row_text(ui, p->small, x, y, w - 200, _("Find printers"),
+	            p->searched ? _("On the network and on USB") : _("Looks on the network and on USB, about 10 seconds"));
 	if (p->job_kind == JOB_FIND)
 		pg_spinner(ui, x + w - 150, y + 28, p->phase);
-	if (fl_button(ui, ID_PR_SEARCH, fl_r(x + w - 120, y + 12, 120, 32), "Search", FL_BTN_OUTLINE) && !p->job) {
+	if (fl_button(ui, ID_PR_SEARCH, fl_r(x + w - 120, y + 12, 120, 32), _("Search"), FL_BTN_OUTLINE) && !p->job) {
 		const char *const wv[] = {"lpinfo", "--include-schemes", "dnssd,ipp,ipps,usb", "-v", NULL};
 		struct cmd_line L;
 		mkv(&L, 0, wv);
-		start(p, JOB_FIND, &L, 1, 25000, "Looking for printers, about 10 seconds...");
+		start(p, JOB_FIND, &L, 1, 25000, _("Looking for printers, about 10 seconds..."));
 	}
 	y += ROW;
 	for (int i = 0; i < p->nfd; i++) {
 		const struct found *f = &p->fd[i];
 		pg_glyph(ui, PG_SVG_PRINTER, x + 4, y + 14, 24, fl_th.dim);
 		pg_row_text(ui, p->small, x + 44, y, w - 44 - 120, f->name, f->uri);
-		if (fl_button(ui, ID_PR_ADD + (uint32_t)i, fl_r(x + w - 106, y + 12, 106, 32), "Add", FL_BTN_ACCENT) && !p->job) {
+		if (fl_button(ui, ID_PR_ADD + (uint32_t)i, fl_r(x + w - 106, y + 12, 106, 32), _("Add"), FL_BTN_ACCENT) && !p->job) {
 			char nm[96];
 			struct cmd_line L;
 			name_from_uri(f->uri, nm, sizeof nm);
@@ -403,14 +403,14 @@ int pr_draw(struct printers *p, fl_ui *ui, fl_rect c)
 				const char *const wv[] = {"lpadmin", "-p", nm, "-E", "-v", f->uri, "-m", "everywhere", NULL};
 				mkv(&L, 0, wv);
 			}
-			snprintf(buf, sizeof buf, "Adding %s...", nm);
+			snprintf(buf, sizeof buf, _("Adding %s..."), nm);
 			start(p, JOB_ACT, &L, 1, 20000, buf);
 		}
 		y += ROW;
 	}
 	if (p->searched && !p->nfd) {
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, 32), FL_LEFT, 0, fl_th.dim,
-		           "No printers found. Check that it is on and connected.");
+		           _("No printers found. Check that it is on and connected."));
 		y += 32;
 	}
 

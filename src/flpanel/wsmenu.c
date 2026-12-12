@@ -150,7 +150,7 @@ void wsmenu_draw(fl_ui *ui, void *ud)
 	int c, r;
 	for (int i = 0; i < WI_COUNT; i++) {
 		static const char *const names[WI_COUNT] = {
-			"Workspace overview", "Add workspace", "Remove workspace", "Workspace settings\xe2\x80\xa6",
+			N_("Workspace overview"), N_("Add workspace"), N_("Remove workspace"), N_("Workspace settings\xe2\x80\xa6"),
 		};
 		char hint[16] = "";
 		int on = enabled(p, i);
@@ -169,7 +169,7 @@ void wsmenu_draw(fl_ui *ui, void *ud)
 			fl_fill_rect(cv, fl_r(rr.x, rr.y, 3, rr.h), fl_th.accent);
 		}
 		fl_color fg = !on ? fl_mix(fl_th.panel, fl_th.dim, 140) : i == p->ws_sel ? fl_th.strong : fl_th.text;
-		fl_text_in(cv, ui->f_reg, fl_r(rr.x + 16, rr.y, rr.w - 32, rr.h), FL_LEFT, 0, fg, names[i]);
+		fl_text_in(cv, ui->f_reg, fl_r(rr.x + 16, rr.y, rr.w - 32, rr.h), FL_LEFT, 0, fg, fl_tr(names[i]));
 		if (hint[0]) {
 			int tw = fl_text_width(p->f_small, hint, -1);
 			fl_text(cv, p->f_small, rr.x + rr.w - 14 - tw, rr.y + (rr.h - fl_font_height(p->f_small)) / 2,

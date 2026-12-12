@@ -1,7 +1,7 @@
 # flcrash, from src/flcrash in the FreeLFS tree.
 pkgname=flcrash
 version=0.1
-release=5
+release=6
 summary="The FreeLFS \"Something went wrong\" screen, shown when the desktop session dies"
 license=(MIT)
 arch=(x86_64)
@@ -21,4 +21,6 @@ build() {
 package() {
 	cd "$srcdir/flcrash"
 	make DESTDIR="$pkgdir" install
+	# the translations of flcrash (po/flcrash/*.po): /usr/share/locale-fl/LANG/flcrash.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flcrash
 }

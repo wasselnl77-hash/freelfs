@@ -158,15 +158,15 @@ static void when_text(time_t t, char *out, size_t cap)
 	localtime_r(&t, &a);
 	localtime_r(&now, &b);
 	if (d < 60)
-		snprintf(out, cap, "now");
+		snprintf(out, cap, "%s", _("now")); /* TR: as in "just now", lower case */
 	else if (d < 3600)
-		snprintf(out, cap, "%ld min ago", d / 60);
+		snprintf(out, cap, _("%ld min ago"), d / 60);
 	else if (a.tm_yday == b.tm_yday && a.tm_year == b.tm_year)
 		strftime(out, cap, "%H:%M", &a);
 	else if (d < 172800 && (b.tm_yday - a.tm_yday == 1 || (b.tm_yday == 0 && a.tm_mon == 11 && a.tm_mday == 31)))
-		strftime(out, cap, "Yesterday %H:%M", &a);
+		strftime(out, cap, _("Yesterday %H:%M"), &a);
 	else
-		strftime(out, cap, "%-d %b", &a);
+		fl_strftime(out, cap, /* TR: a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates */ _C("date format", "%-d %b"), &a);
 }
 
 /* ---- text wrapping -------------------------------------------------------------------------- */
@@ -617,7 +617,7 @@ static void cards_draw(fl_ui *ui, void *ud)
 		int tx = 14 + 36 + 12, tw = CARD_W - tx - 14 - 8;
 		int ty = y + 12;
 		char fit[200];
-		fl_text(cv, p->f_small, tx, ty + 1, fl_th.dim, x->app[0] ? x->app : "Notification", -1);
+		fl_text(cv, p->f_small, tx, ty + 1, fl_th.dim, x->app[0] ? fl_tr(x->app) : _("Notification"), -1);
 		ty += 16;
 		fl_text_fit(ui->f_med, x->summary, tw - 20, fit, sizeof fit);
 		fl_text(cv, ui->f_med, tx, ty, fl_th.strong, fit, -1);
@@ -742,17 +742,17 @@ static void center_draw(fl_ui *ui, void *ud)
 		return;
 	}
 	/* head: title and Clear all */
-	fl_text(cv, p->f_head, 16, 17, fl_th.strong, "Notifications", -1);
+	fl_text(cv, p->f_head, 16, 17, fl_th.strong, _("Notifications"), -1);
 	if (nt->n) {
-		if (fl_button(ui, 2, fl_r(W - 16 - 88, 12, 88, 30), "Clear all", FL_BTN_OUTLINE)) {
+		if (fl_button(ui, 2, fl_r(W - 16 - 88, 12, 88, 30), _("Clear all"), FL_BTN_OUTLINE)) {
 			center_clear_all(nt);
 			return;
 		}
 	}
 	/* do not disturb */
 	fl_fill_rect(cv, fl_r(0, NC_HEAD - 1, W, 1), fl_th.line);
-	fl_text(cv, ui->f_reg, 16, NC_HEAD + 7, fl_th.text, "Do not disturb", -1);
-	fl_text(cv, p->f_small, 16, NC_HEAD + 7 + 18, fl_th.dim, nt->dnd ? "On: only urgent ones appear" : "Off", -1);
+	fl_text(cv, ui->f_reg, 16, NC_HEAD + 7, fl_th.text, _("Do not disturb"), -1);
+	fl_text(cv, p->f_small, 16, NC_HEAD + 7 + 18, fl_th.dim, nt->dnd ? _("On: only urgent ones appear") : _("Off"), -1);
 	int dnd = nt->dnd;
 	if (fl_switch(ui, 3, fl_r(W - 16 - 40, NC_HEAD + (NC_DND - 24) / 2, 40, 24), &dnd)) {
 		nt->dnd = dnd;
@@ -767,7 +767,7 @@ static void center_draw(fl_ui *ui, void *ud)
 	fl_rect save = cv->clip;
 	fl_clip(cv, lr);
 	if (!nt->n) {
-		const char *a = "No notifications", *b = "You are all caught up.";
+		const char *a = _("No notifications"), *b = _("You are all caught up.");
 		fl_text(cv, p->f_head, (W - fl_text_width(p->f_head, a, -1)) / 2, top + 44, fl_th.text, a, -1);
 		fl_text(cv, ui->f_reg, (W - fl_text_width(ui->f_reg, b, -1)) / 2, top + 44 + 28, fl_th.dim, b, -1);
 		cv->clip = save;
@@ -811,7 +811,7 @@ static void center_draw(fl_ui *ui, void *ud)
 			int tx = 16 + 32 + 12, ty = y + IT_PAD;
 			char when[40], head[140];
 			when_text(x->when, when, sizeof when);
-			snprintf(head, sizeof head, "%s  \xc2\xb7  %s", x->app[0] ? x->app : "Notification", when);
+			snprintf(head, sizeof head, "%s  \xc2\xb7  %s", x->app[0] ? fl_tr(x->app) : _("Notification"), when);
 			char fit[200];
 			fl_text_fit(p->f_small, head, W - tx - 16 - 28, fit, sizeof fit);
 			fl_text(cv, p->f_small, tx, ty, fl_th.dim, fit, -1);

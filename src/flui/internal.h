@@ -31,6 +31,8 @@ HIDDEN void fl_blend_px(fl_canvas *cv, int x, int y, fl_color c, unsigned cov);
 HIDDEN int fl_text_init(void);
 /* icons.c: the decoded icon of an app_id, NULL when it has none */
 HIDDEN const uint32_t *fl_icon_app_px(const char *app_id, int size);
+HIDDEN void fl_conf_ensure(void);          /* desktop.conf read at least once */
+HIDDEN void fl_lang_conf_changed(void);   /* i18n.c: desktop.conf was read again */
 HIDDEN fl_app *fl_win_app(fl_win *w);
 HIDDEN void fl_wins_relayout(fl_app *a);
 

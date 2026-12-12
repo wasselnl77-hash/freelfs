@@ -38,13 +38,16 @@ struct flpal {
 };
 
 #define FLPAL_ACCENT_COUNT 6
+#ifndef N_
+#define N_(s) (s) /* marks the name for translation (flui.h): the compositor has no catalog */
+#endif
 static const struct { const char *id, *name; uint32_t dark, light; } flpal_accents[FLPAL_ACCENT_COUNT] = {
-	{"green",  "Green",  0x3f9b63, 0x2c7a4b},
-	{"teal",   "Teal",   0x35a09b, 0x1f7773},
-	{"blue",   "Blue",   0x4d8fd0, 0x2f6cae},
-	{"amber",  "Amber",  0xd0a032, 0x8a6300},
-	{"orange", "Orange", 0xe0793f, 0xa84c12},
-	{"rose",   "Rose",   0xd4678c, 0xa43f63},
+	{"green",  N_("Green"),  0x3f9b63, 0x2c7a4b},
+	{"teal",   N_("Teal"),   0x35a09b, 0x1f7773},
+	{"blue",   N_("Blue"),   0x4d8fd0, 0x2f6cae},
+	{"amber",  N_("Amber"),  0xd0a032, 0x8a6300},
+	{"orange", N_("Orange"), 0xe0793f, 0xa84c12},
+	{"rose",   N_("Rose"),   0xd4678c, 0xa43f63},
 };
 
 static inline uint32_t flpal_opaque(uint32_t rgb) { return 0xff000000u | (rgb & 0xffffffu); }

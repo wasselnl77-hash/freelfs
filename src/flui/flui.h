@@ -5,7 +5,7 @@
  * A window has a draw callback; every input event runs it once, and the
  * widget calls inside it both draw and report what the user did:
  *
- *	if (fl_button(ui, ID_OK, rect, "Continue", FL_BTN_ACCENT))
+ *	if (fl_button(ui, ID_OK, rect, _("Continue"), FL_BTN_ACCENT))
  *		go_on();
  *
  * Set FLUI_PPM=FILE to render the first frame to a PPM file with no
@@ -71,6 +71,28 @@ FL_API int fl_conf_set(const char *key, const char *val); /* writes the file; 0 
 /* n pairs {key, value, key, value, ...} in one write (watchers wake once); a NULL value removes the key */
 FL_API int fl_conf_set_many(const char *const *pairs, int n);
 FL_API int fl_conf_unset(const char *key);
+
+/* ---- translation (i18n.c) --------------------------------------------------------------
+ * The English text is the key. _("Save") returns the text in the desktop language, or "Save" when
+ * the catalog has none. N_("Save") only marks a string in a static table (no call): translate it at
+ * the place it is shown, fl_tr(table[i]). fl_trn picks the plural form: snprintf(b, n,
+ * fl_trn("%d file", "%d files", k), k). Docs: docs/TRANSLATING.md. */
+FL_API const char *fl_tr(const char *msgid);
+FL_API const char *fl_trn(const char *singular, const char *plural, unsigned long n);
+FL_API const char *fl_trc(const char *ctx, const char *msgid); /* _C(): the same English text, told apart by a context */
+FL_API const char *fl_lang(void);            /* "de", "pt_BR", "en_GB"; "" for the English source */
+FL_API void fl_lang_set(const char *code);   /* a program's own choice (the installer); NULL: back to desktop.conf */
+FL_API void fl_lang_reload(void);
+struct tm;
+/* strftime with the day and month names (%a %A %b %B) in the desktop language. Pass the format through
+ * _C("date format", ...) so a language can reorder it. */
+FL_API size_t fl_strftime(char *out, size_t cap, const char *fmt, const struct tm *tm);
+#ifndef _
+#define _(s) fl_tr(s)
+#endif
+#define N_(s) (s)
+#define _C(ctx, s) fl_trc(ctx, s)
+#define NC_(ctx, s) (s) /* marks a context string in a table: show it with fl_trc(ctx, text) */
 
 /* The look that is not a colour, from desktop.conf (fl_conf_load and fl_conf_set refresh it; apps
  * that fl_app_watch_conf follow live). Keys and defaults:

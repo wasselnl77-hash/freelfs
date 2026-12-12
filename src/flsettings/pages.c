@@ -278,7 +278,7 @@ static void bl_set(struct pages *p, int pct)
 		p->bl_err[0] = 0;
 		return;
 	}
-	snprintf(p->bl_err, sizeof p->bl_err, "Cannot change it: %s (the account needs to be in the group seat).",
+	snprintf(p->bl_err, sizeof p->bl_err, _("Cannot change it: %s (the account needs to be in the group seat)."),
 	         strerror(errno));
 }
 
@@ -313,13 +313,13 @@ int pages_draw_brightness(struct pages *p, fl_ui *ui, int x, int y, int w)
 {
 	char buf[32];
 
-	pg_section(ui, p->head, x, y, w, "Brightness");
+	pg_section(ui, p->head, x, y, w, _("Brightness"));
 	y += 28;
 	if (p->bl_max > 0) {
 		if (now_ms() - p->bl_read_at > 1000 && !(ui->btn_held & FL_BTN_L))
 			bl_refresh(p);
 		snprintf(buf, sizeof buf, "%d%%", p->bl_pct);
-		pg_row_text(ui, p->small, x, y, w - 280, "Brightness", "Backlight of this screen");
+		pg_row_text(ui, p->small, x, y, w - 280, _("Brightness"), _("Backlight of this screen"));
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x + w - 44, y, 44, ROW), FL_RIGHT, 0, fl_th.text, buf);
 		int v = p->bl_pct;
 		if (pg_slider(ui, ID_BRIGHT, fl_r(x + w - 280, y + 12, 224, 32), &v, 1, 100, 5)) {
@@ -328,7 +328,7 @@ int pages_draw_brightness(struct pages *p, fl_ui *ui, int x, int y, int w)
 			conf_int("brightness", v);
 		}
 	} else {
-		pg_row_text(ui, p->small, x, y, w, "Brightness", "This screen has no backlight to adjust");
+		pg_row_text(ui, p->small, x, y, w, _("Brightness"), _("This screen has no backlight to adjust"));
 	}
 	y += ROW;
 	if (p->bl_err[0]) {
@@ -369,40 +369,40 @@ static int draw_input(fl_ui *ui, struct pages *p, fl_rect c)
 	int x = c.x + 28, w = c.w - 56, y = c.y + 24;
 	char buf[32];
 
-	pg_section(ui, p->head, x, y, w, "Pointer");
+	pg_section(ui, p->head, x, y, w, _("Pointer"));
 	y += 28;
 	int sp = fl_conf_int("pointer_speed", 0);
-	pg_row_text(ui, p->small, x, y, w - 280, "Pointer speed", "How far the pointer moves");
+	pg_row_text(ui, p->small, x, y, w - 280, _("Pointer speed"), _("How far the pointer moves"));
 	if (pg_slider(ui, ID_SPEED, fl_r(x + w - 224, y + 12, 224, 32), &sp, -100, 100, 10))
 		conf_int("pointer_speed", sp);
 	y += ROW;
-	pg_row_text(ui, p->small, x, y, w - 190, "Acceleration", "Adaptive speeds up with quick movements");
+	pg_row_text(ui, p->small, x, y, w - 190, _("Acceleration"), _("Adaptive speeds up with quick movements"));
 	int flat = !strcmp(fl_conf_get("pointer_accel", "adaptive"), "flat");
-	if (pg_choice(ui, ID_ACCEL, fl_r(x + w - 176, y + 12, 86, 32), "Adaptive", !flat) && flat)
+	if (pg_choice(ui, ID_ACCEL, fl_r(x + w - 176, y + 12, 86, 32), _("Adaptive"), !flat) && flat)
 		fl_conf_set("pointer_accel", "adaptive");
-	if (pg_choice(ui, ID_ACCEL + 1, fl_r(x + w - 86, y + 12, 86, 32), "Flat", flat) && !flat)
+	if (pg_choice(ui, ID_ACCEL + 1, fl_r(x + w - 86, y + 12, 86, 32), _("Flat"), flat) && !flat)
 		fl_conf_set("pointer_accel", "flat");
 	y += ROW;
-	sw_row(ui, p, ID_LEFT, x, y, w, "Left-handed", "Swap the left and right buttons", "left_handed", 0);
+	sw_row(ui, p, ID_LEFT, x, y, w, _("Left-handed"), _("Swap the left and right buttons"), "left_handed", 0);
 	y += ROW + 24;
 
-	pg_section(ui, p->head, x, y, w, "Mouse");
+	pg_section(ui, p->head, x, y, w, _("Mouse"));
 	if (!have_device("ouse"))
-		section_note(ui, p, x, y, w, "none detected");
+		section_note(ui, p, x, y, w, _("none detected"));
 	y += 28;
-	sw_row(ui, p, ID_MNAT, x, y, w, "Natural scrolling", "Content follows the wheel, like on a phone", "mouse_natural", 0);
+	sw_row(ui, p, ID_MNAT, x, y, w, _("Natural scrolling"), _("Content follows the wheel, like on a phone"), "mouse_natural", 0);
 	y += ROW + 24;
 
-	pg_section(ui, p->head, x, y, w, "Touchpad");
+	pg_section(ui, p->head, x, y, w, _("Touchpad"));
 	if (!have_device("ouchpad"))
-		section_note(ui, p, x, y, w, "none detected");
+		section_note(ui, p, x, y, w, _("none detected"));
 	y += 28;
-	sw_row(ui, p, ID_TNAT, x, y, w, "Natural scrolling", "Two fingers move the content, not the scrollbar",
+	sw_row(ui, p, ID_TNAT, x, y, w, _("Natural scrolling"), _("Two fingers move the content, not the scrollbar"),
 	       "touchpad_natural", 0);
 	y += ROW;
-	sw_row(ui, p, ID_TAP, x, y, w, "Tap to click", "A light tap on the pad is a click", "tap_click", 1);
+	sw_row(ui, p, ID_TAP, x, y, w, _("Tap to click"), _("A light tap on the pad is a click"), "tap_click", 1);
 	y += ROW;
-	sw_row(ui, p, ID_DWT, x, y, w, "Disable while typing", "Ignore the pad while keys are pressed", "typing_disable", 1);
+	sw_row(ui, p, ID_DWT, x, y, w, _("Disable while typing"), _("Ignore the pad while keys are pressed"), "typing_disable", 1);
 	y += ROW;
 	(void)buf;
 	return y + 12 - c.y;
@@ -423,30 +423,30 @@ static void pick_layout(struct pages *p, int i)
 		wl_display_flush(fl_app_display(p->app));
 	}
 	if (fl_xkb_conf_write(l->layout, l->variant) == 0)
-		snprintf(p->status, sizeof p->status, "Saved for every user, from the next start.");
+		snprintf(p->status, sizeof p->status, "%s", _("Saved for every user, from the next start."));
 	else
-		snprintf(p->status, sizeof p->status, "Saved for you. For all users it needs administrator rights (%s).",
+		snprintf(p->status, sizeof p->status, _("Saved for you. For all users it needs administrator rights (%s)."),
 		         strerror(errno));
 }
 
 /* ---- the shortcut list (read only): what flcomp does with these keys, src/flcomp/seat.c --------- */
 
 static const struct { const char *keys, *what; } shortcuts[] = {
-	{"Super", "Start menu"},
-	{"Super+E", "Files"},
-	{"Super+T / Ctrl+Alt+T", "Terminal"},
-	{"Alt+Tab / Alt+Shift+Tab", "Switch windows (hold Alt)"},
-	{"Ctrl+Shift+Esc", "General Manager (task manager)"},
-	{"Super+Left / Super+Right", "Snap to the left or right half"},
-	{"Super+Up", "Maximize"},
-	{"Super+Down", "Restore, or minimize"},
-	{"Super+Ctrl+Arrows", "Switch workspace"},
-	{"Super+Shift+Arrows", "Move the window to another workspace"},
-	{"Super+Tab", "Overview of the workspaces"},
-	{"Print", "Screenshot to the pictures folder"},
-	{"Media keys", "Volume, brightness, microphone"},
-	{"Ctrl+Alt+Backspace", "Log out at once"},
-	{"Ctrl+Alt+F1 ... F6", "Text consoles"},
+	{"Super", N_("Start menu")},
+	{"Super+E", N_("Files")},
+	{"Super+T / Ctrl+Alt+T", N_("Terminal")},
+	{"Alt+Tab / Alt+Shift+Tab", N_("Switch windows (hold Alt)")},
+	{"Ctrl+Shift+Esc", N_("General Manager (task manager)")},
+	{"Super+Left / Super+Right", N_("Snap to the left or right half")},
+	{"Super+Up", N_("Maximize")},
+	{"Super+Down", N_("Restore, or minimize")},
+	{"Super+Ctrl+Arrows", N_("Switch workspace")},
+	{"Super+Shift+Arrows", N_("Move the window to another workspace")},
+	{"Super+Tab", N_("Overview of the workspaces")},
+	{"Print", N_("Screenshot to the pictures folder")},
+	{"Media keys", N_("Volume, brightness, microphone")},
+	{"Ctrl+Alt+Backspace", N_("Log out at once")},
+	{"Ctrl+Alt+F1 ... F6", N_("Text consoles")},
 };
 
 /* "Super+Left / Super+Right": every key a flat chip (raised, 1 px line), a dim + between the keys of a
@@ -489,7 +489,7 @@ int pg_key_chips(fl_ui *ui, fl_font *f, int x, int y, int h, const char *combo, 
 
 static int draw_shortcuts(fl_ui *ui, struct pages *p, int x, int y, int w)
 {
-	pg_section(ui, p->head, x, y, w, "Shortcuts");
+	pg_section(ui, p->head, x, y, w, _("Shortcuts"));
 	y += 36;
 	int kw = 0;
 	for (size_t i = 0; i < sizeof shortcuts / sizeof *shortcuts; i++) {
@@ -500,7 +500,7 @@ static int draw_shortcuts(fl_ui *ui, struct pages *p, int x, int y, int w)
 	for (size_t i = 0; i < sizeof shortcuts / sizeof *shortcuts; i++) {
 		char fit[160];
 		pg_key_chips(ui, p->small, x, y + 4, 22, shortcuts[i].keys, 1);
-		fl_text_fit(ui->f_reg, shortcuts[i].what, w - kw, fit, sizeof fit);
+		fl_text_fit(ui->f_reg, fl_tr(shortcuts[i].what), w - kw, fit, sizeof fit);
 		fl_text_in(&ui->cv, ui->f_reg, fl_r(x + kw, y, w - kw, 30), FL_LEFT, 0, fl_th.dim, fit);
 		y += 30;
 	}
@@ -512,39 +512,39 @@ static int draw_keyboard(fl_ui *ui, struct pages *p, fl_rect c)
 	int x = c.x + 28, w = c.w - 56, y = c.y + 24;
 	char buf[48];
 
-	pg_section(ui, p->head, x, y, w, "Layout");
+	pg_section(ui, p->head, x, y, w, _("Layout"));
 	y += 36;
 	if (fl_xkb_picker_run(ui, ID_KTILES, fl_r(x, y, w, 42 + 5 * 34 + 2), &p->kpick))
 		pick_layout(p, p->kpick.sel);
 	y += 42 + 5 * 34 + 2 + 10;
 	fl_text_in(&ui->cv, p->small, fl_r(x, y, w, 18), FL_LEFT, 0, fl_th.dim,
-	           p->status[0] ? p->status : "Applies at once in every program.");
+	           p->status[0] ? p->status : _("Applies at once in every program."));
 	y += 18 + 22;
 
-	pg_section(ui, p->head, x, y, w, "Typing");
+	pg_section(ui, p->head, x, y, w, _("Typing"));
 	y += 28;
 	int delay = fl_conf_int("key_repeat_delay", 600);
 	snprintf(buf, sizeof buf, "%d ms", delay);
-	pg_row_text(ui, p->small, x, y, w - 300, "Repeat delay", "How long a key is held before it repeats");
+	pg_row_text(ui, p->small, x, y, w - 300, _("Repeat delay"), _("How long a key is held before it repeats"));
 	fl_text_in(&ui->cv, ui->f_reg, fl_r(x + w - 64, y, 64, ROW), FL_RIGHT, 0, fl_th.text, buf);
 	if (pg_slider(ui, ID_DELAY, fl_r(x + w - 300, y + 12, 224, 32), &delay, 150, 1000, 50))
 		conf_int("key_repeat_delay", delay);
 	y += ROW;
 	int rate = fl_conf_int("key_repeat_rate", 25);
 	snprintf(buf, sizeof buf, "%d/s", rate);
-	pg_row_text(ui, p->small, x, y, w - 300, "Repeat rate", "How fast it repeats, keys per second");
+	pg_row_text(ui, p->small, x, y, w - 300, _("Repeat rate"), _("How fast it repeats, keys per second"));
 	fl_text_in(&ui->cv, ui->f_reg, fl_r(x + w - 64, y, 64, ROW), FL_RIGHT, 0, fl_th.text, buf);
 	if (pg_slider(ui, ID_RATE, fl_r(x + w - 300, y + 12, 224, 32), &rate, 2, 60, 2))
 		conf_int("key_repeat_rate", rate);
 	y += ROW;
-	sw_row(ui, p, ID_NUM, x, y, w, "Num Lock at start", "Number pad types digits when the desktop starts",
+	sw_row(ui, p, ID_NUM, x, y, w, _("Num Lock at start"), _("Number pad types digits when the desktop starts"),
 	       "numlock", 0);
 	y += ROW + 24;
 
-	pg_section(ui, p->head, x, y, w, "Try it");
+	pg_section(ui, p->head, x, y, w, _("Try it"));
 	y += 36;
 	fl_textfield(ui, ID_TRY, fl_r(x, y, w, 36), p->trial, sizeof p->trial,
-	             "Click here and type to try the layout and the repeat", ui->f_reg);
+	             _("Click here and type to try the layout and the repeat"), ui->f_reg);
 	y += 36 + 24;
 	y = draw_shortcuts(ui, p, x, y, w);
 	return y + 12 - c.y;
@@ -553,12 +553,23 @@ static int draw_keyboard(fl_ui *ui, struct pages *p, fl_rect c)
 /* ---- power: lid, buttons, battery, idle sleep ---------------------------------------------------- */
 
 /* a row's choices on the right (a flat segmented control): the one whose value is in desktop.conf is lit; a click writes it. */
+/* the width of a row's choices (translated labels are longer in some languages: the text on the left gets what is left) */
+static int pw_total(fl_ui *ui, int n, const char *const *labels)
+{
+	int total = 0;
+	for (int i = 0; i < n; i++) {
+		int cw = fl_text_width(ui->f_med, fl_tr(labels[i]), -1) + 28;
+		total += (cw < 56 ? 56 : cw) + (i ? 4 : 0);
+	}
+	return total;
+}
+
 static void pw_choices(fl_ui *ui, uint32_t id0, int right, int y, const char *key, const char *dflt, int n,
                        const char *const *labels, const char *const *vals)
 {
 	int cw[8], total = 0;
 	for (int i = 0; i < n; i++) {
-		cw[i] = fl_text_width(ui->f_med, labels[i], -1) + 28;
+		cw[i] = fl_text_width(ui->f_med, fl_tr(labels[i]), -1) + 28;
 		if (cw[i] < 56)
 			cw[i] = 56;
 		total += cw[i] + (i ? 4 : 0);
@@ -566,7 +577,7 @@ static void pw_choices(fl_ui *ui, uint32_t id0, int right, int y, const char *ke
 	const char *cur = fl_conf_get(key, dflt);
 	int x = right - total;
 	for (int i = 0; i < n; i++) {
-		if (pg_choice(ui, id0 + (uint32_t)i, fl_r(x, y + 12, cw[i], 32), labels[i], !strcmp(cur, vals[i])) && strcmp(cur, vals[i]))
+		if (pg_choice(ui, id0 + (uint32_t)i, fl_r(x, y + 12, cw[i], 32), fl_tr(labels[i]), !strcmp(cur, vals[i])) && strcmp(cur, vals[i]))
 			fl_conf_set(key, vals[i]);
 		x += cw[i] + 4;
 	}
@@ -584,49 +595,49 @@ static int draw_power(fl_ui *ui, struct pages *p, fl_rect c)
 		if (f)
 			fclose(f);
 	}
-	static const char *const lid_l[] = {"Sleep", "Lock", "Nothing"}, *const lid_v[] = {"suspend", "lock", "nothing"};
-	static const char *const key_l[] = {"Ask", "Sleep", "Shut down", "Nothing"}, *const key_v[] = {"ask", "suspend", "off", "nothing"};
-	static const char *const crit_l[] = {"Sleep", "Shut down", "Nothing"}, *const crit_v[] = {"suspend", "off", "nothing"};
-	static const char *const idle_l[] = {"Never", "5 min", "10 min", "15 min", "30 min"}, *const idle_v[] = {"0", "5", "10", "15", "30"};
+	static const char *const lid_l[] = {N_("Sleep"), N_("Lock"), N_("Nothing")}, *const lid_v[] = {"suspend", "lock", "nothing"};
+	static const char *const key_l[] = {N_("Ask"), N_("Sleep"), N_("Shut down"), N_("Nothing")}, *const key_v[] = {"ask", "suspend", "off", "nothing"};
+	static const char *const crit_l[] = {N_("Sleep"), N_("Shut down"), N_("Nothing")}, *const crit_v[] = {"suspend", "off", "nothing"};
+	static const char *const idle_l[] = {N_("Never"), N_("5 min"), N_("10 min"), N_("15 min"), N_("30 min")}, *const idle_v[] = {"0", "5", "10", "15", "30"};
 
-	pg_section(ui, p->head, x, y, w, "Closing the lid and the power button");
+	pg_section(ui, p->head, x, y, w, _("Closing the lid and the power button"));
 	if (!can)
-		section_note(ui, p, x, y, w, "this computer cannot sleep");
+		section_note(ui, p, x, y, w, _("this computer cannot sleep"));
 	y += 28;
-	pg_row_text(ui, p->small, x, y, w - 270, "When the lid is closed", "The screen locks before the computer sleeps");
+	pg_row_text(ui, p->small, x, y, w - pw_total(ui, 3, lid_l) - 24, _("When the lid is closed"), _("The screen locks before the computer sleeps"));
 	pw_choices(ui, ID_PW_LID, right, y, "lid_action", "suspend", 3, lid_l, lid_v);
 	y += ROW;
-	pg_row_text(ui, p->small, x, y, w - 370, "Power button", "What one press does");
+	pg_row_text(ui, p->small, x, y, w - pw_total(ui, 4, key_l) - 24, _("Power button"), _("What one press does"));
 	pw_choices(ui, ID_PW_KEY, right, y, "power_key_action", "ask", 4, key_l, key_v);
 	y += ROW + 24;
 
-	pg_section(ui, p->head, x, y, w, "Battery");
+	pg_section(ui, p->head, x, y, w, _("Battery"));
 	y += 28;
-	pg_row_text(ui, p->small, x, y, w - 270, "Battery critically low", "After 60 seconds, unless the charger is plugged in");
+	pg_row_text(ui, p->small, x, y, w - pw_total(ui, 3, crit_l) - 24, _("Battery critically low"), _("After 60 seconds, unless the charger is plugged in"));
 	pw_choices(ui, ID_PW_CRIT, right, y, "battery_critical_action", "suspend", 3, crit_l, crit_v);
 	y += ROW;
-	pg_row_text(ui, p->small, x, y, w - 360, "Sleep when idle on battery", "Nothing touched for this long");
+	pg_row_text(ui, p->small, x, y, w - pw_total(ui, 5, idle_l) - 24, _("Sleep when idle on battery"), _("Nothing touched for this long"));
 	pw_choices(ui, ID_PW_IDLEB, right, y, "idle_suspend_battery_min", "15", 5, idle_l, idle_v);
 	y += ROW;
-	pg_row_text(ui, p->small, x, y, w - 360, "Sleep when idle on mains", "Nothing touched for this long");
+	pg_row_text(ui, p->small, x, y, w - pw_total(ui, 5, idle_l) - 24, _("Sleep when idle on mains"), _("Nothing touched for this long"));
 	pw_choices(ui, ID_PW_IDLEA, right, y, "idle_suspend_ac_min", "0", 5, idle_l, idle_v);
 	y += ROW;
-	sw_row(ui, p, ID_PW_SRC, x, y, w, "Say when the charger is plugged in or out", "A notice with the charge and the time left",
+	sw_row(ui, p, ID_PW_SRC, x, y, w, _("Say when the charger is plugged in or out"), _("A notice with the charge and the time left"),
 	       "notify_power_source", 1);
 	y += ROW + 24;
 
-	pg_section(ui, p->head, x, y, w, "Power saving");
+	pg_section(ui, p->head, x, y, w, _("Power saving"));
 	y += 28;
-	sw_row(ui, p, ID_PW_SAVER, x, y, w, "Power saving mode", "Slower CPU, dimmer screen, 30 frames a second", "power_saver", 0);
+	sw_row(ui, p, ID_PW_SAVER, x, y, w, _("Power saving mode"), _("Slower CPU, dimmer screen, 30 frames a second"), "power_saver", 0);
 	y += ROW;
 	/* notes, not a setting: dim lines without a control */
 	y += 8;
 	{
 		char fit[200];
-		fl_text_fit(p->small, "Idle sleep waits for videos, music and fullscreen windows.", w, fit, sizeof fit);
+		fl_text_fit(p->small, _("Idle sleep waits for videos, music and fullscreen windows."), w, fit, sizeof fit);
 		fl_text(&ui->cv, p->small, x, y, fl_th.dim, fit, -1);
 		y += fl_font_height(p->small) + 4;
-		fl_text_fit(p->small, "With a monitor connected the lid only locks. Log: /var/log/flpower.log", w, fit, sizeof fit);
+		fl_text_fit(p->small, _("With a monitor connected the lid only locks. Log: /var/log/flpower.log"), w, fit, sizeof fit);
 		fl_text(&ui->cv, p->small, x, y, fl_th.dim, fit, -1);
 		y += fl_font_height(p->small) + 4;
 	}

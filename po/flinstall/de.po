@@ -1,0 +1,1244 @@
+# FreeLFS translation catalog: flinstall, de
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flinstall/de.po
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1726
+msgid "Language"
+msgstr "Sprache"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1728
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/helper.c:2653
+#: src/flinstall/helper.c:2655
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: src/flinstall/flinstall.c:37
+msgid "Check"
+msgstr "Prüfung"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1734
+#: src/flinstall/helper.c:2716
+msgid "Disk"
+msgstr "Datenträger"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1740
+msgid "Account"
+msgstr "Konto"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1746
+msgid "Time zone"
+msgstr "Zeitzone"
+
+#: src/flinstall/flinstall.c:37
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#. the step in the list on the left (the noun, "Installation"), not the button
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:42
+msgctxt "step"
+msgid "Install"
+msgstr "Installation"
+
+#: src/flinstall/flinstall.c:63
+msgid "United States"
+msgstr "Englisch (USA)"
+
+#: src/flinstall/flinstall.c:64
+msgid "United Kingdom"
+msgstr "Englisch (Vereinigtes Königreich)"
+
+#: src/flinstall/flinstall.c:65
+msgid "German"
+msgstr "Deutsch"
+
+#: src/flinstall/flinstall.c:66
+msgid "French"
+msgstr "Französisch"
+
+#: src/flinstall/flinstall.c:67
+msgid "Spanish"
+msgstr "Spanisch"
+
+#: src/flinstall/flinstall.c:68
+msgid "Italian"
+msgstr "Italienisch"
+
+#: src/flinstall/flinstall.c:69
+msgid "Portuguese"
+msgstr "Portugiesisch (Brasilien)"
+
+#: src/flinstall/flinstall.c:70
+msgid "Dutch"
+msgstr "Niederländisch"
+
+#: src/flinstall/flinstall.c:71
+msgid "Polish"
+msgstr "Polnisch"
+
+#: src/flinstall/flinstall.c:72
+msgid "Czech"
+msgstr "Tschechisch"
+
+#: src/flinstall/flinstall.c:73
+msgid "Swedish"
+msgstr "Schwedisch"
+
+#: src/flinstall/flinstall.c:74
+msgid "Turkish"
+msgstr "Türkisch"
+
+#: src/flinstall/flinstall.c:314
+msgid "Erase the partition table of %s"
+msgstr "Die Partitionstabelle von %s löschen"
+
+#: src/flinstall/flinstall.c:316
+msgid "Delete partition %s"
+msgstr "Partition %s löschen"
+
+#: src/flinstall/flinstall.c:318
+msgid "Keep %s as it is (%s%s%s), used at %s"
+msgstr "%s unverändert lassen (%s%s%s), eingebunden unter %s"
+
+#: src/flinstall/flinstall.c:318
+msgid "Keep %s as it is (%s%s%s)"
+msgstr "%s unverändert lassen (%s%s%s)"
+
+#: src/flinstall/flinstall.c:322
+msgid "Format the system partition, %s%s%s"
+msgstr "Die Systempartition formatieren, %s%s%s"
+
+#: src/flinstall/flinstall.c:322
+msgid "Make a new system partition, %s%s%s"
+msgstr "Eine neue Systempartition anlegen, %s%s%s"
+
+#: src/flinstall/flinstall.c:323
+msgid "Format the boot partition, %s%s%s"
+msgstr "Die Boot-Partition formatieren, %s%s%s"
+
+#: src/flinstall/flinstall.c:323
+msgid "Make a new boot partition, %s%s%s"
+msgstr "Eine neue Boot-Partition anlegen, %s%s%s"
+
+#: src/flinstall/flinstall.c:324
+msgid "Format the swap partition, %s%s%s"
+msgstr "Die Swap-Partition formatieren, %s%s%s"
+
+#: src/flinstall/flinstall.c:324
+msgid "Make a new swap partition, %s%s%s"
+msgstr "Eine neue Swap-Partition anlegen, %s%s%s"
+
+#: src/flinstall/flinstall.c:325
+msgid "Format the data partition, %s%s%s"
+msgstr "Die Datenpartition formatieren, %s%s%s"
+
+#: src/flinstall/flinstall.c:325
+msgid "Make a new data partition, %s%s%s"
+msgstr "Eine neue Datenpartition anlegen, %s%s%s"
+
+#: src/flinstall/flinstall.c:328
+msgid ", used at %s"
+msgstr ", eingebunden unter %s"
+
+#: src/flinstall/flinstall.c:415
+#: src/flinstall/flinstall.c:1888
+msgid "The installer helper is not running any more."
+msgstr "Der Installationshelfer läuft nicht mehr."
+
+#: src/flinstall/flinstall.c:419
+msgid "The installer helper stopped unexpectedly."
+msgstr "Der Installationshelfer wurde unerwartet beendet."
+
+#: src/flinstall/flinstall.c:423
+#: src/flinstall/flinstall.c:1129
+msgid "The installer helper is not running."
+msgstr "Der Installationshelfer läuft nicht."
+
+#: src/flinstall/flinstall.c:458
+msgid "The password was not right. Nothing was changed on the disk. Start the installer again to retry."
+msgstr "Das Passwort war falsch. Auf dem Datenträger wurde nichts geändert. Starten Sie die Installation erneut, um es noch einmal zu versuchen."
+
+#: src/flinstall/flinstall.c:459
+msgid "The password question was canceled. Nothing was changed on the disk."
+msgstr "Die Passwortabfrage wurde abgebrochen. Auf dem Datenträger wurde nichts geändert."
+
+#: src/flinstall/flinstall.c:460
+msgid "The password check is locked for now (too many wrong tries) or could not run. Nothing was changed on the disk. Wait a minute and start the installer again."
+msgstr "Die Passwortprüfung ist vorerst gesperrt (zu viele falsche Versuche) oder ließ sich nicht ausführen. Auf dem Datenträger wurde nichts geändert. Warten Sie eine Minute und starten Sie die Installation erneut."
+
+#: src/flinstall/flinstall.c:461
+msgid "This account has no password, so the installation cannot be confirmed. Set a password first. Nothing was changed on the disk."
+msgstr "Dieses Konto hat kein Passwort, deshalb lässt sich die Installation nicht bestätigen. Legen Sie zuerst ein Passwort fest. Auf dem Datenträger wurde nichts geändert."
+
+#: src/flinstall/flinstall.c:484
+msgid "The password question could not be started. Nothing was changed on the disk."
+msgstr "Die Passwortabfrage ließ sich nicht starten. Auf dem Datenträger wurde nichts geändert."
+
+#: src/flinstall/flinstall.c:747
+msgid "No disk."
+msgstr "Kein Datenträger."
+
+#: src/flinstall/flinstall.c:755
+msgid "This disk needs a GPT partition table: choose \"New partition table\"."
+msgstr "Dieser Datenträger braucht eine GPT-Partitionstabelle: „Neue Partitionstabelle“ wählen."
+
+#: src/flinstall/flinstall.c:757
+msgid "Choose a partition for the system (use it as \"/\")."
+msgstr "Wählen Sie eine Partition für das System (als „/“ verwenden)."
+
+#: src/flinstall/flinstall.c:761
+msgid "The system partition needs at least %s."
+msgstr "Die Systempartition braucht mindestens %s."
+
+#: src/flinstall/flinstall.c:765
+msgid "Choose a partition for the boot files (use it as \"/boot\")."
+msgstr "Wählen Sie eine Partition für die Boot-Dateien (als „/boot“ verwenden)."
+
+#: src/flinstall/flinstall.c:767
+msgid "The boot partition needs at least 200 MiB."
+msgstr "Die Boot-Partition braucht mindestens 200 MiB."
+
+#: src/flinstall/flinstall.c:769
+msgid "The boot partition must be FAT32: format it."
+msgstr "Die Boot-Partition muss FAT32 sein: formatieren Sie sie."
+
+#: src/flinstall/flinstall.c:921
+#: src/flinstall/flinstall.c:2268
+msgid "FreeLFS install"
+msgstr "FreeLFS-Installation"
+
+#: src/flinstall/flinstall.c:1084
+msgid "This sets the language of the installer, the desktop and the installed system, and of dates and numbers. A program without a translation yet stays in English."
+msgstr "Das legt die Sprache des Installationsprogramms, des Desktops und des installierten Systems fest, auch für Datum und Zahlen. Ein Programm ohne Übersetzung bleibt vorerst Englisch."
+
+#: src/flinstall/flinstall.c:1107
+msgid "Try it: click here and type something"
+msgstr "Ausprobieren: hier klicken und etwas tippen"
+
+#: src/flinstall/flinstall.c:1129
+msgid "Checking this computer..."
+msgstr "Dieser Computer wird geprüft …"
+
+#: src/flinstall/flinstall.c:1143
+msgid "FreeLFS cannot be installed on this computer as it is. Fix the red items, then check again."
+msgstr "FreeLFS lässt sich so nicht auf diesem Computer installieren. Beheben Sie die roten Punkte und prüfen Sie dann erneut."
+
+#: src/flinstall/flinstall.c:1145
+msgid "You can install, but please read the amber items first."
+msgstr "Sie können installieren, lesen Sie aber bitte zuerst die gelben Punkte."
+
+#: src/flinstall/flinstall.c:1147
+msgid "This computer is ready for FreeLFS."
+msgstr "Dieser Computer ist bereit für FreeLFS."
+
+#: src/flinstall/flinstall.c:1149
+msgid "Check again"
+msgstr "Erneut prüfen"
+
+#: src/flinstall/flinstall.c:1167
+msgid "Looking for disks..."
+msgstr "Datenträger werden gesucht …"
+
+#: src/flinstall/flinstall.c:1173
+msgid "The installer could not look at the disks."
+msgstr "Das Installationsprogramm konnte die Datenträger nicht untersuchen."
+
+#: src/flinstall/flinstall.c:1173
+msgid "No disk was found."
+msgstr "Es wurde kein Datenträger gefunden."
+
+#: src/flinstall/flinstall.c:1177
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: src/flinstall/flinstall.c:1198
+msgid "%d partition: "
+msgid_plural "%d partitions: "
+msgstr[0] "%d Partition: "
+msgstr[1] "%d Partitionen: "
+
+#: src/flinstall/flinstall.c:1200
+msgid "unknown"
+msgstr "unbekannt"
+
+#: src/flinstall/flinstall.c:1202
+msgid "No partitions"
+msgstr "Keine Partitionen"
+
+#: src/flinstall/flinstall.c:1202
+msgid "Empty, no partition table"
+msgstr "Leer, keine Partitionstabelle"
+
+#: src/flinstall/flinstall.c:1210
+msgid "Installation medium"
+msgstr "Installationsmedium"
+
+#: src/flinstall/flinstall.c:1212
+msgid "In use"
+msgstr "In Benutzung"
+
+#: src/flinstall/flinstall.c:1214
+msgid "Read-only"
+msgstr "Schreibgeschützt"
+
+#: src/flinstall/flinstall.c:1216
+msgid "Too small: 8 GB needed"
+msgstr "Zu klein: 8 GB nötig"
+
+#: src/flinstall/flinstall.c:1218
+msgid "Removable"
+msgstr "Wechseldatenträger"
+
+#: src/flinstall/flinstall.c:1224
+msgid "None of these disks can be used."
+msgstr "Keiner dieser Datenträger ist verwendbar."
+
+#: src/flinstall/flinstall.c:1233
+msgid "Erases everything on this disk. FreeLFS gets all of it."
+msgstr "Löscht alles auf diesem Datenträger. FreeLFS bekommt ihn ganz."
+
+#: src/flinstall/flinstall.c:1234
+msgid "Use the whole disk"
+msgstr "Den ganzen Datenträger verwenden"
+
+#: src/flinstall/flinstall.c:1238
+msgid "The disk is empty: this is the same as using the whole disk."
+msgstr "Der Datenträger ist leer: Das ist dasselbe wie den ganzen Datenträger zu verwenden."
+
+#: src/flinstall/flinstall.c:1240
+msgid "Not possible: this disk has an old (MBR) partition table."
+msgstr "Nicht möglich: Dieser Datenträger hat eine alte (MBR-)Partitionstabelle."
+
+#: src/flinstall/flinstall.c:1242
+msgid "Not possible: the largest free space is %s; FreeLFS needs %s."
+msgstr "Nicht möglich: Der größte freie Bereich ist %s; FreeLFS braucht %s."
+
+#: src/flinstall/flinstall.c:1244
+msgid "Nothing is erased. FreeLFS uses free space only (%s free in the largest piece)."
+msgstr "Nichts wird gelöscht. FreeLFS nutzt nur freien Platz (%s frei im größten Stück)."
+
+#: src/flinstall/flinstall.c:1245
+msgid "Install next to existing partitions"
+msgstr "Neben vorhandenen Partitionen installieren"
+
+#: src/flinstall/flinstall.c:1248
+msgid "Manual"
+msgstr "Manuell"
+
+#: src/flinstall/flinstall.c:1248
+msgid "Make, delete and format partitions, and choose where each is used."
+msgstr "Partitionen anlegen, löschen und formatieren und festlegen, wofür jede verwendet wird."
+
+#: src/flinstall/flinstall.c:1261
+msgid "Everything on %s will be erased: %s."
+msgstr "Alles auf %s wird gelöscht: %s."
+
+#: src/flinstall/flinstall.c:1263
+msgid "Nothing is on %s now."
+msgstr "Auf %s ist jetzt nichts."
+
+#: src/flinstall/flinstall.c:1266
+msgid "Edit partitions..."
+msgstr "Partitionen bearbeiten …"
+
+#: src/flinstall/flinstall.c:1273
+msgid "Open the editor and choose the system and boot partitions."
+msgstr "Öffnen Sie den Editor und wählen Sie die System- und die Boot-Partition."
+
+#: src/flinstall/flinstall.c:1274
+#: src/flinstall/flinstall.c:1520
+msgid "The layout is ready."
+msgstr "Die Aufteilung ist bereit."
+
+#: src/flinstall/flinstall.c:1276
+msgid "Existing partitions are not touched."
+msgstr "Vorhandene Partitionen bleiben unberührt."
+
+#: src/flinstall/flinstall.c:1302
+msgid "System  /"
+msgstr "System  /"
+
+#: src/flinstall/flinstall.c:1303
+msgid "Boot  /boot"
+msgstr "Boot  /boot"
+
+#: src/flinstall/flinstall.c:1304
+#: src/flinstall/flinstall.c:1414
+#: src/flinstall/flinstall.c:1460
+msgid "Swap"
+msgstr "Swap"
+
+#: src/flinstall/flinstall.c:1305
+msgid "Data  /drives/%s"
+msgstr "Daten  /drives/%s"
+
+#: src/flinstall/flinstall.c:1307
+#: src/flinstall/flinstall.c:1460
+msgid "Not used"
+msgstr "Nicht verwendet"
+
+#: src/flinstall/flinstall.c:1345
+msgid "Partition"
+msgstr "Partition"
+
+#: src/flinstall/flinstall.c:1346
+msgid "Size"
+msgstr "Größe"
+
+#: src/flinstall/flinstall.c:1347
+msgid "Holds"
+msgstr "Enthält"
+
+#: src/flinstall/flinstall.c:1348
+msgid "Use"
+msgstr "Verwendung"
+
+#: src/flinstall/flinstall.c:1368
+#: src/flinstall/flinstall.c:1452
+msgid "New partition"
+msgstr "Neue Partition"
+
+#: src/flinstall/flinstall.c:1370
+msgid "%s (new)"
+msgstr "%s (neu)"
+
+#: src/flinstall/flinstall.c:1375
+#: src/flinstall/flinstall.c:1408
+msgid "Free space"
+msgstr "Freier Platz"
+
+#: src/flinstall/flinstall.c:1387
+msgid "All old partitions will be removed."
+msgstr "Alle alten Partitionen werden entfernt."
+
+#: src/flinstall/flinstall.c:1389
+msgid "Will be deleted: "
+msgstr "Wird gelöscht: "
+
+#: src/flinstall/flinstall.c:1412
+msgid "Make a partition for"
+msgstr "Partition anlegen für"
+
+#: src/flinstall/flinstall.c:1414
+msgid "System"
+msgstr "System"
+
+#: src/flinstall/flinstall.c:1414
+msgid "Boot"
+msgstr "Boot"
+
+#: src/flinstall/flinstall.c:1414
+#: src/flinstall/flinstall.c:1460
+msgid "Data"
+msgstr "Daten"
+
+#: src/flinstall/flinstall.c:1420
+msgid "Size in GiB (empty: all)"
+msgstr "Größe in GiB (leer: alles)"
+
+#: src/flinstall/flinstall.c:1424
+msgid "Make partition"
+msgstr "Partition anlegen"
+
+#: src/flinstall/flinstall.c:1432
+msgid "Enter a size of at least 1 MiB."
+msgstr "Geben Sie eine Größe von mindestens 1 MiB ein."
+
+#: src/flinstall/flinstall.c:1445
+msgid "This disk has no GPT partition table. Make a new one below first."
+msgstr "Dieser Datenträger hat keine GPT-Partitionstabelle. Legen Sie zuerst unten eine neue an."
+
+#: src/flinstall/flinstall.c:1455
+msgid ", holds "
+msgstr ", enthält "
+
+#: src/flinstall/flinstall.c:1458
+msgid "Use as"
+msgstr "Verwenden als"
+
+#: src/flinstall/flinstall.c:1460
+msgid "System /"
+msgstr "System /"
+
+#: src/flinstall/flinstall.c:1460
+msgid "Boot /boot"
+msgstr "Boot /boot"
+
+#: src/flinstall/flinstall.c:1469
+msgid "Folder name in /drives"
+msgstr "Ordnername in /drives"
+
+#: src/flinstall/flinstall.c:1488
+msgid "Format: contents will be erased"
+msgstr "Formatieren: Inhalt wird gelöscht"
+
+#: src/flinstall/flinstall.c:1488
+msgid "Keep what is on it"
+msgstr "Inhalt behalten"
+
+#: src/flinstall/flinstall.c:1492
+msgid "Formatted as btrfs with the FreeLFS layout."
+msgstr "Mit btrfs und dem FreeLFS-Layout formatiert."
+
+#: src/flinstall/flinstall.c:1494
+msgid "Left alone."
+msgstr "Bleibt unberührt."
+
+#: src/flinstall/flinstall.c:1495
+msgid "Delete partition"
+msgstr "Partition löschen"
+
+#: src/flinstall/flinstall.c:1500
+msgid "In use: cannot be changed."
+msgstr "In Benutzung: lässt sich nicht ändern."
+
+#: src/flinstall/flinstall.c:1505
+msgid "New partition table"
+msgstr "Neue Partitionstabelle"
+
+#: src/flinstall/flinstall.c:1507
+msgid "All partitions of this disk are removed."
+msgstr "Alle Partitionen dieses Datenträgers werden entfernt."
+
+#: src/flinstall/flinstall.c:1509
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: src/flinstall/flinstall.c:1513
+#: src/flinstall/flinstall.c:2031
+msgid "Done"
+msgstr "Fertig"
+
+#: src/flinstall/flinstall.c:1558
+msgid "Your name"
+msgstr "Ihr Name"
+
+#: src/flinstall/flinstall.c:1559
+msgid "Your full name (optional)"
+msgstr "Ihr vollständiger Name (optional)"
+
+#: src/flinstall/flinstall.c:1561
+msgid "User name"
+msgstr "Benutzername"
+
+#: src/flinstall/flinstall.c:1562
+msgid "for example anna"
+msgstr "zum Beispiel anna"
+
+#: src/flinstall/flinstall.c:1570
+msgid "Your folder will be /home/<name>."
+msgstr "Ihr Ordner wird /home/<Name> sein."
+
+#: src/flinstall/flinstall.c:1572
+msgid "Lowercase letters, digits, - and _."
+msgstr "Kleinbuchstaben, Ziffern, - und _."
+
+#: src/flinstall/flinstall.c:1574
+msgid "Password"
+msgstr "Passwort"
+
+#: src/flinstall/flinstall.c:1577
+msgid "Password again"
+msgstr "Passwort wiederholen"
+
+#: src/flinstall/flinstall.c:1584
+msgid "The two passwords are not the same."
+msgstr "Die beiden Passwörter sind nicht gleich."
+
+#: src/flinstall/flinstall.c:1586
+#: src/flinstall/flinstall.c:1623
+msgid "The passwords match."
+msgstr "Die Passwörter stimmen überein."
+
+#: src/flinstall/flinstall.c:1590
+#: src/flinstall/flinstall.c:1742
+msgid "Computer name"
+msgstr "Computername"
+
+#: src/flinstall/flinstall.c:1591
+msgid "for example anna-freelfs"
+msgstr "zum Beispiel anna-freelfs"
+
+#: src/flinstall/flinstall.c:1595
+msgid "Pick a computer name."
+msgstr "Wählen Sie einen Computernamen."
+
+#: src/flinstall/flinstall.c:1599
+msgid "How this computer is called on the network."
+msgstr "So heißt dieser Computer im Netzwerk."
+
+#: src/flinstall/flinstall.c:1601
+msgid "Log in automatically"
+msgstr "Automatisch anmelden"
+
+#: src/flinstall/flinstall.c:1604
+msgid "The desktop starts after power-on without the password question. The lock screen still asks."
+msgstr "Der Desktop startet nach dem Einschalten ohne Passwortabfrage. Der Sperrbildschirm fragt weiterhin."
+
+#: src/flinstall/flinstall.c:1605
+msgid "Off: the login screen asks for your password at every start."
+msgstr "Aus: Der Anmeldebildschirm fragt bei jedem Start nach Ihrem Passwort."
+
+#: src/flinstall/flinstall.c:1606
+msgid "Same password for the administrator (root)"
+msgstr "Dasselbe Passwort für den Administrator (root)"
+
+#: src/flinstall/flinstall.c:1609
+msgid "The administrator account (root) logs in with your password."
+msgstr "Das Administratorkonto (root) meldet sich mit Ihrem Passwort an."
+
+#: src/flinstall/flinstall.c:1611
+msgid "Administrator (root) password"
+msgstr "Administratorpasswort (root)"
+
+#: src/flinstall/flinstall.c:1614
+msgid "Administrator password again"
+msgstr "Administratorpasswort wiederholen"
+
+#: src/flinstall/flinstall.c:1621
+msgid "The two administrator passwords are not the same."
+msgstr "Die beiden Administratorpasswörter sind nicht gleich."
+
+#: src/flinstall/flinstall.c:1700
+msgid "Click the map or search for a city."
+msgstr "Auf die Karte klicken oder nach einer Stadt suchen."
+
+#: src/flinstall/flinstall.c:1737
+msgid "the whole disk"
+msgstr "der ganze Datenträger"
+
+#: src/flinstall/flinstall.c:1737
+msgid "next to existing partitions"
+msgstr "neben vorhandenen Partitionen"
+
+#: src/flinstall/flinstall.c:1737
+msgid "partitions set by hand"
+msgstr "von Hand eingerichtete Partitionen"
+
+#: src/flinstall/flinstall.c:1744
+msgid "Login"
+msgstr "Anmeldung"
+
+#: src/flinstall/flinstall.c:1745
+msgid "Automatic: the desktop starts without the password question"
+msgstr "Automatisch: Der Desktop startet ohne Passwortabfrage"
+
+#: src/flinstall/flinstall.c:1745
+msgid "The login screen asks for the password"
+msgstr "Der Anmeldebildschirm fragt nach dem Passwort"
+
+#: src/flinstall/flinstall.c:1748
+#: src/flinstall/helper.c:2514
+#: src/flinstall/helper.c:2516
+msgid "Memory"
+msgstr "Arbeitsspeicher"
+
+#: src/flinstall/flinstall.c:1762
+msgid "zram: %.1f GiB of compressed swap in RAM (zstd, half of the memory, at most 8 GiB)"
+msgstr "zram: %.1f GiB komprimierter Swap im RAM (zstd, die Hälfte des Speichers, höchstens 8 GiB)"
+
+#: src/flinstall/flinstall.c:1764
+msgid "zram is off"
+msgstr "zram ist aus"
+
+#: src/flinstall/flinstall.c:1772
+msgid "Use zram (compressed swap in RAM; makes small memories go further)"
+msgstr "zram verwenden (komprimierter Swap im RAM; hilft kleinen Speichern weiter)"
+
+#: src/flinstall/flinstall.c:1776
+msgid "What will happen"
+msgstr "Was geschehen wird"
+
+#: src/flinstall/flinstall.c:1779
+#: src/flinstall/flinstall.c:1964
+msgid "Checking..."
+msgstr "Wird geprüft …"
+
+#: src/flinstall/flinstall.c:1783
+msgid "Go back and change it."
+msgstr "Gehen Sie zurück und ändern Sie es."
+
+#: src/flinstall/flinstall.c:1791
+msgid "Then copy FreeLFS, install the boot loader and set up the account."
+msgstr "Danach wird FreeLFS kopiert, der Bootloader installiert und das Konto eingerichtet."
+
+#: src/flinstall/flinstall.c:1794
+msgid "Dry run: the helper only lists what it would do. Nothing is written."
+msgstr "Probelauf: Der Helfer listet nur auf, was er tun würde. Es wird nichts geschrieben."
+
+#: src/flinstall/flinstall.c:1803
+msgid "I understand that the changes above cannot be undone."
+msgstr "Mir ist klar, dass sich die obigen Änderungen nicht rückgängig machen lassen."
+
+#: src/flinstall/flinstall.c:1833
+msgid "Could not restart: %s"
+msgstr "Neustart nicht möglich: %s"
+
+#: src/flinstall/flinstall.c:1840
+#: src/flinstall/helper.c:2946
+msgid "Preparing the disk"
+msgstr "Datenträger wird vorbereitet"
+
+#: src/flinstall/flinstall.c:1840
+#: src/flinstall/helper.c:2954
+msgid "Formatting"
+msgstr "Wird formatiert"
+
+#: src/flinstall/flinstall.c:1840
+#: src/flinstall/helper.c:2965
+msgid "Copying the system"
+msgstr "System wird kopiert"
+
+#: src/flinstall/flinstall.c:1840
+#: src/flinstall/helper.c:2975
+msgid "Installing the boot loader"
+msgstr "Bootloader wird installiert"
+
+#: src/flinstall/flinstall.c:1840
+#: src/flinstall/helper.c:2984
+msgid "Writing to the disk"
+msgstr "Auf den Datenträger wird geschrieben"
+
+#: src/flinstall/flinstall.c:1869
+msgid "Dry run finished. Nothing was written."
+msgstr "Probelauf beendet. Es wurde nichts geschrieben."
+
+#: src/flinstall/flinstall.c:1869
+msgid "FreeLFS is installed."
+msgstr "FreeLFS ist installiert."
+
+#: src/flinstall/flinstall.c:1872
+msgid "Remove the installation medium, then restart. Your account is ready to log in."
+msgstr "Entfernen Sie das Installationsmedium und starten Sie dann neu. Ihr Konto ist zur Anmeldung bereit."
+
+#: src/flinstall/flinstall.c:1874
+msgid "Restart now"
+msgstr "Jetzt neu starten"
+
+#: src/flinstall/flinstall.c:1880
+msgid "The installation did not finish."
+msgstr "Die Installation wurde nicht abgeschlossen."
+
+#: src/flinstall/flinstall.c:1883
+msgid "The disk may be partly changed. Start the installer again to retry."
+msgstr "Der Datenträger ist möglicherweise teilweise verändert. Starten Sie die Installation erneut, um es noch einmal zu versuchen."
+
+#: src/flinstall/flinstall.c:1885
+msgid "Save report"
+msgstr "Bericht speichern"
+
+#: src/flinstall/flinstall.c:1895
+msgid "Writes a file with the install log, the hardware check and the kernel messages, to send to the developers."
+msgstr "Schreibt eine Datei mit Installationsprotokoll, Hardwareprüfung und Kernelmeldungen, die Sie den Entwicklern schicken können."
+
+#: src/flinstall/flinstall.c:1900
+msgid "Writing the report..."
+msgstr "Der Bericht wird geschrieben …"
+
+#: src/flinstall/flinstall.c:1904
+msgid "Report saved: %s"
+msgstr "Bericht gespeichert: %s"
+
+#: src/flinstall/flinstall.c:1907
+msgid "A copy is on the stick: %s"
+msgstr "Eine Kopie liegt auf dem Stick: %s"
+
+#: src/flinstall/flinstall.c:1910
+msgid "No stick was found to copy it to: the file in /var/log only lasts until you restart."
+msgstr "Es wurde kein Stick zum Kopieren gefunden: Die Datei in /var/log bleibt nur bis zum Neustart erhalten."
+
+#: src/flinstall/flinstall.c:1914
+msgid "This takes a few minutes. Please do not turn the computer off."
+msgstr "Das dauert einige Minuten. Bitte schalten Sie den Computer nicht aus."
+
+#: src/flinstall/flinstall.c:1945
+msgid "Choose a disk."
+msgstr "Wählen Sie einen Datenträger."
+
+#: src/flinstall/flinstall.c:1949
+msgid "Press Done first."
+msgstr "Drücken Sie zuerst auf Fertig."
+
+#: src/flinstall/flinstall.c:1953
+msgid "Set up the partitions first."
+msgstr "Richten Sie zuerst die Partitionen ein."
+
+#: src/flinstall/flinstall.c:1957
+msgid "There is not enough free space on this disk."
+msgstr "Auf diesem Datenträger ist nicht genug freier Platz."
+
+#: src/flinstall/flinstall.c:1968
+msgid "Fix the red items first."
+msgstr "Beheben Sie zuerst die roten Punkte."
+
+#: src/flinstall/flinstall.c:1974
+msgid "Pick a valid computer name."
+msgstr "Wählen Sie einen gültigen Computernamen."
+
+#: src/flinstall/flinstall.c:1974
+msgid "Fill in a user name and the same password twice (at least 8 characters)."
+msgstr "Geben Sie einen Benutzernamen und zweimal dasselbe Passwort ein (mindestens 8 Zeichen)."
+
+#: src/flinstall/flinstall.c:1991
+msgid "FreeLFS"
+msgstr "FreeLFS"
+
+#: src/flinstall/flinstall.c:1992
+msgid "install (dry run)"
+msgstr "Installation (Probelauf)"
+
+#: src/flinstall/flinstall.c:2017
+msgid "Which language do you speak?"
+msgstr "Welche Sprache sprechen Sie?"
+
+#: src/flinstall/flinstall.c:2017
+msgid "Which keyboard do you have?"
+msgstr "Welche Tastatur haben Sie?"
+
+#: src/flinstall/flinstall.c:2017
+msgid "Connect to a network (you can skip this)"
+msgstr "Mit einem Netzwerk verbinden (kann übersprungen werden)"
+
+#: src/flinstall/flinstall.c:2018
+msgid "Can this computer run FreeLFS?"
+msgstr "Kann dieser Computer FreeLFS ausführen?"
+
+#: src/flinstall/flinstall.c:2018
+msgid "Where should FreeLFS go?"
+msgstr "Wohin soll FreeLFS?"
+
+#: src/flinstall/flinstall.c:2018
+msgid "Who will use this computer?"
+msgstr "Wer wird diesen Computer benutzen?"
+
+#: src/flinstall/flinstall.c:2018
+msgid "Where are you?"
+msgstr "Wo sind Sie?"
+
+#: src/flinstall/flinstall.c:2019
+msgid "Check it before anything is written"
+msgstr "Prüfen, bevor etwas geschrieben wird"
+
+#: src/flinstall/flinstall.c:2019
+#: src/flinstall/flinstall.c:2034
+msgid "Installing"
+msgstr "Wird installiert"
+
+#: src/flinstall/flinstall.c:2034
+msgid "All set"
+msgstr "Alles bereit"
+
+#: src/flinstall/flinstall.c:2034
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+#: src/flinstall/flinstall.c:2058
+msgid "Back"
+msgstr "Zurück"
+
+#: src/flinstall/flinstall.c:2064
+msgid "Erase and install"
+msgstr "Löschen und installieren"
+
+#: src/flinstall/flinstall.c:2064
+msgid "Install"
+msgstr "Installieren"
+
+#: src/flinstall/flinstall.c:2064
+msgid "Continue"
+msgstr "Weiter"
+
+#: src/flinstall/flinstall.c:2278
+msgid "Could not start the installer helper."
+msgstr "Der Installationshelfer ließ sich nicht starten."
+
+#: src/flinstall/helper.c:2514
+#: src/flinstall/helper.c:2548
+msgid "could not be read."
+msgstr "konnte nicht gelesen werden."
+
+#: src/flinstall/helper.c:2516
+msgid "%.1f GiB is too little. FreeLFS needs at least 1 GB of RAM to install, and runs best with 2 GB or more."
+msgstr "%.1f GiB sind zu wenig. FreeLFS braucht zur Installation mindestens 1 GB RAM und läuft am besten mit 2 GB oder mehr."
+
+#: src/flinstall/helper.c:2519
+msgid "%.1f GiB. This works, but 2 GB or more is better. The install may be slow."
+msgstr "%.1f GiB. Das funktioniert, aber 2 GB oder mehr sind besser. Die Installation kann langsam sein."
+
+#: src/flinstall/helper.c:2521
+msgid "%.1f GiB"
+msgstr "%.1f GiB"
+
+#: src/flinstall/helper.c:2548
+#: src/flinstall/helper.c:2550
+#: src/flinstall/helper.c:2552
+msgid "Processor"
+msgstr "Prozessor"
+
+#: src/flinstall/helper.c:2550
+msgid "%s is not a 64-bit x86 processor. FreeLFS needs x86-64."
+msgstr "%s ist kein 64-Bit-x86-Prozessor. FreeLFS braucht x86-64."
+
+#: src/flinstall/helper.c:2552
+msgid "%s (64-bit x86-64)"
+msgstr "%s (64-Bit x86-64)"
+
+#: src/flinstall/helper.c:2560
+#: src/flinstall/helper.c:2564
+msgid "Boot mode"
+msgstr "Startmodus"
+
+#: src/flinstall/helper.c:2560
+msgid "This computer started in BIOS (legacy) mode. FreeLFS boots with UEFI only. Restart, open the firmware setup, turn off Legacy or CSM mode, and start this stick again in UEFI mode."
+msgstr "Dieser Computer wurde im BIOS-Modus (Legacy) gestartet. FreeLFS startet nur mit UEFI. Starten Sie neu, öffnen Sie das Firmware-Setup, schalten Sie den Legacy- oder CSM-Modus aus und starten Sie diesen Stick erneut im UEFI-Modus."
+
+#: src/flinstall/helper.c:2564
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/flinstall/helper.c:2574
+#: src/flinstall/helper.c:2577
+#: src/flinstall/helper.c:2579
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: src/flinstall/helper.c:2574
+msgid "is ON. FreeLFS has no signed boot loader yet, so the installed system will not start. Turn Secure Boot off in the firmware setup before you restart into it."
+msgstr "ist AN. FreeLFS hat noch keinen signierten Bootloader, deshalb startet das installierte System nicht. Schalten Sie Secure Boot im Firmware-Setup aus, bevor Sie darin neu starten."
+
+#: src/flinstall/helper.c:2579
+msgid "could not be read. If the installed system does not start, turn Secure Boot off in the firmware setup."
+msgstr "konnte nicht gelesen werden. Falls das installierte System nicht startet, schalten Sie Secure Boot im Firmware-Setup aus."
+
+#: src/flinstall/helper.c:2620
+#: src/flinstall/helper.c:2622
+#: src/flinstall/helper.c:2624
+msgid "Graphics"
+msgstr "Grafik"
+
+#: src/flinstall/helper.c:2620
+msgid "no graphics driver found. The desktop may use basic graphics only, or not start."
+msgstr "kein Grafiktreiber gefunden. Der Desktop nutzt vielleicht nur Basisgrafik oder startet nicht."
+
+#: src/flinstall/helper.c:2622
+msgid "basic graphics (%s). It works, but slowly and without 3D. A graphics driver may be missing for this hardware."
+msgstr "Basisgrafik (%s). Sie funktioniert, aber langsam und ohne 3D. Für diese Hardware fehlt vielleicht ein Grafiktreiber."
+
+#: src/flinstall/helper.c:2624
+msgid "virtual machine graphics (%s)"
+msgstr "Grafik der virtuellen Maschine (%s)"
+
+#: src/flinstall/helper.c:2626
+msgid "%s%snouveau (open NVIDIA driver). It works; 3D is slow."
+msgstr "%s%snouveau (offener NVIDIA-Treiber). Er funktioniert; 3D ist langsam."
+
+#: src/flinstall/helper.c:2653
+msgid "%s (you can connect in the next step)"
+msgstr "%s (im nächsten Schritt verbinden)"
+
+#: src/flinstall/helper.c:2655
+msgid "no Wi-Fi card found, or its driver did not load. A network cable works; Wi-Fi may need a firmware or driver later."
+msgstr "keine WLAN-Karte gefunden, oder ihr Treiber wurde nicht geladen. Ein Netzwerkkabel funktioniert; WLAN braucht später vielleicht Firmware oder Treiber."
+
+#: src/flinstall/helper.c:2684
+#: src/flinstall/helper.c:2686
+#: src/flinstall/helper.c:2688
+msgid "Battery"
+msgstr "Akku"
+
+#: src/flinstall/helper.c:2684
+msgid "none (a desktop computer)"
+msgstr "keiner (ein Desktop-Computer)"
+
+#: src/flinstall/helper.c:2686
+msgid "%d%%, not charging. Plug in the charger before you install."
+msgstr "%d%%, lädt nicht. Schließen Sie das Ladegerät an, bevor Sie installieren."
+
+#: src/flinstall/helper.c:2716
+msgid "no disk to install on was found (the installation medium itself cannot be used)."
+msgstr "es wurde kein Datenträger zum Installieren gefunden (das Installationsmedium selbst lässt sich nicht verwenden)."
+
+#: src/flinstall/helper.c:2718
+msgid "the biggest disk (%s) is %s. FreeLFS needs at least 8 GB."
+msgstr "der größte Datenträger (%s) hat %s. FreeLFS braucht mindestens 8 GB."
+
+#: src/flinstall/helper.c:2720
+msgid "the biggest disk (%s) is %s. FreeLFS fits, but updates, snapshots and Flatpak apps will fill it quickly."
+msgstr "der größte Datenträger (%s) hat %s. FreeLFS passt darauf, aber Updates, Snapshots und Flatpak-Apps füllen ihn schnell."
+
+#: src/flinstall/helper.c:2828
+msgid "The report could not be written."
+msgstr "Der Bericht konnte nicht geschrieben werden."
+
+#: src/flinstall/helper.c:2913
+msgid "This installer medium has no kernel for the new system (looked in /run/live/iso/live and /boot)."
+msgstr "Diesem Installationsmedium fehlt ein Kernel für das neue System (gesucht in /run/live/iso/live und /boot)."
+
+#: src/flinstall/helper.c:2920
+msgid "The tool %s is missing on this system."
+msgstr "Das Werkzeug %s fehlt auf diesem System."
+
+#: src/flinstall/helper.c:2924
+msgid "flboot.efi is missing on this system."
+msgstr "flboot.efi fehlt auf diesem System."
+
+#: src/flinstall/helper.c:3009
+msgid "The installation stopped. The messages above say where."
+msgstr "Die Installation wurde angehalten. Die Meldungen oben sagen, wo."
+
+#: src/flinstall/helper.c:3280
+msgid "This is not the live system."
+msgstr "Dies ist nicht das Live-System."
+
+#: src/flinstall/helper.c:3287
+msgid "Your password is needed to install (flauth). Nothing was changed."
+msgstr "Ihr Passwort wird zum Installieren gebraucht (flauth). Es wurde nichts geändert."
+
+#: src/flinstall/helper.c:3291
+msgid "The installation already ran in this session."
+msgstr "Die Installation lief in dieser Sitzung schon."
+
+#: src/flsettings/wifi.c:181
+msgid "You are not allowed to change Wi-Fi settings."
+msgstr "Sie dürfen die WLAN-Einstellungen nicht ändern."
+
+#: src/flsettings/wifi.c:183
+msgid "That did not work (%s)."
+msgstr "Das hat nicht funktioniert (%s)."
+
+#: src/flsettings/wifi.c:570
+msgid "This network needs sign-in details that Settings cannot ask for yet."
+msgstr "Dieses Netzwerk braucht Anmeldedaten, nach denen die Einstellungen noch nicht fragen können."
+
+#: src/flsettings/wifi.c:628
+msgid "Could not connect to %s. The password may be wrong."
+msgstr "Verbindung zu %s fehlgeschlagen. Das Passwort ist vielleicht falsch."
+
+#: src/flsettings/wifi.c:630
+msgid "Wi-Fi is busy. Try again in a moment."
+msgstr "WLAN ist beschäftigt. Versuchen Sie es gleich noch einmal."
+
+#: src/flsettings/wifi.c:632
+msgid "Could not ask for the password: no password agent."
+msgstr "Nach dem Passwort ließ sich nicht fragen: kein Passwort-Agent."
+
+#: src/flsettings/wifi.c:634
+msgid "%s uses a kind of security that is not supported."
+msgstr "%s verwendet eine Sicherheitsart, die nicht unterstützt wird."
+
+#: src/flsettings/wifi.c:638
+msgid "You are not allowed to use Wi-Fi."
+msgstr "Sie dürfen WLAN nicht verwenden."
+
+#: src/flsettings/wifi.c:640
+msgid "Could not connect to %s."
+msgstr "Verbindung zu %s fehlgeschlagen."
+
+#: src/flsettings/wifi.c:658
+msgid "Cannot reach the Wi-Fi service."
+msgstr "Der WLAN-Dienst ist nicht erreichbar."
+
+#: src/flsettings/wifi.c:833
+msgid "Turned off"
+msgstr "Ausgeschaltet"
+
+#: src/flsettings/wifi.c:835
+msgid "Connected to %s"
+msgstr "Verbunden mit %s"
+
+#: src/flsettings/wifi.c:835
+msgid "a network"
+msgstr "einem Netzwerk"
+
+#: src/flsettings/wifi.c:838
+msgid "Connecting to %s..."
+msgstr "Verbindung zu %s wird hergestellt …"
+
+#: src/flsettings/wifi.c:840
+msgid "Connecting..."
+msgstr "Verbindung wird hergestellt …"
+
+#: src/flsettings/wifi.c:842
+msgid "Disconnecting..."
+msgstr "Verbindung wird getrennt …"
+
+#: src/flsettings/wifi.c:844
+msgid "Not connected"
+msgstr "Nicht verbunden"
+
+#: src/flsettings/wifi.c:846
+msgid " (scanning)"
+msgstr " (sucht)"
+
+#: src/flsettings/wifi.c:865
+msgid "Password for %s"
+msgstr "Passwort für %s"
+
+#: src/flsettings/wifi.c:869
+msgid "%d to %d characters"
+msgstr "%d bis %d Zeichen"
+
+#: src/flsettings/wifi.c:967
+msgid "Hide"
+msgstr "Verbergen"
+
+#: src/flsettings/wifi.c:967
+msgid "Show"
+msgstr "Anzeigen"
+
+#: src/flsettings/wifi.c:969
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/flsettings/wifi.c:974
+#: src/flsettings/wifi.c:1020
+msgid "Connect"
+msgstr "Verbinden"
+
+#: src/flsettings/wifi.c:1007
+msgid "Open"
+msgstr "Offen"
+
+#: src/flsettings/wifi.c:1007
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#: src/flsettings/wifi.c:1010
+msgid "Connected, "
+msgstr "Verbunden, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Connecting..., "
+msgstr "Verbindet …, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Saved, "
+msgstr "Gespeichert, "
+
+#: src/flsettings/wifi.c:1012
+msgid "(hidden)"
+msgstr "(versteckt)"
+
+#: src/flsettings/wifi.c:1015
+msgid "Disconnect"
+msgstr "Trennen"
+
+#: src/flsettings/wifi.c:1023
+msgid "Forget"
+msgstr "Vergessen"
+
+#: src/flsettings/wifi.c:1025
+msgid "Forgot %s."
+msgstr "%s vergessen."
+
+#: src/flsettings/wifi.c:1036
+msgid "Connection"
+msgstr "Verbindung"
+
+#: src/flsettings/wifi.c:1038
+msgid "Connected"
+msgstr "Verbunden"
+
+#: src/flsettings/wifi.c:1038
+msgid "No cable plugged in"
+msgstr "Kein Kabel eingesteckt"
+
+#: src/flsettings/wifi.c:1038
+msgid "No wired adapter"
+msgstr "Kein Netzwerkadapter mit Kabel"
+
+#: src/flsettings/wifi.c:1042
+msgid "Wired"
+msgstr "Kabelgebunden"
+
+#: src/flsettings/wifi.c:1056
+#: src/flsettings/wifi.c:1095
+msgid "Looking for the Wi-Fi service..."
+msgstr "Der WLAN-Dienst wird gesucht …"
+
+#: src/flsettings/wifi.c:1057
+#: src/flsettings/wifi.c:1100
+msgid "No Wi-Fi hardware found"
+msgstr "Keine WLAN-Hardware gefunden"
+
+#: src/flsettings/wifi.c:1058
+msgid "Not allowed to use Wi-Fi"
+msgstr "WLAN darf nicht verwendet werden"
+
+#: src/flsettings/wifi.c:1059
+msgid "System message bus not available"
+msgstr "Systemnachrichtenbus nicht verfügbar"
+
+#: src/flsettings/wifi.c:1059
+msgid "Wi-Fi service not running"
+msgstr "WLAN-Dienst läuft nicht"
+
+#: src/flsettings/wifi.c:1065
+msgid "Networks"
+msgstr "Netzwerke"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scanning..."
+msgstr "Suche läuft …"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scan"
+msgstr "Suchen"
+
+#: src/flsettings/wifi.c:1083
+msgid "The system message bus is not running"
+msgstr "Der Systemnachrichtenbus läuft nicht"
+
+#: src/flsettings/wifi.c:1084
+msgid "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start"
+msgstr "WLAN braucht D-Bus. Ein Administrator kann ihn starten: /etc/rc.d/init.d/dbus start"
+
+#: src/flsettings/wifi.c:1087
+msgid "The Wi-Fi service (iwd) is not running"
+msgstr "Der WLAN-Dienst (iwd) läuft nicht"
+
+#: src/flsettings/wifi.c:1088
+msgid "An administrator can start it: /etc/rc.d/init.d/iwd start"
+msgstr "Ein Administrator kann ihn starten: /etc/rc.d/init.d/iwd start"
+
+#: src/flsettings/wifi.c:1091
+msgid "You are not allowed to use Wi-Fi"
+msgstr "Sie dürfen WLAN nicht verwenden"
+
+#: src/flsettings/wifi.c:1092
+msgid "Your account needs to be in the group seat (or netdev)."
+msgstr "Ihr Konto muss in der Gruppe seat (oder netdev) sein."
+
+#: src/flsettings/wifi.c:1101
+msgid "This computer has no Wi-Fi adapter, or its driver or firmware did not load."
+msgstr "Dieser Computer hat keinen WLAN-Adapter, oder dessen Treiber oder Firmware wurde nicht geladen."
+
+#: src/flsettings/wifi.c:1103
+msgid "Wi-Fi is turned off"
+msgstr "WLAN ist ausgeschaltet"
+
+#: src/flsettings/wifi.c:1103
+msgid "Use the switch above to turn it on."
+msgstr "Mit dem Schalter oben einschalten."
+
+#: src/flsettings/wifi.c:1114
+msgid "Looking for networks..."
+msgstr "Netzwerke werden gesucht …"
+
+#: src/flsettings/wifi.c:1114
+msgid "No networks found"
+msgstr "Keine Netzwerke gefunden"
+
+#: src/flsettings/wifi.c:1115
+msgid "Press Scan to look again."
+msgstr "Auf Suchen drücken, um erneut zu suchen."

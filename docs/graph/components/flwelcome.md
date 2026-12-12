@@ -9,7 +9,7 @@ Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the 
 
 ## Source files
 
-- [[docs/graph/files/flwelcome/flwelcome.c|src/flwelcome/flwelcome.c]] -- 435 lines -- 15 fn
+- [[docs/graph/files/flwelcome/flwelcome.c|src/flwelcome/flwelcome.c]] -- 439 lines -- 15 fn
 
 ## Uses
 

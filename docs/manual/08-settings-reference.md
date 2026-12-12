@@ -50,6 +50,8 @@ change at once. Most pages have no Apply button.
 | Sounds | **System sounds** | Quiet sounds for sign-in, alerts, volume and screenshots. Off turns them all off |
 | Sounds | **Test** | Plays a notification sound, even when sounds are off |
 
+**Language.** The first row of General. The button shows the current language; it unfolds into twelve: English (US), English (UK), Deutsch, Français, Español, Italiano, Português (Brasil), Nederlands, Polski, Čeština, Svenska, Türkçe. A click writes `language=` to `desktop.conf`. Programs that are open follow at once; the start menu is read again each time it opens. A program that has no translation in that language yet stays in English. German is complete; the other languages are being filled in (see `docs/TRANSLATING.md`). Dates and month names come from the system locale (`LANG`), not from this setting.
+
 ## Display
 
 | Section | Option | What it does |

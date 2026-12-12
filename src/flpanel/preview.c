@@ -682,7 +682,7 @@ static void pv_draw(fl_ui *ui, void *ud)
 			if (!icon_draw_app(cv, w ? w->app_id : V.app, tb.x + (tw - 32) / 2, tb.y + (th - 32) / 2, 32))
 				fl_icon_draw(cv, fl_icon_for_app(V.app), tb.x + (tw - 32) / 2, tb.y + (th - 32) / 2, 32, fl_th.dim);
 			if (w && w->minimized)
-				fl_text_in(cv, ui->f_reg, fl_r(tb.x, tb.y + th - 24, tw, 20), FL_CENTER, 0, fl_th.dim, "Minimised");
+				fl_text_in(cv, ui->f_reg, fl_r(tb.x, tb.y + th - 24, tw, 20), FL_CENTER, 0, fl_th.dim, _("Minimized"));
 		}
 		fl_stroke_rect(cv, tb, 1, fl_th.line);
 		/* media buttons: previous, play / pause, next (only when the program is a media player) */

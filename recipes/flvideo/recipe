@@ -1,6 +1,6 @@
 pkgname=flvideo
 version=0.1
-release=8
+release=9
 summary="FreeLFS video player: libmpv software rendering, VA-API, subtitles, resume"
 license=(MIT)
 arch=(x86_64)

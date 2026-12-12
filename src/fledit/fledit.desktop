@@ -1,8 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Text Editor
+Name[de]=Texteditor
+GenericName=Text Editor
+GenericName[de]=Texteditor
 Icon=fledit
 Comment=Write and edit plain text
+Comment[de]=Einfachen Text schreiben und bearbeiten
 Exec=fledit %F
 Categories=Office;TextEditor;
 X-FreeLFS-Glyph=¶
