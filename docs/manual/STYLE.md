@@ -42,8 +42,9 @@ The manual has two parts. Each serves one audience fully; neither is an appendix
 - No marketing ("blazing", "powerful", "seamless"), no filler ("simply", "just", "easy", "of course"), no jokes, no emoji.
 - UI labels exactly as the English program shows them, in bold, with `>` for paths: **Settings > General > Language**.
   Check every label against the source (`grep -rn '"Label"' src/`). If the label is not in the source, do not write it.
-- Program names: the real name the start menu shows (Files, Settings, Store, Terminal, FreeBWS, General Manager, Snappel),
-  and the command in code font the first time in each chapter: Files (`flfiles`).
+- Program names: the name the start menu shows (`Name=` in `src/*/*.desktop`: Files, Settings, Software Store, Terminal,
+  Web Browser, General Manager, Snappel), and the command in code font the first time in each chapter: Files (`flfiles`).
+  The browser's own name is FreeBWS: "the Web Browser (FreeBWS)" the first time, then either.
 - Keys as **Super**, **Ctrl+Alt+T**, **Shift+Print**.
 - Commands in fenced `bash` blocks, one command per line, no `$` prompt, no output mixed in (put output in a separate
   ```` ```text ```` block if needed).
