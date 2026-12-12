@@ -2,7 +2,7 @@
 
 Website: https://wasselnl77-hash.github.io/freelfs/
 
-Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261212-a4 (pre-alpha preview, not for real use)
+Download: https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261212-a5a (pre-alpha preview, not for real use)
 
 Support: https://buymeacoffee.com/wassel
 
@@ -48,8 +48,8 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   a reliable installer, including dual boot with Windows; Secure Boot; no known
   serious bugs (crashes, data loss, security); complete documentation.
 - **Latest public build:** the prerelease
-  [preview-20261212-a4](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261212-a4)
-  (alpha round A4, `freelfs-live-a4.iso`). The package repository was last re-signed and
+  [preview-20261212-a5a](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261212-a5a)
+  (alpha round A5a, `freelfs-live-a5a.iso`). The package repository was last re-signed and
   updated on 2026-12-11 with A2b (Plouk added, Store icons).
 - **Alpha track (in progress):**
   - A1 (fixes after the first laptop reports): clipboard between FreeBWS, the terminal
@@ -77,6 +77,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and milestones.
   - A3.1: terminal drag-scroll, a blinking text cursor, a charger notification, `~` in shell redirections.
   - A4: the installer gets every keyboard layout with search, a computer name and automatic login, zram,
     a hardware check before the disk step, and an install log with a report on failure.
+  - A5a: a desktop language setting with 12 languages, German complete, the installer in your language.
   - Next: A5 (translations and a Hardware app), A6 (Themes 2.0,
     camera app, Lua scripting "hackable flde"), A7 (live-stick updates, Secure Boot
     through MOK, then the alpha release). The full list is in
