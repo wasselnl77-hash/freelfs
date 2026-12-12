@@ -1,352 +1,323 @@
 # 4. The desktop
 
-> The desktop is drawn by **flcomp** (the compositor) and **flpanel** (the panel,
-> start menu, tray and notifications). This chapter covers how they work together:
-> the start menu, the tray, workspaces, windows, the desktop icons, notifications,
-> the clipboard, locking and leaving the session.
+> The desktop is drawn by **flcomp**, the compositor, and **flpanel**, which provides the panel, the start menu, the tray,
+> the taskbar and the notifications. This chapter is for someone using FreeLFS for the first time. It covers the start menu,
+> the panel, windows, workspaces, desktop icons, notifications, the clipboard, locking, sleep and leaving the session.
+> The keys are in [chapter 5](05-keyboard-shortcuts.md).
 
-## Contents
+## In this chapter
 
 - [The screen at a glance](#the-screen-at-a-glance)
 - [The start menu](#the-start-menu)
-- [Search](#search)
-- [The tray](#the-tray)
+- [The panel and the tray](#the-panel-and-the-tray)
 - [Workspaces](#workspaces)
 - [Windows](#windows)
-  - [Moving, snapping and maximizing](#moving-snapping-and-maximizing)
-  - [The title-bar menu](#the-title-bar-menu)
-  - [Switching windows](#switching-windows)
-  - [Entries in the panel](#entries-in-the-panel)
+- [The taskbar](#the-taskbar)
 - [Desktop icons and the desktop menu](#desktop-icons-and-the-desktop-menu)
 - [Notifications](#notifications)
 - [The clipboard history](#the-clipboard-history)
-- [Lock screen](#lock-screen)
-- [Log out, restart and shut down](#log-out-restart-and-shut-down)
-- [Themes, animations and performance](#themes-animations-and-performance)
+- [Drag and drop](#drag-and-drop)
+- [Locking, sleep and leaving](#locking-sleep-and-leaving)
 - [The "Something went wrong" screen](#the-something-went-wrong-screen)
+- [Themes and performance](#themes-and-performance)
 - [Known limits](#known-limits)
 
 ## The screen at a glance
 
 | Part | Where | What it is |
 |---|---|---|
-| Panel | Bottom edge (top edge if you choose) | Start button, one button per open window, tray, clock |
+| Panel | Bottom edge of the screen (or the top, see below) | Start button, pinned programs, one button per open window, tray, clock |
 | Start menu | Opens from the start button or the Super key | Programs, search, power buttons |
 | Tray | Right side of the panel | Keyboard layout, workspace pager, network, volume, battery, Bluetooth, night light, clock |
 | Desktop | The rest of the screen | Wallpaper, desktop icons, windows |
 | Notification cards | Top right corner | Short messages that go away by themselves |
 
-The panel is 44 pixels high by default. You can move it to the top, and change its
-height (36 to 64 pixels) and its icon size, in Settings > General and Themes
-(see [08-settings-reference.md](08-settings-reference.md)).
+The panel is 44 pixels high and sits at the bottom. In **Themes**, on the **Panel** page, you can move it to the top and
+change its height (36 to 64 pixels) and the icon size (16 to 32 pixels). The settings are kept in `desktop.conf`
+(see [docs/CONFIG.md](../CONFIG.md)).
 
 ## The start menu
 
-Press the **Super** key on its own, or click the start button at the bottom left.
-Pressing Super again closes it.
+Press the **Super** key on its own, or click the start button at the bottom left. Press Super again, or Esc, to close it.
 
 The menu has a search box and these categories on the left:
 
-| Category | What is in it |
+| Category | What it lists |
 |---|---|
-| **All programs** | Every program. Use it to search all of them |
-| **Internet** | The web browser (FreeBWS) |
-| **Office** | Text Editor and Documents (PDF and e-books) |
-| **System** | Files, Terminal, General Manager, Software Store, Archives, Snappel, the installer, and similar |
+| **All programs** | Every program |
+| **Internet** | FreeBWS, the web browser |
+| **Office** | Text Editor and Documents |
+| **System** | Files, Terminal, Software Store, Archives, Snappel, FreeLFS install and Welcome |
 | **Settings** | Settings and Themes |
 | **Recent** | The last 8 files you opened that still exist |
 
-Music, Videos and Images are in **All programs** (they have no category of their own in the menu).
+General Manager, Music, Videos and Images are only listed under **All programs**.
 
-Each program is a tile. Keys in the menu: type to search, Up and Down to move,
-Enter to start, Esc to close.
+Each program is a tile. Type to search, use the Up and Down keys to move, and press Enter to start the selected program.
+The **Packages** program is hidden on purpose: the Software Store replaces it.
 
-At the bottom of the menu are the power buttons: **Lock**, **Log out**,
-**Restart** and **Shut down**. See [Log out, restart and shut down](#log-out-restart-and-shut-down).
+At the bottom of the menu are the power buttons: **Lock**, **Sleep**, **Log out**, **Restart** and **Shut down**. **Lock** is
+greyed out when no lock program is installed. **Sleep** appears only when the kernel can sleep. See
+[Locking, sleep and leaving](#locking-sleep-and-leaving).
 
-Only programs that can start are listed. A program that is missing is left out,
-and so are hidden entries. The Packages app is hidden on purpose: the Software
-Store replaces it.
+Right-click a program in the menu to get **Add to desktop** (see [Desktop icons and the desktop menu](#desktop-icons-and-the-desktop-menu))
+and **Pin to taskbar** or **Unpin from taskbar** (see [The taskbar](#the-taskbar)). The menu stays open while you choose.
 
-## Search
+### Search
 
-Start typing in the start menu. The results show as you type. Search looks at the
-program's name, its short description and its command. Typing "web" finds the browser.
+Start typing in the start menu. The list narrows as you type. Search looks at the program's name, its short description,
+its command and its English name, so "web" finds FreeBWS.
 
-Search only looks in the category that is open. To search everything, open
-**All programs** first.
+Search only looks in the category that is open. To search every program, choose **All programs** first. If nothing matches,
+the menu says **No program matches**.
 
-## The tray
+## The panel and the tray
 
-From left to right, the tray shows only what your computer can use:
+The tray is on the right side of the panel. It shows only what the computer can use.
 
-| Icon | Shown when | Click does | Other |
+| Item | Shown when | Click | Other |
 |---|---|---|---|
-| Keyboard layout (for example `de`) | Always | Cycles through `de`, `us`, `uk`, `fr` | The change is for this session only. Settings > Keyboard saves a choice |
-| Workspace pager | More than one workspace | Switches to that workspace | Scroll steps through the workspaces. Right click opens a menu (see [Workspaces](#workspaces)) |
-| Network | Always | Opens Settings > Wi-Fi | Wi-Fi icon, or a wired icon. Slashed when there is no link |
-| Volume | Always | Opens a flyout with a slider, a percentage and a mute button | Scroll over the icon changes the volume by 5 %. Right click mutes |
-| Battery | When the computer has a battery | Opens a flyout with the level, the state, the time left and the power saving switch | Accent colour while charging, red at 15 % or less |
-| Bluetooth | When a Bluetooth adapter is present | Opens a flyout with a switch and the connected devices | "Bluetooth settings..." opens Settings |
-| Night light (moon) | Always | Opens a quick flyout with its switch and "Display settings..." | Warmer colours. Its schedule is in Settings > Display |
-| Clock | Always | Opens the notification centre | Date and time. 24 or 12 hour format is a setting |
+| Keyboard layout (for example `de`) | Always | Changes to the next layout: `de`, `us`, `uk`, `fr` | The change lasts for this session. Settings > Keyboard saves a layout for the next start |
+| Workspace pager | More than one workspace | Switches to that workspace | Scroll steps through the workspaces. Right-click opens a menu (see [Workspaces](#workspaces)) |
+| Network | Always | Opens Settings > Wi-Fi | |
+| Volume | Always | Opens a flyout with a slider, a percentage and a mute button | Scroll over the icon changes the volume by 5 %. Right-click mutes |
+| Battery | The computer has a battery | Opens a flyout with the charge, the state, the time left and the **Power saving** switch | Accent colour while charging, red at 15 % or less |
+| Bluetooth | A Bluetooth adapter is present | Opens a flyout with a switch and the connected devices | **Bluetooth settings...** opens Settings |
+| Night light | Always | Opens a flyout with its switch | **Display settings...** opens Settings > Display |
+| Clock | Always | Opens the notification centre | |
 
 ### Volume
 
-- Click the icon, then drag or click the bar. The arrow keys change it by 5 %,
-  Page Up and Page Down by 10 %, Home and End go to the ends, and M mutes.
-- The laptop's volume keys work the same way, and show a small indicator on the
-  screen.
+- Click the icon, then drag the bar or click on it. The arrow keys change the level by 5 %, Page Up and Page Down by 10 %,
+  Home and End set 0 % and 100 %, and M mutes.
+- The volume keys on your keyboard work in the same way and show a small indicator on the screen.
 - Changing the level of a muted output unmutes it.
 
 ### Battery and power saving
 
-The battery flyout shows whether the computer runs on battery, is charging or
-is full, and how much time is left. The **Power saving** switch:
+The battery flyout shows whether the computer runs on battery, is charging or is full, and how much time is left. The
+**Power saving** switch does three things:
 
-- lowers the screen brightness to 70 % of its value,
-- limits the screen to 30 frames a second,
-- sets the processor's governor to save power.
+- it dims the screen to 70 % of its brightness,
+- it limits the screen to 30 frames a second,
+- it sets the processor to its power-saving governor.
 
-At 10 % a notification offers to turn power saving on. At 5 % a warning stays on
-the screen until the charger is connected. These warnings come once for each
-discharge.
+Warnings come once for each discharge:
 
-When you plug the charger in or pull it out, a notification says "Charging: 57 %" or
-"On battery: 57 %" with the time left. Settings > Power has a switch for it
-(`notify_power_source`). No notice comes at login.
+- At 10 %, a notification says **Battery is low** and offers **Turn on power saving**.
+- At 5 %, a critical notification **Battery critically low** stays on the screen. Sixty seconds later the computer sleeps,
+  unless the charger is connected. Settings > Power changes this.
+
+When you plug the charger in or pull it out, a notification shows the charge and the time left, for example
+"Charging: 57 %". Settings > Power has a switch for these notices (**Say when the charger is plugged in or out**). No
+notice appears at login.
 
 ### Night light
 
-The night light makes the colours warmer. Its switch is in the moon's flyout.
-The warmth, the temperature and the times (for example, from 20:00 to 07:00) are
-set in Settings > Display, under "Night light", where you can choose Off, On
-or Auto.
+The night light makes the colours warmer. Its switch is in the flyout of the moon icon. In Settings > Display, under
+**Night light**, you choose **Off**, **On** or **Auto**. In **Auto** mode the warm colours are used from 20:00 to 07:00 by
+default. The temperature and the times are also set there.
 
 ## Workspaces
 
-Workspaces are separate desktops in a grid. The default grid is **2 by 2**, so
-four workspaces. You can choose any grid from 1 by 1 to 8 by 8 in Settings >
-Workspaces. See [08-settings-reference.md](08-settings-reference.md).
+Workspaces are separate desktops arranged in a grid. The default grid is 2 by 2, so there are four. In Settings > Workspaces
+you can choose any grid from 1 by 1 to 8 by 8. Windows on a workspace you remove move to the last workspace that is left.
 
 | To | Use |
 |---|---|
-| Switch to another workspace | Super+Ctrl+arrows, or click its cell in the pager |
-| Move the focused window to another workspace | Super+Shift+arrows (the view follows) |
-| See all workspaces at once | Super+Tab. Click a workspace to go there, click a window to focus it. Esc closes the view |
-| Move a window from its title-bar menu | Right click the window's title bar, then "Move to workspace N" |
-| Move a window from the panel | Right click its panel button, then "Move to workspace N" |
+| Switch to a neighbouring workspace | Super+Ctrl and an arrow key, or click its cell in the pager |
+| Move the focused window to a neighbouring workspace | Super+Shift and an arrow key. The view follows the window |
+| See all workspaces | Super+Tab. Click a workspace to go there, or a window to focus it. Esc closes the view |
+| Move a window | Right-click its panel button, or the title bar of a FreeLFS program, then choose **Move to workspace N** |
 
-**The pager** appears in the tray only when there is more than one workspace.
-It is a small grid. The workspace you are on is filled in the accent colour. A cell
-with windows has a mark.
+The **pager** appears in the tray when there is more than one workspace. It is a small grid. The workspace you are on is
+filled in. Its right-click menu has **Workspace overview**, **Add workspace**, **Remove workspace** and **Workspace settings...**.
+**Add workspace** adds a column, and a row once there are eight columns.
 
-The pager's right-click menu has: "Workspace overview", "Add workspace",
-"Remove workspace" and "Workspace settings...". Adding a workspace adds a column
-(and a row once there are eight columns). Removing takes one away. Windows on a
-removed workspace move to the last one that is left.
-
-New windows open on the workspace you are on. Dialogs open on the workspace of
-their parent window.
+New windows open on the workspace you are on. A dialog opens on the workspace of the window it belongs to.
 
 ## Windows
 
-Windows draw their own title bars. The compositor does not add decorations to
-them. The buttons are at the right, or at the left,
-and the title bar is normal or compact (set in Themes).
-
-Programs that still use X11 (for example old games) get a title bar from
-flcomp. See [08-settings-reference.md](08-settings-reference.md).
+Windows of FreeLFS programs draw their own title bars. Programs that still use X11 get a simple title bar from flcomp.
+The window buttons are on the right by default. In **Themes** you can move them to the left, and choose a normal title bar
+(34 pixels) or a compact one (28 pixels).
 
 ### Moving, snapping and maximizing
 
 | Action | How |
 |---|---|
 | Move a window | Drag its title bar |
-| Resize a window | Drag an edge or corner |
-| Snap to the left or right half | Drag it to the left or right edge of the screen, or press Super+Left or Super+Right. Pressing the opposite key on a snapped window puts it back to its old place |
-| Maximize | Drag it to the top edge, press Super+Up, or use the title-bar button |
-| Restore, or minimize | Super+Down. A maximized or snapped window goes back to its size. A normal window is minimized |
-| Minimize, close | The buttons in the title bar |
-
-A snapped window shows a faint outline of the place it will go while you drag it.
+| Resize a window | Drag an edge or a corner |
+| Snap to the left or right half | Drag it to the left or right edge of the screen. A faint outline shows where it will go. Or press Super+Left or Super+Right |
+| Return a snapped window to its old place | Press the opposite snap key on it |
+| Maximize | Drag it to the top edge, press Super+Up, or use the button in the title bar |
+| Restore, or minimize | Press Super+Down. A maximized window is restored, a snapped window goes back to its old place, and any other window is minimized |
 
 ### The title-bar menu
 
-Right click the title bar of a FreeLFS program (for example Files, Settings,
-FreeBWS or General Manager). The menu has:
+Right-click the title bar of a FreeLFS program, for example Files, Settings or FreeBWS. The menu has:
 
-- Minimize (or Restore),
-- Maximize (or Restore),
-- Always on top,
-- Move to workspace N (one line for each other workspace),
-- Close.
+- **Minimize**, or **Restore** for a minimized window,
+- **Maximize**, or **Restore** for a maximized window,
+- **Always on top**,
+- **Move to workspace N**, one line for each other workspace,
+- **Close**.
 
-A middle click on the title bar closes a FreeLFS window.
+A middle-click on the title bar closes the window.
 
 ### Switching windows
 
-- **Alt+Tab** moves to the next window, **Alt+Shift+Tab** to the previous one.
-  Hold Alt while you press Tab. A row of window pictures shows the choice; the
-  picked one is outlined in the accent colour.
-- Clicking a window's button in the panel brings it to the front. If it is on
-  another workspace, you go to that workspace. If it is already focused, the click
-  minimizes it.
-- A middle click on a panel button closes that window.
+- **Alt+Tab** moves to the next window and **Alt+Shift+Tab** to the previous one. Hold Alt while you press Tab. A row of
+  window pictures shows the choice, and the picked window has an outline in the accent colour.
+- Clicking a window's button in the panel brings it to the front.
 
-### Entries in the panel
+## The taskbar
 
-Each open window has a button in the panel. It shows the window's icon. With
-Settings > General > "Show names" (or `panel_labels=1`), the name appears next to
-the icon.
+The taskbar is the row of buttons between the start button and the tray.
+
+### Pinned programs
+
+Four programs are pinned by default: **Files**, **Terminal**, **FreeBWS** and **Software Store**. A pinned program has a button
+even when it is not running. Clicking it starts the program. While it runs, its pinned button is the button of its window.
+A pin list is kept in `panel_pinned` in `desktop.conf`. A pin for a program that is not installed is skipped.
+
+Rest the pointer on a pinned program that is not running to see a short card with its name and its description.
+
+Right-click a pinned button to get **Unpin from taskbar** (and **Open** when the program is not running). Right-click a
+button for a running window to get **Minimize** or **Restore**, a **Move to workspace N** entry for each other workspace,
+**Pin to taskbar** or **Unpin from taskbar**, and **Close**. A middle-click on a button closes its window.
+
+### Window previews
+
+Rest the pointer on a window's button for a moment (about 0.4 seconds). A popup appears above it with:
+
+- a live picture of each window of that program, with its title,
+- a small **x** that closes that window,
+- a click on a picture that raises that window,
+- a **+N** card when there are more windows than fit.
+
+A minimized window shows its icon instead of a picture. The pictures refresh once a second while the popup is open. The
+popup closes about 0.3 seconds after the pointer leaves the button and the popup.
+
+When the program plays media over MPRIS (for example Music, or a browser playing sound), the popup has a strip at the bottom
+with the track and the buttons **previous**, **play / pause** and **next**.
 
 ## Desktop icons and the desktop menu
 
-The desktop shows the files and folders in `~/Desktop`, and the programs that
-have a desktop icon. On the live system that is the **FreeLFS install** icon.
+The desktop shows the files and folders in `~/Desktop`, and the programs that ask for a desktop icon. On the live system,
+that is the **FreeLFS install** icon.
 
 | Action | Result |
 |---|---|
-| Click an icon | Selects it. Ctrl+click adds to the selection |
-| Drag on empty desktop | Selects everything inside the rectangle |
-| Drag icons | Moves them and snaps them to the grid |
-| Double click | Opens the file or folder |
-| Right click on an icon | Open, Rename, Move to Trash |
-| Right click on empty desktop | New folder, New text file, Open terminal here, Change wallpaper, Settings, Show or Hide desktop icons |
+| Click an icon | Selects it. Ctrl+click adds it to the selection |
+| Drag on empty desktop | Selects all icons inside the rectangle |
+| Drag icons | Moves the selected icons to the nearest free places on the grid |
+| Double-click | Opens the file, folder or program |
 
-Move to Trash puts the file in the freedesktop trash (`~/.local/share/Trash`).
+Right-click an icon to get:
 
-Not yet: dragging a file from the Files app onto the desktop, the "Open with" and
-"Properties" items on desktop icons. Use the Files app for those.
+- **Open**,
+- **Open with...** (files only),
+- **Remove from desktop** (program shortcuts only),
+- **Rename...**, **Move to Trash** and **Properties** (files and folders).
 
-The icons' positions are kept in `~/.config/freelfs/desktop-icons.conf`.
+**Move to Trash** puts the file in the freedesktop trash (`~/.local/share/Trash`). The position of each icon is kept in
+`~/.config/freelfs/desktop-icons.conf`.
 
-## Pinned programs
+Right-click empty desktop to get **New folder**, **New text file**, **Open terminal here**, **Change wallpaper...**,
+**Display settings...**, **Settings**, and **Show desktop icons** or **Hide desktop icons**.
 
-Four programs are pinned to the taskbar at the left of the window entries: **Files, Terminal, FreeBWS and
-the Software Store**. A click starts one; while it runs, its pin is its window entry (underlined, one entry, no
-second icon) and a click minimises or raises the window as for any entry; further windows of the same program get
-entries of their own. Resting the pointer on a pin whose program is **not running** shows a card with its name and
-what it does (the Comment= line of its .desktop file). Right-click an entry: **Pin to taskbar** or **Unpin from
-taskbar** (on a pin that is not running: **Open** and **Unpin**). The list is `panel_pinned=` in `desktop.conf`
-(`flfiles,flterm,freebws,flstore`); a pin whose program is not installed is skipped.
+### Program shortcuts
 
-You can also pin from the start menu: right-click a program there (or drag it onto the taskbar).
-
-## Shortcuts on the desktop
-
-Right-click a program in the start menu and choose **Add to desktop**, or drag it from the start menu onto the desktop: a
-shortcut (a copy of its .desktop file) appears in `~/Desktop`, shown with the program's own icon and name. A double click
-starts the program; right-click the shortcut and choose **Remove from desktop** to delete the shortcut (the program stays
-installed). Descriptions in the start menu that do not fit end in an ellipsis.
-
-## Window previews on the taskbar
-
-Rest the pointer on a window's entry in the panel for a third of a second and a popup appears above
-it: a live picture of the window, its title and a small **x** that closes that window. A program
-with several windows shows one row per window (up to four); a click on a row raises that window.
-Minimised windows show their icon instead of a picture. The pictures refresh once a second while
-the popup is open; it goes when the pointer leaves the entry and the popup. If the program is on
-D-Bus as a media player (MPRIS: the music player, a browser playing sound), the popup has a strip
-at the bottom with its track and **previous**, **play / pause** and **next**.
-
-## Drag and drop
-
-Files can be dragged between windows: select files in Files and drag them out of the window onto
-another Files window (they are moved, or copied when Ctrl is held) or onto a program that takes
-a file list. A label with the number of items follows the pointer; Esc cancels the drag. Dragging
-inside one Files window onto a folder works as before. Drag and drop between Wayland programs uses
-the standard `wl_data_device`; programs that use X11 (through Xwayland) do not take part yet.
+In the start menu, right-click a program and choose **Add to desktop**. A shortcut appears in `~/Desktop` with the program's
+own icon and name. You can also drag the program from the start menu onto the desktop. A double-click starts the program.
+To remove the shortcut, right-click it and choose **Remove from desktop**. The program stays installed.
 
 ## Notifications
 
-Notifications are small cards in the top right corner. The panel is the
-notification service. Programs send messages to it, and it shows them.
+Notifications appear as cards in the top right corner. The panel shows them.
 
-- At most **four** cards are stacked. The newest is on top.
-- A normal card goes away after 6 seconds, a low-priority one after 4 seconds.
-  A critical one stays until you close it. Cards wait while the pointer rests on them.
-- Close a card with its cross, click it, or click one of its buttons (up to three).
+- At most four cards are stacked. The newest is on top.
+- A normal card goes away after 6 seconds, and a low-priority card after 4 seconds. A critical card stays until you close it.
+  Cards wait while the pointer rests on them.
+- Close a card with its **x**, click it, or click one of its buttons (up to three).
 - While the screen is locked, no cards are shown.
+- Do not disturb: when it is on, normal and low-priority notifications are not shown as cards. Critical ones still appear.
 
-The **notification centre** opens when you click the clock. It shows:
+Click the clock to open the **notification centre**. It shows:
 
-- **Do not disturb**: a switch. While it is on, normal and low messages are not
-  shown as cards (they still go to the history). Critical ones still appear. The
-  bell in the clock area is slashed while it is on.
-- **Clear all**.
-- The **history**: the last 50 notifications, newest first. A click on an entry
-  runs its default action. A badge with the number of unread ones sits next to the time.
+- the **Do not disturb** switch,
+- **Clear all**,
+- the history of the last 50 notifications, newest first, each with an **x**.
 
-The history survives a restart of the panel, but not a restart of the session.
+The history is kept until you log out. It survives a restart of the panel, but not a new session.
 
 ## The clipboard history
 
-The desktop remembers the last 20 pieces of text you copied, in memory only. It is
-gone when you log out.
+The desktop remembers the last 20 pieces of text you copied. The list is kept in memory and is gone when you log out.
+Text longer than 32 KiB is not kept.
 
-To paste from the history: **hold Ctrl+V** for about half a second. A list appears
-in the middle of the screen. Pick an entry with the Up and Down keys and Enter,
-or click it. Esc closes the list. A quick press of Ctrl+V pastes the newest
-text, as always.
+To paste from the history, **hold Ctrl+V for about half a second**. A list appears in the upper middle of the screen.
+Choose an entry with the Up and Down keys and press Enter, or click it. Press Esc to close the list. A quick press of
+Ctrl+V pastes the newest text, as usual.
 
-The history only holds text. It does not hold pictures or files.
+The history holds text only. It does not keep pictures or files.
 
-## Sleep, the lid and the power button
+## Drag and drop
 
-**Sleep** (suspend to RAM) is the **Sleep** button in the start menu, next to Lock, Log out, Restart and Shut down. The button is not shown
-when the kernel offers no sleep (`/sys/power/state` has neither `mem` nor `freeze`). Pressing it locks the screen first and sleeps once the
-lock screen is on the display, so on wake you see the lock screen, never the desktop. The same happens when you run `flpower suspend`.
+You can drag files out of a Files window:
 
-What wakes and sleeps the machine is set in **Settings, Power**:
+- Drop them on another Files window to move them. Hold Ctrl to copy.
+- Drop them on a program that accepts files.
+- Inside one Files window, drag items onto a folder to move them there.
 
-| Setting | Choices | Default |
-|---|---|---|
-| When the lid is closed | Sleep, Lock, Nothing | Sleep. With an external monitor connected the lid only locks. |
-| Power button | Ask, Sleep, Shut down, Nothing | Ask: a small "Power" window with Sleep, Restart, Shut down and Cancel |
-| Battery critically low (5 percent) | Sleep, Shut down, Nothing | Sleep, 60 seconds after the warning, unless the charger is plugged in |
-| Sleep when idle on battery | Never, 5, 10, 15, 30 min | 15 min |
-| Sleep when idle on mains | Never, 5, 10, 15, 30 min | Never |
+A label with the number of items follows the pointer. Press Esc while you drag to cancel.
 
-Idle sleep does not start while a window is fullscreen, while a sound card is playing, or while a media player says Playing. The keys are in
-[CONFIG.md](../CONFIG.md) (`lid_action`, `power_key_action`, `battery_critical_action`, `idle_suspend_battery_min`, `idle_suspend_ac_min`).
+## Locking, sleep and leaving
 
-Every sleep and wake is written to `/var/log/flpower.log`: who asked (menu, lid, key, idle, battery), which sleep mode the kernel used
-(`/sys/power/mem_sleep`: `s2idle` or `deep`), what the hooks in `/etc/flpower/sleep.d/` did (Wi-Fi comes back after wake), how long the
-machine slept and the kernel's counters of failed sleeps. When sleep misbehaves, send that file with the report. See
-[TROUBLESHOOTING.md](../TROUBLESHOOTING.md), "Sleep and wake".
-
-## Lock screen
+### Locking the screen
 
 The screen locks when you:
 
-- press **Super+L**,
-- choose **Lock** in the start menu (it is greyed out when the lock program is missing),
-- close the laptop's lid (Settings, Power: "When the lid is closed"; it locks first even when it also sleeps),
-- ask the computer to sleep (see "Sleep, the lid and the power button" below).
+- press **Super+L** (only where a lock program is installed),
+- choose **Lock** in the start menu,
+- close the lid (the default, see below) or ask the computer to sleep.
 
-The lock screen shows a large clock, the date, your name and a password field.
-Type your password and press Enter. Esc or Ctrl+U clears the field.
+The lock screen shows a large clock, the date, your user name and a password field. Type your password and press Enter.
+Esc or Ctrl+U clears the field.
 
-While the screen is locked:
+While the screen is locked, nothing else responds. The start menu, Alt+Tab, Print and Ctrl+Alt+Backspace do nothing. The
+volume and brightness keys and Ctrl+Alt+F1 to F12 (text consoles) still work.
 
-- nothing else is drawn, and no window can take input,
-- the start menu, Alt+Tab, Print and Ctrl+Alt+Backspace do nothing,
-- Ctrl+Alt+F1 to F12 (text consoles) and the media keys (volume, brightness) still work.
+Each wrong password costs one second before the next check. If the lock program crashes, the screen stays locked on a plain
+colour, and the desktop starts the lock program again. If that fails, press Enter to start the lock again. Or press Ctrl+Alt+F2,
+log in on that console, and run `pkill flcomp` to end the session.
 
-The password is checked against your account, the same way as at the login
-screen. Each wrong password costs a second before the next check. If the lock
-program crashes, the screen stays locked (on a plain colour), and the desktop
-starts the lock program again. If that does not help, the screen says so: press
-Enter to start the lock again, or switch to a console with Ctrl+Alt+F2, log in,
-and end the session with `pkill flcomp`.
+### Sleep, the lid and the power button
 
-**Known limit:** an account whose password is locked or expired cannot be
-unlocked on this screen. The screen says so. Ctrl+Alt+F2 is the way out.
+**Sleep** is the **Sleep** button in the start menu. It locks the screen first and then sleeps, so that on wake you see the
+lock screen and never the old desktop. `flpower suspend` does the same from a terminal.
 
-## Log out, restart and shut down
+The lid, the power button, the battery and idle time can also make the computer sleep. You set them in **Settings > Power**:
 
-Use the power buttons at the bottom of the start menu:
+| Setting | Choices | Default |
+|---|---|---|
+| When the lid is closed | Sleep, Lock, Nothing | Sleep. With an external monitor connected, the lid only locks |
+| Power button | Ask, Sleep, Shut down, Nothing | Ask. A small **Power** window offers Sleep, Restart, Shut down and Cancel |
+| Battery critically low | Sleep, Shut down, Nothing | Sleep, 60 seconds after the warning, unless the charger is connected |
+| Sleep when idle on battery | Never, 5 min, 10 min, 15 min, 30 min | 15 min |
+| Sleep when idle on mains | Never, 5 min, 10 min, 15 min, 30 min | Never |
+
+Idle sleep waits while a video or music is playing, or a window is full screen.
+
+Every sleep and wake is logged in `/var/log/flpower.log`. Include that file when you report a sleep problem. See
+[09-troubleshooting.md](09-troubleshooting.md).
+
+**Tested:** sleep, the lid, the power button and idle sleep were tested on one AMD laptop. The Intel laptop is not tested yet.
+
+### Log out, restart and shut down
+
+The power buttons at the bottom of the start menu open a dialog with a 30-second countdown:
 
 | Button | What happens |
 |---|---|
@@ -354,64 +325,47 @@ Use the power buttons at the bottom of the start menu:
 | **Restart** | Restarts the computer |
 | **Shut down** | Switches the computer off |
 
-Each button opens a dialog with a **30 second countdown**. Cancel, Esc, or pressing
-the main button again stops it.
+Press **Cancel**, Esc, or close the dialog to stop the countdown. Press the main button to go on at once.
 
-Ctrl+Alt+Backspace ends the session at once, with no countdown and no question.
-Anything not saved is lost. It is a shortcut for when the desktop is stuck.
+On the login screen, **Shut down** asks you to click again within 4 seconds to confirm.
 
-The login screen has a **Shut down** button too. A second click within 4 seconds
-confirms it.
-
-**Known bug:** shutdown from the desktop failed on the laptop in round 17. The
-fix is round 18 work. See [09-troubleshooting.md](09-troubleshooting.md).
-
-## Themes, animations and performance
-
-These are for looks and speed. The full list of settings is in
-[08-settings-reference.md](08-settings-reference.md).
-
-- **Dark or light.** Settings > General > Theme. Both use the same palette.
-- **Accent colour.** Six colours (green, teal, blue, amber, orange, rose). It colours
-  selections, the pager, the volume bar, the lock screen and the Alt+Tab frame.
-- **Themes** (its own app): presets, fonts, the buttons' side, the title bar size,
-  the panel's edge and height, and animations.
-- **Animations** are short, flat fades and slides, 100 to 200 milliseconds. They
-  can be `on`, `reduced` (fades only) or `off`, and sped up or slowed down.
-- **Performance mode** switches on by itself while a window is full screen. Then
-  only that window is drawn, which saves processor work. The battery flyout has
-  a switch to keep it on.
-- **Power saving** is described under the tray above.
+Ctrl+Alt+Backspace ends the session at once, without a countdown or a question. Unsaved work is lost. Use it only when the
+desktop is stuck.
 
 ## The "Something went wrong" screen
 
-If the desktop ends badly (it crashes, or it runs out of memory), a screen with
-the text "Something went wrong" shows instead of a login. It explains what
-happened, with a technical line for a bug report.
+If the desktop ends badly, for example it crashes or runs out of memory, a screen says **Something went wrong** instead of
+the login. It explains what happened and shows a technical line that you can give in a bug report.
 
 | Key | What it does |
 |---|---|
-| Enter | Starts the desktop again |
+| Enter | Restarts the desktop. After a repeated failure the same key reads **Try the desktop once more** |
 | R | Restarts the computer |
-| S | Shows the end of the session log. Up, Down, Page Up, Page Down scroll it; Esc or S goes back |
-| Esc | Leaves to a text console (tty1) |
+| S | Shows what the system wrote down. Up, Down, Page Up and Page Down scroll. Esc or S goes back |
+| Esc | Goes to a text console |
 
-A report on this screen can be made from Settings > About. See
-[09-troubleshooting.md](09-troubleshooting.md).
+## Themes and performance
+
+- **Dark or light:** Settings > General > **Theme**.
+- **Language:** Settings > General > **Language**, under **Language of the desktop**. Open programs follow at once.
+- **Accent colour:** six colours, green, teal, blue, amber, orange and rose. The accent colour marks buttons, selections, the
+  volume indicator, the Alt+Tab outline and the caret on the lock screen. Choose it in **Themes**.
+- **Themes** (its own program) has these pages: **Presets**, **Colours**, **Fonts**, **Windows**, **Panel**, **Animations**
+  and **Boot**.
+- **Animations** can be **on**, **reduced** (fades only) or **off**. Their speed is set in **Themes**.
+- **Performance mode** saves processor work. In the auto setting it turns on by itself while a window is full screen, and
+  only that window is drawn. The **Performance mode** switch in the battery flyout keeps it on.
 
 ## Known limits
 
-- Drag and drop between programs is not there yet. Inside the Files window you
-  can drag items onto a folder or a sidebar entry to move them (hold Ctrl to copy).
-- X11 programs (Xwayland) run, but they do not take part in drag and drop with
-  Wayland programs, and there is no system tray for them.
-- Touch screens and server-side window decorations are not supported.
-- The right-click menu on a panel button has no Maximize item yet. Use Super+Up or
-  the title bar.
+- The menu of a taskbar button has no **Maximize** item yet. Use Super+Up or the title bar.
+- Touch screens are not supported.
+- Sleep and wake were tested on one AMD laptop only.
 
-Screenshots of the desktop, for comparison: `../m7/m10-desktop-1G.png`,
-`../m7/m10-overview-1G.png` (the workspaces overview), `../m7/m10-snap-desktop-1G.png`
-(snapped windows), `../m7/m10-accent-blue-settings-1G.png` (an accent colour change)
-and `../m7/m10-print-1G.png` (the screenshot notification).
+## See also
 
-See also [05-keyboard-shortcuts.md](05-keyboard-shortcuts.md) for every key.
+- [05-keyboard-shortcuts.md](05-keyboard-shortcuts.md): every shortcut, in one list.
+- [06-apps.md](06-apps.md): the programs that come with FreeLFS.
+- [08-settings-reference.md](08-settings-reference.md): every page of Settings and Themes.
+- [09-troubleshooting.md](09-troubleshooting.md): what to do when something does not work.
+- [docs/CONFIG.md](../CONFIG.md): the settings keys in `desktop.conf` and the other config files.

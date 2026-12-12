@@ -1379,7 +1379,10 @@ static void keys(fl_ui *ui, struct V *v, fl_rect c)
 		break;
 	case XKB_KEY_w:
 	case XKB_KEY_W:
-		act_wallpaper(v);
+		if (ctrl) /* Ctrl+W closes, as in every other program; W alone sets the wallpaper */
+			fl_app_quit(v->app);
+		else
+			act_wallpaper(v);
 		break;
 	case XKB_KEY_t:
 	case XKB_KEY_T:
@@ -1391,8 +1394,6 @@ static void keys(fl_ui *ui, struct V *v, fl_rect c)
 		break;
 	default:
 		handled = 0;
-		if (ctrl && (k == XKB_KEY_w))
-			fl_app_quit(v->app);
 	}
 	(void)pan;
 	if (handled)
