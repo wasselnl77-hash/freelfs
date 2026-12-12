@@ -1,230 +1,190 @@
-# 12. Filesystem layout: disks, folders, subvolumes and snapshots
+# 12. Filesystem layout: disks, subvolumes and folders
 
-This chapter describes where FreeLFS puts the system, the homes, the removable drives and the snapshots, and which files hold the settings.
+> This chapter describes how a FreeLFS disk is laid out: the partitions, the btrfs subvolumes, the folders of the system,
+> the home folders, the snapshots and the files that hold the settings and logs. It is for administrators, for people who
+> debug an install, and for contributors who need to know where a file lives.
 
-Status: written from the source at round 17 (2026-11-14). The layout changed in round 15 (2026-11-13); older installs are not moved by `flpkg upgrade` (see 12.3).
+## In this chapter
 
-## Contents
+- [Partitions](#partitions)
+- [Btrfs subvolumes](#btrfs-subvolumes)
+- [Folders of the system](#folders-of-the-system)
+- [Home folders](#home-folders)
+- [Configuration files](#configuration-files)
+- [State and runtime files](#state-and-runtime-files)
+- [Logs](#logs)
+- [Snapshots on disk](#snapshots-on-disk)
+- [The live system](#the-live-system)
+- [Known limits](#known-limits)
 
-1. [Disk layout](#121-disk-layout)
-2. [The mounts in /etc/fstab](#122-the-mounts-in-etcfstab)
-3. [The system folder: /usr, /sysflfs and the links](#123-the-system-folder-usr-sysflfs-and-the-links)
-4. [Top-level folders](#124-top-level-folders)
-5. [Homes and their folders](#125-homes-and-their-folders)
-6. [Removable drives under /drives](#126-removable-drives-under-drives)
-7. [Settings files in /etc](#127-settings-files-in-etc)
-8. [State and logs in /var and /run](#128-state-and-logs-in-var-and-run)
-9. [Snapshots](#129-snapshots)
-10. [The live system is different](#1210-the-live-system-is-different)
-11. [Persistence on a Ventoy stick](#1211-persistence-on-a-ventoy-stick)
-12. [Known issues](#1212-known-issues)
+## Partitions
 
-## 12.1 Disk layout
+An installed FreeLFS disk uses a GPT partition table with two partitions FreeLFS needs, and any others you add:
 
-An installed FreeLFS uses a GPT disk with two partitions (`src/flinstall/helper.c`, `build/50-image.sh`):
+| Partition | Type | File system and label | Mounted at | Size |
+|---|---|---|---|---|
+| EFI system partition (ESP) | EFI System | FAT32, label `ESP` | `/boot` | 512 MiB, made by the installer |
+| System | Linux root (x86-64) | btrfs, label `freelfs` | `/` (subvolume `@`), `/home`, `/.snapshots` | the rest of the disk |
+| Optional | swap, or data | any the installer offers | as set in the installer | as chosen |
 
-| # | Partition | File system | Label | Mounted at | Size |
-|---|---|---|---|---|---|
-| 1 | EFI system partition (ESP) | FAT (vfat) | `ESP` | `/boot` | 512 MiB (installer) |
-| 2 | Root | btrfs | `freelfs` | `/` (and the subvolumes below) | the rest of the disk |
+The installer checks that the disk has a GPT partition table and at least 6 GiB of free space for the system partition.
+The boot partition must be at least 200 MiB. `flinstall-helper` (the privileged part of the installer) writes the table
+with `sfdisk` and makes the file systems. The installer window itself is described in [chapter 3](03-installing.md).
 
-The btrfs file system has three subvolumes, created in one step by `mkfs.btrfs --rootdir` (see `build/50-image.sh`):
+The ESP holds the boot loader and the kernels:
 
-| Subvolume | Mounted at | Contents |
-|---|---|---|
-| `@` (the default subvolume) | `/` | the system |
-| `@home` | `/home` | every person's home folder |
-| `@snapshots` | `/.snapshots` | read-only snapshots of `@` (see 12.9) |
+```text
+EFI/BOOT/BOOTX64.EFI      flboot, the boot loader that the firmware starts
+vmlinuz-VERSION           the kernels (newest first in the menu)
+initramfs and microcode   ucode.img, when installed
+flboot/flboot.conf        the boot menu settings
+flboot/snapshots          the list of snapshots for "Start an earlier state" (written by flsnap)
+```
 
-The ESP holds the boot loader (`EFI/BOOT/BOOTX64.EFI`), the kernels (`vmlinuz-*`), `ucode.img` (when the microcode package is installed), and `flboot/flboot.conf` plus `flboot/snapshots` (see [11](11-boot-process.md)).
+`build/50-image.sh` creates the same layout for the disk image, with fixed ids so that a built image is reproducible.
+The installer creates new ids for every disk.
 
-The installer's "Install next to existing partitions" mode uses only free space and needs at least a 6.5 GiB gap on a GPT disk. "Manual" mode lets you choose the partitions; a root partition made there is always btrfs with this layout (`src/flinstall/README`). Those two modes are not yet tested on a real disk (`docs/INTEGRATION-TODO.md`).
+## Btrfs subvolumes
 
-## 12.2 The mounts in /etc/fstab
+The system partition is one btrfs file system with three subvolumes. Snapshots are cheap copies of a subvolume, so the
+layout lets `flsnap` and `flpkg` keep earlier states of `/` without a second copy of the home folders.
 
-The installed `/etc/fstab` (`config/etc/fstab`):
-
-| Device | Mount point | Type | Options |
+| Subvolume | Mount point | Holds | Mount options |
 |---|---|---|---|
-| `LABEL=freelfs` | `/` | btrfs | `defaults,noatime,compress=zstd:1` |
-| `LABEL=freelfs` | `/home` | btrfs | `defaults,noatime,compress=zstd:1,subvol=@home,nofail` |
-| `LABEL=freelfs` | `/.snapshots` | btrfs | `defaults,noatime,subvol=@snapshots,nofail` |
-| `LABEL=ESP` | `/boot` | vfat | `defaults,umask=0022,quiet,nofail` |
-| proc, sysfs, devpts, devtmpfs, tmpfs | `/proc`, `/sys`, `/dev/pts`, `/dev`, `/dev/shm`, `/run`, `/tmp`, `/sys/fs/cgroup` | kernel file systems | `nosuid`, `noexec` and `nodev` where it applies; `/tmp` is a tmpfs with mode 1777 |
+| `@` | `/` | The system. It is the default subvolume, so a plain mount of the partition gives `/`. | `defaults,noatime,compress=zstd:1` |
+| `@home` | `/home` | Every user's home folder. Not part of a snapshot of `/`. | `...,subvol=@home,nofail` |
+| `@snapshots` | `/.snapshots` | The read-only snapshots of `@`, as `N` with its `N.info` file. | `...,subvol=@snapshots,nofail` |
 
-The installer writes its own `/etc/fstab` and refers to file systems **by UUID**, never by label, so that a second FreeLFS on the same machine cannot clash with it. The installer adds a `swap` line only for a swap partition made in Manual mode (`src/flinstall/helper.c`). The live system has its own fstab (see 12.10).
+The mounts come from `/etc/fstab`. The shipped file names the partitions by label (`LABEL=freelfs`), and the installer
+writes its own `/etc/fstab` with UUIDs, so that a second FreeLFS disk does not clash. The installed `fstab` also mounts
+`/boot` (the ESP) by its PARTUUID, with `umask=0022`. The `nofail` option lets the system start when a mount is missing.
 
-## 12.3 The system folder: /usr, /sysflfs and the links
+The file system holds `@`, `@home` and `@snapshots` as siblings at the top level. `flsnap` mounts that top level when it
+makes or rolls back a snapshot ([chapter 13](13-packages-flpkg.md) describes the package side).
 
-The system is in `/usr`, laid out the FHS way (`bin`, `lib`, `libexec`, `sbin`, `share`, `include`, ...). Everything FreeLFS installs goes there.
+## Folders of the system
+
+| Folder | What it is |
+|---|---|
+| `/usr/bin`, `/usr/sbin`, `/usr/libexec` | Programs. Setuid helpers (`flpower`, `flmount`, `flsnap`, `fltime-set`, `flpkg-seat`, `flsplash-set`, `flauth`) are in `/usr/bin`. Most of them run as root for the group `seat`; `flauth` asks for a password. `flinstall-helper` is in `/usr/libexec`. |
+| `/usr/lib` | Libraries. `libflui` lives here, with its header in `/usr/include`. `/usr/lib/flboot/flboot.efi` is the boot loader, and `/usr/lib/flcomp/session` is the desktop's session script. |
+| `/usr/share` | Data. Translations are in `/usr/share/locale-fl/LANG/NAME.cat` (the file that `libflui` reads; the source texts are in `po/`, see [docs/TRANSLATING.md](../TRANSLATING.md)). The ownership list is `/usr/share/freelfs/ownership.list`. |
+| `/etc` | Settings that belong to the whole machine. See [configuration files](#configuration-files). |
+| `/boot` | The ESP. The kernels and `flboot.conf` are here. |
+| `/var` | Data that changes: logs, the package database, the package cache, spool files. |
+| `/var/lib/flpkg` | The package database `db.sqlite`, the journal and the lock, the repository index serials (`index-serial.REPO`) and the trusted keys (`keys/`). |
+| `/var/cache/flpkg` | Downloaded package files. |
+| `/run` | A tmpfs made at boot. Lost at every restart. It holds the PID files and sockets of the services and the splash. |
+| `/tmp` | A tmpfs, `nosuid,nodev`, mode 1777. Lost at every restart. |
+| `/drives` | The removable drives that `flmount` mounts (USB sticks, data disks). |
+| `/.snapshots` | The snapshots of `/`. Read-only. |
+| `/root` | The root user's home folder. |
+
+## Home folders
+
+Each user has a home folder under `/home`, which is the `@home` subvolume. A new account gets these folders on first use:
+
+- `Desktop`
+- `Documents`
+- `Downloads`
+- `Music`
+- `Pictures`
+- `Videos`
+
+The apps find these folders through `src/flui/fluserdir.h`. It looks in this order:
+
+1. The folder that `user-dirs.dirs` names (`XDG_DESKTOP_DIR` and the others, in `~/.config/user-dirs.dirs`), if that folder exists
+   and is not the home folder itself.
+2. `~/Name` with a capital letter, if it exists.
+3. `~/name` in lower case, which older FreeLFS accounts have. Nothing is renamed, so an older home keeps working.
+4. Otherwise the capitalized folder, which the program creates.
+
+Per-user settings are in `~/.config/`. The desktop's settings are in `~/.config/freelfs/desktop.conf`. Autostart entries
+are in `~/.config/autostart/`. The state of the desktop is in `~/.local/state/freelfs/`, and the logs of the desktop
+programs are in `~/.local/state/freelfs/log/`.
+
+## Configuration files
+
+Settings that belong to the whole machine are in `/etc`. The table lists the files the FreeLFS programs read. The keys of each
+file are in [docs/CONFIG.md](../CONFIG.md).
+
+| File | Read by | Written by |
+|---|---|---|
+| `/etc/rc.conf` | the boot scripts and the services | edited by hand |
+| `/etc/fstab` | `mount`, the boot scripts | the installer |
+| `/etc/inittab` | `init` | edited by hand (rarely) |
+| `/etc/hostname`, `/etc/hosts` | the boot scripts, name lookup | the installer, by hand |
+| `/etc/os-release` | every tool that shows the system's name and version | the build |
+| `/etc/keyboard.conf` | `flcomp`, the boot scripts (`LAYOUT=`) | `flsetup` on the first boot, Settings |
+| `/etc/freelfs/language` | the translation system (`libflui`) | the installer |
+| `/etc/freelfs/splash.conf` | `flsplash` (`splash=flat` or `legacy`) | `flsplash-set`, from Themes |
+| `/etc/freelfs/desktop.conf` | `flgreet` (the look of the login screen), when it exists | optional; the per-user file is `~/.config/freelfs/desktop.conf` |
+| `/etc/flgreet.conf` | `flgreet` (`autologin=NAME`) | the installer |
+| `/etc/flpkg.conf`, `/etc/flpkg/keys/` | `flpkg` (repositories, signing keys) | by hand |
+| `/etc/flsnap.conf` | `flsnap` (`keep`) | by hand |
+| `/etc/fltime.conf` | the `ntp` service | `fltime-set`, from Settings |
+| `/etc/zram.conf` | the zram script | by hand |
+| `/etc/sysctl.conf`, `/etc/sysctl.d/` | `sysctl` at boot | by hand |
+| `/etc/profile`, `/etc/profile.d/*.sh` | every login shell | the packages |
+
+The `flboot.conf` file of the boot menu is on the ESP, not in `/etc`: see [chapter 11](11-boot-process.md#flboot-and-the-boot-menu).
+
+## State and runtime files
+
+Files that the system writes and keeps between boots are under `/var/lib`. Files that exist for one boot are under `/run`:
 
 | Path | What it is |
 |---|---|
-| `/usr` | the real system directory (`@` subvolume) |
-| `/sysflfs` | a link to `usr`. The FreeLFS name for the system; old `/sysflfs/...` paths still work |
-| `/bin`, `/lib`, `/sbin` | links to `usr/bin`, `usr/lib`, `usr/sbin` (merged /usr) |
-| `/lib64` | a real directory (the dynamic loader's path is fixed by the ABI) |
-| `/etc`, `/var`, `/run` | real directories (`/var/run` and `/var/lock` link to `/run` and `/run/lock`) |
-| `/mnt`, `/media` | links to `/drives` |
-| `/etc/mtab` | link to `/proc/self/mounts` |
+| `/var/lib/flpkg/db.sqlite` | The list of installed packages and their files. |
+| `/var/lib/freelfs/ownership.done` | A stamp: the ownership list was applied. |
+| `/boot/flboot/snapshots` | The snapshot list for flboot's menu (on the ESP). |
+| `/run/user/UID` | The runtime folder of a logged-in user, made at login (mode 0700). |
+| `/run/flshutdown` | Present during a shutdown. The desktop uses it to skip the crash screen. |
+| `/run/flsplash.pid`, `/run/flsplash.log` | The boot screen's PID and its log for the current boot. |
+| `/run/live/*` | The live system's mounts: the ISO, `root.sfs`, the stick and the persistence image. |
 
-The layout history (`docs/PLAN.md`, `docs/ROADMAP-NEXT.md` round 15):
+## Logs
 
-- Until 2026-11-13 it was the other way round: the system was in a real `/sysflfs`, and `/usr` held the homes as links on `@home`.
-- Since base-files release 4 (2026-11-13) the system is in `/usr`, and the homes are `/home/NAME`.
-- Installs made before that cannot be moved by `flpkg upgrade`. The note for moving an older install is in `docs/PLAN.md` ("Folder layout, second version"). That is not verified here.
-
-File managers hide the system and the mount folders from the root view. The list is in `/.hidden` (`recipes/base-files`): `bin dev etc lib lib64 media mnt opt proc root run sbin srv sys tmp usr var`. So `/` in Files shows `boot`, `drives`, `home` and `sysflfs`.
-
-## 12.4 Top-level folders
-
-```text
-/
-├── boot/           ESP (FAT): kernels, flboot, ucode.img
-├── home/           @home subvolume: one folder per person (/home/NAME)
-├── drives/         removable and extra disks (see 12.6)
-├── .snapshots/     @snapshots subvolume, mode 0700 (see 12.9)
-├── etc/            configuration (12.7)
-├── usr/            the system (12.3); /sysflfs is a link to it
-├── var/            logs, databases, caches, spool (12.8)
-├── run/            runtime state, tmpfs, cleared at boot (12.8)
-├── tmp/            tmpfs, mode 1777
-├── root/           the administrator's home (mode 0750)
-├── srv/, opt/      empty, for the administrator
-└── proc/ sys/ dev/   kernel file systems
-```
-
-## 12.5 Homes and their folders
-
-- The home of a person is `/home/NAME` (`useradd` default `HOME=/home`, from `/etc/default/useradd`, `recipes/shadow`).
-- New users get the skeleton in `/etc/skel` (`recipes/base-files`): folders `Desktop`, `Documents`, `Downloads`, `Music`, `Pictures`, `Videos` (one set, capitalized, like other Linux systems), and `.config/user-dirs.dirs` which points the XDG folders at them. Programs read that file first (the `fluserdir.h` helper of libflui), then `~/Name`, then a lowercase `~/name` of an older home. Nothing is renamed.
-- The default shell for new users is `/usr/bin/flsh`. The default groups are `seat`, `audio`, `video`, `render` (`/etc/default/useradd`). See [15](15-users-security.md) for what the groups allow.
-- Per-person files FreeLFS writes (all in the home folder):
-
-| Path | Written by |
-|---|---|
-| `~/.config/freelfs/desktop.conf` | desktop settings (theme, accent, outputs, power saving, workspaces, ...); flcomp, flpanel, flsettings, fltheme, fldisplay |
-| `~/.config/flsh/flshrc` | the shell's own settings (flsh reads it, and `/etc/flshrc`) |
-| `~/.config/autostart/*.desktop` | programs started at login (General Manager's Startup tab edits these) |
-| `~/.config/freelfs/themes/` | your own themes (fltheme) |
-| `~/.local/share/freelfs/wallpapers/` | imported wallpapers (converted once to `.flw`) |
-| `~/.local/share/flatpak/` | the person's Flatpak apps and runtimes (`flatpak --user`) |
-| `~/.local/state/freelfs/log/` | copies of the desktop log (`flcomp.log`) |
-| `~/Pictures/screenshots/` | screenshots (Snappel) |
-| `~/freelfs-report-*.tar.gz` | reports made by `flreport` |
-
-## 12.6 Removable drives under /drives
-
-`flmount` (setuid, group `seat`; see [15](15-users-security.md)) mounts removable partitions at `/drives/LABEL`. The name is made from the label: letters, digits, `.`, `_` and `-` are kept, a space becomes `_`, at most 40 characters; a label with nothing usable falls back to the device name. Each mount is `nosuid,nodev,noexec`.
-
-- A stick or disk that appears while the desktop runs is mounted by a udev rule (`src/flmount/90-flmount.rules`). A notice "USB stick 'LABEL' connected" offers to open Files at the mount point.
-- At boot, `rc.sysinit` runs `flmount --auto`, which mounts every removable partition that is present.
-- Ownership: on vfat, exfat and ntfs the person who mounted it gets the uid and gid. On ext4 and btrfs the top folder is given to the person when root owns it.
-- A stick removed without unmounting is detached by `flmount --gone`.
-- The live boot stick is made writable and bound to `/drives/LABEL` (flmount header).
-- Internal disks are not shown unless `flmount --internal` is used (Files does not use it).
-
-## 12.7 Settings files in /etc
-
-| File | Purpose | Chapter |
+| Log | Written by | What it holds |
 |---|---|---|
-| `/etc/fstab` | mounts | 12.2 |
-| `/etc/inittab` | init and the tty consoles | [14](14-services-init.md) |
-| `/etc/rc.conf` | services, network, console, hardware clock | [14](14-services-init.md) |
-| `/etc/rc.d/` | boot scripts: `functions`, `rc`, `rc.sysinit`, `rc.shutdown`, `init.d/*` | [14](14-services-init.md) |
-| `/etc/hostname`, `/etc/hosts`, `/etc/issue`, `/etc/os-release` | identity | |
-| `/etc/passwd`, `/etc/group`, `/etc/shadow`, `/etc/gshadow` | accounts (declared by packages, not shipped) | [15](15-users-security.md) |
-| `/etc/default/useradd` | defaults for new users | 12.5 |
-| `/etc/skel/` | the new home's skeleton | 12.5 |
-| `/etc/profile`, `/etc/profile.d/*.sh` | login shell setup; `desktop.sh` starts the desktop | [11](11-boot-process.md) |
-| `/etc/shells` | allowed login shells | |
-| `/etc/keyboard.conf` | keyboard layout (`LAYOUT=`, optional `VARIANT=`, `OPTIONS=`) | [17](17-hardware-drivers.md) |
-| `/etc/localtime`, `/etc/timezone` | time zone (written by Settings > Date & time) | [16](16-networking.md) |
-| `/etc/fltime.conf` | NTP on or off (`NTP=0`) and servers (`SERVERS="..."`) | [16](16-networking.md) |
-| `/etc/flpkg.conf` | package manager settings: repos, keys, signature policy, snapshots | [13](13-packages-flpkg.md) |
-| `/etc/flpkg/keys/*.pub` | trusted signing keys of the package repo | [13](13-packages-flpkg.md) |
-| `/etc/flsnap.conf` | snapshot count (`keep = 8`) | 12.9 |
-| `/etc/iwd/main.conf` | Wi-Fi daemon settings | [16](16-networking.md) |
-| `/etc/dhcpcd.conf` | wired DHCP; `denyinterfaces wl*` leaves Wi-Fi to iwd | [16](16-networking.md) |
-| `/etc/resolv.conf` | DNS (written by iwd's resolvconf helper, or by dhcpcd) | [16](16-networking.md) |
-| `/etc/udev/udev.conf`, `/usr/lib/udev/rules.d/` | device manager | [14](14-services-init.md) |
+| `/var/log/dmesg.log` | `rc.sysinit` | The kernel log of this boot (readable by group `adm`). |
+| `/var/log/wtmp`, `/var/log/lastlog`, `/var/log/btmp`, `/var/log/faillog` | `rc.sysinit`, login | Login records and failed logins. |
+| `/var/log/iwd.log`, `/var/log/bluetooth.log` | the `iwd` and `bluetooth` services | Wi-Fi and Bluetooth messages. |
+| `/var/log/flpower.log` | `flpower` | Each step of a suspend, a shutdown or a restart. |
+| `/var/log/flinstall.log` | the installer | The installation steps. The installer also saves a report, `/var/log/flinstall-report-*.txt`, and copies it to `freelfs-reports/` on the Ventoy stick when one is found. |
+| `/var/log/flfail-*.txt` | `flmount fail-report`, after the desktop failed to start | The kernel log, the graphics devices and drivers, and the desktop's log. A copy goes to `freelfs-reports/` on the live stick. |
+| `~/.local/state/freelfs/log/flcomp.log` | `desktop.sh` | The last 3000 lines of the desktop's log. |
+| `$XDG_RUNTIME_DIR/flcomp.log` | `desktop.sh` | The desktop's log of this session, and of the run before (`flcomp.log.1`). Lost at a restart. |
 
-Config files in `/etc` owned by packages are replaced by the new version on upgrade. The package manager can keep a changed file as `FILE.flpkg-save` when `backup_config = yes` is set (see [13](13-packages-flpkg.md)).
+`flreport` collects these logs for a bug report. See [chapter 9](09-troubleshooting.md).
 
-## 12.8 State and logs in /var and /run
+## Snapshots on disk
 
-| Path | What | Notes |
-|---|---|---|
-| `/var/lib/flpkg/db.sqlite` | the installed-package database (14 MB on the live system) | flpkg; the journal of an unfinished transaction is in the same folder |
-| `/var/lib/flpkg/index-serial.REPO` | the last accepted repo index serial | refuses an older index |
-| `/var/cache/flpkg/` | downloaded packages and indexes | |
-| `/var/lib/freelfs/ownership.done` | stamp that the ownership list was applied | used when there is no flpkg |
-| `/var/lib/iwd/` | known Wi-Fi networks (`*.psk`, `*.open`, `*.8021x`) | iwd |
-| `/var/lib/bluetooth/` | paired Bluetooth devices | bluez |
-| `/var/spool/cups/`, `/var/cache/cups/`, `/var/log/cups/` | printing | CUPS, started on demand |
-| `/var/log/iwd.log` | Wi-Fi daemon messages (association, DHCP, DNS) | `flreport` collects it |
-| `/var/log/bluetooth.log` | bluetoothd messages | |
-| `/var/log/dmesg.log` | kernel messages at boot | written by rc.sysinit |
-| `/var/log/wtmp`, `lastlog`, `btmp`, `faillog` | login records | |
-| `/var/log/messages` and friends | sysklogd (`syslog` service) | the file names are not verified |
-| `/run/utmp` | who is logged in now | |
-| `/run/user/UID` | the person's runtime folder (`XDG_RUNTIME_DIR`), mode 0700 | created by flgreet |
-| `/run/user/UID/session.log`, `flcomp.log` | the session's and the compositor's logs | |
-| `/run/flauth/` | password stamps (5-minute validity) | flauth |
-| `/run/flshutdown`, `/run/flshutdown.wd` | the shutdown is in progress; its watchdog pid | rc |
-| `/run/flpower-saver` | the CPU settings that power saving replaced | flpower |
-| `/run/cups/cups.sock` | the CUPS socket that flsocketd listens on | |
-| `/run/*.pid` | pid files of the services (`seatd.pid`, `iwd.pid`, ...) | |
-| `/run/live/` | the live system's squashfs, overlay and persistence mounts | live only |
+`flsnap` keeps each snapshot as a read-only copy of `@`, in `@snapshots` (mounted at `/.snapshots`):
 
-## 12.9 Snapshots
+- `/.snapshots/N` is the snapshot, and `/.snapshots/N.info` holds its date, the reason and the list of installed packages.
+- `keep` in `/etc/flsnap.conf` says how many to keep (1 to 99, default 8). The oldest go first.
+- Every snapshot is on the same btrfs file system as the system, so it uses space only for what changed since it was taken.
 
-Snapshots are read-only copies of `@` (`src/flsnap/flsnap.c`):
+The live system turns snapshots off in `/etc/flpkg.conf`. An installed system has them on.
 
-- `/.snapshots/N` is snapshot N, and `/.snapshots/N.info` holds its date, reason and package list.
-- A snapshot is taken **before every package transaction**: the flpkg pre-transaction hook runs `flsnap create --auto` (`flpkg.conf` has `snapshots = 1`).
-- `flsnap` keeps the last **8** snapshots (`keep` in `/etc/flsnap.conf`). The oldest go first.
-- After each change `flsnap` rewrites `/boot/flboot/snapshots`, the list of the boot menu's "Start an earlier state" screen (see [11](11-boot-process.md)).
+## The live system
 
-Commands (see [13](13-packages-flpkg.md) and [19](19-admin-reference.md)):
+On the live ISO the root file system is an overlay: `root.sfs` (squashfs, read-only) under a tmpfs in RAM. Everything written
+to `/` or to the home folder during a session is kept in RAM and lost at shutdown, unless a persistence image is in use.
+In that case the persistence image is mounted as `/home`. See [chapter 7](07-files-drives-usb.md) for the user's view and
+[chapter 11](11-boot-process.md#the-live-iso-flinitrd) for how the image is found.
 
-| Command | What it does | Password |
-|---|---|---|
-| `flsnap create [--reason TEXT]` | take a snapshot now | no |
-| `flsnap list`, `flsnap show N`, `flsnap status` | show snapshots; `status` says which one is booted | no |
-| `flsnap delete N...`, `flsnap prune [--keep K]` | remove snapshots | yes (flauth) |
-| `flsnap rollback [N]` | make snapshot N the current state | yes (flauth) |
+## Known limits
 
-`flsnap rollback` moves `@` to `@snapshots/M` (so the state being left is kept as a snapshot too), makes a writable copy of snapshot N as the new `@`, and sets it as the default subvolume. The next boot starts it. "Make this the current state" in the desktop notice does the same.
+- **Fixed ids in test images.** The disk image from `build/50-image.sh` uses fixed partition and file-system ids. An
+  installed disk gets new ones.
+- **Snapshot space.** Snapshots share the disk with the system. The only limit on them is the `keep` setting.
+- **Secure Boot.** The ESP holds unsigned files. See [chapter 15](15-users-security.md).
 
-A snapshot booted from the menu is read-only: nothing changed in `/` is kept, while `/tmp`, `/run` and `/home` still work.
+## See also
 
-## 12.10 The live system is different
-
-The live ISO (`build/53-iso.sh`, `build/52-usb.sh`) runs from RAM:
-
-| Part | Live system |
-|---|---|
-| `/` | an overlay: `root.sfs` (squashfs, read-only) under a tmpfs upper layer `/run/live/rw` (the writes go to RAM) |
-| `/etc/fstab` | a live fstab with proc, sys, devpts, `/run`, `/dev`, shm, `/tmp` and cgroup2 only. **No `@home`, `@snapshots` or ESP lines**, so a disk of the host with the same label is never mounted |
-| Homes | `/home/tester` (user `tester`, no password) |
-| `/home` | RAM, or `freelfs-persist.img` from the boot stick when `flpersist create` made one (see 12.11) |
-| Snapshots | off (`snapshots = 0` in the live flpkg.conf) |
-| Fsck | none |
-| Swap | none |
-
-The live system is in RAM, so its size limit is RAM. See [18](18-performance-ram.md).
-
-## 12.11 Persistence on a Ventoy stick
-
-`flpersist create SIZE` makes a file `freelfs-persist.img` on the data partition of a stick that holds the ISO as a file (Ventoy). At the next boot flinitrd mounts that file as `/home`, so the live session keeps files between boots. A stick written with `dd` has no file system to hold the image. `flpersist status` says `active`, `ready` or `none`. See [11](11-boot-process.md) and [19](19-admin-reference.md).
-
-## 12.12 Known issues
-
-| Issue | Status |
-|---|---|
-| Older installs (before round 15) cannot be moved by `flpkg upgrade` | by design; the manual step is in `docs/PLAN.md`, not verified here |
-| The installer's Manual and "next to existing partitions" modes on a real disk | not yet verified |
-| Snapshots and kernel modules can disagree after a kernel update | open (see [11](11-boot-process.md)) |
-| The live system's `/tmp` and `/home` share the RAM limit | by design |
-| Terminal start directory: apps started from the desktop open in `$HOME` (round 14 fix) | built; not verified in a session |
+- [11. Boot process](11-boot-process.md): how the ESP, the kernels and the subvolumes are used at boot.
+- [13. Packages with flpkg](13-packages-flpkg.md): snapshots before each change, and rollback.
+- [14. Services and init](14-services-init.md): the boot scripts and the services that use these folders.
+- [docs/CONFIG.md](../CONFIG.md): every setting file and key.

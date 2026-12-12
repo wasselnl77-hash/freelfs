@@ -1,165 +1,183 @@
 # 10. Architecture: how the pieces fit together
 
-This chapter maps every FreeLFS component, what it does, where it is installed, and how the components talk to each other.
+> This chapter maps the components of FreeLFS: what each one does, where its source is, and how they talk to each
+> other. It is for administrators, testers and contributors. The boot sequence is in [chapter 11](11-boot-process.md),
+> the disk layout in [chapter 12](12-filesystem-layout.md).
 
-Status: written from the source tree at round 17 (2026-11-14). Versions are the recipe versions in `recipes/`. Anything the tree does not show is marked "not yet verified".
+## In this chapter
 
-## Contents
+- [The big picture](#the-big-picture)
+- [Layers](#layers)
+- [Components](#components)
+- [How the components talk](#how-the-components-talk)
+- [Design rules](#design-rules)
+- [Dependencies between the sources](#dependencies-between-the-sources)
 
-1. [The big picture](#101-the-big-picture)
-2. [Layers](#102-layers)
-3. [Component table](#103-component-table)
-4. [How the components talk](#104-how-the-components-talk)
-5. [Design rules that shape the code](#105-design-rules-that-shape-the-code)
-6. [Known gaps](#106-known-gaps)
-7. [Where to read next](#107-where-to-read-next)
+## The big picture
 
-## 10.1 The big picture
-
-Read the diagram from top to bottom: the firmware starts flboot, flboot starts the kernel, the init system starts the services, and the desktop starts when a person logs in. The dashed lines are optional paths (the live ISO only, Flatpak apps, root actions).
+FreeLFS is an independent Linux distribution with no parent distribution. The kernel is the upstream Linux kernel. The
+rest of the system is a mix of upstream software (glibc, Mesa, PipeWire, WPE WebKit and others) and programs that the
+project writes itself, mostly in C. The project's own programs are the ones named `fl*` and the desktop, which is called
+flde.
 
 ```mermaid
 flowchart TB
   FW["UEFI firmware"] --> FB["flboot<br/>EFI/BOOT/BOOTX64.EFI on the ESP"]
-  FB -->|"kernel + command line"| K["Linux kernel<br/>7.3.4 (LTS 6.18.63 optional)"]
+  FB -->|"kernel and command line"| K["Linux kernel"]
   FB -.->|"live ISO only: initrd.img"| FI["flinitrd (/init)"]
-  FI -.-> SQ["live/root.sfs (squashfs)<br/>+ tmpfs overlay"]
-  K --> INIT["sysvinit (PID 1)<br/>/etc/inittab"]
+  FI -.-> SQ["live/root.sfs (squashfs) and a tmpfs overlay"]
+  K --> INIT["sysvinit (PID 1), /etc/inittab"]
   SQ -.-> INIT
-  INIT --> RCS["rc.sysinit<br/>mounts, fsck, udev, flmount"]
-  RCS --> RC["rc 3<br/>init.d services from rc.conf<br/>dbus, seatd, iwd, network, ..."]
+  INIT --> RCS["rc.sysinit: mounts, udev, fsck"]
+  RCS --> RC["rc 3: services from /etc/rc.conf"]
   INIT --> GREET["flgreet on tty1"]
-  GREET --> UI["flgreet-ui, run inside flcomp --firstboot"]
-  GREET -->|"login -f NAME"| PROF["/etc/profile + desktop.sh"]
-  PROF --> FCOMP["flcomp<br/>Wayland compositor, DRM/KMS, libinput, libseat"]
-  FCOMP -->|"fl_shell protocol"| PANEL["flpanel<br/>panel, start menu, tray"]
-  FCOMP --> SESS["session script<br/>dbus, pipewire, wireplumber,<br/>flupdate-notify, flsnap-notice"]
-  FCOMP --> APPS["apps: flsettings, flfiles, flterm,<br/>fledit, flstore, flinstall, freebws, ..."]
-  PANEL --> FLUI["libflui<br/>the toolkit"]
+  GREET -->|"login -f USER"| PROF["/etc/profile.d/desktop.sh"]
+  PROF --> FCOMP["flcomp: Wayland compositor"]
+  FCOMP -->|"fl_shell protocol"| PANEL["flpanel: panel, start menu, tray"]
+  FCOMP --> APPS["apps: flsettings, flfiles, flterm, fledit, flstore, ..."]
+  PANEL --> FLUI["libflui: the toolkit"]
   APPS --> FLUI
-  APPS -.->|"Flatpak apps"| PORTAL["xdg-desktop-portal<br/>frontend + flportal backend"]
-  APPS -.->|"root actions, password or seat group"| HELP["setuid helpers<br/>flpower, flmount, fltime-set, flsnap,<br/>flauth, flpkg-seat, flinstall-helper, fllock-check"]
-  HELP --> FLPKG["flpkg + SQLite database"]
-  FLPKG --> SNAP["flsnap: btrfs snapshot<br/>before every transaction"]
+  APPS -.->|"Flatpak apps"| PORTAL["xdg-desktop-portal with flportal"]
+  APPS -.->|"root actions"| HELP["setuid helpers: flpower, flmount, flsnap, flauth, flinstall-helper, ..."]
+  HELP --> FLPKG["flpkg and its SQLite database"]
+  FLPKG --> SNAP["flsnap: btrfs snapshot before each change"]
 ```
 
-## 10.2 Layers
+Solid arrows are the normal path. Dashed arrows are optional: the live ISO only, Flatpak apps, and the root helpers.
 
-| Layer | What is in it | Chapter |
+## Layers
+
+| Layer | What it contains | Chapter |
 |---|---|---|
-| Firmware and boot | UEFI firmware, flboot (our own boot loader), flboot-install, the boot menu | [11](11-boot-process.md) |
-| Kernel | `linux` 7.3.4 (newest stable, rolling), `linux-lts` 6.18.63 (optional fallback), one shared config fragment | [11](11-boot-process.md), [17](17-hardware-drivers.md) |
-| Live initramfs | flinitrd, the init that finds `root.sfs` on a CD or a stick | [11](11-boot-process.md) |
-| Init and boot scripts | sysvinit 3.14, `/etc/inittab`, `/etc/rc.conf`, `rc`, `rc.sysinit`, `rc.shutdown`, `init.d/*` | [14](14-services-init.md) |
-| Base system | glibc, udev 261.2 (from the systemd source, built without logind), D-Bus, seatd, iwd, dhcpcd, btrfs-progs, coreutils and the rest of LFS 13.1 | [14](14-services-init.md), [16](16-networking.md) |
-| Packages and snapshots | flpkg (package manager), flsnap (btrfs snapshots), flupdate (update notice), flstore (Software Store) | [13](13-packages-flpkg.md) |
-| Desktop core | flcomp (compositor), flpanel (panel), flsplash (boot screen), flgreet (login), flcrash (crash screen), fllock (lock screen), flsh (login shell) | [11](11-boot-process.md), [15](15-users-security.md) |
-| Toolkit | libflui (C, the widget and drawing library every FreeLFS window uses), flpalette.h (the colours) | this chapter |
-| Apps | Settings, Files, Terminal, Editor, Images, Documents, Music, Videos, Archives, Store, Packages, Installer, General Manager, Screenshot, Themes, FreeBWS browser, Sound | [17](17-hardware-drivers.md), [19](19-admin-reference.md) |
-| Portal | xdg-desktop-portal (upstream 1.22.1 frontend) and flportal (our backend) for Flatpak apps | [15](15-users-security.md) |
-| Security helpers | setuid programs for root actions (group `seat`, or a password from flauth) | [15](15-users-security.md) |
+| Firmware and boot | UEFI firmware, `flboot` (the boot loader), `flboot-install`, the boot menu | [11](11-boot-process.md) |
+| Kernel | `linux` (newest stable series, currently 7.3.4) and `linux-lts` (6.18.63, optional fallback), built from one shared config fragment `config/kernel/freelfs.config` | [11](11-boot-process.md), [17](17-hardware-drivers.md) |
+| Live initramfs | `flinitrd`, the init that finds `root.sfs` on a CD or a USB stick | [11](11-boot-process.md) |
+| Init and boot scripts | sysvinit, `/etc/inittab`, `/etc/rc.conf`, `/etc/rc.d/rc`, `rc.sysinit`, `rc.shutdown`, and the scripts in `/etc/rc.d/init.d/` | [14](14-services-init.md) |
+| Base system | glibc, udev (from the systemd source, built without logind), D-Bus, seatd, iwd, dhcpcd, btrfs-progs and the other packages of the Linux From Scratch 13.1 baseline (see `docs/PLAN.md`) | [14](14-services-init.md), [16](16-networking.md) |
+| Packages and snapshots | `flpkg` (package manager), `flsnap` (btrfs snapshots), `flupdate` (update notice), `flstore` (Software Store) | [13](13-packages-flpkg.md) |
+| Desktop core | `flcomp` (compositor), `flpanel` (panel), `flsplash` (boot screen), `flgreet` (login), `flcrash` (crash screen), `fllock` (lock screen), `flsh` (shell) | [11](11-boot-process.md), [15](15-users-security.md) |
+| Toolkit | `libflui`, the C library that draws every FreeLFS window, with the colours in `src/flui/flpalette.h` | [22](22-flui-toolkit.md) |
+| Apps | Settings, Files, Terminal, Editor, Images, Documents, Music, Videos, Archives, Store, Packages, Installer, General Manager, Snappel, Themes, the Web Browser (FreeBWS) and the rest | [6](06-apps.md), [19](19-admin-reference.md) |
+| Portal | xdg-desktop-portal (upstream) with `flportal`, our backend, for Flatpak apps | [15](15-users-security.md) |
+| Root helpers | setuid programs that do root actions for the group `seat`, or after a password check by `flauth` | [15](15-users-security.md) |
 
-## 10.3 Component table
+## Components
 
-Versions come from the recipe files. Paths are where the package installs the file. "Source" is the directory in this tree.
+The table lists the components that a reader meets most often. Every component of the tree (41 programs and libraries
+at the time of writing) has a block with its key files, dependencies and users in
+[docs/graph/AGENT-MAP.md](../graph/AGENT-MAP.md). The recipe of each package is in `recipes/`; the version of a package is
+set there.
 
-| Component | Role | Language and library | Installed as | Source | Version |
-|---|---|---|---|---|---|
-| flboot | UEFI boot loader and boot menu | C, UEFI | `/usr/lib/flboot/flboot.efi`, copied to `EFI/BOOT/BOOTX64.EFI` on the ESP; `/usr/bin/flboot-install` | `src/flboot` | recipe 0.1 r6 |
-| linux | Newest stable kernel | C (kernel.org source) | `/boot/vmlinuz-*` on the ESP, modules in `/usr/lib/modules` | `recipes/linux`, `config/kernel/freelfs.config` | 7.3.4 r2 |
-| linux-lts | Optional 6.18 LTS fallback | same config | `vmlinuz-*-freelfs-lts` | `recipes/linux-lts` | 6.18.63 r2 |
-| flinitrd | Init of the live initramfs | C, static | `/init` in the live `initrd.img` | `src/flinitrd` | 0.1 r3 |
-| initscripts | inittab, rc.conf, rc scripts, init.d services | bash | `/etc/inittab`, `/etc/rc.conf`, `/etc/rc.d/*` | `config/etc` | 0.1 r11 |
-| udev | Device manager, hardware database | C (systemd 261.2 udev only) | `/usr/bin/udevadm`, `/usr/lib/udev/rules.d` | `recipes/udev` | 261.2 r1 |
-| flcomp | Wayland compositor and display server | C, DRM/KMS, libinput, libseat | `/usr/bin/flcomp`, session script `/usr/lib/flcomp/session`, `/etc/profile.d/desktop.sh` | `src/flcomp` | 0.1 r17 |
-| flpanel | Bottom panel, start menu, notifications, desktop icons | C on libflui | `/usr/bin/flpanel`, `/usr/bin/flnotify`, `/usr/bin/flpower` | `src/flpanel` | 0.1 r16 |
-| flsplash | Boot screen (pre-rendered logo) | C, KMS dumb buffers | `/usr/sbin/flsplash` | `src/flsplash` | 0.2 r4 |
-| flgreet | Login screen (tty1) | C | `/usr/sbin/flgreet`, `/usr/libexec/flgreet-ui` | `src/flgreet` | 0.1 r7 |
-| flcrash | "Something went wrong" screen, and the egg | C on libflui | `/usr/bin/flcrash`, `/usr/bin/flcrash-test` | `src/flcrash` | 0.1 r3 |
-| fllock | Lock screen | C on libflui | `/usr/bin/fllock`, `/usr/libexec/fllock-check` (setuid) | `src/fllock` | 0.1 r2 |
-| flsetup | First-boot keyboard choice | C on libflui | `/usr/bin/flsetup` | `src/flsetup` | 0.1 r2 |
-| libflui | Toolkit: drawing, text, widgets, config, event loop | C17 shared library | `/usr/lib/libflui*`, `/usr/include/flui.h`, `flpalette.h` | `src/flui` | 0.1 r11 |
-| flsh | Login shell and interactive shell | C, POSIX syntax | `/usr/bin/flsh` (default shell for new users) | `src/flsh` | 0.1 r2 |
-| flpkg | Package manager | C, SQLite, zstd, OpenSSL | `/usr/bin/flpkg`, `/usr/lib/flpkg/` | `src/flpkg` | 0.1 r5 |
-| flsnap | btrfs snapshots, rollback | C | `/usr/bin/flsnap` (setuid), `flsnap-notice`, pre-transaction hook | `src/flsnap` | 0.1 r3 |
-| flupdate | Update notice (never installs) | shell | `/usr/bin/flupdate-notify` | `src/flupdate` | 0.1 r1 |
-| flstore | Software Store (Flathub and FreeLFS packages) | C on libflui | `/usr/bin/flstore` | `src/flstore` | 0.1 r3 |
-| flpackages | Packages app, and `flpkg-seat` (setuid helper) | C | `/usr/bin/flpackages`, `/usr/bin/flpkg-seat` | `src/flpackages` | 0.1 r4 |
-| flinstall | Installer window and setuid helper | C on libflui | `/usr/bin/flinstall`, `/usr/libexec/flinstall-helper` | `src/flinstall` | 0.1 r4 |
-| flsettings | Settings (display, mouse, keyboard, Wi-Fi, Bluetooth, printers, date, snapshots, about) | C on libflui | `/usr/bin/flsettings` | `src/flsettings` | 0.1 r12 |
-| fldisplay | Outputs and night light from the command line | C, fl_shell | `/usr/bin/fldisplay` | `src/fldisplay` | 0.1 r1 |
-| fltheme | Themes (colours, fonts, panel, animations) | C on libflui | `/usr/bin/fltheme` | `src/fltheme` | 0.1 r1 |
-| general-manager | Task manager (processes, performance, startup apps); recipe `flgm` | C on libflui | `/usr/bin/general-manager` | `src/flgm` | 0.1 r1 |
-| flfiles | File manager ("Files") | C on libflui | `/usr/bin/flfiles` | `src/flfiles` | 0.1 r4 |
-| flterm | Terminal | C | `/usr/bin/flterm` | `src/flterm` | 0.1 r3 |
-| fledit | Text editor | C on libflui | `/usr/bin/fledit` | `src/fledit` | 0.1 r2 |
-| flview, flpdf, flmusic, flvideo | Images, Documents, Music, Videos | C; mupdf, GStreamer, mpv | `/usr/bin/` | `src/flview`, `src/flpdf`, `src/flmusic`, `src/flvideo` | 0.1 r5, r3, r3, r5 |
-| flarchive | Archive tool | C, libarchive | `/usr/bin/flarchive` | `src/flarchive` | 0.1 r2 |
-| snappel | Screenshot tool | C | `/usr/bin/snappel` | `src/snappel` | 0.1 r1 |
-| flsound | System sounds (synthesised, played through PipeWire) | C | `/usr/bin/flsound` | `src/flsound` | 0.1 r1 |
-| freebws | Web browser (WPE WebKit in a bubblewrap sandbox) | C on libflui; wpewebkit 2.54.2 | `/usr/bin/freebws` | `src/freebws` | 0.1 r16 |
-| flportal | xdg-desktop-portal backend for Flatpak apps | C, GLib, GDBus | `/usr/libexec/flportal` | `src/flportal` | 0.1 r2 |
-| flmount, flpersist | Removable drives (setuid), live persistence file | C | `/usr/bin/flmount`, `/usr/bin/flpersist` (setuid) | `src/flmount` | 0.1 r1 |
-| flauth | Password prompt for root actions (setuid) | C, crypt(3) | `/usr/bin/flauth`, `/usr/libexec/flauth-dialog` | `src/flauth` | 0.1 r1 |
-| fltime | Time zone and NTP helpers | C | `/usr/bin/fltime-set` (setuid), `/usr/sbin/fl-sntp` | `src/fltime` | 0.1 r1 |
-| flreport | Report for bug hunting | shell | `/usr/bin/flreport` | `src/flreport` | 0.1 r2 |
-| flsocketd | Starts CUPS when someone connects | C | `/usr/sbin/flsocketd` | `src/flsocketd` | 0.1 r1 |
-| freebws-abpconv, libdssl | Ad-block list converter; DSSL to CSS (FreeBWS) | C | `/usr/bin/freebws-abpconv`, `/usr/bin/dssl2css` | `src/freebws`, `src/libdssl` | see recipes |
+| Component | What it does | Source |
+|---|---|---|
+| `flboot` | UEFI boot loader and boot menu | `src/flboot` |
+| `flinitrd` | Init of the live initramfs: finds the live ISO | `src/flinitrd` |
+| initscripts | `inittab`, `rc.conf`, the `rc` scripts and the services | `config/etc` |
+| udev | Device manager, with the FreeLFS rules (for example `90-flmount.rules`) | `recipes/udev` |
+| `flcomp` | Wayland compositor and display server; starts `flpanel` and the session services | `src/flcomp` |
+| `flpanel` | Panel, start menu, notifications, desktop icons, tray; also `flpower` | `src/flpanel` |
+| `flsplash` | Boot screen, drawn straight to KMS dumb buffers | `src/flsplash` |
+| `flgreet` | Login screen on tty1, with `flgreet-ui` for the card | `src/flgreet` |
+| `flcrash` | "Something went wrong" screen after a failed desktop start | `src/flcrash` |
+| `fllock` | Lock screen; `fllock-check` checks the password | `src/fllock` |
+| `flsetup` | First-boot keyboard choice | `src/flsetup` |
+| `libflui` | The toolkit: drawing, text, widgets, configuration, event loop | `src/flui` |
+| `flsh` | Login and interactive shell (POSIX syntax) | `src/flsh` |
+| `flpkg` | Package manager: SQLite database, signed repositories, transactions | `src/flpkg` |
+| `flsnap` | btrfs snapshots and rollback; writes the list that flboot shows | `src/flsnap` |
+| `flupdate` | Update notice; it never installs anything | `src/flupdate` |
+| `flstore` | Software Store (FreeLFS packages and Flathub) | `src/flstore` |
+| `flpackages` | Packages window, and `flpkg-seat`, a setuid helper | `src/flpackages` |
+| `flinstall` | Installer window, and `flinstall-helper`, its setuid root part | `src/flinstall` |
+| `flsettings` | Settings: display, mouse, keyboard, Wi-Fi, Bluetooth, printers, date, snapshots, about | `src/flsettings` |
+| `fltheme` | Themes: colours, fonts, panel and animations | `src/fltheme` |
+| `flgm` | General Manager (task manager, startup apps) | `src/flgm` |
+| `flfiles` | Files | `src/flfiles` |
+| `flterm` | Terminal | `src/flterm` |
+| `fledit` | Text editor | `src/fledit` |
+| `flview`, `flpdf`, `flmusic`, `flvideo` | Images, Documents, Music, Videos | `src/flview`, `src/flpdf`, `src/flmusic`, `src/flvideo` |
+| `snappel` | Screenshots and screen recording, through `flcomp`'s screencopy protocol | `src/snappel` |
+| `freebws` | Web Browser: WPE WebKit in a window, sandboxed with bubblewrap | `src/freebws` |
+| `flportal` | Backend of xdg-desktop-portal for Flatpak apps | `src/flportal` |
+| `flmount` | Removable drives under `/drives`, run by udev; setuid | `src/flmount` |
+| `flauth` | Password prompt for root actions | `src/flauth` |
+| `fltime` | Time zone and NTP helpers (`fltime-set`, `fl-sntp`) | `src/fltime` |
+| `flsocketd` | Starts CUPS when a client connects to its socket | `src/flsocketd` |
+| `flreport` | Collects logs and state for a bug report | `src/flreport` |
+| `libdssl` | Style language used by the browser's ad blocker | `src/libdssl` |
 
-Third-party components that FreeLFS builds and uses: Mesa 26.1.7 r3 (OpenGL and Vulkan drivers), PipeWire 1.6.8 r2 with WirePlumber 0.5.15 r1, BlueZ 5.88 r1, CUPS 2.4.20 r3, iwd 3.12 r2, dhcpcd 10.5.2 r2, D-Bus 1.16.2 r1, seatd 0.9.3 r1, sysvinit 3.14, sysklogd 2.7.2, Flatpak 1.18.4 r2, Xwayland 24.1.15 r1, mpv 0.42.0 r2, FFmpeg 9.0.1 r2, btrfs-progs 7.3 r1, squashfs-tools 4.7.5 r1.
+## How the components talk
 
-## 10.4 How the components talk
+| Link | Mechanism | Notes |
+|---|---|---|
+| Firmware to flboot | The UEFI boot path `EFI/BOOT/BOOTX64.EFI` on the EFI system partition | No NVRAM boot entry is needed. [Chapter 11](11-boot-process.md#flboot-and-the-boot-menu). |
+| flboot to the kernel | The kernel's EFI stub, with the command line as load options | `initrd=` loads the microcode and, on the live ISO, `initrd.img`. |
+| init to the boot scripts | `/etc/inittab` runs `rc.sysinit` once, then `rc N` for each runlevel | |
+| `rc` to services | Each name in `SERVICES` of `/etc/rc.conf` runs `/etc/rc.d/init.d/NAME start` or `stop` | [Chapter 14](14-services-init.md) |
+| Login | `flgreet` runs `login -f NAME` after the password check | The login shell then reads `/etc/profile`. |
+| Desktop start | `/etc/profile.d/desktop.sh` runs `flcomp` on tty1 for ordinary users | On failure it runs `flcrash`. |
+| Compositor to clients | Wayland: `wl_compositor`, `xdg_wm_base`, `zwp_linux_dmabuf_v1`, `wl_seat` and more | |
+| Compositor to the panel, Settings and the lock screen | The private protocol `fl_shell` (`src/flcomp/protocol/fl-shell.xml`); only trusted programs may call its privileged requests | [Chapter 15](15-users-security.md) |
+| Session services | `flcomp` runs `/usr/lib/flcomp/session`, which starts the D-Bus session bus, PipeWire, WirePlumber, `flupdate-notify` and `flsnap-notice` | The script stops what it started when the session ends. |
+| Notifications | `org.freedesktop.Notifications` on the session bus, served by `flpanel` | |
+| Wi-Fi | iwd on the system bus (`net.connman.iwd`); `config/iwd/seat-dbus.conf` lets group `seat` use it | [Chapter 16](16-networking.md) |
+| Printing | CUPS socket `/run/cups/cups.sock`, opened by `flsocketd`; `cupsd` starts on the first connection | The `cups` service only runs `flsocketd`. |
+| Flatpak apps | xdg-desktop-portal on the session bus, with `flportal` as the backend | |
+| Root actions | setuid helpers, mode 4750, group `seat`; some ask for a password through `flauth` | [Chapter 15](15-users-security.md) |
+| Hardware events | udev rules run `flmount --hotplug` when a drive appears and `flmount --gone` when it goes | `src/flmount/90-flmount.rules` |
+| Packages | `flpkg` keeps its database in `/var/lib/flpkg/db.sqlite` and checks signed repository indexes | [Chapter 13](13-packages-flpkg.md) |
+| Snapshots | `flpkg` runs a hook before each transaction, which calls `flsnap create`; `flsnap` writes `\flboot\snapshots` for the boot menu | [Chapter 12](12-filesystem-layout.md) |
 
-| Link | Mechanism | Who | Notes |
-|---|---|---|---|
-| Firmware to flboot | UEFI boot path `EFI/BOOT/BOOTX64.EFI` on the ESP | firmware, flboot | no NVRAM boot entries are needed |
-| flboot to kernel | EFI stub: the kernel file, command line and `initrd=` are passed as load options | flboot, kernel | see [11](11-boot-process.md) |
-| init to boot scripts | `/etc/inittab` runs `rc.sysinit` once and `rc N` per runlevel | sysvinit | |
-| rc to services | `/etc/rc.d/init.d/NAME start\|stop\|status`, list in `SERVICES` of `/etc/rc.conf` | `rc` | see [14](14-services-init.md) |
-| Login | `flgreet` runs `login -f NAME`; the login shell reads `/etc/profile` | flgreet, login | |
-| Desktop start | `/etc/profile.d/desktop.sh` runs `flcomp` on tty1 | shell, flcomp | crash screen on failure |
-| Compositor to clients | Wayland (wl_compositor, xdg-shell, zwp_linux_dmabuf_v1, wl_seat and more) | flcomp, all GUI apps | |
-| Compositor to panel and settings | private `fl_shell` protocol (`src/flcomp/protocol/fl-shell.xml`, version 9); only the trusted programs may call the privileged requests | flcomp, flpanel, flsettings, fldisplay, fllock, flgreet | see [15](15-users-security.md) |
-| Session services | the session script starts D-Bus session bus, pipewire, wireplumber, pipewire-pulse, flupdate-notify, flsnap-notice | flcomp session | |
-| Notifications | `org.freedesktop.Notifications` on the session bus, served by flpanel | flnotify, flupdate, apps | |
-| Wi-Fi | `net.connman.iwd` on the system bus | flsettings, iwd | policy file lets group `seat` talk to iwd |
-| Bluetooth | `bluetoothctl` and bluetoothd | flsettings | bluetoothd runs only while an adapter exists |
-| Printing | CUPS over `/run/cups/cups.sock`, opened by flsocketd | lp, lpadmin, flsettings | cupsd starts on the first connection |
-| Flatpak apps | xdg-desktop-portal on the session bus, backend flportal | Flatpak apps | |
-| Root actions | setuid helpers, group `seat` (mode 4750), some also ask for the password through flauth | Settings, Store, Files, panel | see [15](15-users-security.md) |
-| Packages | flpkg reads and writes `/var/lib/flpkg/db.sqlite`, signed repo index | flpkg, flpkg-seat, flstore | |
-| Snapshots | btrfs subvolumes `@`, `@home`, `@snapshots`; flboot lists snapshots from `/boot/flboot/snapshots` | flpkg hook, flsnap, flboot | see [12](12-filesystem-layout.md) |
-| Hardware events | udev rules run `flmount --hotplug`, `bluetooth start`, the backlight rule | udev | see [14](14-services-init.md) |
+## Design rules
 
-## 10.5 Design rules that shape the code
+These rules come from `docs/PLAN.md` and `docs/AGENT-RULES.md`. They explain many of the choices in the code.
 
-These rules come from `docs/PLAN.md` and `docs/AGENT-RULES.md`:
+- **Small memory.** The target is a 1 GB machine. `flcomp` composites on the CPU and loads EGL, GBM and GLES only when a
+  client asks for a GPU buffer (`gl.c` uses `dlopen`). A session of plain Wayland programs does not load Mesa. See
+  [chapter 18](18-performance-ram.md).
+- **No systemd.** The init is sysvinit with shell scripts. udev is built from the systemd source with `logind=false` and
+  `vconsole=false`. There is no logind, so seats are handled by seatd and by the group `seat` (GID 98).
+- **Own code where the user sees it.** The compositor, panel, toolkit, apps, boot loader, package manager and shell are
+  written by the project. Codecs, parsers, fonts, the browser engine and the kernel are upstream.
+- **Rolling release.** Each package follows the newest stable upstream release of its series; nothing is backported.
+  The safety nets are a btrfs snapshot before each package change and the optional LTS kernel in the boot menu.
+  See [chapter 11](11-boot-process.md) and [chapter 13](13-packages-flpkg.md).
+- **Rootless build.** The build runs as an ordinary user. Ownership that a rootless build cannot set is recorded in
+  `ownership.list` and applied at boot by `rc.sysinit`.
+- **One look.** Flat surfaces, sharp corners, one palette (`src/flui/flpalette.h`) and the IBM Plex fonts.
 
-- **Small memory.** The target is 1 GB of RAM. flcomp draws on the CPU and loads EGL and Mesa only when a client needs a GPU buffer, so a session of plain Wayland apps does not map Mesa. See [18](18-performance-ram.md).
-- **No systemd.** The init is sysvinit with our own shell scripts. udev comes from the systemd source with `logind=false` and `vconsole=false`. There is no logind, so seats are handled by seatd and by the group `seat`.
-- **Own code where users see it.** Compositor, panel, toolkit, apps, boot loader, package manager and shell are ours (C, MIT). Codecs, parsers, fonts, the browser engine and the kernel are upstream.
-- **Rolling release.** Each package follows the newest stable upstream release of its series. Nothing is backported. The safety net is a btrfs snapshot before every package change and the LTS kernel fallback. See [11](11-boot-process.md) and [13](13-packages-flpkg.md).
-- **Rootless build.** The build runs as an ordinary user. Ownership that a rootless build cannot set is recorded and applied at boot by `flpkg fix-owners`.
-- **Look.** Flat, sharp corners, one palette (`src/flui/flpalette.h`), IBM Plex fonts.
+## Dependencies between the sources
 
-## 10.6 Known gaps
+The build rebuilds a component when one of its inputs changes. A change to a shared header therefore rebuilds every
+program that includes it. The most widely used inputs are:
 
-The list is short here. Each chapter lists its own gaps at the end.
+| File changed | Rebuilt |
+|---|---|
+| `src/flui/flui.h` (the toolkit header) | The 25 programs that build on `libflui`, from `flarchive` to `snappel` |
+| `src/flui/flpalette.h` (colours) | `flcomp`, `fltheme`, `flui` |
+| `src/flui/fluserdir.h` (home folders) | `flcomp`, `flfiles`, `flmusic`, `flpanel`, `flportal`, `flui`, `flview`, `freebws`, `snappel` |
+| `src/flcomp/protocol/fl-shell.xml` (protocol) | `flcomp`, `fldisplay`, `fllock`, `flpanel`, `flsettings`, `flui` |
+| `src/flcomp/protocol/fl-screencopy.xml` | `flcomp`, `flpanel`, `snappel` |
+| `src/flsettings/wifi.h` | `flinstall`, `flsettings` |
 
-- Architecture: x86_64 only. Nothing has been built for aarch64.
-- Hardware: the desktop ran on one AMD laptop (Ryzen 5 7520U) in earlier rounds. The M10 run there failed and was fixed. Shutdown failed on real hardware in round 17 and is being fixed in round 18. Round 17 features (Bluetooth, printing, outputs, night light) are built and tested headless only (see [17](17-hardware-drivers.md)).
-- The browser is the largest single component (wpewebkit 2.54.2). Its sandbox is described in [15](15-users-security.md).
-- Secure Boot is not implemented. `flboot` and the kernel are not signed (see [15](15-users-security.md)).
+The complete list is in [docs/graph/AGENT-MAP.md](../graph/AGENT-MAP.md), in its "Change impact" section. Before you change a
+protocol or a shared header, read that list and the protocol's own chapter ([chapter 23](23-compositor-protocols.md)).
 
-## 10.7 Where to read next
+## Known limits
 
-- [11-boot-process.md](11-boot-process.md): from power-on to the desktop, and shutdown.
-- [12-filesystem-layout.md](12-filesystem-layout.md): disks, subvolumes, folders and snapshots.
-- [13-packages-flpkg.md](13-packages-flpkg.md): packages, repos, updates and the Store.
-- [14-services-init.md](14-services-init.md): `rc.conf`, services, udev rules.
-- [15-users-security.md](15-users-security.md): accounts, login, helpers, sandbox, Secure Boot.
-- [16-networking.md](16-networking.md): Wi-Fi, wired networking, DNS.
-- [17-hardware-drivers.md](17-hardware-drivers.md): GPUs, firmware, sound, Bluetooth, printing, displays, power.
-- [18-performance-ram.md](18-performance-ram.md): the RAM budget and what was measured.
-- [19-admin-reference.md](19-admin-reference.md): every command-line tool.
-- The user guide is chapters 01 to 09 in this folder (start with [01-introduction.md](01-introduction.md)). The developer guide is chapters 20 to 29 and the project's [README.md](../../README.md).
+- The build targets x86_64. Only that architecture is built and tested.
+- The system is tested in QEMU and on two laptops (an AMD and an Intel machine). See [docs/HARDWARE.md](../HARDWARE.md) for
+  what was run on which machine.
+- Shutdown does not always finish on every machine. The rc scripts force the power-off after 15 seconds, but the cause
+  of one reported failure is not found. See [chapter 9](09-troubleshooting.md) and
+  [docs/TROUBLESHOOTING.md](../TROUBLESHOOTING.md#9-shutdown-and-restart-do-not-finish).
+- Secure Boot is not implemented. `flboot` and the kernel are not signed. See [chapter 15](15-users-security.md).
+
+## See also
+
+- [11. Boot process](11-boot-process.md): from the firmware to the login screen, and the shutdown.
+- [12. Filesystem layout](12-filesystem-layout.md): the disk, the subvolumes and the folders of the system.
+- [22. The libflui toolkit](22-flui-toolkit.md) and [23. Compositor protocols](23-compositor-protocols.md): the code layers
+  that the apps use.
+- [29. Glossary](29-glossary.md): every `fl*` name in one list.
+- [docs/graph/AGENT-MAP.md](../graph/AGENT-MAP.md): the code map with key files and dependencies.

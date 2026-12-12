@@ -1,251 +1,302 @@
 # 11. Boot process: from firmware to the desktop
 
-This chapter follows a boot from the firmware to the login screen and the desktop, and then a shutdown. It also states the kernel policy.
+> This chapter follows a boot from the UEFI firmware through the boot menu, the kernel, the init system and the boot
+> screen to the login screen and the desktop, and then a shutdown. It is for administrators and for anyone who debugs
+> a boot. The live ISO differs from an installed system in one stage, which the chapter marks.
 
-Status: written from the source at round 17 (2026-11-14). Shutdown is a known open bug (see 11.7).
+## In this chapter
 
-## Contents
+- [Kernel policy](#kernel-policy)
+- [The boot chain](#the-boot-chain)
+- [flboot and the boot menu](#flboot-and-the-boot-menu)
+- [The live ISO: flinitrd](#the-live-iso-flinitrd)
+- [Init and the boot scripts](#init-and-the-boot-scripts)
+- [The boot screen: flsplash](#the-boot-screen-flsplash)
+- [The login screen: flgreet](#the-login-screen-flgreet)
+- [The desktop starts: flcomp](#the-desktop-starts-flcomp)
+- [Shutdown and restart](#shutdown-and-restart)
+- [Kernel options](#kernel-options)
+- [Earlier states (snapshots)](#earlier-states-snapshots)
 
-1. [Kernel policy](#111-kernel-policy)
-2. [The boot chain at a glance](#112-the-boot-chain-at-a-glance)
-3. [Stage 1 and 2: firmware and flboot](#113-stage-1-and-2-firmware-and-flboot)
-4. [Stage 3: the kernel](#114-stage-3-the-kernel)
-5. [Stage 4: flinitrd on the live ISO](#115-stage-4-flinitrd-on-the-live-iso)
-6. [Stage 5 to 8: init, rc.sysinit, services, login](#116-stage-5-to-8-init-rcsysinit-services-login)
-7. [Shutdown and reboot](#117-shutdown-and-reboot)
-8. [Boot menu keys and kernel options](#118-boot-menu-keys-and-kernel-options)
-9. [Earlier states (snapshots)](#119-earlier-states-snapshots)
-10. [Known issues](#1110-known-issues)
+## Kernel policy
 
-## 11.1 Kernel policy
+- **The newest stable kernel.** The package `linux` follows the newest stable release of kernel.org. The recipe
+  (`recipes/linux/recipe`) names the version: 7.3.4 at the time of writing. Nothing is backported.
+- **One configuration.** `config/kernel/freelfs.config` is a fragment that the build applies with `make olddefconfig`
+  (`build/41-kernel.sh`). `olddefconfig` drops a setting silently when its dependencies are off, so the build checks
+  that every setting of the fragment is in the final `.config`, and fails when one is not.
+- **An LTS fallback.** The package `linux-lts` is the newest 6.18 LTS kernel (6.18.63). It uses the same configuration
+  with the local version suffix `-freelfs-lts`. It is optional: the live ISO and the default installed system do not
+  have it. Install it with `flpkg install linux-lts`. flboot then lists it after the other kernels.
 
-- **Newest stable kernel.** Package `linux` is the newest stable kernel from kernel.org. Version in the tree: **7.3.4, release 2** (`recipes/linux/recipe`). Rolling release: when kernel.org publishes a newer stable series fix, the recipe moves to it. Nothing is backported.
-- **One config for every kernel.** `config/kernel/freelfs.config` is carried forward with `make olddefconfig`. The recipe refuses to build when a setting in the fragment is silently dropped (see `docs/SECURITY.md`, section 0).
-- **LTS fallback.** Package `linux-lts` is the newest 6.18 LTS: **6.18.63, release 2**. It uses the same config with the local version `-freelfs-lts`. It is optional: it is not in the live ISO and not in the default image. Install it with `flpkg install linux-lts`. When installed, flboot lists it as "FreeLFS (LTS kernel 6.18.63...)" after the other kernels.
-- **Why both.** The newest kernel carries the newest hardware support. The LTS kernel is the way back when a new kernel breaks some hardware. Both are on the ESP, so the menu can pick either.
-- **Safety net.** Packages are snapshotted before a change (see [13](13-packages-flpkg.md)). Kernels are on the ESP and are **not** part of a snapshot. Booting an old snapshot uses the newest kernel on the ESP, and that can lack the old modules (see 11.9 and 11.10).
+## The boot chain
 
-## 11.2 The boot chain at a glance
-
-```mermaid
-flowchart LR
-  A["Power on"] --> B["UEFI firmware"]
-  B --> C["flboot<br/>EFI/BOOT/BOOTX64.EFI"]
-  C --> D{"menu or timeout"}
-  D --> E["kernel + command line<br/>+ initrd=\\ucode.img"]
-  E -->|"live ISO"| F["flinitrd: finds root.sfs,<br/>overlay, switch_root"]
-  E -->|"installed"| G["/sbin/init (sysvinit)"]
-  F --> G
-  G --> H["rc.sysinit<br/>mounts, udev, fsck, clock"]
-  H --> I["rc 3<br/>services from rc.conf"]
-  I --> J["tty1: flgreet"]
-  J --> K["login -f NAME"]
-  K --> L["desktop.sh, then flcomp"]
-  L --> M["session: panel, dbus, pipewire, ..."]
-```
-
-The flsplash boot screen starts in `rc.sysinit`, before any other step, and stays on screen until the login screen takes over.
-
-| # | Stage | Program | Where it lives | Chapter part |
-|---|---|---|---|---|
-| 1 | Firmware (UEFI) | the machine's firmware | motherboard | 11.3 |
-| 2 | Boot loader | flboot | `EFI/BOOT/BOOTX64.EFI` on the EFI system partition (ESP, mounted at `/boot`) | 11.3 |
-| 3 | Kernel | `vmlinuz-VERSION` | ESP | 11.4 |
-| 4 | Live initramfs (live ISO only) | flinitrd | `initrd.img` on the ISO | 11.5 |
-| 5 | PID 1 | sysvinit | `/sbin/init`, reads `/etc/inittab` | 11.6 |
-| 6 | Boot setup | `rc.sysinit` | `/etc/rc.d/rc.sysinit` | 11.6 |
-| 7 | Services | `rc 3` and `/etc/rc.d/init.d/*` | `SERVICES` in `/etc/rc.conf` | 11.6, [14](14-services-init.md) |
-| 8 | Login | flgreet (tty1), flgreet-ui | `/usr/sbin/flgreet` | 11.6, [15](15-users-security.md) |
-| 9 | Session | `desktop.sh`, flcomp, its session script | `/etc/profile.d/desktop.sh`, `/usr/lib/flcomp/session` | 11.6 |
-
-## 11.3 Stage 1 and 2: firmware and flboot
-
-- The firmware starts the default file `EFI/BOOT/BOOTX64.EFI` on the ESP. FreeLFS needs no NVRAM boot entries. `flboot-install` copies `/usr/lib/flboot/flboot.efi` to that path. flpkg runs it again whenever the flboot package changes (`flboot-install --update`).
-- flboot reads the ESP through the firmware's file system protocol. If the firmware shows no file system on the device flboot was loaded from (some virtual disks, CDs), flboot uses the first volume that has `flboot/flboot.conf`.
-- flboot finds the kernels as `\vmlinuz-*` on the ESP, newest first. If there are none it stops with "no kernels".
-- Its settings are in `flboot/flboot.conf` on the ESP. One setting per line:
-
-| Setting | Meaning |
-|---|---|
-| `timeout SECONDS` | countdown before the default starts; `0` starts at once, `-1` waits for a key |
-| `cmdline OPTIONS...` | kernel command line for every kernel found |
-| `default TEXT` | kernel version or entry title to preselect |
-| `entry TITLE\|PATH\|OPTIONS` | an extra entry; PATH on the ESP, with `\` separators |
-
-Values in the installed systems:
-
-| Where | `timeout` | `cmdline` |
+| Stage | Program or file | What happens |
 |---|---|---|
-| Installer (`src/flinstall/helper.c`) | 5 | `[initrd=\ucode.img ]root=PARTUUID=<root> rootwait ro quiet panic=30 console=tty0` plus the FreeLFS console colours |
-| Image build (`build/50-image.sh`, the QEMU test image) | 3 | same, plus `console=ttyS0,115200` for the serial console |
+| 1 | UEFI firmware | Starts `EFI/BOOT/BOOTX64.EFI` on the EFI system partition (ESP), the default path that every UEFI firmware tries. |
+| 2 | `flboot` | Reads `\flboot\flboot.conf`, lists the kernels, shows the menu and starts the chosen kernel. |
+| 3 | Linux kernel | Starts through its EFI stub. Mounts the root file system (on an installed system) or runs `/init` from `initrd.img` (live ISO). |
+| 4 | `flinitrd` (live ISO only) | Finds `root.sfs` on the ISO or the stick, mounts it with an overlay in RAM, then starts `/sbin/init` on the result. |
+| 5 | sysvinit (PID 1) | Reads `/etc/inittab`. Runs `rc.sysinit` once, then `rc 3`. |
+| 6 | `rc.sysinit` | Mounts the kernel file systems, starts udev, checks and mounts the disks, sets the hostname and the clock, and runs the first-boot keyboard choice. |
+| 7 | `rc 3` | Starts the services listed in `SERVICES` of `/etc/rc.conf`, in order. |
+| 8 | `flgreet` on tty1 | Shows the login screen. Other terminals (tty2 to tty6) start `agetty`. |
+| 9 | `desktop.sh` and `flcomp` | After a login, the shell starts the desktop on tty1 for ordinary users. |
 
-`initrd=\ucode.img` is present when the `microcode` package put `/boot/ucode.img` on the ESP. An existing install keeps its old `flboot.conf` (no microcode line) until someone adds the line and copies the file (see [17](17-hardware-drivers.md)).
+`flsplash` runs from the start of stage 6 until the login screen takes over. The boot text is hidden behind it (see
+[the boot screen](#the-boot-screen-flsplash)).
 
-## 11.4 Stage 3: the kernel
+## flboot and the boot menu
 
-- flboot starts the kernel through its EFI stub (`CONFIG_EFI_STUB`), passing the command line as load options. The stub also loads any `initrd=` files, in order.
-- The installed system has **no initramfs** (`docs/HARDWARE.md`). The kernel gets the root device from `root=PARTUUID=...`. The drivers the root device needs (btrfs, NVMe, SATA/AHCI, the file systems the boot needs) are built in. Everything else is a module that udev loads.
-- The kernel mounts devtmpfs itself (`CONFIG_DEVTMPFS_MOUNT`).
-- `rootwait` makes the kernel wait for the root device. `ro` mounts root read-only first; `rc.sysinit` then remounts it read-write (see 11.6).
-- `panic=30` reboots 30 seconds after a kernel panic.
-- The microcode file, `ucode.img`, is an uncompressed cpio with the Intel and AMD microcode. The EFI stub loads it as the first initrd, early in boot. Check it with `dmesg | grep -i microcode`.
+`flboot` is FreeLFS's own UEFI boot loader. Its source is `src/flboot`. `flboot-install` copies it to
+`EFI/BOOT/BOOTX64.EFI` on the ESP. flpkg runs `flboot-install` again whenever the flboot package changes, so no UEFI
+boot variable has to be written.
 
-## 11.5 Stage 4: flinitrd on the live ISO
+### The menu
 
-The live ISO (`build/53-iso.sh`) uses an initramfs. Its boot entry has `initrd=\initrd.img` and no `root=`. The initramfs `/init` is **flinitrd** (`src/flinitrd`), a static C program with no busybox.
+The menu lists, from top to bottom:
 
-What flinitrd does, in order:
+1. Every kernel on the ESP (`/boot/vmlinuz-*`), newest first.
+2. The LTS kernel, if installed, as "FreeLFS (LTS kernel VERSION)". It comes after the others, whatever its version.
+3. The entries of `flboot.conf` (the live ISO has two extra entries: Load into RAM and verbose).
+4. "Safe graphics": the newest kernel with `nomodeset nouveau.modeset=0` added. No GPU driver takes the screen, and the
+   firmware framebuffer shows the desktop. The entry is left out when an entry of `flboot.conf` already has `nomodeset`.
+5. "Start an earlier state", only when snapshots exist. See [earlier states](#earlier-states-snapshots).
+6. "Other drives and systems", when the firmware or the disk has more to start: the firmware's own boot options, and
+   other FAT volumes that hold `\EFI\BOOT\BOOTX64.EFI` or Windows' `bootmgfw.efi`.
+7. "Firmware setup (BIOS)", when the firmware supports it. The entry sets the OS indication and resets, so the computer
+   opens its setup screen even when fast boot hides the key.
 
-1. Waits up to `flive.timeout` seconds (default 20) for disks.
-2. Looks for the live system in two ways:
-   - a whole disk or partition that is ISO 9660 and holds `/live/root.sfs` (a CD, or the ISO written to a stick with `dd`);
-   - a file `freelfs-live*.iso` on an exFAT, FAT, ext4 or ISO 9660 partition, at the top level or up to three directories down (a Ventoy stick).
-3. Sets every device it touches to read-only in the kernel (`BLKROSET`) before mounting it, and mounts everything read-only. The personal files on a stick are never written by the boot.
-4. Loop-mounts the ISO and `live/root.sfs` (squashfs), puts a tmpfs overlay on it (the writes of the session go to RAM), and calls `switch_root` to `/sbin/init`.
-5. If persistence exists (`freelfs-persist.img` next to the ISO on the stick, made by `flpersist`), it mounts that image as `/home`. Without it, everything stays in RAM. See [12](12-filesystem-layout.md).
-6. If nothing is found it says so and offers a small prompt: `r` retry, `l` list disks, `p` power off, `b` reboot.
+Keys: Up and Down (or `k` and `j`) choose, Enter starts, Esc goes back from a second screen. Any other key stops the
+countdown and leaves the menu open. With a timeout of 0 the default starts at once. A menu with timeout 0 opens when a
+key is pressed in the first second.
 
-Options on the kernel command line for flinitrd: `flive.timeout=SECONDS`, `flive.iso=PATTERN` (default `freelfs-live*.iso`), `flive.debug`, `flive.toram=0|1`, `flive.id=ID`.
+### flboot.conf
 
-Round 21: an exFAT or FAT partition that holds the ISO (a Ventoy stick) is mounted with `uid=1000,gid=98,fmask=0133,dmask=0022` (the live user `tester`, group `seat`): those file systems keep no owner on disk, the owner is fixed at the first mount, and flmount's later remount-writable would otherwise leave every file root's. **Load into RAM** (`flive.toram=1`, the boot menu entry, or automatic when MemTotal is at least the image size plus 4 GiB and the stick has no persistence image): `root.sfs` is copied into a tmpfs at `/run/live/ram` (progress lines on the console), the system runs from the copy, then the ISO mount, its loop device and the stick's mount are released and the BLKROSET flags cleared; `/run/live/toram` marks it. The copy needs the image plus 1 GiB when forced; otherwise flinitrd says so and stays on the stick.
+`\flboot\flboot.conf` is a text file on the ESP, one setting per line. `#` starts a comment.
 
-**Several ISOs on one stick (A2.1).** Every ISO gets a build id (the first 24 hex digits of the sha256 of `root.sfs`), stored as `live/build-id` in the ISO, as `/build-id` in its initramfs and as `flive.id=` on its kernel command line. flinitrd collects every `freelfs-live*.iso` on the stick, loop-mounts the candidates newest first and only accepts the one whose `live/build-id` equals its own id, so an older ISO on the same Ventoy stick is skipped (and logged). An initramfs without an id (or `flive.id=` left out and no `/build-id`) takes the newest ISO that works, and logs all candidates ("flinitrd: found N ISOs ..."). A CD or a dd-written stick checks the id too; nothing else changes.
-
-## 11.6 Stage 5 to 8: init, rc.sysinit, services, login
-
-### PID 1 and runlevels
-
-`/etc/inittab` (sysvinit 3.14):
-
-| Entry | Meaning |
+| Line | Meaning |
 |---|---|
-| `id:3:initdefault:` | the default runlevel is 3 (multi-user, console; the desktop is started from tty1) |
-| `si::sysinit:/etc/rc.d/rc.sysinit` | runs once at boot, before everything else |
-| `l0` to `l6` | `/etc/rc.d/rc N` for each runlevel; 0 halts, 6 reboots |
-| `su:S06:once:/sbin/sulogin` and `s1:1:respawn:/sbin/sulogin` | single-user shell |
-| `1:2345:respawn:...` | tty1: `flgreet` if it exists, else the splash in text mode and `agetty` |
-| `2` to `6` | agetty on tty2 to tty6 |
-| `S0:2345:respawn:...` | serial console ttyS0 at 115200, 38400 or 9600 (QEMU and servers) |
-| `ca:12345:ctrlaltdel:` | Ctrl+Alt+Delete reboots after 1 s |
+| `timeout SECONDS` | The countdown. `0` starts the default at once; `-1` waits for a key. |
+| `cmdline OPTIONS...` | The kernel command line for every kernel found. |
+| `default TEXT` | A kernel version or an entry title to preselect. |
+| `entry TITLE\|PATH\|OPTIONS` | An extra entry. `PATH` is a file on the ESP with `\` separators. |
+
+The installer writes `timeout 5` and a `cmdline` with `root=PARTUUID=...`, `rootwait`, `ro`, `quiet`, `panic=30` and the
+console colours. If the microcode package is installed, the line starts with `initrd=\ucode.img`. The live ISO's file
+is written by `build/53-iso.sh` and starts with `initrd=\initrd.img`.
+
+flboot starts a kernel by passing the command line as load options to the kernel's EFI stub. An installed system has no
+initramfs, so `root=` must name the root partition directly with `PARTUUID=`. On the live ISO, `initrd=` names
+`initrd.img` on the same volume, so flboot sets the kernel's device handle to that volume.
+
+## The live ISO: flinitrd
+
+On the live ISO, the kernel starts `flinitrd` as `/init` of the initramfs `initrd.img`. The source is `src/flinitrd`, a
+static C program. It has no busybox.
+
+1. **Wait for disks.** `flinitrd` waits up to `flive.timeout` seconds (default 20) for disks to appear.
+2. **Find the system.** It looks for two kinds of medium:
+   - a whole disk or partition that is ISO 9660 and has `/live/root.sfs`: a CD, or the ISO written to a stick with `dd`;
+   - a partition (exFAT, FAT, ext4 or ISO 9660) that holds a file named `freelfs-live*.iso`, at the top level or up to
+     three folders down: a Ventoy stick.
+3. **Choose the right ISO.** Every ISO has a build id. The id is stored in `live/build-id` on the ISO, in `/build-id` of
+   its initramfs, and on the command line as `flive.id=`. `flinitrd` lists the matching ISOs, tries the newest first, and
+   uses only one whose id equals its own. Without an id it takes the newest ISO that works. Every choice goes to the log
+   ("found N ISOs", "skipping an ISO").
+4. **Mount read-only.** Each device is set read-only in the kernel before it is mounted. `root.sfs` is loop-mounted as
+   squashfs. A tmpfs overlay in RAM makes it writable for the session.
+5. **Load into RAM (optional).** `flive.toram=1` copies `root.sfs` into a tmpfs and releases the stick, so the stick can
+   be removed. Automatic loading happens when the machine has at least the image size plus 4 GiB of RAM and the stick has no
+   persistence image. A forced load needs the image size plus 1 GiB.
+6. **Persistence (optional).** A file `freelfs-persist.img` at the top of the stick, or beside the ISO, is mounted as
+   `/home` when it holds ext4 or btrfs. A live session then keeps the files of its user.
+7. **Switch root.** `flinitrd` moves to the new root and starts `/sbin/init`.
+
+If nothing is found, `flinitrd` says so, lists the disks it sees, and shows a prompt: `r` and Enter look again, `l`
+lists the disks, `p` powers off, `b` reboots. The boot options are `flive.timeout=N`, `flive.iso=PATTERN`,
+`flive.debug`, `flive.toram=0|1` and `flive.id=ID`.
+
+## Init and the boot scripts
+
+### inittab
+
+`/etc/inittab` (from `config/etc/inittab`) defines the runlevels and the terminals. The default runlevel is 3.
+
+- `si::sysinit:/etc/rc.d/rc.sysinit` runs the boot script once.
+- `l0` to `l6` run `/etc/rc.d/rc N` for each runlevel. Runlevel 0 halts, 6 reboots.
+- `tty1` runs `/usr/sbin/flgreet` when that program is installed. Without it, tty1 runs `agetty`. Flgreet also falls
+  back to `agetty` by itself when the desktop cannot start.
+- `tty2` to `tty6` run `agetty`. The serial console `S0` runs `/etc/rc.d/serial-getty`, which does nothing when the
+  machine has no serial port.
 
 ### rc.sysinit, step by step
 
-`/etc/rc.d/rc.sysinit` runs these steps. Each prints a status line (`[DONE]`, `[FAIL]`) unless the boot screen covers it.
+`rc.sysinit` runs in this order. Each step prints a status line (BUSY, then DONE or FAIL). A failed step is written to
+`/run/flsplash.log` and the boot goes on.
 
-| Step | What it does |
-|---|---|
-| (before any step) | mounts `/proc` and `/run`, starts **flsplash** (the boot screen), prints the OS name |
-| Mounting kernel file systems | `/sys`, `/dev` (devtmpfs), `/dev/pts`, `/dev/shm`, cgroup2 |
-| Loading kernel modules | `modprobe -a` for `MODULES` in `rc.conf` (empty by default) |
-| Starting udev and waiting for devices | `udevd --daemon`, triggers add events, `udevadm settle` |
-| Checking file systems | `fsck -A -T -a`. Exit 1 (errors fixed) continues. Exit 2 or 3 (a reboot is needed): reboot. Exit 4 and up (errors left): a root shell (sulogin), then reboot |
-| Remounting root read-write | `mount -o remount,rw /` (not on the live overlay) |
-| Mounting local file systems | `mount -a` for the non-network entries of `/etc/fstab` |
-| Activating swap | `swapon -a` (the installer writes a swap line only for a swap partition made in Manual mode) |
-| Live home | on a live system with persistence, copies the skeleton home into an empty `/home` |
-| Setting file ownership | `flpkg fix-owners` (installed systems and the live system), or `config/ownership.list` when no flpkg exists |
-| Mounting removable drives | `flmount --auto`, mounts removable disks under `/drives` and binds the live stick |
-| Setting hostname | from `/etc/hostname`, else `freelfs` |
-| Setting the system clock | kernel sets it from an RTC in UTC; `hwclock --hctosys` only for a local-time RTC |
-| First boot: choose the keyboard | runs `flcomp --firstboot` (flsetup) when `/etc/keyboard.conf` does not exist; without a usable screen the layout stays US |
-| Setting up the console | `loadkeys` and `setfont` when `KEYMAP` or `CONSOLEFONT` is set |
-| Applying kernel settings | `sysctl -q --system` |
-| Bringing up loopback | `ip link set lo up` |
-| Setting up login records | `/run/utmp`, `/var/log/wtmp`, `lastlog`, `btmp`, `dmesg.log` |
+1. Mount `/proc` and `/run`, then start `flsplash`.
+2. Mount the kernel file systems: `/sys`, `/dev` (if the kernel did not), `/dev/pts`, `/dev/shm`, `/sys/fs/cgroup`.
+3. Load the modules in `MODULES` of `rc.conf` (none by default).
+4. Start udev and wait for the devices (`udevadm settle`).
+5. Check the file systems with `fsck -A -T -a`. If fsck changed the root file system, the machine reboots. If the errors need
+   a person, a root shell (`sulogin`) starts.
+6. Remount `/` read-write, mount the local file systems, and turn on swap.
+7. Start zram (compressed swap in RAM, `/etc/rc.d/zram`). It is not fatal.
+8. On the live system with a persistence image, copy the live user's skeleton home into the empty `/home`.
+9. Apply the ownership list (`/usr/share/freelfs/ownership.list`, or `flpkg fix-owners`), so files get their intended owners.
+10. Mount removable drives that are already plugged in (`flmount --auto`).
+11. Set the hostname from `/etc/hostname` and the clock. The kernel sets the clock from the RTC when the RTC is in UTC.
+12. On the first boot (no `/etc/keyboard.conf`), run `flcomp --firstboot`, which shows the keyboard choice on the screen.
+    Without a usable screen the layout stays `us`.
+13. Set up the console keymap and font if `KEYMAP` or `CONSOLEFONT` is set in `rc.conf`.
+14. Apply the kernel settings in `sysctl.d` and `/etc/sysctl.conf`, bring up the loopback interface, and set up the login
+    records.
 
-Two details matter when a boot fails:
+### rc.conf and the services
 
-- The status lines go to the console, but flsplash covers them. Pressing Esc or a failing step shows them. The failing step is marked `[FAIL]`.
-- Ownership and removable-drive steps run on every boot. They are short: `flpkg fix-owners` reads the database read-only when nothing is pending (see [18](18-performance-ram.md)).
+`/etc/rc.conf` holds the system settings. The services that `rc 3` starts are listed in `SERVICES`, in this order:
 
-### rc 3: services
+```bash
+SERVICES=(firewall syslog dbus network seatd iwd bluetooth cups nix ntp)
+```
 
-`rc 3` starts every service named in `SERVICES` of `/etc/rc.conf`, in order, and then runs `/etc/rc.local` if it exists. The default order is `syslog dbus network seatd iwd bluetooth cups ntp`. Details and the enable and disable rules are in [14](14-services-init.md).
+Each name is a script in `/etc/rc.d/init.d/`. Put `!` in front of a name to turn it off. The services stop in reverse
+order when the system goes down. The full list of settings is in [docs/CONFIG.md](../CONFIG.md#7-etcrcconf-and-the-boot-services).
 
-### tty1: the login screen
+## The boot screen: flsplash
 
-`/etc/inittab` runs `flgreet` on tty1, and `init` respawns it when it exits. flgreet:
+`flsplash` (`src/flsplash`) is the boot screen. It starts as the first step of `rc.sysinit` and draws straight into a KMS
+dumb buffer, or into `/dev/fb0` when there is no DRM device. It does not use a compositor or libdrm.
 
-1. takes tty1 as its terminal and runs `flcomp --firstboot` with `FLCOMP_SETUP=/usr/libexec/flgreet-ui`, a clean environment, and `XDG_RUNTIME_DIR=/run/flgreet`;
-2. the screen (flgreet-ui) lists the accounts; a click or the keyboard picks one, and the password is checked against `/etc/shadow`;
-3. on success it creates `/run/user/UID` (mode 0700, owned by the user) and runs `login -f NAME`.
+- **Minimum time.** The splash holds at least 3 seconds from its first picture. It is never ended before that.
+- **Two styles.** `/etc/freelfs/splash.conf` sets `splash=flat` (the default, and what any other value means) or
+  `splash=legacy`. The flat style shows the F logo in the accent green and a spinning arc, with "FreeLFS" at the bottom.
+  The legacy style is a longer 3D animation of about 3.8 seconds.
+- **Handover.** `flsplash --handover` ends the animation, fades out in 300 ms, releases the screen and returns. `flgreet`
+  and the first-boot step of `rc.sysinit` call it before they draw. The splash exits 6 seconds after the release.
+- **Text.** Esc shows the boot text at once. `flsplash --text` does the same. A failing boot step does not end the splash;
+  it is written to `/run/flsplash.log`.
+- **Turn it off.** The kernel option `nosplash` disables the splash.
+- **Stale screen.** If no screen shows up within 4 seconds, the boot stays in text. When nobody takes the screen within
+  3 minutes, the boot also stays in text.
 
-If flcomp cannot start or crashes, flgreet falls back to `agetty`, so the console always works. Ctrl+Alt+F2 to F6 give plain text logins. The boot screen hands over to the login screen in about 640 ms (flgreet README).
+The splash's files in `/run` are `flsplash.pid`, `.done`, `.released`, `.style` and `.log`.
 
-### The desktop
+## The login screen: flgreet
 
-When the login shell starts, `/etc/profile` runs the `/etc/profile.d/*.sh` files, including `desktop.sh` (installed by the flcomp package). `desktop.sh`:
+`flgreet` (`src/flgreet`) runs on tty1 as root. It takes the terminal as its controlling terminal and starts a private
+`flcomp --firstboot` whose program is `flgreet-ui` (set with `FLCOMP_SETUP`). `flgreet-ui` is the card on the screen,
+with the account list, a password field, **Log in** and **Shut down**. A second click on **Shut down** within 4 seconds
+confirms it.
 
-- changes to the user's home directory;
-- sets `XDG_RUNTIME_DIR` if it is not set;
-- on tty1 only, and not over SSH and not when `FLCOMP_NOSTART=1`, runs `flcomp`. It does not `exec`: a shell remains after the session.
-- If flcomp exits with status 0 (Log out, Ctrl+Alt+Backspace), the script exits. If it fails, it runs `flcrash`, the "Something went wrong" screen, and passes it the number of crashes in the last minute (`--crashes`). Enter starts flcomp again; Esc leaves to a shell.
-- Writes flcomp's messages to `$XDG_RUNTIME_DIR/flcomp.log` and a copy to `~/.local/state/freelfs/log/`.
+The steps after a login:
 
-flcomp then starts the panel (`flpanel`, restarted up to five times if it dies) and the session script `/usr/lib/flcomp/session`. The session script starts the session D-Bus bus, PipeWire, WirePlumber, `pipewire-pulse`, `flupdate-notify`, the Flathub setup (not on the live system), and `flsnap-notice` (5 seconds after login, only on an earlier state). Autostart entries (`~/.config/autostart`, `/etc/xdg/autostart`) start three seconds after login.
+1. `flgreet-ui` checks the password with `crypt_r` against `/etc/shadow`. An empty hash logs in without a password. A hash
+   that starts with `!` or `*` is locked. A wrong password waits one second. The password is never printed or logged, and
+   its buffer is wiped after use.
+2. `flgreet` reads the user name from a pipe. It accepts only a name in `/etc/passwd` with a user id from 1000 to 59999.
+3. It creates `/run/user/UID` (mode 0700, owned by the user) for the session's runtime files.
+4. It runs `login -f NAME`. When that session ends, init starts `flgreet` again.
 
-## 11.7 Shutdown and reboot
+**Automatic login.** The file `/etc/flgreet.conf` with the line `autologin=NAME` logs that user in without the password
+question. The installer writes it when "Log in automatically" is ticked. The file must belong to root and must not be
+writable by others. The automatic login happens for the first login of each boot only (`/run/flgreet-autologin-done`).
+After a logout, the screen asks again. The lock screen still asks for the password.
 
-Shutdown (`rc 0`) and reboot (`rc 6`) run in this order:
+**Fallback.** When `flcomp` cannot start (no usable display, a crash, or no `flgreet-ui`), `flgreet` runs `/sbin/agetty`
+on tty1. A broken desktop therefore never locks out the console. Ctrl+Alt+F2 to F6 give plain text logins at any time.
 
-1. `rc` writes `/run/flshutdown`. The desktop script sees the file and does not show the crash screen.
-2. `rc` starts a watchdog (`shutdown_watchdog`): after **15 seconds** the shutdown is forced whatever is stuck (`force_power`).
-3. `rc` sends SIGTERM to flgreet and flcomp, waits up to 4 seconds, then SIGKILL to flcomp. The text console comes back (`flsplash --text`, `chvt 1`).
-4. `rc` stops the services in reverse order, each with an 8-second timeout.
-5. `rc.shutdown` saves the clock (`hwclock --systohc`, 5 s), kills the remaining processes (`killall5` TERM, then KILL, each with a timeout), turns swap off, unmounts with `umount -a -r`, remounts `/` read-only, runs `sync`, and calls `halt -d -f -p` (power off) or `reboot -d -f` (reboot).
-6. If the halt call returns, `force_power` runs: sync, unmount, then the kernel's own power-off or reboot, with sysrq as the last resort.
+## The desktop starts: flcomp
 
-Every step has a time limit so that a hung driver cannot block the power-off. `flpower off` and `flpower restart` (the panel's power menu) run `telinit 0` or `telinit 6` first; if init does not answer they fall back to `poweroff` or `reboot`, and then to the kernel (see [15](15-users-security.md) and [19](19-admin-reference.md)).
+After the login, the shell reads `/etc/profile`, which runs every script in `/etc/profile.d/`. The script
+`desktop.sh` (installed from `src/flcomp/desktop.sh`) starts `flcomp` on tty1 for an ordinary user. It does not replace
+the shell with `flcomp` (no `exec`), so a failed start leaves the user in a shell.
 
-**Known bug:** the project brief records that shutdown **failed on real hardware in round 17**. Round 16 made changes to the same path (flpower runs poweroff itself and reports failure; flgreet and flcomp are stopped before the services; the steps above are time-limited). Round 17 did not fix the failure, and round 18 is working on it. The round 16 notes say the laptop failure was not reproduced in QEMU. The cause on the laptop is **not yet verified**.
+- **Starting.** `flcomp` opens the seat through seatd and the displays through DRM/KMS. It starts `flpanel` and restarts it
+  up to five times if it dies. It runs `/usr/lib/flcomp/session`, which starts the session services.
+- **Session services.** The session script starts the D-Bus session bus, PipeWire, WirePlumber, `pipewire-pulse`,
+  `flupdate-notify` (a notice, never an install) and, five seconds after login, `flsnap-notice`. It also runs the
+  autostart entries from `~/.config/autostart` and `/etc/xdg/autostart`.
+- **Ending.** Ctrl+Alt+Backspace or **Log out** in the panel makes `flcomp` exit with status 0. The session then ends
+  and the login screen comes back.
+- **No usable display.** When no output can be lit, `flcomp` says "no usable display" and exits with status 1. The
+  `desktop.sh` script then runs `flmount fail-report`, which saves the kernel log, the graphics devices and drivers, and
+  `flcomp`'s log to `/var/log/flfail-*.txt`. A copy goes to `freelfs-reports/` on the live stick. The shell then tells the
+  user about the log, and that **Safe graphics** in the boot menu starts the system on the firmware's framebuffer.
+- **Crash screen.** When `flcomp` ends with a non-zero status, `desktop.sh` runs `flcrash`, the "Something went wrong"
+  screen. Enter starts the desktop again; Esc leaves to the shell. In the status, a crash signal is 128 plus the signal
+  number. When the desktop exited within 15 seconds, the report is saved as above.
+- **Logs.** `flcomp`'s messages go to `$XDG_RUNTIME_DIR/flcomp.log`, the previous run to `flcomp.log.1`, and a copy of
+  the last 3000 lines to `~/.local/state/freelfs/log/flcomp.log`. `flreport` collects these.
 
-## 11.8 Boot menu keys and kernel options
+## Shutdown and restart
 
-Keys in the flboot menu:
+`rc 0` (power off) and `rc 6` (restart) run this sequence:
 
-| Key | Action |
-|---|---|
-| Up, Down (or `k`, `j`) | choose an entry |
-| Enter | start the chosen entry |
-| Esc | go back from the snapshot screen |
-| any other key | stop the countdown (the menu stays) |
+1. `rc` writes `/run/flshutdown`. The desktop script sees the file and shows no crash screen.
+2. `rc` starts a watchdog. After 15 seconds the shutdown is forced, whatever is stuck (`force_power` in
+   `/etc/rc.d/functions`).
+3. `rc` stops `flgreet` and `flcomp` with SIGTERM. After a short wait it kills `flcomp` with SIGKILL. The text console
+   comes back.
+4. `rc` stops the services in reverse order, each with a time limit.
+5. `rc.shutdown` saves the hardware clock, ends the remaining processes with `killall5` (TERM, then KILL), turns off swap,
+   unmounts the file systems, makes `/` read-only, runs `sync`, and then calls `halt -d -f -p` or `reboot -d -f`. Every
+   step has a time limit.
+6. If the halt or reboot call returns, `force_power` sends the sync, the unmount and the kernel's own power-off or reboot,
+   with sysrq as the last resort.
 
-Kernel options that FreeLFS reads:
+From the desktop, the panel's **Shut down** runs `flpower off` in the background. `flpower restart` does the same for a
+restart. `flpower` tells init first (`telinit`), then uses `poweroff` or `reboot`, then the kernel. It writes each step to
+`/var/log/flpower.log`.
 
-| Option | Where | Effect |
+## Kernel options
+
+These options are read at boot. The first group is set by the installer or the image build.
+
+| Option | Where it is set | Effect |
 |---|---|---|
-| `root=PARTUUID=...` | installed systems | the root device |
-| `rootwait` | installed systems | wait for the root device to appear |
-| `ro` | installed systems | mount root read-only first; rc.sysinit makes it writable |
-| `quiet` | both | fewer kernel messages on the console |
-| `panic=30` | both | reboot 30 s after a kernel panic |
-| `console=tty0`, `console=ttyS0,115200` | installer, image build | the screen; the serial line in the test image |
-| `vt.default_red`, `_grn`, `_blu` | both | the console colours in the FreeLFS palette |
-| `initrd=\ucode.img` | when microcode is installed | early microcode loading |
-| `initrd=\initrd.img` | live ISO | the flinitrd initramfs |
-| `rootflags=subvol=@snapshots/N` | snapshot entries | start snapshot N read-only (see 11.9) |
-| `flive.timeout=N`, `flive.iso=PATTERN`, `flive.debug`, `flive.toram=0\|1` | live ISO | flinitrd options (see 11.5) |
+| `root=PARTUUID=...` | installed system | The root partition. |
+| `rootwait` | installed system | Wait until the root partition appears. |
+| `ro` | installed system, live ISO | Mount `/` read-only first; `rc.sysinit` makes it writable. |
+| `quiet` | installed system, live ISO | Fewer kernel messages on the console. |
+| `panic=30` | all images | Reboot 30 seconds after a kernel panic. |
+| `console=tty0`, `console=ttyS0,115200` | installer, image build | The screen, and the serial line in test images. |
+| `vt.default_red`, `vt.default_grn`, `vt.default_blu` | installer, image build | The console colours of the FreeLFS palette. |
+| `initrd=\ucode.img` | when microcode is installed | Early CPU microcode loading. |
+| `initrd=\initrd.img` | live ISO | The `flinitrd` initramfs. |
+| `rootflags=subvol=@snapshots/N` | snapshot entries | Start snapshot N, read-only. |
+| `nomodeset` | Safe graphics entry | No GPU driver takes the screen. |
+| `nosplash` | any | No boot splash. |
+| `flive.timeout=N`, `flive.iso=PATTERN`, `flive.id=ID`, `flive.toram=0\|1`, `flive.debug`, `flive.nopersist` | live ISO | Options of `flinitrd`, described above. |
 
-## 11.9 Earlier states (snapshots)
+## Earlier states (snapshots)
 
-- The flboot menu has a second entry, **"Start an earlier state"**, when there are snapshots. Its screen lists the snapshots flsnap wrote to `/boot/flboot/snapshots`.
-- Choosing one shows a notice: the state is read-only and nothing done in it is kept. Then flboot starts the newest kernel on the ESP with `rootflags=subvol=@snapshots/N`. `/tmp`, `/run` and the homes (`@home`) still work.
-- To keep the earlier state, choose **"Make this the current state"** in the notice on the desktop, in Settings > Snapshots, or run `flsnap rollback` (see [13](13-packages-flpkg.md)).
-- The snapshot's kernel modules must match the kernel that boots it. If a kernel update lies between the snapshot and now, the snapshot boots without its GPU, Wi-Fi and sound modules. The file systems and disk drivers are built in, so it still comes up with a plain framebuffer. Use the LTS entry if it was installed at that time. The fix is **not yet verified** (`docs/SECURITY.md` section 0, `docs/INTEGRATION-TODO.md`).
+`flpkg` takes a btrfs snapshot of `/` before each package change. `flsnap` keeps them in `@snapshots` and writes a list to
+`/boot/flboot/snapshots`. flboot reads that list for the menu entry **Start an earlier state**.
 
-## 11.10 Known issues
+- The notice on the screen says that the state is read-only and that nothing done in it is kept. Then flboot starts the
+  newest kernel with `rootflags=subvol=@snapshots/N`.
+- `/tmp`, `/run` and the home folders in `@home` still work in that state.
+- To keep the earlier state, choose **Make this the current state** in the notice, in Settings > Snapshots, or run
+  `flsnap rollback`. The rollback swaps `@` for a writable copy of the snapshot. The state that was left becomes a
+  snapshot itself.
 
-| Issue | Status |
-|---|---|
-| Shutdown fails on real hardware (round 17 report) | open, round 18 |
-| Boot of an old snapshot with a newer kernel lacks modules | open, not yet verified |
-| Installed systems do not get the microcode line until flboot.conf is edited | by design for older installs; a note in 17 |
-| The live ISO's boot image is limited to about 31 MB (El Torito), so the LTS kernel and the microcode are not in it | by design (`docs/HARDWARE.md`) |
-| Secure Boot | not implemented: turn it off (see [15](15-users-security.md)) |
-| Round 15 kernel and firmware changes (Intel and AMD) | built and run in QEMU only, not on hardware (`docs/HARDWARE.md`) |
+The commands and the retention setting are in [chapter 13](13-packages-flpkg.md) and [chapter 19](19-admin-reference.md).
+
+## Known limits
+
+- **Old snapshots and newer kernels.** A snapshot keeps its own `/usr/lib/modules`. If a kernel update lies between the
+  snapshot and now, the snapshot's kernel has no matching modules for the GPU, Wi-Fi and sound drivers. The file systems and
+  disk drivers are built into the kernel, so the system still starts with a plain framebuffer. The LTS kernel is the
+  fallback if it was installed at the time. See `docs/SECURITY.md`, section 0.
+- **Shutdown.** The shutdown steps are time-limited, but on some hardware the power-off does not finish. See
+  [chapter 9](09-troubleshooting.md) and [docs/TROUBLESHOOTING.md](../TROUBLESHOOTING.md#9-shutdown-and-restart-do-not-finish).
+- **Secure Boot.** Neither `flboot` nor the kernel is signed. Secure Boot must be off. See [chapter 15](15-users-security.md).
 
 ## See also
 
-- [10-architecture.md](10-architecture.md) for the components.
-- [14-services-init.md](14-services-init.md) for `rc.conf` and the services.
-- [12-filesystem-layout.md](12-filesystem-layout.md) for the partition and subvolume layout that the boot uses.
+- [10. Architecture](10-architecture.md): the components and how they talk.
+- [12. Filesystem layout](12-filesystem-layout.md): the partitions, subvolumes and folders that the boot uses.
+- [14. Services and init](14-services-init.md): `rc.conf`, the services and the udev rules.
+- [docs/CONFIG.md](../CONFIG.md): every setting file, with its keys.

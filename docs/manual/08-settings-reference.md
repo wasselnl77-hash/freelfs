@@ -1,14 +1,15 @@
 # 8. Settings reference
 
-> Every page of **Settings** and **Themes**, what each option does, and the keys
-> that the settings write to `~/.config/freelfs/desktop.conf`. You do not have to
-> edit that file by hand, but the keys are listed in case you want to.
+> Every page of **Settings** and of **Themes**: what each setting does, and the key it writes in
+> `~/.config/freelfs/desktop.conf` (or in the file named). You do not have to edit that file by hand.
+> This chapter is for people who set up FreeLFS and want to know what a setting changes.
 
-## Contents
+## In this chapter
 
 - [Opening Settings](#opening-settings)
 - [General](#general)
 - [Display](#display)
+- [Power](#power)
 - [Mouse & touchpad](#mouse--touchpad)
 - [Keyboard](#keyboard)
 - [Workspaces](#workspaces)
@@ -19,317 +20,308 @@
 - [Snapshots](#snapshots)
 - [About](#about)
 - [Themes](#themes)
-- [The desktop.conf keys](#the-desktopconf-keys)
-- [FreeBWS settings](#freebws-settings)
 
 ## Opening Settings
 
-- Start menu, Settings. Or the **Settings** item in the desktop's right-click menu.
-- From a terminal, open a page directly:
+- Open the start menu and choose **Settings**. You can also choose **Settings** from the desktop's right-click menu.
+- Settings has a sidebar with these pages, in this order: **General**, **Display**, **Power**, **Mouse & touchpad**,
+  **Keyboard**, **Workspaces**, **Date & time**, **Wi-Fi**, **Bluetooth**, **Printers**, **Snapshots**, **About**.
+  A page that has no hardware to work with says so on the page.
+- To open one page from a terminal, use `flsettings --page NAME`. The names are `general`, `display`, `power`, `mouse`,
+  `keyboard`, `workspaces`, `datetime`, `wifi`, `bluetooth`, `printers`, `snapshots` and `about`. A few other names work too
+  (for example `wallpaper` opens Display).
+- `flsettings --set-wallpaper FILE` sets a PNG or JPEG picture as the wallpaper, without opening a window.
 
-```sh
-flsettings --page general      # or: display, wallpaper (opens Display), mouse, keyboard,
-                               #    workspaces, datetime, wifi, bluetooth, printers,
-                               #    snapshots, about
-flsettings --set-wallpaper FILE.png     # set a picture as wallpaper, without a window
-```
-
-If Settings is already open, the page is shown in that window.
-
-Settings are written to `~/.config/freelfs/desktop.conf`. The desktop follows the
-change at once. Most pages have no Apply button.
+Most settings apply at once and have no **Apply** button. The exceptions are on the Display page (see below).
+Settings writes its values to `~/.config/freelfs/desktop.conf`. Programs that are open follow the change at once.
 
 ## General
 
-| Section | Option | What it does |
+| Setting | Key | What it does |
 |---|---|---|
-| Appearance | **Theme** | Dark or light. Colours of the panel, windows and menus. Also updates the GTK settings of Flatpak apps |
-| Appearance | **Accent colour** | Six swatches: green, teal, blue, amber, orange, rose. Selection, highlights, the pager's current workspace, the lock screen, and the volume indicator |
-| Appearance | **More in Themes** | Opens the Themes app |
-| Panel | **Show names** | Puts the window's name next to its icon in the panel |
-| Sounds | **System sounds** | Quiet sounds for sign-in, alerts, volume and screenshots. Off turns them all off |
-| Sounds | **Test** | Plays a notification sound, even when sounds are off |
-
-**Language.** The first row of General. The button shows the current language; it unfolds into twelve: English (US), English (UK), Deutsch, Français, Español, Italiano, Português (Brasil), Nederlands, Polski, Čeština, Svenska, Türkçe. A click writes `language=` to `desktop.conf`. Programs that are open follow at once; the start menu is read again each time it opens. A program that has no translation in that language yet stays in English. German is complete; the other languages are being filled in (see `docs/TRANSLATING.md`). Dates and month names come from the system locale (`LANG`), not from this setting.
+| **Language of the desktop** | `language` | Shows the current language as a button. Press it to choose one of twelve: English (US), English (UK), Deutsch, Français, Español, Italiano, Português (Brasil), Nederlands, Polski, Čeština, Svenska and Türkçe. Programs that are open switch at once. German is complete. The other languages show English for the parts that are not translated yet. |
+| **Theme** | `theme` | **Dark** or **Light**: the colours of the panel, windows and menus. |
+| **Accent color** | `accent` | Six colour squares: green, teal, blue, amber, orange and rose. The chosen colour is used for buttons, selections and highlights. |
+| **More in Themes** | | The **Open Themes** button opens the Themes app. See [Themes](#themes). |
+| **Show names** | `panel_labels` | Shows the name of each open window next to its icon in the panel. Off by default. |
+| **System sounds** | `sounds` | Turns the short sounds for sign-in, alerts, volume and screenshots on or off. Music and video are not affected. |
+| **Test** | | Plays a notification sound. It is shown only while **System sounds** is on. |
 
 ## Display
 
-| Section | Option | What it does |
+The Display page has four parts: **Screens**, **Night light**, **Brightness** and **Wallpaper**.
+
+### Screens
+
+| Setting | Key | What it does |
 |---|---|---|
-| Screens | **Arrangement** | Drag the screens to where they sit. They snap edge to edge |
-| Screens | **Resolution** and **Refresh** | The mode the screen runs at. Lists the modes the screen reports |
-| Screens | **Scale** | 100 to 200 percent. Bigger means things look larger |
-| Screens | **Enabled** | Turns a screen on or off |
-| Screens | **Primary** | Marks the primary screen |
-| Screens | **Apply** | Applies the changes, then asks **Keep these settings?** with a 15 second countdown. Keep leaves them. Otherwise, or when the countdown ends, they go back |
-| Night light | **Off, On, Auto** | Warmer colours. Auto uses the times below |
-| Night light | **Warmth** | The colour temperature, 2700 K (very warm) to 6500 K (normal) |
-| Night light | **From, To** | The times for Auto, as HH:MM. From is when it warms up, To when it goes back to normal |
-| Brightness | **Brightness** | The screen's backlight, when the screen has one. Without a backlight the page says so |
-| Wallpaper | **Accent (match the accent colour)** | The default wallpaper is the 3D F in the accent colour |
-| Wallpaper | **Colours** | One of the six built-in wallpapers |
-| Wallpaper | **Your picture** | Type or paste the path of a PNG or JPEG and press **Use picture**. It is scaled to fit 2560 by 1440 and saved in your data folder. **Remove** deletes an imported picture |
+| **Arrangement** | `output.NAME` | Drag a screen to move it. Screens snap edge to edge. |
+| **Enabled** | `output.NAME` | Turns a screen on or off. |
+| **Resolution and refresh** | `output.NAME` | The size and the refresh rate the screen runs at. The list shows only the modes that the screen reports. |
+| **Scale** | `output.NAME` | 100, 125, 150, 175 or 200 percent. A larger scale makes text and windows bigger. Scales that leave too little room for the desktop are not offered. |
+| **Primary** | `output.NAME` | The main screen. The panel and the start menu are shown there. |
 
-Notes:
+Changes to screens are not final until you keep them. When you change a screen, the page shows **Apply** and
+the note "You get 15 seconds to keep the change." Press **Apply**. The page then asks **Keep these settings?**
+with a countdown. Press **Keep** to keep the new settings. Press **Revert**, or wait until the countdown ends,
+and the old settings come back. This protects you from a mode that your screen cannot show.
 
-- The brightness keys on the keyboard change the same setting, in 5 percent steps.
-- Power saving lowers the brightness to 70 percent until you turn it off.
+The `output.NAME` key holds the state of one screen, for example `mode=1920x1080@60 scale=1 pos=0,0 enabled=1 primary=1`.
+Settings writes it for you.
+
+### Night light
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Night light** | `nightlight` | **Off**, **On** or **Auto**. Night light makes the colours warmer. |
+| **Warmth** | `nightlight_temp` | Shown in kelvin, from 2700 K (very warm) to 6500 K (normal). It appears when the night light is On or Auto. |
+| **From** and **To** | `nightlight_from`, `nightlight_to` | The times for **Auto**, written as `HH:MM`. The default is 20:00 to 07:00. |
+
+### Brightness
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Brightness** | `brightness` | Changes the brightness of the screen's backlight, in steps of 5 percent. The brightness keys on the keyboard change the same value. |
+
+If the screen has no backlight that FreeLFS can change (for example an external monitor), the page says
+"This screen has no backlight to adjust".
+
+### Wallpaper
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Match the accent color** | `wallpaper` = `accent` | The default. The big F on the desktop takes the colour of the accent. |
+| Accent colour squares | `wallpaper` | One of the six accent colours as a plain wallpaper. |
+| **Use your own picture (PNG or JPEG)** | `wallpaper` = `user:NAME` | Type or paste the path of a picture, then press **Use picture**. The picture is scaled to fit 2560 by 1440 pixels and kept in your data folder. Pictures larger than 64 megapixels and CMYK JPEG files are refused. |
+| **Remove** | | Deletes a picture you imported. |
+
+## Power
+
+The Power page decides what the computer does when you close the lid, press the power button, run low on battery or
+stay idle. It has three groups: **Closing the lid and the power button**, **Battery** and **Power saving**.
+
+| Setting | Key | Choices and default |
+|---|---|---|
+| **When the lid is closed** | `lid_action` | **Sleep** (default), **Lock**, **Nothing**. The screen locks before the computer sleeps. With an external monitor connected, closing the lid only locks the screen. |
+| **Power button** | `power_key_action` | **Ask** (default), **Sleep**, **Shut down**, **Nothing**. With **Ask**, a press opens a window with Sleep, Restart, Shut down and Cancel. |
+| **Battery critically low** | `battery_critical_action` | **Sleep** (default), **Shut down**, **Nothing**. The action happens 60 seconds after the warning, unless the charger is plugged in. |
+| **Sleep when idle on battery** | `idle_suspend_battery_min` | **Never**, 5, 10, 15 (default) or 30 minutes without any key, mouse or touchpad input. |
+| **Sleep when idle on mains** | `idle_suspend_ac_min` | The same, while the charger is plugged in. The default is **Never**. |
+| **Say when the charger is plugged in or out** | `notify_power_source` | Shows a short notice with the charge and the time left. On by default. |
+| **Power saving mode** | `power_saver` | A slower processor, a dimmer screen and 30 frames a second. Turn it off to get the full speed back. |
+
+Idle sleep waits while a window is full screen or a program plays sound or video. The critical battery level (`battery_critical_pct`, 5 percent by default) has no page; it is set in the configuration file only.
 
 ## Mouse & touchpad
 
-| Section | Option | What it does |
+The page has three groups: **Pointer**, **Mouse** and **Touchpad**. A group that finds no device says "none detected".
+
+| Setting | Key | What it does |
 |---|---|---|
-| Pointer | **Pointer speed** | How far the pointer moves for a given movement (-100 to 100) |
-| Pointer | **Acceleration** | **Adaptive** speeds up with quick movements. **Flat** moves the pointer the same distance for the same movement |
-| Pointer | **Left-handed** | Swaps the left and right buttons |
-| Mouse | **Natural scrolling** | The content moves with the wheel, as on a phone |
-| Touchpad | **Natural scrolling** | Two fingers move the content, not the scrollbar |
-| Touchpad | **Tap to click** | A light tap on the pad is a click (on by default) |
-| Touchpad | **Disable while typing** | Ignores the pad while keys are pressed (on by default) |
+| **Pointer speed** | `pointer_speed` | How far the pointer moves for a given movement, from -100 to 100. |
+| **Acceleration** | `pointer_accel` | **Adaptive** (default) moves the pointer faster on quick movements. **Flat** keeps one speed. |
+| **Left-handed** | `left_handed` | Swaps the left and right mouse buttons. |
+| **Natural scrolling** (Mouse) | `mouse_natural` | The content moves with the wheel, as on a phone. |
+| **Natural scrolling** (Touchpad) | `touchpad_natural` | Two fingers move the content, not the scrollbar. |
+| **Tap to click** | `tap_click` | A light tap on the touchpad counts as a click. On by default. |
+| **Disable while typing** | `typing_disable` | Ignores the touchpad while you type. On by default. |
 
 ## Keyboard
 
-| Section | Option | What it does |
+| Setting | Key | What it does |
 |---|---|---|
-| Layout | **de, us, uk, fr** | The keyboard layout. The choice is written to `/etc/keyboard.conf` (for everyone) when you are allowed to write it. If not, it is saved for you only and the window says so |
-| Typing | **Repeat delay** | How long a key is held before it repeats (default 600 ms) |
-| Typing | **Repeat rate** | How fast it repeats, in keys per second (default 25) |
-| Typing | **Num Lock at start** | The number pad types digits when the desktop starts |
-| Try it | Field | Type here to try the layout and the repeat |
-| Shortcuts | List | A read-only list of the desktop's shortcuts |
+| **Layout** | `keyboard`, `/etc/keyboard.conf` | A list of keyboard layouts with a search field. Type a language, country or layout name to find one, then pick it. The layout is used at once in every program. The page says where the choice is saved: "Saved for every user, from the next start." when the computer allows it. Otherwise it says "Saved for you" and gives the administrator rights it needs. |
+| **Repeat delay** | `key_repeat_delay` | How long a key must be held before it repeats. Default 600 ms. |
+| **Repeat rate** | `key_repeat_rate` | How many times a held key repeats per second. Default 25. |
+| **Num Lock at start** | `numlock` | Turns Num Lock on when the desktop starts. |
+| **Try it** | | A text field. Type here to test the layout and the repeat. |
+| **Shortcuts** | | A read-only list of the main desktop keys. The full list is in [05-keyboard-shortcuts.md](05-keyboard-shortcuts.md). |
 
-The shortcut list is not complete. See [05-keyboard-shortcuts.md](05-keyboard-shortcuts.md)
-for every key, and its last section for the differences.
+The layout is the setting for the whole computer. Only the administrator can change `/etc/keyboard.conf` for every user.
 
 ## Workspaces
 
-| Option | What it does |
-|---|---|
-| **Across** and **Down** | Number of workspaces across and down, 1 to 8 each |
-| Total and picture | How many workspaces there are, and a small picture of the grid |
-| Quick choices | 1, 2, 4, 6 and 8 (1 by 1, 2 by 1, 2 by 2, 3 by 2, 4 by 2) |
+Workspaces are separate desktops. You can have up to 8 across and 8 down.
 
-Changes apply at once. Windows on a workspace that is removed move to the last one that
-is left. The page also reminds you of the keys: Super+Ctrl+arrows to switch,
-Super+Shift+arrows to move a window, Super+Tab for the overview.
+| Setting | Key | What it does |
+|---|---|---|
+| **Across** and **Down** | `workspaces` | The number of workspaces side by side and in rows, from 1 to 8 each. The line below shows the total, for example "4 across, 2 down". |
+| **Quick choice** | `workspaces` | 1, 2, 4, 6 or 8 workspaces, in one click. |
 
-The default is 2 by 2.
+The default is 2 across and 2 down. The key holds the grid as `COLSxROWS`, for example `3x2`.
+Windows on a workspace that is removed move to the last workspace that is left.
+
+The page also lists the keys: **Super+Ctrl+Arrows** switches workspace, **Super+Shift+Arrows** moves a window to the
+next workspace, and **Super+Tab** shows the overview. In the panel, click a square of the workspace picture to go there,
+scroll over it to step through them, or right-click it to add or remove a workspace.
 
 ## Date & time
 
-| Option | What it does |
-|---|---|
-| **Time zone map** | Click a place. The nearest zone is chosen. Hover shows the local time |
-| **Search** | Type a city, country or zone name, such as "berlin" or "new york" |
-| **Clock: 24-hour or 12-hour** | Format of the clock in the panel |
-| **Set time automatically** | Turns the automatic time service (NTP) on or off. The line below says when it last synchronised. **Sync now** asks again |
-| **Date and time** (when the automatic time is off) | Type a date (YYYY-MM-DD) and a time (HH:MM), then **Set** |
+| Setting | Key | What it does |
+|---|---|---|
+| **Time zone** map and search | | Click a place on the map to choose its time zone, or type a city or country in the **Search for a city or country** field. |
+| **Clock format**: **24-hour** or **12-hour** | `clock_24h` | How the time is written in the panel. Default 24-hour. |
+| **Set time automatically** | | Turns the automatic time service on or off. A line below the switch says when the time was last synchronized, or whether the service is still waiting for the network. |
+| **Sync now** | | Asks the time service for the time again. Shown while the automatic time is on. |
+| **Date and time** (fields `YYYY-MM-DD` and `HH:MM`, and **Set**) | | Sets the date and time yourself. Shown only while **Set time automatically** is off. Turn it off first. |
 
-The time zone is written to `/etc/localtime`, which needs the right to write it.
-When that is not allowed, the page says so in red and nothing changes.
+Changing the time zone or the clock asks for your password, in the password dialog. Nothing changes if the password is
+wrong or the dialog is cancelled. The time zone is a system setting. Settings also writes `tz_changed` to `desktop.conf`, so the panel's clock follows it.
 
 ## Wi-Fi
 
-| Option | What it does |
+| Setting | What it does |
 |---|---|
-| **Wi-Fi switch** | Turns Wi-Fi on or off |
-| **Networks** | The networks around you, with signal bars and a lock for the secured ones |
-| **Scan** | Looks for networks again |
-| **Connect** | Asks for the password the first time, then connects |
-| **Disconnect** | Leaves the current network |
-| **Forget** | Removes the saved password of a network |
-| **Wired** | A status line for the cable connection |
+| **Wi-Fi** switch | Turns Wi-Fi on or off. |
+| **Networks** | The networks around you. Each row shows the signal strength and a lock for a secured network. |
+| **Scan** | Looks for networks again. Press it when the list is old. |
+| **Connect** | Connects to the selected network. A secured network asks for its password first. |
+| **Show** / **Hide** | Shows or hides the password you are typing. |
+| **Disconnect** | Leaves the current network. |
+| **Forget** | Removes a saved network, so that the computer no longer joins it by itself. |
+| **Wired** | A status line for a network cable. It says "No cable plugged in" or "No wired adapter" when there is none. |
 
 Notes:
 
-- The Wi-Fi service is iwd. The page needs it running. "Looking for the Wi-Fi service..."
-  means it is starting. "No Wi-Fi hardware found" means the computer has no Wi-Fi
-  adapter that the kernel knows, or its firmware did not load.
-- A password is wiped from memory after it is sent, and is never written to a log.
-- Only the Wi-Fi chips that the kernel drives can be used. The tested one is a Realtek
-  rtw89 chip on the laptop. See `docs/HARDWARE.md`.
+Some network types are not supported yet. For those, the page says so. "No Wi-Fi hardware found" means the kernel did not
+load a driver or firmware for the adapter. See [09-troubleshooting.md](09-troubleshooting.md#wi-fi).
 
 ## Bluetooth
 
-| Option | What it does |
+| Setting | What it does |
 |---|---|
-| **Adapter** and **Power** | Turns the Bluetooth adapter on or off |
-| **Paired devices** | Connect, disconnect, forget, and the battery level when the device reports it |
-| **Search** | Looks for nearby devices for 10 seconds |
-| **Pair** | Pairs, trusts and connects a nearby device |
+| **Bluetooth** switch | Turns the Bluetooth adapter on or off. |
+| **Paired devices** | Devices you have paired before. Each row can **Connect**, **Disconnect** or **Forget** the device. Forget asks first. A battery level shows when the device reports it. |
+| **Nearby devices** and **Search** | **Search** looks for devices for 10 seconds. Put the device in pairing mode first. Then press **Pair** next to it. |
 
-Without an adapter the page says "No Bluetooth adapter found". The panel's Bluetooth
-icon only appears when an adapter is there.
+Without an adapter the page says "No Bluetooth adapter found". The Bluetooth icon in the panel only appears when there is an adapter.
 
 ## Printers
 
-| Option | What it does |
+| Setting | What it does |
 |---|---|
-| **Printers** | The printers found on the network or over USB |
-| **Set as default** | Makes a printer the default |
-| **Test page** | Prints a test page |
-| **Cancel jobs** | Stops the printing jobs of a printer |
-| **Remove** | Removes a printer. It asks first |
-| **Add a printer** | Adds a printer that was found, without a driver package (IPP Everywhere) |
+| **Find printers** and **Search** | Looks for printers on the network and on USB for about 10 seconds. |
+| **Add** | Adds a printer that was found. It uses the printer's own driverless support (IPP Everywhere). |
+| **Default** | Makes this printer the default. |
+| **Test page** | Sends a test page to the printer. |
+| **Cancel jobs** | Stops all print jobs of this printer. |
+| **Remove** | Removes the printer. It asks first: "Remove this printer? Its queue and settings go." |
 
-The printing system is CUPS. It starts when it is first needed, and stops after a
-minute without use. Without the printing tools, the page says "Printing is not
-installed".
+Without the printing tools the page says "Printing is not installed". Printing has not been tested with a real printer yet
+(see [Known limits](#known-limits)).
 
 ## Snapshots
 
-Snapshots are copies of the system that FreeLFS takes before each package change.
+A snapshot is a saved copy of the system. FreeLFS takes one before each change to the installed software, so an update that
+breaks something can be undone. The page keeps the newest 8 snapshots (`keep` in `/etc/flsnap.conf`). The oldest go first.
+The snapshot that the system runs from is never removed.
 
-| Option | What it does |
+| Setting | What it does |
 |---|---|
-| **Take a snapshot** | Makes one now, with the date and the reason |
-| **Go back to this** | Makes this snapshot the current state. It asks first. The state you leave is kept as a snapshot, and you restart to use it |
-| **Delete** | Removes a snapshot |
-| **Make this the current state** | A banner that appears when you run from an old snapshot |
+| **Take a snapshot** | Saves a snapshot now, with the reason "taken in Settings". The row also says that updates take one, and how many are kept. |
+| **Go back to this** | Makes that snapshot the system you start after the next restart. It asks **Go back to this state?** first. The state you leave is kept as a snapshot too. |
+| **Delete** | Removes a snapshot. It asks **Delete this snapshot?** first. A deleted snapshot cannot be brought back. |
+| **Make this the current state** | Appears when you started an earlier state. It keeps that state as the current one. |
 
-The number of snapshots kept is 8 by default (`keep = 8` in `/etc/flsnap.conf`).
-The snapshot the system runs from is never removed.
-
-To start an earlier state, use the boot menu's "Start an earlier state". See [09-troubleshooting.md](09-troubleshooting.md).
+Each snapshot shows its number, its date, the reason and the number of packages. The list says "No snapshots yet" until the first one is taken.
+To go back to a snapshot from the boot menu instead, see [09-troubleshooting.md](09-troubleshooting.md#going-back-to-an-earlier-state).
 
 ## About
 
 | Section | What it shows or does |
 |---|---|
-| **This computer** | System (FreeLFS, and "live" on the live system), kernel, processor, memory, computer name, graphics |
-| **Save a report** | Runs `flreport` (about 10 seconds) and tells you the file's name. The file goes to your home folder |
-| **Live system: Keep my files on this USB stick** | Visible on the live system only. Creates a 4 GB persistence file on the stick (see [02-getting-started.md](02-getting-started.md)) |
+| **This computer**: **System**, **Kernel**, **Processor**, **Memory**, **Computer**, **Graphics** | The version of FreeLFS, the kernel, the processor, the memory, the computer's make and model, and the graphics driver. |
+| **Save a report** | Makes a report of logs and hardware information. It takes about ten seconds. The page says where the file is. See [Reporting a problem](09-troubleshooting.md#reporting-a-problem). |
+| **Keep my files on this USB stick** | On the live system only. Creates a 4 GB file on the stick, so your files and settings stay on the stick after a restart. It asks first, and changes nothing else on the stick. |
 
 ## Themes
 
-Themes (`fltheme`) is the place for the look of the desktop. It has its own sidebar.
+Themes is the place for the look of the desktop. Open it with **Open Themes** on the General page, or with `fltheme` in a
+terminal. Its sidebar has seven pages. Each change is saved at once, and the desktop follows it. There is no Apply button.
 
-| Page | Options |
+### Presets
+
+| Option | What it does |
 |---|---|
-| **Presets** | FreeLFS Dark (default), FreeLFS Light, Compact, Large. **My presets**: save the current look under a name, apply or delete. **Reset** puts every themed setting back to its default |
-| **Colours** | Dark or light. Accent (the six swatches or six hex digits). A link to the wallpaper in Settings > Display |
-| **Fonts** | Interface font: IBM Plex Sans, IBM Plex Mono, DejaVu Sans, DejaVu Sans Mono (the ones installed). Text size from 11 to 16 pixels, 13 by design |
-| **Windows** | Buttons on the right or the left. Title bar normal (34 px) or compact (28 px). Corners are square and fixed |
-| **Panel** | Bottom or top edge. Height from 36 to 60 pixels. Icon size from 16 to 28 pixels |
-| **Animations** | On, reduced (fades only) or off. Speed from 0.5 times to 2 times |
+| **FreeLFS Dark** | The default look. Dark colours, green accent, and every setting back to its default. |
+| **FreeLFS Light** | Light colours. The other settings stay as they are. |
+| **Compact** | Smaller text, a smaller title bar and a smaller panel. |
+| **Large** | Bigger text, a bigger panel and bigger icons. |
+| **My presets** | Saves the current look under a name (**Save current**). Each saved look has **Apply** and **Delete**. Names can have letters, digits, spaces, `-` and `_`, up to 32 characters. |
+| **Reset** | Puts every setting of this page back to its default. |
 
-Command line:
+### Colours
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Scheme**: **Dark** or **Light** | `theme` | The colour scheme. |
+| **Accent colour** | `accent` | The six colour squares, the same as on the General page. |
+| **Custom accent** | `accent` | Six hexadecimal digits, for example `3A7BD5`, then Enter. **Reset** removes the custom colour. |
+| **Wallpaper** | `wallpaper` | Says that the wallpaper follows the accent colour. **Change in Settings** opens the Display page. |
+
+### Fonts
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Family** | `font` | The font of the interface: IBM Plex Sans, IBM Plex Mono, DejaVu Sans or DejaVu Sans Mono (only the ones installed). The terminal keeps its own monospace font. |
+| **Text size** | `font_size` | From 11 to 16 pixels. 13 is the default. |
+
+### Windows
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Buttons** | `buttons` | **Right** (default) or **Left**: the side of the minimize, maximize and close buttons. |
+| **Title bar** | `titlebar` | **Normal** (34 pixels) or **Compact** (28 pixels). |
+| **Corners** | | Square. There is no setting for rounded corners. |
+
+### Panel
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Position** | `panel_position` | **Bottom** (default) or **Top**. The start menu moves with the panel. |
+| **Height** | `panel_height` | From 36 to 60 pixels. The default is 44. |
+| **Icon size** | `panel_icon_size` | From 16 to 28 pixels. |
+
+### Animations
+
+| Setting | Key | What it does |
+|---|---|---|
+| **Motion** | `animations` | **On** (default), **Reduced** (fades only) or **Off** (every change happens at once). |
+| **Speed** | `animation_speed` | From 0.5 to 2 times the normal speed. The default is 1. With **Off** chosen, the page says "Animations are off". |
+
+### Boot screen
+
+| Setting | What it does |
+|---|---|
+| **Flat (default)** | A flat F with a thin spinner. It fades in, then the login screen appears. |
+| **Legacy (3D)** | The glossy 3D logo, with glow and a light sweep. |
+
+The choice is for the whole computer, and it applies at the next boot. Changing it asks for your password.
+Press **Esc** on the boot screen to show the text console instead.
+
+### Command line
 
 ```sh
-fltheme --page presets        # or: colours, fonts, windows, panel, animations
-fltheme --list                # the presets
-fltheme --apply NAME          # apply a preset (yours or a built-in)
-fltheme --save NAME           # save the current look as a preset
-fltheme --reset
+fltheme --page presets       # or: colours, fonts, windows, panel, animations
+fltheme --list               # the presets, yours and the built-in ones
+fltheme --apply NAME         # apply a preset
+fltheme --save NAME          # save the current look as a preset
+fltheme --reset              # back to the defaults
 ```
 
-My presets are small files in `~/.config/freelfs/themes/NAME.theme`, with
-`key=value` lines for the keys of this chapter. A preset cannot change the wallpaper.
+Your own presets are small files in `~/.config/freelfs/themes/`. A preset does not change the wallpaper.
 
-## The desktop.conf keys
+## Known limits
 
-The file is `~/.config/freelfs/desktop.conf`, one `key=value` per line. The programs
-read it again when it changes. A value equal to its default is removed from the
-file. The defaults in brackets are the ones the code or the project's documents
-state. Where no default is given, it was not stated in the sources read for this
-chapter.
+- Settings can only show what the kernel and the drivers report. See [HARDWARE.md](../HARDWARE.md) for what is tested.
+- The screen arrangement and the scale are tested on the QEMU virtual display and on the AMD laptop. Intel graphics are not
+  tested on real hardware yet.
+- Most languages other than German show English for the parts that are not translated yet.
+- The boot screen asks for your password when you change it. The keyboard layout for all users needs administrator rights, and the page says so when it cannot save it.
 
-**Appearance**
+## See also
 
-| Key | Values [default] | Used by |
-|---|---|---|
-| `theme` | `dark`, `light` [dark] | every app, the compositor |
-| `accent` | `green`, `teal`, `blue`, `amber`, `orange`, `rose`, or six hex digits [green] | every app, the compositor |
-| `font` | a font family name [IBM Plex Sans] | every app |
-| `font_size` | 10 to 18 [13] | every app |
-| `titlebar` | `normal`, `compact` | the compositor, apps |
-| `buttons` | `right`, `left` | the compositor, apps |
-| `wallpaper` | `accent` [accent], a built-in colour name, `user:NAME`, or a path to a picture | the compositor, Settings |
-| `animations` | `on`, `reduced`, `off` | the compositor |
-| `animation_speed` | 0.1 to 4 [1.0] | the compositor |
-| `anim_log` | `1` writes animation timing to the log | the compositor (for tests) |
-
-**Panel, clock and sound**
-
-| Key | Values [default] | Used by |
-|---|---|---|
-| `panel_position` | `bottom`, `top` [bottom] | the panel, the compositor |
-| `panel_height` | 36 to 64 [44] | the panel, the compositor |
-| `panel_icon_size` | 16 to 32 [28] | the panel |
-| `panel_labels` | `0`, `1` | the panel |
-| `clock_24h` | `1`, `0` [1] | the panel |
-| `tz_changed` | written by Settings after a time zone change | the panel |
-| `sounds` | `0`, `1` [1] | the sound program, the compositor |
-| `notify_dnd` | `0`, `1` | the panel (Do not disturb) |
-
-**Display and night light**
-
-| Key | Values [default] | Used by |
-|---|---|---|
-| `mode` | `WIDTHxHEIGHT@HZ`, for example `1920x1080@60` | the compositor |
-| `scale` | 100 to 200 [100] | the compositor |
-| `brightness` | a percentage | the compositor, Settings |
-| `nightlight` | `off`, `on`, `auto` | Settings, the panel |
-| `nightlight_temp` | 2700 to 6500 (kelvin) | Settings |
-| `nightlight_from`, `nightlight_to` | times as `HH:MM` | Settings |
-| `night_light` | `0`, `1` [0] | the compositor, the panel (kept for older programs) |
-| `night_warmth` | 0 to 100 | the compositor (kept for older programs) |
-| `power_saver` | `0`, `1` | the compositor, the panel |
-| `performance` | `auto`, `on`, `off` [auto] | the compositor |
-| `lock_on_lid` | `0`, `1` [1] (older; `lid_action` wins) | the compositor |
-| `lid_action` | `suspend` [default], `lock`, `nothing` | the compositor |
-| `power_key_action` | `ask` [default], `suspend`, `off`, `nothing` | the compositor, the panel |
-| `battery_critical_action` | `suspend` [default], `off`, `nothing` | the panel |
-| `battery_critical_pct` | 3 to 15 [5] | the panel |
-| `idle_suspend_battery_min`, `idle_suspend_ac_min` | minutes, 0 is never [15, 0] | the compositor |
-
-**Workspaces**
-
-| Key | Values [default] | Used by |
-|---|---|---|
-| `workspaces` | `COLSxROWS`, 1 to 8 each [2x2] | the compositor, the panel, Settings |
-
-**Mouse, touchpad and keyboard**
-
-| Key | Values [default] | Used by |
-|---|---|---|
-| `pointer_speed` | -100 to 100 | the compositor |
-| `pointer_accel` | `adaptive`, `flat` | the compositor |
-| `left_handed` | `0`, `1` | the compositor |
-| `mouse_natural` | `0`, `1` | the compositor |
-| `touchpad_natural` | `0`, `1` | the compositor |
-| `tap_click` | `0`, `1` [1] | the compositor |
-| `typing_disable` | `0`, `1` [1] | the compositor |
-| `key_repeat_delay` | milliseconds [600] | the compositor |
-| `key_repeat_rate` | keys per second [25] | the compositor |
-| `numlock` | `0`, `1` | the compositor |
-| `keyboard` | `de`, `us`, `uk`, `fr` | Settings |
-
-The keyboard layout itself is in `/etc/keyboard.conf`, as `LAYOUT=de` (and optionally
-`VARIANT=` and `OPTIONS=`). Without that file the first boot asks.
-
-## FreeBWS settings
-
-FreeBWS has its own file, `~/.config/freebws/config`. Its settings page
-(`freebws://settings`) writes the same keys.
-
-| Key | Values (default) | What it does |
-|---|---|---|
-| `search` | `brave`, `duckduckgo`, `google`, `startpage`, `bing`, `ecosia` (`brave`) | The search engine for the address bar |
-| `adblock` | `1` or `0` (`1`) | The ad blocker |
-| `adblock_off` | a comma list of sites | Sites where the ad blocker is off (the shield's switch writes this) |
-| `dark` | `1` or `0` | Dark mode for light pages, by default |
-| `dark_on`, `dark_off` | comma lists of sites | Dark mode forced on or off for those sites |
-| `downloads_dir` | a folder (`~/Downloads`) | Where downloads go |
-| `bookmarks_bar` | `1` or `0` (`1`) | Shows the bookmarks bar |
-| `cookies` | `always` or `no-third-party` (`always`) | Which cookies are kept |
-| `useragent` | a text (a Safari-like string) | Replaces the browser's identity string |
-| `buffers` | `auto`, `shm` or `dmabuf` (`auto`) | How pages are drawn. `shm` is the CPU path, `dmabuf` uses the graphics card |
-| `sandbox` | `auto`, `on` or `off` (`auto`) | The sandbox for the web pages. `on` refuses to start without it |
-
-Environment variables for testing are listed in `src/freebws/README`. Normal users
-do not need them.
-
-Next chapter: [09-troubleshooting.md](09-troubleshooting.md). Back to
-[07-files-drives-usb.md](07-files-drives-usb.md) or the table of contents in
-[README.md](README.md).
+- [05-keyboard-shortcuts.md](05-keyboard-shortcuts.md) for every keyboard shortcut.
+- [07-files-drives-usb.md](07-files-drives-usb.md) for USB sticks and ejecting.
+- [09-troubleshooting.md](09-troubleshooting.md) for what to do when a setting does not work.
+- [docs/CONFIG.md](../CONFIG.md) for every key of `desktop.conf` and the other configuration files.
