@@ -4,15 +4,23 @@ FreeLFS is an independent Linux distribution built from scratch, with its own pa
 compositor, toolkit and desktop, all in C. It is **pre-alpha**: things break, nothing is stable yet, and it must not be used for
 anything you cannot lose. See the warning in the top-level [README](../../README.md).
 
-This manual is for three kinds of reader. Part I is for people who use FreeLFS. Part II is for people who run and maintain it.
-Part III is for people who build it, write programs for it and contribute to it.
+The manual has two parts. **Part 1** is for people who try, install and use FreeLFS. **Part 2** is for people who run it as
+administrators, build it from source, write programs for it or contribute to it. Each part stands on its own.
 
-Where the manual says something is planned, it is marked as planned. Where the repository does not say whether something works,
-the manual says "not verified". Nothing in it is a promise.
+Where something is planned rather than built, the manual says so. Where something is tested only in a virtual machine, it says
+that too. Nothing in it is a promise.
+
+## Short paths
+
+- **New to FreeLFS:** [1. Introduction](01-introduction.md), [2. Getting started](02-getting-started.md),
+  [4. The desktop](04-the-desktop.md), then [9. Troubleshooting](09-troubleshooting.md) when something goes wrong.
+- **Installing:** [3. Installing](03-installing.md), then [8. Settings reference](08-settings-reference.md).
+- **Building and developing:** [10. Architecture](10-architecture.md), [20. Building from source](20-building-from-source.md),
+  [24. Writing an app](24-writing-an-app.md), [25. Testing](25-testing.md), [26. Contributing](26-contributing.md).
 
 ## Contents
 
-### Part I: User guide
+### Part 1: Using FreeLFS
 
 | Chapter | What it covers |
 |---|---|
@@ -26,7 +34,9 @@ the manual says "not verified". Nothing in it is a promise.
 | [08-settings-reference.md](08-settings-reference.md) | Every page of Settings and Themes, and what each setting does |
 | [09-troubleshooting.md](09-troubleshooting.md) | What to do when something does not work, and how to report it with `flreport` |
 
-### Part II: System and admin
+### Part 2: Running, building and developing
+
+System and administration:
 
 | Chapter | What it covers |
 |---|---|
@@ -41,7 +51,7 @@ the manual says "not verified". Nothing in it is a promise.
 | [18-performance-ram.md](18-performance-ram.md) | The memory budget for 1 GB of RAM, the measurements, and how to keep the system small |
 | [19-admin-reference.md](19-admin-reference.md) | Every command-line tool of FreeLFS, with its options and what it changes |
 
-### Part III: Developer guide
+Building and developing:
 
 | Chapter | What it covers |
 |---|---|
