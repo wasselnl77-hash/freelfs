@@ -141,9 +141,14 @@ for r in "${recipes[@]}"; do
 	[ -f "$FLFS_TOP/recipes/$r/recipe" ] || die "no recipe $r"
 done
 mapfile -t recipes < <(order_recipes "${recipes[@]}")
+rebuilt=0
 for r in "${recipes[@]}"; do
+	[ -e "$FLFS_STAMPS/pkg-$r" ] || rebuilt=1
 	run_step "pkg-$r" build_one "$r"
 done
+# A package built in this run (also one whose stamp was deleted by hand) must reach the repo and the image root:
+# without this, the stamped repo/root/firstboot steps were skipped and the image kept the old package.
+[ "$rebuilt" = 0 ] || rm -f "$FLFS_STAMPS"/p.9-*
 
 if [ "${FLFS_PKG_ONLY:-0}" = 1 ]; then
 	msg "FLFS_PKG_ONLY=1: packages are in $OUT, repo/root/firstboot steps skipped"

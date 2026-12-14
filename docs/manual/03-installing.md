@@ -54,14 +54,12 @@ Press **Continue** to go to the next step, and **Back** to change an earlier one
 
 ### 1. Language
 
-Choose one of 12 languages:
-
-English (United States), English (United Kingdom), German, French, Spanish, Italian, Portuguese (Brazil), Dutch,
-Polish, Czech, Swedish and Turkish.
+Choose a language. The list shows only the languages that have a translation: today English (United States),
+English (United Kingdom) and German. More appear as they are translated.
 
 - The language sets the language of the installer, the desktop and the installed system.
 - Choosing a language also suggests a keyboard layout and a time zone for the next steps.
-- Only German is fully translated so far. Programs without a translation stay in English.
+- A program without a translation yet stays in English.
 - You can change the desktop language later in **Settings > General**, section **Language**.
 
 ### 2. Keyboard
