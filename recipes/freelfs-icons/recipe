@@ -2,7 +2,7 @@
 # 16 to 256 px in the hicolor theme (flpanel looks up PNG only), plus the SVG sources.
 pkgname=freelfs-icons
 version=0.1
-release=4
+release=5
 summary="FreeLFS app icons"
 license=(MIT)
 arch=(any)

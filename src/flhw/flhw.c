@@ -17,7 +17,7 @@
 #include <time.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
-#include "../flui/flflat.h"
+#include <flflat.h>
 #include "hw.h"
 
 #define SIDEBAR 180
@@ -78,12 +78,23 @@ static void section(fl_ui *ui, struct app *a, int x, int y, int w, const char *n
 /* a title and a dim line under it, on the left of a ROW high row */
 static void row_text(fl_ui *ui, struct app *a, int x, int y, int maxw, const char *title, const char *what)
 {
-	int th = fl_font_height(ui->f_med), sh = what && *what ? fl_font_height(a->small) + 2 : 0;
+	/* a description too long for one line wraps once at a space (translations are longer); the rest is fitted */
+	int cut = 0;
+	if (what && *what && fl_text_width(a->small, what, -1) > maxw)
+		for (int i = 1; what[i]; i++)
+			if (what[i] == ' ' && fl_text_width(a->small, what, i) <= maxw) cut = i;
+	int lh = fl_font_height(a->small) + 2;
+	int th = fl_font_height(ui->f_med), sh = what && *what ? lh * (cut ? 2 : 1) : 0;
 	int top = y + (ROW - th - sh) / 2;
 	char fit[256];
 	fl_text_fit(ui->f_med, title, maxw, fit, sizeof fit);
 	fl_text(&ui->cv, ui->f_med, x, top, fl_th.text, fit, -1);
 	if (what && *what) {
+		if (cut) {
+			fl_text(&ui->cv, a->small, x, top + th + 2, fl_th.dim, what, cut);
+			what += cut + 1;
+			top += lh;
+		}
 		fl_text_fit(a->small, what, maxw, fit, sizeof fit);
 		fl_text(&ui->cv, a->small, x, top + th + 2, fl_th.dim, fit, -1);
 	}
@@ -95,6 +106,13 @@ static void row_value(fl_ui *ui, int x, int y, int w, fl_color c, const char *v)
 	char fit[256];
 	fl_text_fit(ui->f_reg, v, w, fit, sizeof fit);
 	fl_text_in(&ui->cv, ui->f_reg, fl_r(x, y, w, ROW), FL_RIGHT, 0, c, fit);
+}
+
+/* a button as wide as its label needs (translations are longer), at least min */
+static int bw(fl_ui *ui, const char *label, int min)
+{
+	int w = fl_text_width(ui->f_reg, label, -1) + 36;
+	return w > min ? w : min;
 }
 
 static int choice(fl_ui *ui, uint32_t id, fl_rect r, const char *label, int on)
@@ -523,13 +541,14 @@ static int draw_advanced(fl_ui *ui, struct app *a, fl_rect c)
 	fl_textfield(ui, ID_EXTRA, fl_r(x, y, w, 34), a->pend, sizeof a->pend, _("none, e.g. pcie_aspm=off"), a->mono);
 	y += 44;
 	int changed = strcmp(a->pend, adv->extra) != 0;
-	if (fl_button(ui, ID_APPLY, fl_r(x, y, 200, 34), _("Apply after restart"), changed && can ? FL_BTN_ACCENT : FL_BTN_OUTLINE) &&
+	int aw = bw(ui, _("Apply after restart"), 200);
+	if (fl_button(ui, ID_APPLY, fl_r(x, y, aw, 34), _("Apply after restart"), changed && can ? FL_BTN_ACCENT : FL_BTN_OUTLINE) &&
 	    changed && can) {
 		char *args[] = {"extra", a->pend, NULL};
 		after_change(a, hw_helper(args, NULL, 0),
 		             a->pend[0] ? _("Saved. The new options apply after a restart.") : _("The extra options are removed."));
 	}
-	if (changed && fl_button(ui, ID_REVERT, fl_r(x + 212, y, 120, 34), _("Revert"), FL_BTN_OUTLINE))
+	if (changed && fl_button(ui, ID_REVERT, fl_r(x + aw + 12, y, bw(ui, _("Revert"), 120), 34), _("Revert"), FL_BTN_OUTLINE))
 		snprintf(a->pend, sizeof a->pend, "%s", adv->extra);
 	char now[700];
 	snprintf(now, sizeof now, _("Now in use: %s"), adv->extra[0] ? adv->extra : _("none"));
@@ -568,15 +587,15 @@ static int draw_advanced(fl_ui *ui, struct app *a, fl_rect c)
 	}
 	int fw1 = 220;
 	fl_textfield(ui, ID_MOD, fl_r(x, y, fw1, 34), a->mod, sizeof a->mod, _("driver (module)"), a->mono);
-	if (fl_button(ui, ID_BLOCK, fl_r(x + fw1 + 10, y, 170, 34), _("Do not load it"), FL_BTN_OUTLINE) && can && a->mod[0]) {
+	if (fl_button(ui, ID_BLOCK, fl_r(x + fw1 + 10, y, bw(ui, _("Do not load it"), 170), 34), _("Do not load it"), FL_BTN_OUTLINE) && can && a->mod[0]) {
 		char *args[] = {"block", a->mod, "on", NULL};
 		char done[200];
 		snprintf(done, sizeof done, _("%s will not load after a restart."), a->mod);
 		after_change(a, hw_helper(args, NULL, 0), done);
 	}
 	y += 44;
-	fl_textfield(ui, ID_MODOPT, fl_r(x, y, w - 190, 34), a->modopt, sizeof a->modopt, _("options, e.g. disable_aspm_l1=Y"), a->mono);
-	if (fl_button(ui, ID_SETOPT, fl_r(x + w - 180, y, 180, 34), _("Set the options"), FL_BTN_OUTLINE) && can && a->mod[0]) {
+	fl_textfield(ui, ID_MODOPT, fl_r(x, y, w - 10 - bw(ui, _("Set the options"), 180), 34), a->modopt, sizeof a->modopt, _("options, e.g. disable_aspm_l1=Y"), a->mono);
+	if (fl_button(ui, ID_SETOPT, fl_r(x + w - bw(ui, _("Set the options"), 180), y, bw(ui, _("Set the options"), 180), 34), _("Set the options"), FL_BTN_OUTLINE) && can && a->mod[0]) {
 		char *args[] = {"options", a->mod, a->modopt, NULL};
 		char done[200];
 		snprintf(done, sizeof done, _("The options of %s apply after a restart."), a->mod);
@@ -588,7 +607,7 @@ static int draw_advanced(fl_ui *ui, struct app *a, fl_rect c)
 		char t[160];
 		snprintf(t, sizeof t, _("Not loaded: %s"), adv->block[i]);
 		fl_text(&ui->cv, ui->f_reg, x, y + 8, fl_th.text, t, -1);
-		if (fl_button(ui, ID_UNDO + (uint32_t)k, fl_r(x + w - 140, y, 140, 30), _("Load it again"), FL_BTN_OUTLINE) && can) {
+		if (fl_button(ui, ID_UNDO + (uint32_t)k, fl_r(x + w - bw(ui, _("Load it again"), 140), y, bw(ui, _("Load it again"), 140), 30), _("Load it again"), FL_BTN_OUTLINE) && can) {
 			char mod[64];
 			snprintf(mod, sizeof mod, "%s", adv->block[i]);
 			char *args[] = {"block", mod, "off", NULL};
@@ -629,16 +648,17 @@ static int draw_advanced(fl_ui *ui, struct app *a, fl_rect c)
 	section(ui, a, x, y, w, _("Undo"));
 	y += 30;
 	if (!a->confirm_reset) {
-		if (fl_button(ui, ID_RESET, fl_r(x, y, 240, 34), _("Undo all advanced changes"), FL_BTN_OUTLINE) && can)
+		if (fl_button(ui, ID_RESET, fl_r(x, y, bw(ui, _("Undo all advanced changes"), 240), 34), _("Undo all advanced changes"), FL_BTN_OUTLINE) && can)
 			a->confirm_reset = 1;
 	} else {
 		fl_text(&ui->cv, ui->f_reg, x, y + 8, fl_th.text, _("Remove every extra option and driver setting?"), -1);
-		if (fl_button(ui, ID_RESET2, fl_r(x + w - 250, y, 120, 34), _("Undo all"), FL_BTN_ACCENT)) {
+		int cw = bw(ui, _("Cancel"), 120), uw = bw(ui, _("Undo all"), 120);
+		if (fl_button(ui, ID_RESET2, fl_r(x + w - cw - 10 - uw, y, uw, 34), _("Undo all"), FL_BTN_ACCENT)) {
 			char *args[] = {"reset", NULL};
 			after_change(a, hw_helper(args, NULL, 0), _("Everything is back to normal after a restart."));
 			a->confirm_reset = 0;
 		}
-		if (fl_button(ui, ID_RESET, fl_r(x + w - 120, y, 120, 34), _("Cancel"), FL_BTN_OUTLINE))
+		if (fl_button(ui, ID_RESET, fl_r(x + w - cw, y, cw, 34), _("Cancel"), FL_BTN_OUTLINE))
 			a->confirm_reset = 0;
 	}
 	y += 50;

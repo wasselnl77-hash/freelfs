@@ -1,0 +1,54 @@
+# FreeLFS translation catalog: fllock, tr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/fllock/tr.po
+
+#: src/fllock/fllock.c:77
+#: src/fllock/fllock.c:399
+msgid "Wrong password."
+msgstr "Parola yanlış."
+
+#: src/fllock/fllock.c:79
+#: src/fllock/fllock.c:403
+msgid "This account has no password that can unlock the screen."
+msgstr "Bu hesabın ekranı açabilecek bir parolası yok."
+
+#: src/fllock/fllock.c:80
+#: src/fllock/fllock.c:83
+#: src/fllock/fllock.c:404
+msgid "Press Ctrl+Alt+F2, log in there and run: pkill flcomp"
+msgstr "Ctrl+Alt+F2 tuşlarına basın, orada oturum açın ve şunu çalıştırın: pkill flcomp"
+
+#: src/fllock/fllock.c:82
+msgid "The password could not be checked (fllock-check)."
+msgstr "Parola denetlenemedi (fllock-check)."
+
+#: src/fllock/fllock.c:159
+msgid "The password could not be checked."
+msgstr "Parola denetlenemedi."
+
+#: src/fllock/fllock.c:229
+msgid "Password"
+msgstr "Parola"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/fllock/fllock.c:263
+msgctxt "date format"
+msgid "%A %-d %B"
+msgstr "%A %-d %B"
+
+#: src/fllock/fllock.c:289
+msgid "Checking..."
+msgstr "Denetleniyor..."
+
+#: src/fllock/fllock.c:289
+msgid "Enter unlocks"
+msgstr "Açmak için Enter"
+
+#: src/fllock/fllock.c:301
+msgid "Locked at 14:20"
+msgstr "14:20 itibarıyla kilitlendi"
+
+#: src/fllock/fllock.c:306
+msgid "Locked at %H:%M"
+msgstr "%H:%M itibarıyla kilitlendi"

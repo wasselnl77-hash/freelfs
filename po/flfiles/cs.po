@@ -1,0 +1,574 @@
+# FreeLFS translation catalog: flfiles, cs
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flfiles/cs.po
+
+#: src/flfiles/flfiles.c:323
+msgid "Type a name."
+msgstr "Zadejte název."
+
+#: src/flfiles/flfiles.c:327
+msgid "A name cannot contain a slash."
+msgstr "Název nesmí obsahovat lomítko."
+
+#: src/flfiles/flfiles.c:331
+msgid "That name is not allowed."
+msgstr "Tento název není povolen."
+
+#: src/flfiles/flfiles.c:681
+#: src/flfiles/flfiles.c:2604
+#: src/flfiles/flfiles.c:3995
+msgid "Folder"
+msgstr "Složka"
+
+#: src/flfiles/flfiles.c:686
+msgid "File"
+msgstr "Soubor"
+
+#: src/flfiles/flfiles.c:692
+msgid " file"
+msgstr " soubor"
+
+#: src/flfiles/flfiles.c:838
+#: src/flfiles/flfiles.c:855
+msgid "Cannot open %s: %s"
+msgstr "Nelze otevřít %s: %s"
+
+#: src/flfiles/flfiles.c:844
+msgid "%s is not a folder"
+msgstr "%s není složka"
+
+#: src/flfiles/flfiles.c:988
+msgid "Home"
+msgstr "Domů"
+
+#: src/flfiles/flfiles.c:990
+msgid "Desktop"
+msgstr "Plocha"
+
+#: src/flfiles/flfiles.c:990
+msgid "Documents"
+msgstr "Dokumenty"
+
+#: src/flfiles/flfiles.c:990
+msgid "Downloads"
+msgstr "Stažené"
+
+#: src/flfiles/flfiles.c:991
+msgid "Music"
+msgstr "Hudba"
+
+#: src/flfiles/flfiles.c:991
+msgid "Pictures"
+msgstr "Obrázky"
+
+#: src/flfiles/flfiles.c:991
+msgid "Videos"
+msgstr "Videa"
+
+#: src/flfiles/flfiles.c:1000
+msgid "Trash"
+msgstr "Koš"
+
+#: src/flfiles/flfiles.c:1059
+msgid "Cannot start Archives: %s"
+msgstr "Nelze spustit Archivy: %s"
+
+#: src/flfiles/flfiles.c:1314
+#: src/flfiles/flfiles.c:1338
+msgid "Cannot start %s: %s"
+msgstr "Nelze spustit %s: %s"
+
+#: src/flfiles/flfiles.c:1348
+msgid "Cannot start %s for %s: %s"
+msgstr "Nelze spustit %s pro %s: %s"
+
+#: src/flfiles/flfiles.c:1385
+msgid "No app to open %s"
+msgstr "Žádná aplikace neotevře %s"
+
+#: src/flfiles/flfiles.c:1397
+msgid "Cannot start the editor: %s"
+msgstr "Nelze spustit editor: %s"
+
+#: src/flfiles/flfiles.c:1455
+msgid "Cut %d item"
+msgid_plural "Cut %d items"
+msgstr[0] "Vyjmuto: %d položka"
+msgstr[1] "Vyjmuto: %d položky"
+msgstr[2] "Vyjmuto: %d položek"
+
+#: src/flfiles/flfiles.c:1455
+#: src/flfiles/flfiles.c:1678
+msgid "Copied %d item"
+msgid_plural "Copied %d items"
+msgstr[0] "Zkopírováno: %d položka"
+msgstr[1] "Zkopírováno: %d položky"
+msgstr[2] "Zkopírováno: %d položek"
+
+#: src/flfiles/flfiles.c:1679
+msgid "Moved %d item"
+msgid_plural "Moved %d items"
+msgstr[0] "Přesunuto: %d položka"
+msgstr[1] "Přesunuto: %d položky"
+msgstr[2] "Přesunuto: %d položek"
+
+#: src/flfiles/flfiles.c:1680
+msgid "Moved %d item to the Trash"
+msgid_plural "Moved %d items to the Trash"
+msgstr[0] "Přesunuto do koše: %d položka"
+msgstr[1] "Přesunuto do koše: %d položky"
+msgstr[2] "Přesunuto do koše: %d položek"
+
+#: src/flfiles/flfiles.c:1681
+msgid "Restored %d item"
+msgid_plural "Restored %d items"
+msgstr[0] "Obnoveno: %d položka"
+msgstr[1] "Obnoveno: %d položky"
+msgstr[2] "Obnoveno: %d položek"
+
+#: src/flfiles/flfiles.c:1682
+msgid "Deleted %d item"
+msgid_plural "Deleted %d items"
+msgstr[0] "Smazáno: %d položka"
+msgstr[1] "Smazáno: %d položky"
+msgstr[2] "Smazáno: %d položek"
+
+#: src/flfiles/flfiles.c:1706
+msgid "Stopped. %d item done"
+msgid_plural "Stopped. %d items done"
+msgstr[0] "Zastaveno. Hotovo: %d položka"
+msgstr[1] "Zastaveno. Hotovo: %d položky"
+msgstr[2] "Zastaveno. Hotovo: %d položek"
+
+#: src/flfiles/flfiles.c:1708
+msgid "%d item failed: %s"
+msgid_plural "%d items failed: %s"
+msgstr[0] "%d položka selhala: %s"
+msgstr[1] "%d položky selhaly: %s"
+msgstr[2] "%d položek selhalo: %s"
+
+#: src/flfiles/flfiles.c:1708
+msgid "error"
+msgstr "chyba"
+
+#: src/flfiles/flfiles.c:1759
+#: src/flfiles/flfiles.c:1843
+msgid "Wait for the current job to finish"
+msgstr "Počkejte, až skončí aktuální úloha"
+
+#: src/flfiles/flfiles.c:1767
+#: src/flfiles/flfiles.c:1790
+msgid "Cannot start: %s"
+msgstr "Nelze spustit: %s"
+
+#: src/flfiles/flfiles.c:1776
+msgid "Copying %d item"
+msgid_plural "Copying %d items"
+msgstr[0] "Kopíruje se %d položka"
+msgstr[1] "Kopírují se %d položky"
+msgstr[2] "Kopíruje se %d položek"
+
+#: src/flfiles/flfiles.c:1777
+msgid "Moving %d item"
+msgid_plural "Moving %d items"
+msgstr[0] "Přesouvá se %d položka"
+msgstr[1] "Přesouvají se %d položky"
+msgstr[2] "Přesouvá se %d položek"
+
+#: src/flfiles/flfiles.c:1778
+msgid "Moving %d item to the Trash"
+msgid_plural "Moving %d items to the Trash"
+msgstr[0] "Přesouvá se %d položka do koše"
+msgstr[1] "Přesouvají se %d položky do koše"
+msgstr[2] "Přesouvá se %d položek do koše"
+
+#: src/flfiles/flfiles.c:1779
+msgid "Restoring %d item"
+msgid_plural "Restoring %d items"
+msgstr[0] "Obnovuje se %d položka"
+msgstr[1] "Obnovují se %d položky"
+msgstr[2] "Obnovuje se %d položek"
+
+#: src/flfiles/flfiles.c:1780
+msgid "Deleting %d item"
+msgid_plural "Deleting %d items"
+msgstr[0] "Maže se %d položka"
+msgstr[1] "Mažou se %d položky"
+msgstr[2] "Maže se %d položek"
+
+#: src/flfiles/flfiles.c:1852
+msgid "Cannot put a folder inside itself"
+msgstr "Složku nelze vložit sama do sebe"
+
+#: src/flfiles/flfiles.c:1910
+msgid "Canceled. Nothing was changed."
+msgstr "Zrušeno. Nic se nezměnilo."
+
+#: src/flfiles/flfiles.c:2001
+#: src/flfiles/flfiles.c:2021
+#: src/flfiles/flfiles.c:2676
+msgid "Left it where it is"
+msgstr "Ponecháno na místě"
+
+#: src/flfiles/flfiles.c:2005
+#: src/flfiles/flfiles.c:2903
+msgid "Delete permanently"
+msgstr "Trvale smazat"
+
+#: src/flfiles/flfiles.c:2007
+msgid "Delete \"%s\" for good? This cannot be undone."
+msgstr "Trvale smazat „%s“? Nelze to vrátit zpět."
+
+#: src/flfiles/flfiles.c:2010
+msgid "Delete %d item for good? This cannot be undone."
+msgid_plural "Delete %d items for good? This cannot be undone."
+msgstr[0] "Trvale smazat %d položku? Nelze to vrátit zpět."
+msgstr[1] "Trvale smazat %d položky? Nelze to vrátit zpět."
+msgstr[2] "Trvale smazat %d položek? Nelze to vrátit zpět."
+
+#: src/flfiles/flfiles.c:2011
+msgid "Delete"
+msgstr "Smazat"
+
+#: src/flfiles/flfiles.c:2125
+msgid "System"
+msgstr "Systém"
+
+#: src/flfiles/flfiles.c:2227
+#: src/flfiles/flfiles.c:2241
+msgid "flmount did not finish."
+msgstr "flmount neskončil."
+
+#: src/flfiles/flfiles.c:2229
+msgid "Could not mount %s"
+msgstr "Nelze připojit %s"
+
+#: src/flfiles/flfiles.c:2238
+msgid "Ejected %s. It is safe to remove."
+msgstr "%s byl vysunut. Lze ho bezpečně odpojit."
+
+#: src/flfiles/flfiles.c:2243
+msgid "Could not eject %s"
+msgstr "Nelze vysunout %s"
+
+#: src/flfiles/flfiles.c:2349
+msgid "%s answered with an error, mounting it again..."
+msgstr "%s odpověděl chybou, připojuje se znovu..."
+
+#: src/flfiles/flfiles.c:2391
+#: src/flfiles/flfiles.c:2408
+#: src/flfiles/flfiles.c:2428
+msgid "Nothing to paste"
+msgstr "Není co vložit"
+
+#: src/flfiles/flfiles.c:2457
+msgid "Cannot start a terminal: %s"
+msgstr "Nelze spustit terminál: %s"
+
+#: src/flfiles/flfiles.c:2611
+msgid "Unknown type"
+msgstr "Neznámý typ"
+
+#: src/flfiles/flfiles.c:2613
+msgid "%s (%lld bytes)"
+msgstr "%s (%lld bajtů)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flfiles/flfiles.c:2617
+#: src/flfiles/flfiles.c:3393
+#: src/flfiles/flfiles.c:3991
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d. %b %Y  %H:%M"
+
+#: src/flfiles/flfiles.c:2648
+msgid "Cannot create folders in the Trash"
+msgstr "V koši nelze vytvářet složky"
+
+#: src/flfiles/flfiles.c:2651
+#: src/flfiles/flfiles.c:2652
+#: src/flfiles/flfiles.c:2911
+msgid "New folder"
+msgstr "Nová složka"
+
+#: src/flfiles/flfiles.c:2657
+msgid "Cannot create files in the Trash"
+msgstr "V koši nelze vytvářet soubory"
+
+#: src/flfiles/flfiles.c:2660
+msgid "New file"
+msgstr "Nový soubor"
+
+#: src/flfiles/flfiles.c:2661
+#: src/flfiles/flfiles.c:2912
+msgid "New empty file"
+msgstr "Nový prázdný soubor"
+
+#: src/flfiles/flfiles.c:2666
+#: src/flfiles/flfiles.c:2901
+msgid "Rename"
+msgstr "Přejmenovat"
+
+#: src/flfiles/flfiles.c:2701
+#: src/flfiles/flfiles.c:2918
+msgid "Empty Trash"
+msgstr "Vysypat koš"
+
+#: src/flfiles/flfiles.c:2702
+msgid "Everything in the Trash is deleted for good. This cannot be undone."
+msgstr "Vše v koši bude trvale smazáno. Nelze to vrátit zpět."
+
+#: src/flfiles/flfiles.c:2703
+msgid "Empty"
+msgstr "Vysypat"
+
+#: src/flfiles/flfiles.c:2713
+msgid "The Trash is empty"
+msgstr "Koš je prázdný"
+
+#: src/flfiles/flfiles.c:2724
+msgid "Nothing selected"
+msgstr "Nic není vybráno"
+
+#: src/flfiles/flfiles.c:2755
+msgid "No app is set up to open %s"
+msgstr "Žádná aplikace není nastavena k otevírání %s"
+
+#: src/flfiles/flfiles.c:2798
+#: src/flfiles/flfiles.c:2818
+msgid "Created %s"
+msgstr "Vytvořeno: %s"
+
+#: src/flfiles/flfiles.c:2835
+msgid "A file with that name already exists."
+msgstr "Soubor s tímto názvem už existuje."
+
+#: src/flfiles/flfiles.c:2859
+msgid "flmount is busy, try again in a moment"
+msgstr "flmount je zaneprázdněn, zkuste to za chvíli znovu"
+
+#: src/flfiles/flfiles.c:2866
+msgid "Mounting %s..."
+msgstr "Připojování %s..."
+
+#: src/flfiles/flfiles.c:2866
+msgid "Ejecting %s..."
+msgstr "Vysouvání %s..."
+
+#: src/flfiles/flfiles.c:2871
+msgid "Cannot start flmount"
+msgstr "Nelze spustit flmount"
+
+#: src/flfiles/flfiles.c:2892
+msgid "Restore"
+msgstr "Obnovit"
+
+#: src/flfiles/flfiles.c:2893
+#: src/flfiles/flfiles.c:2899
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: src/flfiles/flfiles.c:2894
+msgid "Delete for good"
+msgstr "Trvale smazat"
+
+#: src/flfiles/flfiles.c:2896
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/flfiles/flfiles.c:2897
+msgid "Open with..."
+msgstr "Otevřít pomocí..."
+
+#: src/flfiles/flfiles.c:2898
+msgid "Cut"
+msgstr "Vyjmout"
+
+#: src/flfiles/flfiles.c:2900
+#: src/flfiles/flfiles.c:2913
+msgid "Paste"
+msgstr "Vložit"
+
+#: src/flfiles/flfiles.c:2902
+msgid "Move to Trash"
+msgstr "Přesunout do koše"
+
+#: src/flfiles/flfiles.c:2904
+msgid "Extract here"
+msgstr "Rozbalit sem"
+
+#: src/flfiles/flfiles.c:2906
+msgid "Compress"
+msgstr "Komprimovat"
+
+#: src/flfiles/flfiles.c:2908
+#: src/flfiles/flfiles.c:3155
+msgid "Properties"
+msgstr "Vlastnosti"
+
+#: src/flfiles/flfiles.c:2909
+#: src/flfiles/flfiles.c:2914
+msgid "Open terminal here"
+msgstr "Otevřít terminál zde"
+
+#: src/flfiles/flfiles.c:2915
+msgid "Hide hidden files"
+msgstr "Skrýt skryté soubory"
+
+#: src/flfiles/flfiles.c:2915
+msgid "Show hidden files"
+msgstr "Zobrazit skryté soubory"
+
+#: src/flfiles/flfiles.c:3030
+#: src/flfiles/flfiles.c:3216
+msgid "OK"
+msgstr "OK"
+
+#: src/flfiles/flfiles.c:3031
+#: src/flfiles/flfiles.c:3057
+#: src/flfiles/flfiles.c:3099
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/flfiles/flfiles.c:3085
+msgid "Name clash"
+msgstr "Kolize názvů"
+
+#: src/flfiles/flfiles.c:3087
+msgid "\"%s\" is already in \"%s\"."
+msgstr "„%s“ už je v „%s“."
+
+#: src/flfiles/flfiles.c:3091
+msgid "Replace it, keep both, or skip it."
+msgstr "Nahradit, ponechat oba, nebo přeskočit."
+
+#: src/flfiles/flfiles.c:3094
+msgid "Do the same for the rest"
+msgstr "Stejně naložit se zbytkem"
+
+#: src/flfiles/flfiles.c:3096
+msgid "Replace"
+msgstr "Nahradit"
+
+#: src/flfiles/flfiles.c:3097
+msgid "Keep both"
+msgstr "Ponechat oba"
+
+#: src/flfiles/flfiles.c:3098
+msgid "Skip"
+msgstr "Přeskočit"
+
+#: src/flfiles/flfiles.c:3122
+msgid "Open with"
+msgstr "Otevřít pomocí"
+
+#: src/flfiles/flfiles.c:3125
+msgid "Choose an app for \"%s\" (%s)."
+msgstr "Vyberte aplikaci pro „%s“ (%s)."
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Name"
+msgstr "Název"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Type"
+msgstr "Typ"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Size"
+msgstr "Velikost"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Modified"
+msgstr "Změněno"
+
+#: src/flfiles/flfiles.c:3157
+msgid "Permissions"
+msgstr "Oprávnění"
+
+#: src/flfiles/flfiles.c:3157
+msgid "Location"
+msgstr "Umístění"
+
+#: src/flfiles/flfiles.c:3166
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/flfiles/flfiles.c:3603
+msgid "Path"
+msgstr "Cesta"
+
+#: src/flfiles/flfiles.c:3668
+msgid "PLACES"
+msgstr "MÍSTA"
+
+#: src/flfiles/flfiles.c:3699
+msgid "DRIVES"
+msgstr "DISKY"
+
+#: src/flfiles/flfiles.c:3725
+msgid "click to mount"
+msgstr "klikněte pro připojení"
+
+#: src/flfiles/flfiles.c:3781
+msgid "Stopping"
+msgstr "Zastavování"
+
+#: src/flfiles/flfiles.c:3781
+msgid "Stop"
+msgstr "Zastavit"
+
+#: src/flfiles/flfiles.c:3830
+msgid "Moved"
+msgstr "Přesunuto"
+
+#: src/flfiles/flfiles.c:3832
+msgid "Copied"
+msgstr "Zkopírováno"
+
+#: src/flfiles/flfiles.c:3856
+#: src/flfiles/flfiles.c:4010
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d položka"
+msgstr[1] "%d položky"
+msgstr[2] "%d položek"
+
+#: src/flfiles/flfiles.c:3946
+msgid "Copy %d item"
+msgid_plural "Copy %d items"
+msgstr[0] "Kopírovat %d položku"
+msgstr[1] "Kopírovat %d položky"
+msgstr[2] "Kopírovat %d položek"
+
+#: src/flfiles/flfiles.c:3946
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "Přesunout %d položku"
+msgstr[1] "Přesunout %d položky"
+msgstr[2] "Přesunout %d položek"
+
+#: src/flfiles/flfiles.c:4005
+msgid "%d items, %s   (of %d)"
+msgstr "%d položek, %s   (z %d)"
+
+#: src/flfiles/flfiles.c:4007
+msgid "%d items, %s"
+msgstr "%d položek, %s"
+
+#: src/flfiles/flfiles.c:4011
+msgid "  (hidden files shown)"
+msgstr "  (skryté soubory zobrazeny)"
+
+#: src/flfiles/flfiles.c:4275
+msgid "This folder is empty"
+msgstr "Tato složka je prázdná"
+
+#: src/flfiles/flfiles.c:4400
+msgid "Files"
+msgstr "Soubory"

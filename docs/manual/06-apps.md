@@ -18,6 +18,7 @@
 - [Web Browser (FreeBWS)](#web-browser-freebws)
 - [Software Store](#software-store)
 - [General Manager](#general-manager)
+- [Hardware](#hardware)
 - [Snappel](#snappel)
 - [Welcome](#welcome)
 - [Settings and Themes](#settings-and-themes)
@@ -248,6 +249,44 @@ General Manager (`general-manager`) is the task manager. Open it from the start 
 
 **Limits.** Network use per process always shows a dash. It needs administrator rights.
 
+## Hardware
+
+Hardware (`flhw`) shows what is in the computer and how well FreeLFS supports it. Open it from the start menu.
+
+| Page | What it shows |
+|---|---|
+| **Overview** | The model, processor, memory, graphics, disks, how the computer starts (UEFI, Secure Boot), the kernel and the processor temperature. Below them, the **Problems**: devices without a driver, and drivers that miss a firmware file |
+| **Devices** | Every part by kind (graphics, Wi-Fi, network, Bluetooth, sound, camera, disks, keyboard and touchpad, USB, other), with its connection, its driver and whether it works |
+| **Battery** | The charge, the health (what the battery holds now, compared with when it was new), the capacity in Wh and the charge cycles. Only on a computer with a battery |
+| **Advanced** | Settings for people who know what they are doing. See below |
+
+- **Save a hardware report** writes `hardware-report-DATE.txt` to your Documents folder. **Copy the report** puts the same text in the
+  clipboard. Attach it to a bug report or a forum post. It lists the parts, their drivers and missing firmware, and holds no personal files
+  and no network names.
+- **Look again** reads the hardware again, for example after you plug in a USB device.
+
+### The Advanced page
+
+The page starts with an amber warning, and the sidebar marks it with an amber square. These settings change how the computer starts. A wrong
+one can stop a device, or the whole desktop, from working.
+
+- **Show technical details** adds the IDs, bus addresses, kernel modules, the modalias and the firmware requests to the Devices page.
+- **Kernel options**: the sleep mode (`mem_sleep_default`), PCIe power saving (`pcie_aspm=off`), basic graphics (`nomodeset`), the CPU
+  security mitigations (`mitigations=off`, faster on old processors and less safe) and IOMMU passthrough (`iommu=pt`). The choices write into
+  one line of options, which you can also edit by hand. **Apply after restart** saves it.
+- **Drivers**: click a driver in use (or type its module name), then **Do not load it**, or type options and **Set the options**. The list
+  below shows what is set, with a button to undo each.
+- **Firmware the kernel asked for and did not find**: often harmless, because many drivers try several versions. A device that does not
+  work and is listed there needs that file.
+- **Undo all advanced changes** removes every extra option and driver setting.
+
+Every change asks for your password and applies after a restart. Nothing can be changed on the live system, because it would not be kept.
+
+**The way back.** While extra kernel options are set, the boot menu also lists **FreeLFS (without the extra options)**. Start that entry if
+the computer does not start with them, then undo the change on the Advanced page. The Safe graphics and snapshot entries never get the extra
+options either. Some changes are refused: the options the installer sets (`root=`, `ro`, `rw`, `rootflags=`), options that would open a
+root shell (`init=`, `rdinit=`, `single`), and blocking the drivers the computer needs to start (the disk, the file system, the keyboard).
+
 ## Snappel
 
 Snappel (`snappel`) takes and marks up screenshots and records the screen.
@@ -324,7 +363,6 @@ It does not appear on an installed system. Read [chapter 3](03-installing.md) be
 
 - Most programs were tested in a virtual machine (QEMU). Check the hardware notes in [chapter 17](17-hardware-drivers.md) before you rely on one.
 - Find in page, history and a private window are missing from FreeBWS.
-- The Hardware app, which will show the computer's hardware and power settings, is planned but not built. See [chapter 28](28-roadmap.md).
 - Each section above lists what that program does not do yet.
 
 ## See also

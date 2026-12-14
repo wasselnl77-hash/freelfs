@@ -27,192 +27,192 @@ msgstr "Orange"
 msgid "Rose"
 msgstr "Rosa"
 
-#: src/flui/i18n.c:302
+#: src/flui/i18n.c:304
 msgctxt "weekday"
 msgid "Sunday"
 msgstr "Sonntag"
 
-#: src/flui/i18n.c:302
+#: src/flui/i18n.c:304
 msgctxt "weekday"
 msgid "Monday"
 msgstr "Montag"
 
-#: src/flui/i18n.c:303
+#: src/flui/i18n.c:305
 msgctxt "weekday"
 msgid "Tuesday"
 msgstr "Dienstag"
 
-#: src/flui/i18n.c:303
+#: src/flui/i18n.c:305
 msgctxt "weekday"
 msgid "Wednesday"
 msgstr "Mittwoch"
 
-#: src/flui/i18n.c:303
+#: src/flui/i18n.c:305
 msgctxt "weekday"
 msgid "Thursday"
 msgstr "Donnerstag"
 
-#: src/flui/i18n.c:304
+#: src/flui/i18n.c:306
 msgctxt "weekday"
 msgid "Friday"
 msgstr "Freitag"
 
-#: src/flui/i18n.c:304
+#: src/flui/i18n.c:306
 msgctxt "weekday"
 msgid "Saturday"
 msgstr "Samstag"
 
-#: src/flui/i18n.c:305
+#: src/flui/i18n.c:307
 msgctxt "weekday short"
 msgid "Sun"
 msgstr "So"
 
-#: src/flui/i18n.c:305
+#: src/flui/i18n.c:307
 msgctxt "weekday short"
 msgid "Mon"
 msgstr "Mo"
 
-#: src/flui/i18n.c:306
+#: src/flui/i18n.c:308
 msgctxt "weekday short"
 msgid "Tue"
 msgstr "Di"
 
-#: src/flui/i18n.c:306
+#: src/flui/i18n.c:308
 msgctxt "weekday short"
 msgid "Wed"
 msgstr "Mi"
 
-#: src/flui/i18n.c:306
+#: src/flui/i18n.c:308
 msgctxt "weekday short"
 msgid "Thu"
 msgstr "Do"
 
-#: src/flui/i18n.c:307
+#: src/flui/i18n.c:309
 msgctxt "weekday short"
 msgid "Fri"
 msgstr "Fr"
 
-#: src/flui/i18n.c:307
+#: src/flui/i18n.c:309
 msgctxt "weekday short"
 msgid "Sat"
 msgstr "Sa"
 
-#: src/flui/i18n.c:308
+#: src/flui/i18n.c:310
 msgctxt "month"
 msgid "January"
 msgstr "Januar"
 
-#: src/flui/i18n.c:308
+#: src/flui/i18n.c:310
 msgctxt "month"
 msgid "February"
 msgstr "Februar"
 
-#: src/flui/i18n.c:309
+#: src/flui/i18n.c:311
 msgctxt "month"
 msgid "March"
 msgstr "März"
 
-#: src/flui/i18n.c:309
+#: src/flui/i18n.c:311
 msgctxt "month"
 msgid "April"
 msgstr "April"
 
-#: src/flui/i18n.c:309
+#: src/flui/i18n.c:311
 msgctxt "month"
 msgid "May"
 msgstr "Mai"
 
-#: src/flui/i18n.c:309
+#: src/flui/i18n.c:311
 msgctxt "month"
 msgid "June"
 msgstr "Juni"
 
-#: src/flui/i18n.c:310
+#: src/flui/i18n.c:312
 msgctxt "month"
 msgid "July"
 msgstr "Juli"
 
-#: src/flui/i18n.c:310
+#: src/flui/i18n.c:312
 msgctxt "month"
 msgid "August"
 msgstr "August"
 
-#: src/flui/i18n.c:310
+#: src/flui/i18n.c:312
 msgctxt "month"
 msgid "September"
 msgstr "September"
 
-#: src/flui/i18n.c:310
+#: src/flui/i18n.c:312
 msgctxt "month"
 msgid "October"
 msgstr "Oktober"
 
-#: src/flui/i18n.c:311
+#: src/flui/i18n.c:313
 msgctxt "month"
 msgid "November"
 msgstr "November"
 
-#: src/flui/i18n.c:311
+#: src/flui/i18n.c:313
 msgctxt "month"
 msgid "December"
 msgstr "Dezember"
 
-#: src/flui/i18n.c:312
+#: src/flui/i18n.c:314
 msgctxt "month short"
 msgid "Jan"
 msgstr "Jan."
 
-#: src/flui/i18n.c:312
+#: src/flui/i18n.c:314
 msgctxt "month short"
 msgid "Feb"
 msgstr "Feb."
 
-#: src/flui/i18n.c:313
+#: src/flui/i18n.c:315
 msgctxt "month short"
 msgid "Mar"
 msgstr "März"
 
-#: src/flui/i18n.c:313
+#: src/flui/i18n.c:315
 msgctxt "month short"
 msgid "Apr"
 msgstr "Apr."
 
-#: src/flui/i18n.c:313
+#: src/flui/i18n.c:315
 msgctxt "month short"
 msgid "May"
 msgstr "Mai"
 
-#: src/flui/i18n.c:314
+#: src/flui/i18n.c:316
 msgctxt "month short"
 msgid "Jun"
 msgstr "Juni"
 
-#: src/flui/i18n.c:314
+#: src/flui/i18n.c:316
 msgctxt "month short"
 msgid "Jul"
 msgstr "Juli"
 
-#: src/flui/i18n.c:314
+#: src/flui/i18n.c:316
 msgctxt "month short"
 msgid "Aug"
 msgstr "Aug."
 
-#: src/flui/i18n.c:315
+#: src/flui/i18n.c:317
 msgctxt "month short"
 msgid "Sep"
 msgstr "Sep."
 
-#: src/flui/i18n.c:315
+#: src/flui/i18n.c:317
 msgctxt "month short"
 msgid "Oct"
 msgstr "Okt."
 
-#: src/flui/i18n.c:315
+#: src/flui/i18n.c:317
 msgctxt "month short"
 msgid "Nov"
 msgstr "Nov."
 
-#: src/flui/i18n.c:316
+#: src/flui/i18n.c:318
 msgctxt "month short"
 msgid "Dec"
 msgstr "Dez."

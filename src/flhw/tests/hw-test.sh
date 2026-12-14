@@ -13,7 +13,7 @@ check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 tests/mkfake.sh "$w/root"
 mkdir -p "$w/inc" "$w/etc" "$w/boot/flboot"
 printf 'const char *fl_tr(const char *s);\n' > "$w/inc/flui.h"
-cc -std=c17 -D_GNU_SOURCE -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation -Werror -I"$w/inc" -o "$w/hwdump" hw.c tests/hwdump.c || exit 1
+cc -std=c17 -D_GNU_SOURCE -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation -Werror -I"$w/inc" -I../flui -o "$w/hwdump" hw.c tests/hwdump.c || exit 1
 cc -std=c17 -D_GNU_SOURCE -DFLHW_TEST -DETCDIR="\"$w/etc\"" -DESPDIR="\"$w/boot\"" -DKMSG="\"$w/root/kmsg\"" \
 	-DLIVEMARK="\"$w/nolive\"" -o "$w/flhw-set" flhw-set.c || exit 1
 out=$(FLHW_ROOT=$w/root FLHW_SET=$w/flhw-set "$w/hwdump")

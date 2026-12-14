@@ -20,7 +20,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "../flui/fluserdir.h"
+#include <fluserdir.h>
 
 #define _(s) fl_tr(s)
 #define N_(s) (s)

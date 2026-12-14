@@ -2,7 +2,8 @@
 @waitok 240 desktop up :: pgrep -u anna -x flpanel
 @ok flboot passed the extra option to the kernel :: grep -qw 'pcie_aspm=off' /proc/cmdline
 @ok the normal options are still there :: grep -q 'root=PARTUUID=' /proc/cmdline
-@ok i2c_i801 did not load :: ! grep -q '^i2c_i801 ' /proc/modules
+@ok joydev did not load :: ! grep -q '^joydev ' /proc/modules
 @ok undo all :: /usr/libexec/flhw-set reset && ! grep -q '^extra' /boot/flboot/flboot.conf && [ ! -e /etc/modprobe.d/flhw.conf ]
 @ok poweroff :: (sleep 2; poweroff) >/dev/null 2>&1 &
-@poweroffwait 60
+# the installed system has console=tty0 only: rc.shutdown never reaches the serial port (as in installed.cmds)
+@wait 20

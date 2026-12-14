@@ -1,0 +1,613 @@
+# FreeLFS translation catalog: flpanel, fr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flpanel/fr.po
+
+#: src/flpanel/battery.c:247
+#: src/flpanel/battery.c:485
+msgid "Charging"
+msgstr "En charge"
+
+#: src/flpanel/battery.c:247
+msgid "Plugged in"
+msgstr "Branché"
+
+#: src/flpanel/battery.c:249
+msgid "On battery: %d %%"
+msgstr "Sur batterie : %d %%"
+
+#: src/flpanel/battery.c:253
+msgid "(less than a minute left)"
+msgstr "(moins d'une minute restante)"
+
+#: src/flpanel/battery.c:255
+msgid "(about %s left)"
+msgstr "(environ %s restant)"
+
+#: src/flpanel/battery.c:259
+#: src/flpanel/battery.c:309
+#: src/flpanel/battery.c:315
+msgid "Battery"
+msgstr "Batterie"
+
+#: src/flpanel/battery.c:303
+msgid "Battery is at %d%%. The computer goes to sleep in 60 seconds unless you plug in the charger."
+msgstr "Batterie à %d %%. L'ordinateur se met en veille dans 60 secondes, sauf si vous branchez le chargeur."
+
+#: src/flpanel/battery.c:304
+msgid "Battery is at %d%%. The computer shuts down in 60 seconds unless you plug in the charger."
+msgstr "Batterie à %d %%. L'ordinateur s'éteint dans 60 secondes, sauf si vous branchez le chargeur."
+
+#: src/flpanel/battery.c:307
+msgid "Battery is at %d%%. Plug in the charger now."
+msgstr "Batterie à %d %%. Branchez le chargeur maintenant."
+
+#: src/flpanel/battery.c:309
+msgid "Battery critically low"
+msgstr "Batterie presque vide"
+
+#: src/flpanel/battery.c:314
+msgid "Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer."
+msgstr "Batterie à %d %%. Branchez le chargeur ou activez l'économie d'énergie pour qu'elle dure plus longtemps."
+
+#: src/flpanel/battery.c:315
+msgid "Battery is low"
+msgstr "Batterie faible"
+
+#: src/flpanel/battery.c:317
+msgid "Turn on power saving"
+msgstr "Activer l'économie d'énergie"
+
+#: src/flpanel/battery.c:456
+msgid "less than a minute"
+msgstr "moins d'une minute"
+
+#: src/flpanel/battery.c:458
+msgid "%d min"
+msgstr "%d min"
+
+#: src/flpanel/battery.c:460
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#: src/flpanel/battery.c:462
+msgid "%d h"
+msgstr "%d h"
+
+#: src/flpanel/battery.c:484
+msgid "On battery"
+msgstr "Sur batterie"
+
+#: src/flpanel/battery.c:486
+msgid "Fully charged"
+msgstr "Complètement chargée"
+
+#: src/flpanel/battery.c:487
+msgid "Plugged in, not charging"
+msgstr "Branché, pas en charge"
+
+#: src/flpanel/battery.c:488
+msgid "Status unknown"
+msgstr "État inconnu"
+
+#: src/flpanel/battery.c:501
+msgid "%s left"
+msgstr "%s restant"
+
+#: src/flpanel/battery.c:503
+msgid "Calculating time left..."
+msgstr "Calcul du temps restant..."
+
+#: src/flpanel/battery.c:508
+msgid "%s until full"
+msgstr "%s avant la charge complète"
+
+#: src/flpanel/battery.c:510
+msgid "Calculating..."
+msgstr "Calcul..."
+
+#: src/flpanel/battery.c:513
+msgid "Connected to power"
+msgstr "Branché sur le secteur"
+
+#: src/flpanel/battery.c:522
+msgid "Power saving"
+msgstr "Économie d'énergie"
+
+#: src/flpanel/battery.c:523
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Processeur plus lent, écran plus sombre, 30 images par seconde"
+
+#: src/flpanel/deskicons.c:446
+msgid "could not write the trash record"
+msgstr "impossible d'écrire l'enregistrement de la corbeille"
+
+#: src/flpanel/deskicons.c:459
+msgid "too many files with that name in the trash"
+msgstr "trop de fichiers portant ce nom dans la corbeille"
+
+#: src/flpanel/deskicons.c:483
+msgid "Name not allowed"
+msgstr "Nom non autorisé"
+
+#: src/flpanel/deskicons.c:483
+msgid "A name cannot contain a slash, and not be . or .."
+msgstr "Un nom ne peut pas contenir de barre oblique, ni être « . » ou « .. »"
+
+#: src/flpanel/deskicons.c:507
+msgid "Could not do that"
+msgstr "Action impossible"
+
+#: src/flpanel/deskicons.c:517
+#: src/flpanel/deskicons.c:518
+#: src/flpanel/deskicons.c:834
+msgid "New folder"
+msgstr "Nouveau dossier"
+
+#: src/flpanel/deskicons.c:520
+#: src/flpanel/deskicons.c:521
+#: src/flpanel/deskicons.c:835
+msgid "New text file"
+msgstr "Nouveau fichier texte"
+
+#: src/flpanel/deskicons.c:751
+msgid "No app opens this file"
+msgstr "Aucune application n'ouvre ce fichier"
+
+#: src/flpanel/deskicons.c:813
+msgid "Rename"
+msgstr "Renommer"
+
+#: src/flpanel/deskicons.c:818
+msgid "Could not remove the shortcut"
+msgstr "Impossible de supprimer le raccourci"
+
+#: src/flpanel/deskicons.c:824
+msgid "Could not move it to the trash"
+msgstr "Impossible de le déplacer dans la corbeille"
+
+#: src/flpanel/deskicons.c:836
+msgid "Open terminal here"
+msgstr "Ouvrir un terminal ici"
+
+#: src/flpanel/deskicons.c:838
+msgid "Change wallpaper…"
+msgstr "Changer le fond d'écran…"
+
+#: src/flpanel/deskicons.c:839
+#: src/flpanel/quick.c:406
+msgid "Display settings…"
+msgstr "Paramètres d'affichage…"
+
+#: src/flpanel/deskicons.c:840
+#: src/flpanel/menu.c:28
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/flpanel/deskicons.c:847
+msgid "Hide desktop icons"
+msgstr "Masquer les icônes du bureau"
+
+#: src/flpanel/deskicons.c:847
+msgid "Show desktop icons"
+msgstr "Afficher les icônes du bureau"
+
+#: src/flpanel/deskicons.c:860
+#: src/flpanel/panel.c:719
+msgid "Open"
+msgstr "Ouvrir"
+
+#: src/flpanel/deskicons.c:862
+msgid "Open with…"
+msgstr "Ouvrir avec…"
+
+#: src/flpanel/deskicons.c:865
+msgid "Remove from desktop"
+msgstr "Retirer du bureau"
+
+#: src/flpanel/deskicons.c:869
+msgid "Rename…"
+msgstr "Renommer…"
+
+#: src/flpanel/deskicons.c:870
+msgid "Move to Trash"
+msgstr "Déplacer dans la corbeille"
+
+#: src/flpanel/deskicons.c:872
+#: src/flpanel/fileinfo.c:601
+msgid "Properties"
+msgstr "Propriétés"
+
+#: src/flpanel/dialog.c:53
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:366
+msgid "Shut down"
+msgstr "Éteindre"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down now"
+msgstr "Éteindre maintenant"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down in %d s"
+msgstr "Éteindre dans %d s"
+
+#: src/flpanel/dialog.c:54
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:363
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart in %d s"
+msgstr "Redémarrer dans %d s"
+
+#: src/flpanel/dialog.c:55
+#: src/flpanel/menu.c:740
+#: src/flpanel/menu.c:742
+msgid "Log out"
+msgstr "Se déconnecter"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out now"
+msgstr "Se déconnecter maintenant"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out in %d s"
+msgstr "Se déconnecter dans %d s"
+
+#: src/flpanel/dialog.c:183
+msgid "The command failed with status %d."
+msgstr "La commande a échoué (code %d)."
+
+#: src/flpanel/dialog.c:185
+msgid "The command did not finish."
+msgstr "La commande ne s'est pas terminée."
+
+#: src/flpanel/dialog.c:186
+msgid "%s did not work"
+msgstr "%s n'a pas fonctionné"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/dialog.c:207
+msgid "Could not run it"
+msgstr "Impossible de la lancer"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/fileinfo.c:302
+msgid "No pipe for the command."
+msgstr "Aucun tube pour la commande."
+
+#: src/flpanel/dialog.c:207
+#: src/flpanel/fileinfo.c:320
+msgid "fork failed."
+msgstr "Échec de fork."
+
+#: src/flpanel/dialog.c:231
+msgid "The panel cannot watch the command."
+msgstr "Le panneau ne peut pas suivre la commande."
+
+#: src/flpanel/dialog.c:282
+msgid "Error"
+msgstr "Erreur"
+
+#: src/flpanel/dialog.c:300
+#: src/flpanel/fileinfo.c:348
+msgid "Name"
+msgstr "Nom"
+
+#: src/flpanel/dialog.c:332
+msgid "Running %s"
+msgstr "Exécution de %s"
+
+#: src/flpanel/dialog.c:337
+msgid "Waiting for the system to answer."
+msgstr "En attente de réponse du système."
+
+#: src/flpanel/dialog.c:337
+msgid "Unsaved work in open windows is lost."
+msgstr "Le travail non enregistré dans les fenêtres ouvertes sera perdu."
+
+#: src/flpanel/dialog.c:341
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:369
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/flpanel/dialog.c:351
+msgid "What should the computer do?"
+msgstr "Que doit faire l'ordinateur ?"
+
+#: src/flpanel/dialog.c:352
+msgid "Unsaved work is lost on Restart and Shut down."
+msgstr "Le travail non enregistré est perdu au redémarrage et à l'extinction."
+
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:358
+#: src/flpanel/menu.c:749
+msgid "Sleep"
+msgstr "Veille"
+
+#: src/flpanel/dialog.c:393
+#: src/flpanel/dialog.c:404
+msgid "OK"
+msgstr "OK"
+
+#: src/flpanel/dialog.c:415
+msgid "Power"
+msgstr "Alimentation"
+
+#: src/flpanel/fileinfo.c:294
+#: src/flpanel/fileinfo.c:302
+#: src/flpanel/fileinfo.c:320
+msgid "Cannot open the file"
+msgstr "Impossible d'ouvrir le fichier"
+
+#: src/flpanel/fileinfo.c:294
+msgid "The application's launcher has no usable Exec= line."
+msgstr "Le lanceur de l'application n'a pas de ligne Exec= utilisable."
+
+#: src/flpanel/fileinfo.c:331
+msgid "Cannot start %s: %s"
+msgstr "Impossible de démarrer %s : %s"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Type"
+msgstr "Type"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Size"
+msgstr "Taille"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Modified"
+msgstr "Modifié"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Permissions"
+msgstr "Droits"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Location"
+msgstr "Emplacement"
+
+#: src/flpanel/fileinfo.c:384
+msgid "bytes"
+msgstr "octets"
+
+#: src/flpanel/fileinfo.c:386
+msgid "%lld bytes"
+msgstr "%lld octets"
+
+#: src/flpanel/fileinfo.c:395
+msgid "%.1f %s (%lld bytes)"
+msgstr "%.1f %s (%lld octets)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/fileinfo.c:554
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d %b %Y  %H:%M"
+
+#: src/flpanel/fileinfo.c:582
+#: src/flpanel/panel.c:697
+msgid "Close"
+msgstr "Fermer"
+
+#: src/flpanel/flyout.c:49
+msgid "No sound"
+msgstr "Aucun son"
+
+#: src/flpanel/flyout.c:49
+msgid "Muted"
+msgstr "Coupé"
+
+#: src/flpanel/flyout.c:52
+msgid "Volume"
+msgstr "Volume"
+
+#: src/flpanel/menu.c:28
+msgid "All programs"
+msgstr "Tous les programmes"
+
+#: src/flpanel/menu.c:28
+msgid "Internet"
+msgstr "Internet"
+
+#: src/flpanel/menu.c:28
+msgid "Office"
+msgstr "Bureautique"
+
+#: src/flpanel/menu.c:28
+msgid "System"
+msgstr "Système"
+
+#: src/flpanel/menu.c:28
+msgid "Recent"
+msgstr "Récents"
+
+#: src/flpanel/menu.c:636
+msgid "Search programs"
+msgstr "Rechercher des programmes"
+
+#: src/flpanel/menu.c:638
+msgid "Type to search"
+msgstr "Tapez pour rechercher"
+
+#: src/flpanel/menu.c:715
+msgid "No program matches"
+msgstr "Aucun programme ne correspond"
+
+#: src/flpanel/menu.c:715
+msgid "No programs here"
+msgstr "Aucun programme ici"
+
+#: src/flpanel/menu.c:758
+#: src/flpanel/menu.c:761
+#: src/flpanel/menu.c:767
+msgid "Lock"
+msgstr "Verrouiller"
+
+#. as in "just now", lower case
+#: src/flpanel/notify.c:161
+msgid "now"
+msgstr "maintenant"
+
+#: src/flpanel/notify.c:163
+msgid "%ld min ago"
+msgstr "il y a %ld min"
+
+#: src/flpanel/notify.c:167
+msgid "Yesterday %H:%M"
+msgstr "Hier %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/notify.c:169
+msgctxt "date format"
+msgid "%-d %b"
+msgstr "%-d %b"
+
+#: src/flpanel/notify.c:620
+#: src/flpanel/notify.c:814
+msgid "Notification"
+msgstr "Notification"
+
+#: src/flpanel/notify.c:745
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/flpanel/notify.c:747
+msgid "Clear all"
+msgstr "Tout effacer"
+
+#: src/flpanel/notify.c:754
+msgid "Do not disturb"
+msgstr "Ne pas déranger"
+
+#: src/flpanel/notify.c:755
+msgid "On: only urgent ones appear"
+msgstr "Activé : seules les notifications urgentes s'affichent"
+
+#: src/flpanel/notify.c:755
+#: src/flpanel/perfmode.c:36
+msgid "Off"
+msgstr "Désactivé"
+
+#: src/flpanel/notify.c:770
+msgid "No notifications"
+msgstr "Aucune notification"
+
+#: src/flpanel/notify.c:770
+msgid "You are all caught up."
+msgstr "Vous êtes à jour."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %H:%M"
+msgstr "%a %-d %b  %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %-I:%M %p"
+msgstr "%a %-d %b  %-I:%M %p"
+
+#: src/flpanel/panel.c:681
+msgid "Restore"
+msgstr "Restaurer"
+
+#: src/flpanel/panel.c:681
+msgid "Minimize"
+msgstr "Réduire"
+
+#: src/flpanel/panel.c:688
+msgid "Move to workspace %d"
+msgstr "Déplacer vers l'espace de travail %d"
+
+#: src/flpanel/panel.c:695
+#: src/flpanel/panel.c:719
+msgid "Unpin from taskbar"
+msgstr "Détacher de la barre des tâches"
+
+#: src/flpanel/panel.c:695
+msgid "Pin to taskbar"
+msgstr "Épingler à la barre des tâches"
+
+#: src/flpanel/perfmode.c:35
+msgid "Always on: no frame limit"
+msgstr "Toujours actif : sans limite d'images"
+
+#: src/flpanel/perfmode.c:37
+msgid "Automatic: on while an app is fullscreen"
+msgstr "Automatique : actif quand une application est en plein écran"
+
+#: src/flpanel/perfmode.c:39
+msgid "Performance mode"
+msgstr "Mode performance"
+
+#: src/flpanel/preview.c:685
+msgid "Minimized"
+msgstr "Réduite"
+
+#: src/flpanel/quick.c:347
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flpanel/quick.c:357
+msgid "Checking..."
+msgstr "Vérification..."
+
+#: src/flpanel/quick.c:357
+msgid "No answer from Bluetooth"
+msgstr "Pas de réponse du Bluetooth"
+
+#: src/flpanel/quick.c:359
+msgid "Bluetooth is off"
+msgstr "Bluetooth est désactivé"
+
+#: src/flpanel/quick.c:361
+msgid "No devices connected"
+msgstr "Aucun appareil connecté"
+
+#: src/flpanel/quick.c:367
+msgid "connected"
+msgstr "connecté"
+
+#: src/flpanel/quick.c:370
+msgid "and more"
+msgstr "et plus"
+
+#: src/flpanel/quick.c:378
+msgid "Bluetooth settings…"
+msgstr "Paramètres Bluetooth…"
+
+#: src/flpanel/quick.c:395
+msgid "Quick settings"
+msgstr "Réglages rapides"
+
+#: src/flpanel/quick.c:396
+msgid "Night light"
+msgstr "Mode nuit"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace overview"
+msgstr "Vue d'ensemble des espaces de travail"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Add workspace"
+msgstr "Ajouter un espace de travail"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Remove workspace"
+msgstr "Supprimer l'espace de travail"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace settings…"
+msgstr "Paramètres des espaces de travail…"

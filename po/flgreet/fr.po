@@ -1,0 +1,74 @@
+# FreeLFS translation catalog: flgreet, fr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flgreet/fr.po
+
+#: src/flgreet/flgreet-ui.c:105
+msgid "This account cannot log in (no shadow entry)."
+msgstr "Ce compte ne peut pas se connecter (aucune entrée shadow)."
+
+#: src/flgreet/flgreet-ui.c:108
+msgid "This account has expired."
+msgstr "Ce compte a expiré."
+
+#: src/flgreet/flgreet-ui.c:114
+msgid "This account has no password and cannot log in. Set one first."
+msgstr "Ce compte n'a pas de mot de passe et ne peut pas se connecter. Définissez-en un d'abord."
+
+#: src/flgreet/flgreet-ui.c:117
+msgid "This account is locked."
+msgstr "Ce compte est verrouillé."
+
+#: src/flgreet/flgreet-ui.c:120
+msgid "Out of memory."
+msgstr "Mémoire insuffisante."
+
+#: src/flgreet/flgreet-ui.c:125
+msgid "Wrong password."
+msgstr "Mot de passe incorrect."
+
+#: src/flgreet/flgreet-ui.c:404
+msgid "Shut down failed: %s"
+msgstr "Échec de l'extinction : %s"
+
+#: src/flgreet/flgreet-ui.c:404
+msgid "no answer"
+msgstr "pas de réponse"
+
+#: src/flgreet/flgreet-ui.c:415
+msgid "Shut down failed: no pipe"
+msgstr "Échec de l'extinction : aucun tube"
+
+#: src/flgreet/flgreet-ui.c:422
+msgid "Shut down failed: fork"
+msgstr "Échec de l'extinction : fork"
+
+#: src/flgreet/flgreet-ui.c:436
+msgid "Shutting down..."
+msgstr "Extinction..."
+
+#: src/flgreet/flgreet-ui.c:494
+#: src/flgreet/flgreet-ui.c:561
+#: src/flgreet/flgreet-ui.c:674
+msgid "Log in"
+msgstr "Se connecter"
+
+#: src/flgreet/flgreet-ui.c:494
+msgid "No accounts yet"
+msgstr "Aucun compte pour le moment"
+
+#: src/flgreet/flgreet-ui.c:550
+msgid "Log in as root on another console to add one."
+msgstr "Connectez-vous en root sur une autre console pour en ajouter un."
+
+#: src/flgreet/flgreet-ui.c:553
+msgid "Password"
+msgstr "Mot de passe"
+
+#: src/flgreet/flgreet-ui.c:560
+msgid "Click again"
+msgstr "Cliquez à nouveau"
+
+#: src/flgreet/flgreet-ui.c:560
+msgid "Shut down"
+msgstr "Éteindre"

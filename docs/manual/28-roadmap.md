@@ -75,15 +75,15 @@ Open items in the built features, from the repository's notes:
 
 ## The steps to the alpha
 
-The work before the alpha is in three steps. They are named by what they contain. Each step is planned, not done.
+The work before the alpha is in three steps. They are named by what they contain. Step 1 is nearly done; steps 2 and 3 are planned.
 
 **Step 1: translations and the Hardware app.**
 
 - Translations of the desktop, its programs and the installer into the languages the installer offers. German is complete. The
   language pickers list a language as soon as its translation is installed. The other languages are open ([docs/TRANSLATING.md](../TRANSLATING.md)).
-- A Hardware app (`src/flhw`, not in the tree yet). It will show the devices and the driver in use, missing firmware, power profiles,
-  the CPU governor, sensors and disk health, and the memory settings (zram and swappiness). A "copy info" button will provide the text for
-  bug reports.
+- The Hardware app is built ([chapter 6](06-apps.md#hardware)): devices and drivers, missing firmware, battery health, a report, and an
+  Advanced page for kernel options and driver settings. Still open: disk health (SMART), sensors beyond the processor temperature, and the
+  CPU governor.
 
 **Step 2: Themes 2.0, a camera app and a scriptable desktop.**
 

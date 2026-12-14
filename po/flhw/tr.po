@@ -1,0 +1,551 @@
+# FreeLFS translation catalog: flhw, tr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flhw/tr.po
+
+#: src/flhw/flhw.c:167
+msgid "Working"
+msgstr "Çalışıyor"
+
+#: src/flhw/flhw.c:170
+msgid "No driver"
+msgstr "Sürücü yok"
+
+#: src/flhw/flhw.c:173
+msgid "Firmware missing"
+msgstr "Donanım yazılımı eksik"
+
+#: src/flhw/flhw.c:189
+msgid "This computer"
+msgstr "Bu bilgisayar"
+
+#: src/flhw/flhw.c:192
+msgid "%d core, %d threads"
+msgid_plural "%d cores, %d threads"
+msgstr[0] "%d çekirdek, %d iş parçacığı"
+msgstr[1] "%d çekirdek, %d iş parçacığı"
+
+#: src/flhw/flhw.c:193
+msgid "Processor"
+msgstr "İşlemci"
+
+#: src/flhw/flhw.c:196
+msgid "Memory"
+msgstr "Bellek"
+
+#: src/flhw/flhw.c:196
+msgid "RAM"
+msgstr "RAM"
+
+#: src/flhw/flhw.c:200
+#: src/flhw/hw.c:187
+msgid "Graphics"
+msgstr "Grafik"
+
+#: src/flhw/flhw.c:201
+msgid "none found"
+msgstr "bulunamadı"
+
+#: src/flhw/flhw.c:205
+msgid "Disk"
+msgstr "Disk"
+
+#: src/flhw/flhw.c:210
+msgid "Start"
+msgstr "Başlangıç"
+
+#: src/flhw/flhw.c:210
+msgid "How the firmware starts FreeLFS"
+msgstr "Donanım yazılımının FreeLFS'i nasıl başlattığı"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot on"
+msgstr ", Güvenli Önyükleme açık"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot off"
+msgstr ", Güvenli Önyükleme kapalı"
+
+#: src/flhw/flhw.c:215
+msgid "Kernel"
+msgstr "Çekirdek"
+
+#: src/flhw/flhw.c:215
+msgid "Linux"
+msgstr "Linux"
+
+#: src/flhw/flhw.c:219
+msgid "Temperature"
+msgstr "Sıcaklık"
+
+#: src/flhw/flhw.c:219
+msgid "Processor, now"
+msgstr "İşlemci, şu an"
+
+#: src/flhw/flhw.c:226
+msgid "Problems"
+msgstr "Sorunlar"
+
+#: src/flhw/flhw.c:238
+msgid "%s: the driver needs %s, which is not installed"
+msgstr "%s: sürücü %s gerektiriyor, ancak bu yüklü değil"
+
+#: src/flhw/flhw.c:240
+msgid "%s: no driver took this device"
+msgstr "%s: bu aygıtı hiçbir sürücü desteklemiyor"
+
+#: src/flhw/flhw.c:247
+msgid "Every device that needs a driver has one."
+msgstr "Sürücü gerektiren her aygıtın sürücüsü var."
+
+#: src/flhw/flhw.c:251
+msgid "A device without a driver does not work yet. Save a report and attach it to a bug report: it names the device exactly, so the driver or firmware can be added."
+msgstr "Sürücüsü olmayan bir aygıt henüz çalışmıyor. Bir rapor kaydedip hata bildirimine ekleyin: aygıtı tam adıyla belirtir, böylece sürücü ya da donanım yazılımı eklenebilir."
+
+#: src/flhw/flhw.c:256
+msgid "Save a hardware report"
+msgstr "Donanım raporunu kaydet"
+
+#: src/flhw/flhw.c:258
+msgid "Saved as %s"
+msgstr "%s olarak kaydedildi"
+
+#: src/flhw/flhw.c:260
+msgid "Could not save the report: %s"
+msgstr "Rapor kaydedilemedi: %s"
+
+#: src/flhw/flhw.c:262
+msgid "Copy the report"
+msgstr "Raporu kopyala"
+
+#: src/flhw/flhw.c:271
+msgid "The report is in the clipboard: paste it into a bug report or a forum post."
+msgstr "Rapor panoda: bir hata bildirimine ya da forum gönderisine yapıştırın."
+
+#: src/flhw/flhw.c:274
+msgid "Look again"
+msgstr "Yeniden bak"
+
+#: src/flhw/flhw.c:276
+msgid "Looked at the hardware again."
+msgstr "Donanıma yeniden bakıldı."
+
+#: src/flhw/flhw.c:280
+msgid "The report lists the parts, their drivers and the missing firmware. It holds no personal files and no network names."
+msgstr "Rapor parçaları, bunların sürücülerini ve eksik donanım yazılımını listeler. Kişisel dosya ve ağ adı içermez."
+
+#: src/flhw/flhw.c:291
+#: src/flhw/flhw.c:704
+msgid "Devices"
+msgstr "Aygıtlar"
+
+#: src/flhw/flhw.c:308
+msgid "%s, driver %s%s%s"
+msgstr "%s, sürücü %s%s%s"
+
+#: src/flhw/flhw.c:341
+msgid "Technical details are on (Advanced). The module is the name to use there."
+msgstr "Teknik ayrıntılar açık (Gelişmiş). Orada kullanılacak ad modülün adıdır."
+
+#: src/flhw/flhw.c:342
+msgid "Technical details (IDs, modules, firmware requests) can be shown on the Advanced page."
+msgstr "Teknik ayrıntılar (kimlikler, modüller, donanım yazılımı istekleri) Gelişmiş sayfasında gösterilebilir."
+
+#: src/flhw/flhw.c:351
+msgid "Charging"
+msgstr "Şarj ediliyor"
+
+#: src/flhw/flhw.c:351
+msgid "On battery"
+msgstr "Pilde"
+
+#: src/flhw/flhw.c:352
+msgid "Full"
+msgstr "Dolu"
+
+#: src/flhw/flhw.c:352
+msgid "Plugged in, not charging"
+msgstr "Takılı, şarj edilmiyor"
+
+#: src/flhw/flhw.c:359
+#: src/flhw/flhw.c:368
+#: src/flhw/flhw.c:704
+msgid "Battery"
+msgstr "Pil"
+
+#: src/flhw/flhw.c:362
+msgid "This computer has no battery."
+msgstr "Bu bilgisayarda pil yok."
+
+#: src/flhw/flhw.c:370
+msgid "Charge"
+msgstr "Şarj"
+
+#: src/flhw/flhw.c:374
+msgid "Health"
+msgstr "Sağlık"
+
+#: src/flhw/flhw.c:374
+msgid "What it holds now, compared with when it was new"
+msgstr "Şu an tuttuğu, yeniyken tuttuğu ile karşılaştırıldığında"
+
+#: src/flhw/flhw.c:383
+#: src/flhw/flhw.c:396
+msgid "not reported"
+msgstr "bildirilmedi"
+
+#: src/flhw/flhw.c:387
+msgid "Capacity"
+msgstr "Kapasite"
+
+#: src/flhw/flhw.c:387
+msgid "Full now / when new"
+msgstr "Şu an dolu / yeniyken"
+
+#: src/flhw/flhw.c:392
+msgid "Charge cycles"
+msgstr "Şarj döngüleri"
+
+#: src/flhw/flhw.c:399
+msgid "Type"
+msgstr "Tür"
+
+#: src/flhw/flhw.c:405
+msgid "A battery loses capacity as it ages. Above 80 % it is in good shape; below 60 % it holds clearly less than when it was new. Settings > Power has sleep and the battery warnings."
+msgstr "Pil yaşlandıkça kapasite kaybeder. %80'in üzerinde iyi durumdadır; %60'ın altında yeni hâlinden belirgin biçimde az tutar. Ayarlar > Güç'te uyku ve pil uyarıları vardır."
+
+#: src/flhw/flhw.c:455
+msgid "Sleep mode"
+msgstr "Uyku modu"
+
+#: src/flhw/flhw.c:455
+msgid "deep (S3) saves more power on some laptops; s2idle is what most new ones support"
+msgstr "deep (S3) bazı dizüstü bilgisayarlarda daha çok güç tasarrufu sağlar; s2idle çoğu yeni modelin desteklediği moddur"
+
+#: src/flhw/flhw.c:456
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:464
+msgid "Default"
+msgstr "Varsayılan"
+
+#: src/flhw/flhw.c:457
+msgid "PCIe power saving (ASPM)"
+msgstr "PCIe güç tasarrufu (ASPM)"
+
+#: src/flhw/flhw.c:457
+msgid "Off can fix Wi-Fi or disk dropouts; it costs battery time"
+msgstr "Kapalı, Wi-Fi ya da disk kopmalarını düzeltebilir; pil süresinden ödün verir"
+
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:462
+msgid "Off"
+msgstr "Kapalı"
+
+#: src/flhw/flhw.c:459
+msgid "Graphics driver"
+msgstr "Grafik sürücüsü"
+
+#: src/flhw/flhw.c:459
+msgid "Basic: the firmware's screen, no 3D, for a graphics driver that hangs"
+msgstr "Temel: donanım yazılımının ekranı, 3B yok; takılan bir grafik sürücüsü için"
+
+#: src/flhw/flhw.c:460
+msgid "Normal"
+msgstr "Normal"
+
+#: src/flhw/flhw.c:460
+msgid "Basic"
+msgstr "Temel"
+
+#: src/flhw/flhw.c:461
+msgid "CPU security mitigations"
+msgstr "İşlemci güvenlik önlemleri"
+
+#: src/flhw/flhw.c:461
+msgid "Off is faster on old processors and LESS SAFE: only on a computer nobody else uses"
+msgstr "Kapalı, eski işlemcilerde daha hızlıdır ama DAHA AZ GÜVENLİDİR: yalnızca kimsenin başka kullanmadığı bir bilgisayarda"
+
+#: src/flhw/flhw.c:462
+msgid "On"
+msgstr "Açık"
+
+#: src/flhw/flhw.c:463
+msgid "IOMMU"
+msgstr "IOMMU"
+
+#: src/flhw/flhw.c:463
+msgid "Passthrough can help with some USB or network devices"
+msgstr "Passthrough bazı USB ya da ağ aygıtlarında yardımcı olabilir"
+
+#: src/flhw/flhw.c:464
+msgid "Passthrough"
+msgstr "Passthrough"
+
+#: src/flhw/flhw.c:483
+#: src/flhw/flhw.c:704
+msgid "Advanced"
+msgstr "Gelişmiş"
+
+#: src/flhw/flhw.c:487
+msgid "For people who know what they are doing. These settings change how the computer starts: a wrong one can stop a device, or the whole desktop, from working. Every change asks for your password and applies after a restart. The boot menu always offers \"FreeLFS (without the extra options)\" as the way back."
+msgstr "Ne yaptığını bilenler içindir. Bu ayarlar bilgisayarın nasıl başladığını değiştirir: yanlış bir ayar bir aygıtı ya da tüm masaüstünü çalışmaz hale getirebilir. Her değişiklik parolanızı ister ve yeniden başlatmadan sonra uygulanır. Önyükleme menüsü her zaman geri dönüş yolu olarak \"FreeLFS (ek seçenekler olmadan)\" seçeneğini sunar."
+
+#: src/flhw/flhw.c:502
+msgid "ADVANCED"
+msgstr "GELİŞMİŞ"
+
+#: src/flhw/flhw.c:506
+msgid "Show technical details"
+msgstr "Teknik ayrıntıları göster"
+
+#: src/flhw/flhw.c:506
+msgid "IDs, bus addresses, modules and firmware requests in Devices"
+msgstr "Aygıtlar'daki kimlikler, veri yolu adresleri, modüller ve donanım yazılımı istekleri"
+
+#: src/flhw/flhw.c:511
+msgid "The helper flhw-set did not answer: the settings below cannot be read or changed."
+msgstr "Yardımcı flhw-set yanıt vermedi: aşağıdaki ayarlar okunamaz ya da değiştirilemez."
+
+#: src/flhw/flhw.c:514
+msgid "This is the live system: nothing here would be kept after a restart, so these settings can only be changed on an installed FreeLFS."
+msgstr "Bu canlı sistem: yeniden başlatmadan sonra burada hiçbir şey saklanmaz, bu yüzden bu ayarlar yalnızca kurulu bir FreeLFS'te değiştirilebilir."
+
+#: src/flhw/flhw.c:519
+msgid "Kernel options"
+msgstr "Çekirdek seçenekleri"
+
+#: src/flhw/flhw.c:539
+msgid "All extra options (the choices above write into this line):"
+msgstr "Tüm ek seçenekler (yukarıdaki seçimler bu satıra yazılır):"
+
+#: src/flhw/flhw.c:541
+msgid "none, e.g. pcie_aspm=off"
+msgstr "yok, örn. pcie_aspm=off"
+
+#: src/flhw/flhw.c:544
+#: src/flhw/flhw.c:545
+msgid "Apply after restart"
+msgstr "Yeniden başlatmadan sonra uygula"
+
+#: src/flhw/flhw.c:549
+msgid "Saved. The new options apply after a restart."
+msgstr "Kaydedildi. Yeni seçenekler yeniden başlatmadan sonra uygulanır."
+
+#: src/flhw/flhw.c:549
+msgid "The extra options are removed."
+msgstr "Ek seçenekler kaldırıldı."
+
+#: src/flhw/flhw.c:551
+msgid "Revert"
+msgstr "Geri al"
+
+#: src/flhw/flhw.c:554
+msgid "Now in use: %s"
+msgstr "Şu an kullanılan: %s"
+
+#: src/flhw/flhw.c:554
+msgid "none"
+msgstr "yok"
+
+#: src/flhw/flhw.c:559
+msgid "Drivers"
+msgstr "Sürücüler"
+
+#: src/flhw/flhw.c:561
+msgid "The drivers in use (click one to fill it in):"
+msgstr "Kullanılan sürücüler (doldurmak için birine tıklayın):"
+
+#: src/flhw/flhw.c:589
+msgid "driver (module)"
+msgstr "sürücü (modül)"
+
+#: src/flhw/flhw.c:590
+msgid "Do not load it"
+msgstr "Yüklenmesin"
+
+#: src/flhw/flhw.c:593
+msgid "%s will not load after a restart."
+msgstr "%s yeniden başlatmadan sonra yüklenmeyecek."
+
+#: src/flhw/flhw.c:597
+#: src/flhw/flhw.c:598
+msgid "Set the options"
+msgstr "Seçenekleri ayarla"
+
+#: src/flhw/flhw.c:597
+msgid "options, e.g. disable_aspm_l1=Y"
+msgstr "seçenekler, örn. disable_aspm_l1=Y"
+
+#: src/flhw/flhw.c:601
+msgid "The options of %s apply after a restart."
+msgstr "%s seçenekleri yeniden başlatmadan sonra uygulanır."
+
+#: src/flhw/flhw.c:608
+msgid "Not loaded: %s"
+msgstr "Yüklenmedi: %s"
+
+#: src/flhw/flhw.c:610
+msgid "Load it again"
+msgstr "Yeniden yükle"
+
+#: src/flhw/flhw.c:614
+msgid "Done. It loads again after a restart."
+msgstr "Tamam. Yeniden başlatmadan sonra yeniden yüklenir."
+
+#: src/flhw/flhw.c:621
+msgid "Options of %s: %s"
+msgstr "%s seçenekleri: %s"
+
+#: src/flhw/flhw.c:623
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/flhw/flhw.c:627
+msgid "Removed. The driver's defaults apply after a restart."
+msgstr "Kaldırıldı. Sürücünün varsayılan ayarları yeniden başlatmadan sonra uygulanır."
+
+#: src/flhw/flhw.c:637
+msgid "Firmware the kernel asked for and did not find"
+msgstr "Çekirdeğin istediği ama bulamadığı donanım yazılımı"
+
+#: src/flhw/flhw.c:644
+msgid "Often harmless: many drivers try several versions and use the one they find. A device that does not work and is listed here needs that file (the package linux-firmware)."
+msgstr "Çoğu zaman zararsız: birçok sürücü birkaç sürümü dener ve bulduğunu kullanır. Burada listelenen ve çalışmayan bir aygıt bu dosyaya ihtiyaç duyar (linux-firmware paketi)."
+
+#: src/flhw/flhw.c:648
+msgid "Undo"
+msgstr "Geri al"
+
+#: src/flhw/flhw.c:651
+msgid "Undo all advanced changes"
+msgstr "Tüm gelişmiş değişiklikleri geri al"
+
+#: src/flhw/flhw.c:654
+msgid "Remove every extra option and driver setting?"
+msgstr "Tüm ek seçenekler ve sürücü ayarları kaldırılsın mı?"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:661
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:656
+msgid "Undo all"
+msgstr "Hepsini geri al"
+
+#: src/flhw/flhw.c:658
+msgid "Everything is back to normal after a restart."
+msgstr "Yeniden başlatmadan sonra her şey normale döner."
+
+#: src/flhw/flhw.c:704
+msgid "Overview"
+msgstr "Genel bakış"
+
+#: src/flhw/flhw.c:805
+msgid "Hardware"
+msgstr "Donanım"
+
+#: src/flhw/hw.c:170
+msgid "device"
+msgstr "aygıt"
+
+#: src/flhw/hw.c:187
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flhw/hw.c:187
+msgid "Network"
+msgstr "Ağ"
+
+#: src/flhw/hw.c:187
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flhw/hw.c:187
+msgid "Sound"
+msgstr "Ses"
+
+#: src/flhw/hw.c:188
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/flhw/hw.c:188
+msgid "Disks and card readers"
+msgstr "Diskler ve kart okuyucular"
+
+#: src/flhw/hw.c:188
+msgid "Keyboard, mouse and touchpad"
+msgstr "Klavye, fare ve dokunmatik yüzey"
+
+#: src/flhw/hw.c:189
+msgid "USB"
+msgstr "USB"
+
+#: src/flhw/hw.c:189
+msgid "Other devices"
+msgstr "Diğer aygıtlar"
+
+#: src/flhw/hw.c:309
+msgid "PCI device"
+msgstr "PCI aygıtı"
+
+#: src/flhw/hw.c:319
+msgid "shows the start screen"
+msgstr "açılış ekranını gösterir"
+
+#: src/flhw/hw.c:414
+msgid "USB device"
+msgstr "USB aygıtı"
+
+#: src/flhw/hw.c:480
+msgid "optical drive"
+msgstr "optik sürücü"
+
+#: src/flhw/hw.c:487
+msgid "no medium"
+msgstr "ortam yok"
+
+#: src/flhw/hw.c:660
+msgid "Unknown computer"
+msgstr "Bilinmeyen bilgisayar"
+
+#: src/flhw/hw.c:730
+msgid "BIOS (legacy)"
+msgstr "BIOS (eski)"
+
+#: src/flhw/hw.c:870
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Değiştirilmedi: parola yanlıştı ya da değişiklik başarısız oldu."
+
+#: src/flhw/hw.c:871
+msgid "Canceled. Nothing was changed."
+msgstr "İptal edildi. Hiçbir şey değiştirilmedi."
+
+#: src/flhw/hw.c:872
+msgid "That was not accepted: check the spelling. Options that the installer sets, or that would open a root shell, and the drivers the computer needs to start cannot be changed here."
+msgstr "Kabul edilmedi: yazımı kontrol edin. Kurucunun ayarladığı seçenekler, bir root kabuğu açacak seçenekler ve bilgisayarın başlaması için gereken sürücüler burada değiştirilemez."
+
+#: src/flhw/hw.c:874
+msgid "Only on an installed system: the live system keeps nothing after a restart."
+msgstr "Yalnızca kurulu sistemde: canlı sistem yeniden başlatmadan sonra hiçbir şeyi saklamaz."
+
+#: src/flhw/hw.c:875
+msgid "This driver is built into the kernel; it cannot be kept from loading. A kernel option may turn it off instead."
+msgstr "Bu sürücü çekirdeğe gömülü; yüklenmesi engellenemez. Bunun yerine bir çekirdek seçeneği onu kapatabilir."
+
+#: src/flhw/hw.c:877
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Parolanız gerekli, ancak parola penceresi (flauth) başlatılamadı. Hiçbir şey değiştirilmedi."
+
+#: src/flhw/hw.c:878
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Yönetici hakları gerekir: hesap seat grubunda olmalı."
+
+#: src/flhw/hw.c:879
+msgid "The helper flhw-set is not installed."
+msgstr "Yardımcı flhw-set yüklü değil."
+
+#: src/flhw/hw.c:881
+msgid "It did not work (the helper says no)."
+msgstr "Çalışmadı (yardımcı reddetti)."

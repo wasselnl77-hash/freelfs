@@ -2,7 +2,7 @@
 # The welcome window at login (/etc/xdg/autostart/flwelcome.desktop, run by the session script).
 pkgname=flwelcome
 version=0.1
-release=2
+release=3
 summary="The welcome window: Captain Captain, getting started, help and links"
 license=(MIT)
 arch=(x86_64)

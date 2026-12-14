@@ -1,0 +1,74 @@
+# FreeLFS translation catalog: flgreet, sv
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flgreet/sv.po
+
+#: src/flgreet/flgreet-ui.c:105
+msgid "This account cannot log in (no shadow entry)."
+msgstr "Det här kontot kan inte logga in (ingen shadow-post)."
+
+#: src/flgreet/flgreet-ui.c:108
+msgid "This account has expired."
+msgstr "Det här kontot har gått ut."
+
+#: src/flgreet/flgreet-ui.c:114
+msgid "This account has no password and cannot log in. Set one first."
+msgstr "Det här kontot har inget lösenord och kan inte logga in. Ställ in ett lösenord först."
+
+#: src/flgreet/flgreet-ui.c:117
+msgid "This account is locked."
+msgstr "Det här kontot är låst."
+
+#: src/flgreet/flgreet-ui.c:120
+msgid "Out of memory."
+msgstr "Slut på minne."
+
+#: src/flgreet/flgreet-ui.c:125
+msgid "Wrong password."
+msgstr "Fel lösenord."
+
+#: src/flgreet/flgreet-ui.c:404
+msgid "Shut down failed: %s"
+msgstr "Avstängningen misslyckades: %s"
+
+#: src/flgreet/flgreet-ui.c:404
+msgid "no answer"
+msgstr "inget svar"
+
+#: src/flgreet/flgreet-ui.c:415
+msgid "Shut down failed: no pipe"
+msgstr "Avstängningen misslyckades: ingen pipe"
+
+#: src/flgreet/flgreet-ui.c:422
+msgid "Shut down failed: fork"
+msgstr "Avstängningen misslyckades: fork"
+
+#: src/flgreet/flgreet-ui.c:436
+msgid "Shutting down..."
+msgstr "Stänger av..."
+
+#: src/flgreet/flgreet-ui.c:494
+#: src/flgreet/flgreet-ui.c:561
+#: src/flgreet/flgreet-ui.c:674
+msgid "Log in"
+msgstr "Logga in"
+
+#: src/flgreet/flgreet-ui.c:494
+msgid "No accounts yet"
+msgstr "Inga konton ännu"
+
+#: src/flgreet/flgreet-ui.c:550
+msgid "Log in as root on another console to add one."
+msgstr "Logga in som root i en annan konsol för att lägga till ett."
+
+#: src/flgreet/flgreet-ui.c:553
+msgid "Password"
+msgstr "Lösenord"
+
+#: src/flgreet/flgreet-ui.c:560
+msgid "Click again"
+msgstr "Klicka igen"
+
+#: src/flgreet/flgreet-ui.c:560
+msgid "Shut down"
+msgstr "Stäng av"

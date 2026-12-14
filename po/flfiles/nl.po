@@ -1,0 +1,557 @@
+# FreeLFS translation catalog: flfiles, nl
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flfiles/nl.po
+
+#: src/flfiles/flfiles.c:323
+msgid "Type a name."
+msgstr "Typ een naam."
+
+#: src/flfiles/flfiles.c:327
+msgid "A name cannot contain a slash."
+msgstr "Een naam mag geen schuine streep bevatten."
+
+#: src/flfiles/flfiles.c:331
+msgid "That name is not allowed."
+msgstr "Die naam is niet toegestaan."
+
+#: src/flfiles/flfiles.c:681
+#: src/flfiles/flfiles.c:2604
+#: src/flfiles/flfiles.c:3995
+msgid "Folder"
+msgstr "Map"
+
+#: src/flfiles/flfiles.c:686
+msgid "File"
+msgstr "Bestand"
+
+#: src/flfiles/flfiles.c:692
+msgid " file"
+msgstr " bestand"
+
+#: src/flfiles/flfiles.c:838
+#: src/flfiles/flfiles.c:855
+msgid "Cannot open %s: %s"
+msgstr "%s kan niet worden geopend: %s"
+
+#: src/flfiles/flfiles.c:844
+msgid "%s is not a folder"
+msgstr "%s is geen map"
+
+#: src/flfiles/flfiles.c:988
+msgid "Home"
+msgstr "Thuismap"
+
+#: src/flfiles/flfiles.c:990
+msgid "Desktop"
+msgstr "Bureaublad"
+
+#: src/flfiles/flfiles.c:990
+msgid "Documents"
+msgstr "Documenten"
+
+#: src/flfiles/flfiles.c:990
+msgid "Downloads"
+msgstr "Downloads"
+
+#: src/flfiles/flfiles.c:991
+msgid "Music"
+msgstr "Muziek"
+
+#: src/flfiles/flfiles.c:991
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+#: src/flfiles/flfiles.c:991
+msgid "Videos"
+msgstr "Video's"
+
+#: src/flfiles/flfiles.c:1000
+msgid "Trash"
+msgstr "Prullenbak"
+
+#: src/flfiles/flfiles.c:1059
+msgid "Cannot start Archives: %s"
+msgstr "Archieven kan niet worden gestart: %s"
+
+#: src/flfiles/flfiles.c:1314
+#: src/flfiles/flfiles.c:1338
+msgid "Cannot start %s: %s"
+msgstr "%s kan niet worden gestart: %s"
+
+#: src/flfiles/flfiles.c:1348
+msgid "Cannot start %s for %s: %s"
+msgstr "%s kan niet voor %s worden gestart: %s"
+
+#: src/flfiles/flfiles.c:1385
+msgid "No app to open %s"
+msgstr "Geen app om %s te openen"
+
+#: src/flfiles/flfiles.c:1397
+msgid "Cannot start the editor: %s"
+msgstr "De editor kan niet worden gestart: %s"
+
+#: src/flfiles/flfiles.c:1455
+msgid "Cut %d item"
+msgid_plural "Cut %d items"
+msgstr[0] "%d item geknipt"
+msgstr[1] "%d items geknipt"
+
+#: src/flfiles/flfiles.c:1455
+#: src/flfiles/flfiles.c:1678
+msgid "Copied %d item"
+msgid_plural "Copied %d items"
+msgstr[0] "%d item gekopieerd"
+msgstr[1] "%d items gekopieerd"
+
+#: src/flfiles/flfiles.c:1679
+msgid "Moved %d item"
+msgid_plural "Moved %d items"
+msgstr[0] "%d item verplaatst"
+msgstr[1] "%d items verplaatst"
+
+#: src/flfiles/flfiles.c:1680
+msgid "Moved %d item to the Trash"
+msgid_plural "Moved %d items to the Trash"
+msgstr[0] "%d item naar de prullenbak verplaatst"
+msgstr[1] "%d items naar de prullenbak verplaatst"
+
+#: src/flfiles/flfiles.c:1681
+msgid "Restored %d item"
+msgid_plural "Restored %d items"
+msgstr[0] "%d item hersteld"
+msgstr[1] "%d items hersteld"
+
+#: src/flfiles/flfiles.c:1682
+msgid "Deleted %d item"
+msgid_plural "Deleted %d items"
+msgstr[0] "%d item verwijderd"
+msgstr[1] "%d items verwijderd"
+
+#: src/flfiles/flfiles.c:1706
+msgid "Stopped. %d item done"
+msgid_plural "Stopped. %d items done"
+msgstr[0] "Gestopt. %d item klaar"
+msgstr[1] "Gestopt. %d items klaar"
+
+#: src/flfiles/flfiles.c:1708
+msgid "%d item failed: %s"
+msgid_plural "%d items failed: %s"
+msgstr[0] "%d item mislukt: %s"
+msgstr[1] "%d items mislukt: %s"
+
+#: src/flfiles/flfiles.c:1708
+msgid "error"
+msgstr "fout"
+
+#: src/flfiles/flfiles.c:1759
+#: src/flfiles/flfiles.c:1843
+msgid "Wait for the current job to finish"
+msgstr "Wacht tot de huidige taak klaar is"
+
+#: src/flfiles/flfiles.c:1767
+#: src/flfiles/flfiles.c:1790
+msgid "Cannot start: %s"
+msgstr "Kan niet starten: %s"
+
+#: src/flfiles/flfiles.c:1776
+msgid "Copying %d item"
+msgid_plural "Copying %d items"
+msgstr[0] "%d item wordt gekopieerd"
+msgstr[1] "%d items worden gekopieerd"
+
+#: src/flfiles/flfiles.c:1777
+msgid "Moving %d item"
+msgid_plural "Moving %d items"
+msgstr[0] "%d item wordt verplaatst"
+msgstr[1] "%d items worden verplaatst"
+
+#: src/flfiles/flfiles.c:1778
+msgid "Moving %d item to the Trash"
+msgid_plural "Moving %d items to the Trash"
+msgstr[0] "%d item wordt naar de prullenbak verplaatst"
+msgstr[1] "%d items worden naar de prullenbak verplaatst"
+
+#: src/flfiles/flfiles.c:1779
+msgid "Restoring %d item"
+msgid_plural "Restoring %d items"
+msgstr[0] "%d item wordt hersteld"
+msgstr[1] "%d items worden hersteld"
+
+#: src/flfiles/flfiles.c:1780
+msgid "Deleting %d item"
+msgid_plural "Deleting %d items"
+msgstr[0] "%d item wordt verwijderd"
+msgstr[1] "%d items worden verwijderd"
+
+#: src/flfiles/flfiles.c:1852
+msgid "Cannot put a folder inside itself"
+msgstr "Een map kan niet in zichzelf worden geplaatst"
+
+#: src/flfiles/flfiles.c:1910
+msgid "Canceled. Nothing was changed."
+msgstr "Geannuleerd. Er is niets gewijzigd."
+
+#: src/flfiles/flfiles.c:2001
+#: src/flfiles/flfiles.c:2021
+#: src/flfiles/flfiles.c:2676
+msgid "Left it where it is"
+msgstr "Laten staan waar het is"
+
+#: src/flfiles/flfiles.c:2005
+#: src/flfiles/flfiles.c:2903
+msgid "Delete permanently"
+msgstr "Definitief verwijderen"
+
+#: src/flfiles/flfiles.c:2007
+msgid "Delete \"%s\" for good? This cannot be undone."
+msgstr "\"%s\" definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: src/flfiles/flfiles.c:2010
+msgid "Delete %d item for good? This cannot be undone."
+msgid_plural "Delete %d items for good? This cannot be undone."
+msgstr[0] "%d item definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
+msgstr[1] "%d items definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: src/flfiles/flfiles.c:2011
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: src/flfiles/flfiles.c:2125
+msgid "System"
+msgstr "Systeem"
+
+#: src/flfiles/flfiles.c:2227
+#: src/flfiles/flfiles.c:2241
+msgid "flmount did not finish."
+msgstr "flmount is niet afgerond."
+
+#: src/flfiles/flfiles.c:2229
+msgid "Could not mount %s"
+msgstr "%s kon niet worden gekoppeld"
+
+#: src/flfiles/flfiles.c:2238
+msgid "Ejected %s. It is safe to remove."
+msgstr "%s uitgeworpen. Je kunt het veilig verwijderen."
+
+#: src/flfiles/flfiles.c:2243
+msgid "Could not eject %s"
+msgstr "%s kon niet worden uitgeworpen"
+
+#: src/flfiles/flfiles.c:2349
+msgid "%s answered with an error, mounting it again..."
+msgstr "%s gaf een fout, opnieuw koppelen..."
+
+#: src/flfiles/flfiles.c:2391
+#: src/flfiles/flfiles.c:2408
+#: src/flfiles/flfiles.c:2428
+msgid "Nothing to paste"
+msgstr "Niets om te plakken"
+
+#: src/flfiles/flfiles.c:2457
+msgid "Cannot start a terminal: %s"
+msgstr "Kan geen terminal starten: %s"
+
+#: src/flfiles/flfiles.c:2611
+msgid "Unknown type"
+msgstr "Onbekend type"
+
+#: src/flfiles/flfiles.c:2613
+msgid "%s (%lld bytes)"
+msgstr "%s (%lld bytes)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flfiles/flfiles.c:2617
+#: src/flfiles/flfiles.c:3393
+#: src/flfiles/flfiles.c:3991
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d %b %Y  %H:%M"
+
+#: src/flfiles/flfiles.c:2648
+msgid "Cannot create folders in the Trash"
+msgstr "Mappen kunnen niet in de prullenbak worden gemaakt"
+
+#: src/flfiles/flfiles.c:2651
+#: src/flfiles/flfiles.c:2652
+#: src/flfiles/flfiles.c:2911
+msgid "New folder"
+msgstr "Nieuwe map"
+
+#: src/flfiles/flfiles.c:2657
+msgid "Cannot create files in the Trash"
+msgstr "Bestanden kunnen niet in de prullenbak worden gemaakt"
+
+#: src/flfiles/flfiles.c:2660
+msgid "New file"
+msgstr "Nieuw bestand"
+
+#: src/flfiles/flfiles.c:2661
+#: src/flfiles/flfiles.c:2912
+msgid "New empty file"
+msgstr "Nieuw leeg bestand"
+
+#: src/flfiles/flfiles.c:2666
+#: src/flfiles/flfiles.c:2901
+msgid "Rename"
+msgstr "Hernoemen"
+
+#: src/flfiles/flfiles.c:2701
+#: src/flfiles/flfiles.c:2918
+msgid "Empty Trash"
+msgstr "Prullenbak leegmaken"
+
+#: src/flfiles/flfiles.c:2702
+msgid "Everything in the Trash is deleted for good. This cannot be undone."
+msgstr "Alles in de prullenbak wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+#: src/flfiles/flfiles.c:2703
+msgid "Empty"
+msgstr "Leegmaken"
+
+#: src/flfiles/flfiles.c:2713
+msgid "The Trash is empty"
+msgstr "De prullenbak is leeg"
+
+#: src/flfiles/flfiles.c:2724
+msgid "Nothing selected"
+msgstr "Niets geselecteerd"
+
+#: src/flfiles/flfiles.c:2755
+msgid "No app is set up to open %s"
+msgstr "Er is geen app ingesteld om %s te openen"
+
+#: src/flfiles/flfiles.c:2798
+#: src/flfiles/flfiles.c:2818
+msgid "Created %s"
+msgstr "%s gemaakt"
+
+#: src/flfiles/flfiles.c:2835
+msgid "A file with that name already exists."
+msgstr "Er bestaat al een bestand met die naam."
+
+#: src/flfiles/flfiles.c:2859
+msgid "flmount is busy, try again in a moment"
+msgstr "flmount is bezig, probeer het zo nog eens"
+
+#: src/flfiles/flfiles.c:2866
+msgid "Mounting %s..."
+msgstr "%s koppelen..."
+
+#: src/flfiles/flfiles.c:2866
+msgid "Ejecting %s..."
+msgstr "%s uitwerpen..."
+
+#: src/flfiles/flfiles.c:2871
+msgid "Cannot start flmount"
+msgstr "Kan flmount niet starten"
+
+#: src/flfiles/flfiles.c:2892
+msgid "Restore"
+msgstr "Herstellen"
+
+#: src/flfiles/flfiles.c:2893
+#: src/flfiles/flfiles.c:2899
+msgid "Copy"
+msgstr "Kopiëren"
+
+#: src/flfiles/flfiles.c:2894
+msgid "Delete for good"
+msgstr "Definitief verwijderen"
+
+#: src/flfiles/flfiles.c:2896
+msgid "Open"
+msgstr "Openen"
+
+#: src/flfiles/flfiles.c:2897
+msgid "Open with..."
+msgstr "Openen met..."
+
+#: src/flfiles/flfiles.c:2898
+msgid "Cut"
+msgstr "Knippen"
+
+#: src/flfiles/flfiles.c:2900
+#: src/flfiles/flfiles.c:2913
+msgid "Paste"
+msgstr "Plakken"
+
+#: src/flfiles/flfiles.c:2902
+msgid "Move to Trash"
+msgstr "Naar prullenbak verplaatsen"
+
+#: src/flfiles/flfiles.c:2904
+msgid "Extract here"
+msgstr "Hier uitpakken"
+
+#: src/flfiles/flfiles.c:2906
+msgid "Compress"
+msgstr "Comprimeren"
+
+#: src/flfiles/flfiles.c:2908
+#: src/flfiles/flfiles.c:3155
+msgid "Properties"
+msgstr "Eigenschappen"
+
+#: src/flfiles/flfiles.c:2909
+#: src/flfiles/flfiles.c:2914
+msgid "Open terminal here"
+msgstr "Terminal hier openen"
+
+#: src/flfiles/flfiles.c:2915
+msgid "Hide hidden files"
+msgstr "Verborgen bestanden verbergen"
+
+#: src/flfiles/flfiles.c:2915
+msgid "Show hidden files"
+msgstr "Verborgen bestanden tonen"
+
+#: src/flfiles/flfiles.c:3030
+#: src/flfiles/flfiles.c:3216
+msgid "OK"
+msgstr "OK"
+
+#: src/flfiles/flfiles.c:3031
+#: src/flfiles/flfiles.c:3057
+#: src/flfiles/flfiles.c:3099
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/flfiles/flfiles.c:3085
+msgid "Name clash"
+msgstr "Naamconflict"
+
+#: src/flfiles/flfiles.c:3087
+msgid "\"%s\" is already in \"%s\"."
+msgstr "\"%s\" staat al in \"%s\"."
+
+#: src/flfiles/flfiles.c:3091
+msgid "Replace it, keep both, or skip it."
+msgstr "Vervangen, beide houden of overslaan."
+
+#: src/flfiles/flfiles.c:3094
+msgid "Do the same for the rest"
+msgstr "Hetzelfde doen voor de rest"
+
+#: src/flfiles/flfiles.c:3096
+msgid "Replace"
+msgstr "Vervangen"
+
+#: src/flfiles/flfiles.c:3097
+msgid "Keep both"
+msgstr "Beide houden"
+
+#: src/flfiles/flfiles.c:3098
+msgid "Skip"
+msgstr "Overslaan"
+
+#: src/flfiles/flfiles.c:3122
+msgid "Open with"
+msgstr "Openen met"
+
+#: src/flfiles/flfiles.c:3125
+msgid "Choose an app for \"%s\" (%s)."
+msgstr "Kies een app voor \"%s\" (%s)."
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Name"
+msgstr "Naam"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Type"
+msgstr "Type"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Size"
+msgstr "Grootte"
+
+#: src/flfiles/flfiles.c:3157
+#: src/flfiles/flfiles.c:3410
+msgid "Modified"
+msgstr "Gewijzigd"
+
+#: src/flfiles/flfiles.c:3157
+msgid "Permissions"
+msgstr "Rechten"
+
+#: src/flfiles/flfiles.c:3157
+msgid "Location"
+msgstr "Locatie"
+
+#: src/flfiles/flfiles.c:3166
+msgid "Close"
+msgstr "Sluiten"
+
+#: src/flfiles/flfiles.c:3603
+msgid "Path"
+msgstr "Pad"
+
+#: src/flfiles/flfiles.c:3668
+msgid "PLACES"
+msgstr "PLAATSEN"
+
+#: src/flfiles/flfiles.c:3699
+msgid "DRIVES"
+msgstr "STATIONS"
+
+#: src/flfiles/flfiles.c:3725
+msgid "click to mount"
+msgstr "klik om te koppelen"
+
+#: src/flfiles/flfiles.c:3781
+msgid "Stopping"
+msgstr "Stoppen"
+
+#: src/flfiles/flfiles.c:3781
+msgid "Stop"
+msgstr "Stoppen"
+
+#: src/flfiles/flfiles.c:3830
+msgid "Moved"
+msgstr "Verplaatst"
+
+#: src/flfiles/flfiles.c:3832
+msgid "Copied"
+msgstr "Gekopieerd"
+
+#: src/flfiles/flfiles.c:3856
+#: src/flfiles/flfiles.c:4010
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d item"
+msgstr[1] "%d items"
+
+#: src/flfiles/flfiles.c:3946
+msgid "Copy %d item"
+msgid_plural "Copy %d items"
+msgstr[0] "%d item kopiëren"
+msgstr[1] "%d items kopiëren"
+
+#: src/flfiles/flfiles.c:3946
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "%d item verplaatsen"
+msgstr[1] "%d items verplaatsen"
+
+#: src/flfiles/flfiles.c:4005
+msgid "%d items, %s   (of %d)"
+msgstr "%d items, %s   (van %d)"
+
+#: src/flfiles/flfiles.c:4007
+msgid "%d items, %s"
+msgstr "%d items, %s"
+
+#: src/flfiles/flfiles.c:4011
+msgid "  (hidden files shown)"
+msgstr "  (verborgen bestanden getoond)"
+
+#: src/flfiles/flfiles.c:4275
+msgid "This folder is empty"
+msgstr "Deze map is leeg"
+
+#: src/flfiles/flfiles.c:4400
+msgid "Files"
+msgstr "Bestanden"

@@ -1,0 +1,603 @@
+# FreeLFS translation catalog: flstore, tr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flstore/tr.po
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:716
+msgid "Update available"
+msgstr "Güncelleme var"
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:951
+msgid "Installed"
+msgstr "Kurulu"
+
+#: src/flstore/flstore.c:795
+msgid "Cannot start the catalog indexer"
+msgstr "Katalog dizinleyicisi başlatılamadı"
+
+#: src/flstore/flstore.c:828
+msgid "Cannot start curl"
+msgstr "curl başlatılamadı"
+
+#: src/flstore/flstore.c:880
+msgid "Could not reach Flathub (curl status %d)"
+msgstr "Flathub'a ulaşılamadı (curl durumu %d)"
+
+#: src/flstore/flstore.c:892
+msgid "The catalog could not be read"
+msgstr "Katalog okunamadı"
+
+#: src/flstore/flstore.c:1662
+msgid "Flatpak is not installed"
+msgstr "Flatpak kurulu değil"
+
+#: src/flstore/flstore.c:1719
+msgid "Cannot start %s: %s"
+msgstr "%s başlatılamadı: %s"
+
+#: src/flstore/flstore.c:1777
+msgid "The change failed"
+msgstr "Değişiklik başarısız oldu"
+
+#: src/flstore/flstore.c:1782
+msgid "Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)"
+msgstr "Bu uygulama için yeterli boş bellek yok: canlı sistem uygulamaları RAM'de tutar (daha küçük bir uygulama deneyin ya da FreeLFS'i kurun)"
+
+#: src/flstore/flstore.c:1783
+msgid "Not enough free disk space for this app"
+msgstr "Bu uygulama için yeterli boş disk alanı yok"
+
+#: src/flstore/flstore.c:1786
+msgid "Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log"
+msgstr "Durum %d. Ayrıntılar: ~/.local/state/freelfs/log içindeki flstore-changes.log"
+
+#: src/flstore/flstore.c:1790
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Installed %s"
+msgstr "%s kuruldu"
+
+#: src/flstore/flstore.c:1790
+msgid "Updated %s"
+msgstr "%s güncellendi"
+
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Removed %s"
+msgstr "%s kaldırıldı"
+
+#: src/flstore/flstore.c:1794
+msgid "Flatpak apps are up to date"
+msgstr "Flatpak uygulamaları güncel"
+
+#: src/flstore/flstore.c:1796
+msgid "Unused runtimes removed"
+msgstr "Kullanılmayan çalışma zamanları kaldırıldı"
+
+#: src/flstore/flstore.c:1798
+msgid "Flathub added"
+msgstr "Flathub eklendi"
+
+#: src/flstore/flstore.c:1807
+#: src/flstore/flstore.c:2273
+msgid "unused runtimes"
+msgstr "kullanılmayan çalışma zamanları"
+
+#: src/flstore/flstore.c:2064
+msgid "~%.1f GB"
+msgstr "yaklaşık %.1f GB"
+
+#: src/flstore/flstore.c:2066
+msgid "~%.0f MB"
+msgstr "yaklaşık %.0f MB"
+
+#: src/flstore/flstore.c:2068
+msgid "under 1 MB"
+msgstr "1 MB'dan az"
+
+#: src/flstore/flstore.c:2087
+msgid "%s download, %s installed"
+msgstr "%s indirme, %s kurulu"
+
+#: src/flstore/flstore.c:2091
+msgid "a few GB"
+msgstr "birkaç GB"
+
+#: src/flstore/flstore.c:2187
+msgid "Starting %s"
+msgstr "%s başlatılıyor"
+
+#: src/flstore/flstore.c:2209
+msgid "all apps"
+msgstr "tüm uygulamalar"
+
+#: src/flstore/flstore.c:2355
+msgid "Wait until the change is finished"
+msgstr "Değişiklik bitene kadar bekleyin"
+
+#: src/flstore/flstore.c:2412
+#: src/flstore/flstore.c:2466
+msgid "Software Store"
+msgstr "Yazılım Mağazası"
+
+#: src/flstore/index.c:28
+msgid "Games"
+msgstr "Oyunlar"
+
+#: src/flstore/index.c:28
+msgid "Internet and chat"
+msgstr "İnternet ve sohbet"
+
+#: src/flstore/index.c:28
+msgid "Office"
+msgstr "Ofis"
+
+#: src/flstore/index.c:28
+msgid "Graphics and photo"
+msgstr "Grafik ve fotoğraf"
+
+#: src/flstore/index.c:29
+msgid "Audio and video"
+msgstr "Ses ve video"
+
+#: src/flstore/index.c:29
+msgid "Development"
+msgstr "Geliştirme"
+
+#: src/flstore/index.c:29
+msgid "Education and science"
+msgstr "Eğitim ve bilim"
+
+#: src/flstore/index.c:30
+msgid "Utilities and system"
+msgstr "Yardımcı programlar ve sistem"
+
+#: src/flstore/views.c:251
+msgid "Apps can be installed after you install FreeLFS"
+msgstr "Uygulamalar FreeLFS kurulduktan sonra yüklenebilir"
+
+#: src/flstore/views.c:252
+msgid "This is the live system: everything it writes, apps and their downloads included, is kept in memory and is gone at shutdown. One Flatpak app with its runtime takes 1 to 2 GB, more than most computers have to spare here. Install FreeLFS on this computer first; then the whole Flathub catalog is yours to use."
+msgstr "Bu canlı sistem: uygulamalar ve indirmeleri dahil yazdığı her şey RAM'de tutulur ve kapatınca silinir. Bir Flatpak uygulaması çalışma zamanıyla birlikte 1 ila 2 GB yer kaplar; bu, buradaki çoğu bilgisayarın boş alanından fazladır. Önce FreeLFS'i bu bilgisayara kurun; ardından tüm Flathub kataloğu kullanımınıza açılır."
+
+#: src/flstore/views.c:259
+msgid "Install FreeLFS"
+msgstr "FreeLFS'i kur"
+
+#: src/flstore/views.c:263
+msgid "Try one small app anyway"
+msgstr "Yine de küçük bir uygulama deneyin"
+
+#: src/flstore/views.c:269
+msgid "Room left for apps and downloads right now: %ld MB (memory). \"Try\" loads the Flathub catalog, which takes about 100 MB of it."
+msgstr "Şu anda uygulamalar ve indirmeler için kalan alan: %ld MB (bellek). \"Dene\" Flathub kataloğunu yükler; bu yaklaşık 100 MB yer kaplar."
+
+#: src/flstore/views.c:271
+msgid "\"Try\" loads the Flathub catalog, which takes about 100 MB of memory."
+msgstr "\"Dene\" Flathub kataloğunu yükler; bu yaklaşık 100 MB bellek kullanır."
+
+#: src/flstore/views.c:284
+msgid "The Flathub catalog could not be loaded."
+msgstr "Flathub kataloğu yüklenemedi."
+
+#: src/flstore/views.c:287
+msgid "Check the network connection. Installed apps and FreeLFS packages still work."
+msgstr "Ağ bağlantısını kontrol edin. Kurulu uygulamalar ve FreeLFS paketleri yine çalışır."
+
+#: src/flstore/views.c:288
+msgid "Try again"
+msgstr "Yeniden dene"
+
+#: src/flstore/views.c:292
+msgid "Downloading the Flathub catalog..."
+msgstr "Flathub kataloğu indiriliyor..."
+
+#: src/flstore/views.c:292
+msgid "Preparing the catalog..."
+msgstr "Katalog hazırlanıyor..."
+
+#: src/flstore/views.c:293
+msgid "The first time this takes a minute (about 11 MB); after that it is kept up to date in the background."
+msgstr "İlk seferde bu bir dakika sürer (yaklaşık 11 MB); sonrasında arka planda güncel tutulur."
+
+#: src/flstore/views.c:294
+msgid "Reading the app list. This happens once after each update of the catalog."
+msgstr "Uygulama listesi okunuyor. Bu, katalog her güncellendiğinde bir kez yapılır."
+
+#: src/flstore/views.c:313
+msgid "Featured"
+msgstr "Öne çıkanlar"
+
+#: src/flstore/views.c:318
+msgid "Recently updated"
+msgstr "Son güncellenenler"
+
+#: src/flstore/views.c:330
+msgid "Page %d of %d"
+msgstr "Sayfa %d / %d"
+
+#: src/flstore/views.c:333
+msgid "Previous"
+msgstr "Önceki"
+
+#: src/flstore/views.c:336
+msgid "Next"
+msgstr "Sonraki"
+
+#: src/flstore/views.c:362
+msgid "%d app from Flathub. Verified apps and apps with screenshots come first."
+msgid_plural "%d apps from Flathub. Verified apps and apps with screenshots come first."
+msgstr[0] "Flathub'da %d uygulama. Doğrulanmış uygulamalar ve ekran görüntüsü olanlar önce gelir."
+msgstr[1] "Flathub'da %d uygulama. Doğrulanmış uygulamalar ve ekran görüntüsü olanlar önce gelir."
+
+#: src/flstore/views.c:364
+#: src/flstore/views.c:1006
+msgid "FreeLFS packages"
+msgstr "FreeLFS paketleri"
+
+#: src/flstore/views.c:365
+msgid "%d package in the FreeLFS repository%s"
+msgid_plural "%d packages in the FreeLFS repository%s"
+msgstr[0] "FreeLFS deposunda %d paket%s"
+msgstr[1] "FreeLFS deposunda %d paket%s"
+
+#: src/flstore/views.c:366
+msgid ", some can be updated"
+msgstr ", bazıları güncellenebilir"
+
+#: src/flstore/views.c:368
+msgid "Results for \"%s\""
+msgstr "\"%s\" için sonuçlar"
+
+#: src/flstore/views.c:370
+msgid "%d FreeLFS package. Flathub apps can be installed after you install FreeLFS."
+msgid_plural "%d FreeLFS packages. Flathub apps can be installed after you install FreeLFS."
+msgstr[0] "%d FreeLFS paketi. Flathub uygulamaları FreeLFS kurulduktan sonra yüklenebilir."
+msgstr[1] "%d FreeLFS paketi. Flathub uygulamaları FreeLFS kurulduktan sonra yüklenebilir."
+
+#: src/flstore/views.c:372
+msgid "%d apps on Flathub, %d FreeLFS package"
+msgid_plural "%d apps on Flathub, %d FreeLFS packages"
+msgstr[0] "Flathub'da %d uygulama, %d FreeLFS paketi"
+msgstr[1] "Flathub'da %d uygulama, %d FreeLFS paketi"
+
+#: src/flstore/views.c:374
+msgid "%d app on Flathub"
+msgid_plural "%d apps on Flathub"
+msgstr[0] "Flathub'da %d uygulama"
+msgstr[1] "Flathub'da %d uygulama"
+
+#: src/flstore/views.c:381
+msgid "All"
+msgstr "Tümü"
+
+#: src/flstore/views.c:399
+msgid "No package repository is configured."
+msgstr "Yapılandırılmış bir paket deposu yok."
+
+#: src/flstore/views.c:400
+msgid "FreeLFS has nowhere to get its own packages from yet. Add a line \"repo NAME URL\" to /etc/flpkg.conf and sync the index (flpkg sync, as root). Apps from Flathub work without it."
+msgstr "FreeLFS paketlerini alacağı bir yer henüz yok. /etc/flpkg.conf dosyasına \"repo NAME URL\" satırı ekleyin ve dizini eşitleyin (root olarak flpkg sync). Flathub uygulamaları bu olmadan da çalışır."
+
+#: src/flstore/views.c:403
+#: src/flstore/views.c:663
+#: src/flstore/views.c:665
+msgid "Loading..."
+msgstr "Yükleniyor..."
+
+#: src/flstore/views.c:405
+msgid "The repository has no packages."
+msgstr "Deponun paketi yok."
+
+#: src/flstore/views.c:405
+msgid "Sync the index with flpkg sync (as root)."
+msgstr "Dizini flpkg sync ile eşitleyin (root olarak)."
+
+#: src/flstore/views.c:407
+msgid "Nothing found."
+msgstr "Bir şey bulunamadı."
+
+#: src/flstore/views.c:407
+msgid "No apps in this category."
+msgstr "Bu kategoride uygulama yok."
+
+#: src/flstore/views.c:408
+msgid "Try fewer or different words."
+msgstr "Daha az ya da farklı sözcükler deneyin."
+
+#: src/flstore/views.c:431
+msgid "Proprietary"
+msgstr "Tescilli"
+
+#: src/flstore/views.c:494
+msgid "Version "
+msgstr "Sürüm "
+
+#: src/flstore/views.c:510
+msgid "Removing..."
+msgstr "Kaldırılıyor..."
+
+#: src/flstore/views.c:511
+msgid "Updating..."
+msgstr "Güncelleniyor..."
+
+#: src/flstore/views.c:511
+msgid "Installing..."
+msgstr "Kuruluyor..."
+
+#: src/flstore/views.c:512
+msgid "Waiting for the other changes..."
+msgstr "Diğer işlemler bekleniyor..."
+
+#: src/flstore/views.c:522
+msgid "Flatpak is not installed, so Flathub apps cannot be installed here."
+msgstr "Flatpak kurulu olmadığı için Flathub uygulamaları burada kurulamaz."
+
+#: src/flstore/views.c:524
+msgid "Add Flathub first"
+msgstr "Önce Flathub'ı ekle"
+
+#: src/flstore/views.c:528
+msgid "Remove %s?"
+msgstr "%s kaldırılsın mı?"
+
+#: src/flstore/views.c:531
+#: src/flstore/views.c:565
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/flstore/views.c:533
+#: src/flstore/views.c:849
+#: src/flstore/views.c:1070
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/flstore/views.c:539
+msgid "Install"
+msgstr "Kur"
+
+#: src/flstore/views.c:546
+msgid "%.1f GB free. "
+msgstr "%.1f GB boş. "
+
+#: src/flstore/views.c:547
+msgid "%sRuntimes come along: 1 to 2 GB the first time."
+msgstr "%sÇalışma zamanları da gelir: ilk seferde 1 ila 2 GB."
+
+#: src/flstore/views.c:552
+msgid "Live system: apps stay in memory, gone at shutdown."
+msgstr "Canlı sistem: uygulamalar RAM'de tutulur, kapatınca silinir."
+
+#: src/flstore/views.c:556
+msgid "Update"
+msgstr "Güncelle"
+
+#: src/flstore/views.c:561
+msgid "Open"
+msgstr "Aç"
+
+#: src/flstore/views.c:597
+msgid "This screenshot is not available."
+msgstr "Bu ekran görüntüsü kullanılamıyor."
+
+#: src/flstore/views.c:597
+msgid "Loading screenshot..."
+msgstr "Ekran görüntüsü yükleniyor..."
+
+#: src/flstore/views.c:642
+msgid "About"
+msgstr "Hakkında"
+
+#: src/flstore/views.c:648
+msgid "No description available."
+msgstr "Açıklama yok."
+
+#: src/flstore/views.c:650
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#: src/flstore/views.c:654
+msgid "VERSION"
+msgstr "SÜRÜM"
+
+#: src/flstore/views.c:660
+msgid "LICENSE"
+msgstr "LİSANS"
+
+#: src/flstore/views.c:663
+msgid "DOWNLOAD SIZE"
+msgstr "İNDİRME BOYUTU"
+
+#: src/flstore/views.c:664
+msgid "INSTALLED SIZE"
+msgstr "KURULU BOYUT"
+
+#: src/flstore/views.c:664
+msgid "SIZE ON DISK"
+msgstr "DİSKTEKİ BOYUT"
+
+#: src/flstore/views.c:667
+msgid "SOURCE"
+msgstr "KAYNAK"
+
+#: src/flstore/views.c:667
+msgid "Flathub (installed for your account only)"
+msgstr "Flathub (yalnızca hesabınız için kurulu)"
+
+#: src/flstore/views.c:668
+msgid "Nix (nixpkgs), installed for your account only"
+msgstr "Nix (nixpkgs), yalnızca hesabınız için kurulu"
+
+#: src/flstore/views.c:668
+msgid "FreeLFS repository"
+msgstr "FreeLFS deposu"
+
+#: src/flstore/views.c:670
+msgid "DEVELOPER"
+msgstr "GELİŞTİRİCİ"
+
+#: src/flstore/views.c:672
+#: src/flstore/views.c:674
+msgid "WEBSITE"
+msgstr "WEB SİTESİ"
+
+#: src/flstore/views.c:680
+#: src/flstore/views.c:1008
+msgid "CATEGORIES"
+msgstr "KATEGORİLER"
+
+#: src/flstore/views.c:683
+msgid "DEPENDS ON"
+msgstr "BAĞLI OLDUĞU"
+
+#: src/flstore/views.c:684
+msgid "GROUPS"
+msgstr "GRUPLAR"
+
+#: src/flstore/views.c:686
+msgid "APPLICATION ID"
+msgstr "UYGULAMA KİMLİĞİ"
+
+#: src/flstore/views.c:686
+msgid "PACKAGE"
+msgstr "PAKET"
+
+#: src/flstore/views.c:730
+msgid "%s to %s   %s"
+msgstr "%s - %s   %s"
+
+#: src/flstore/views.c:768
+msgid "Apps  %d"
+msgstr "Uygulamalar  %d"
+
+#: src/flstore/views.c:769
+msgid "System packages  %d"
+msgstr "Sistem paketleri  %d"
+
+#: src/flstore/views.c:774
+msgid "Remove unused runtimes"
+msgstr "Kullanılmayan çalışma zamanlarını kaldır"
+
+#: src/flstore/views.c:780
+msgid "Flatpak is not installed."
+msgstr "Flatpak kurulu değil."
+
+#: src/flstore/views.c:781
+msgid "Flathub apps run through Flatpak. Install the flatpak package first."
+msgstr "Flathub uygulamaları Flatpak ile çalışır. Önce flatpak paketini kurun."
+
+#: src/flstore/views.c:785
+msgid "Nothing installed matches."
+msgstr "Kurulu öğeler arasında eşleşen yok."
+
+#: src/flstore/views.c:787
+msgid "No apps installed yet."
+msgstr "Henüz kurulu uygulama yok."
+
+#: src/flstore/views.c:788
+msgid "Find one in Explore and press Install. Apps from Flathub are installed for your account only."
+msgstr "Keşfet bölümünde bir uygulama bulup Kur'a basın. Flathub uygulamaları yalnızca hesabınız için kurulur."
+
+#: src/flstore/views.c:790
+msgid "No packages are installed."
+msgstr "Hiçbir paket kurulu değil."
+
+#: src/flstore/views.c:805
+msgid "Checking for updates..."
+msgstr "Güncellemeler denetleniyor..."
+
+#: src/flstore/views.c:807
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "%d güncelleme var"
+msgstr[1] "%d güncelleme var"
+
+#: src/flstore/views.c:809
+msgid "Everything is up to date"
+msgstr "Her şey güncel"
+
+#: src/flstore/views.c:815
+msgid "Last checked at %s. Flatpak apps and FreeLFS packages. Nothing is installed until you say so."
+msgstr "Son denetim: %s. Flatpak uygulamaları ve FreeLFS paketleri. Siz onaylamadan hiçbir şey kurulmaz."
+
+#: src/flstore/views.c:820
+msgid "Update all"
+msgstr "Tümünü güncelle"
+
+#: src/flstore/views.c:822
+msgid "Check now"
+msgstr "Şimdi denetle"
+
+#: src/flstore/views.c:846
+msgid "Close"
+msgstr "Kapat"
+
+#: src/flstore/views.c:852
+msgid "Hide log"
+msgstr "Günlüğü gizle"
+
+#: src/flstore/views.c:852
+msgid "Show log"
+msgstr "Günlüğü göster"
+
+#: src/flstore/views.c:864
+msgid "Step %d of %d"
+msgstr "Adım %d / %d"
+
+#: src/flstore/views.c:875
+msgid "%s received"
+msgstr "%s alındı"
+
+#: src/flstore/views.c:883
+msgid "waiting for the network"
+msgstr "ağ bekleniyor"
+
+#: src/flstore/views.c:889
+msgid "%d more waiting"
+msgstr "%d tane daha bekliyor"
+
+#: src/flstore/views.c:930
+msgid "Waiting for output..."
+msgstr "Çıktı bekleniyor..."
+
+#: src/flstore/views.c:930
+msgid "No output."
+msgstr "Çıktı yok."
+
+#: src/flstore/views.c:950
+msgid "Explore"
+msgstr "Keşfet"
+
+#: src/flstore/views.c:952
+msgid "Updates"
+msgstr "Güncellemeler"
+
+#: src/flstore/views.c:982
+msgid "Filter installed"
+msgstr "Kurulu olanları süz"
+
+#: src/flstore/views.c:982
+msgid "Search apps and packages"
+msgstr "Uygulama ve paketlerde ara"
+
+#: src/flstore/views.c:1006
+msgid "Home"
+msgstr "Ana klasör"
+
+#: src/flstore/views.c:1056
+msgid "Install on a live system?"
+msgstr "Canlı sistemde kurulsun mu?"
+
+#: src/flstore/views.c:1064
+msgid " Room left for apps: %.1f GB."
+msgstr " Uygulamalar için kalan alan: %.1f GB."
+
+#: src/flstore/views.c:1065
+msgid "This is a live system. %s and what it needs (%s) will be stored in RAM and lost at shutdown.%s"
+msgstr "Bu bir canlı sistem. %s ve ihtiyaç duyduğu şeyler (%s) RAM'de tutulur ve kapatınca kaybolur.%s"
+
+#: src/flstore/views.c:1068
+msgid "Install anyway"
+msgstr "Yine de kur"

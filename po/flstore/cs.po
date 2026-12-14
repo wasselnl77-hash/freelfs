@@ -1,0 +1,609 @@
+# FreeLFS translation catalog: flstore, cs
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flstore/cs.po
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:716
+msgid "Update available"
+msgstr "Je k dispozici aktualizace"
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:951
+msgid "Installed"
+msgstr "Nainstalováno"
+
+#: src/flstore/flstore.c:795
+msgid "Cannot start the catalog indexer"
+msgstr "Nelze spustit indexer katalogu"
+
+#: src/flstore/flstore.c:828
+msgid "Cannot start curl"
+msgstr "Nelze spustit curl"
+
+#: src/flstore/flstore.c:880
+msgid "Could not reach Flathub (curl status %d)"
+msgstr "Nelze se připojit k Flathubu (stav curl %d)"
+
+#: src/flstore/flstore.c:892
+msgid "The catalog could not be read"
+msgstr "Katalog nelze přečíst"
+
+#: src/flstore/flstore.c:1662
+msgid "Flatpak is not installed"
+msgstr "Flatpak není nainstalován"
+
+#: src/flstore/flstore.c:1719
+msgid "Cannot start %s: %s"
+msgstr "Nelze spustit %s: %s"
+
+#: src/flstore/flstore.c:1777
+msgid "The change failed"
+msgstr "Změnu se nepodařilo provést"
+
+#: src/flstore/flstore.c:1782
+msgid "Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)"
+msgstr "Pro tuto aplikaci není dost volné paměti: živý systém drží aplikace v paměti RAM (zkuste menší aplikaci, nebo nainstalujte FreeLFS)"
+
+#: src/flstore/flstore.c:1783
+msgid "Not enough free disk space for this app"
+msgstr "Pro tuto aplikaci není dost volného místa na disku"
+
+#: src/flstore/flstore.c:1786
+msgid "Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log"
+msgstr "Stav %d. Podrobnosti: flstore-changes.log v ~/.local/state/freelfs/log"
+
+#: src/flstore/flstore.c:1790
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Installed %s"
+msgstr "Nainstalováno: %s"
+
+#: src/flstore/flstore.c:1790
+msgid "Updated %s"
+msgstr "Aktualizováno: %s"
+
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Removed %s"
+msgstr "Odebráno: %s"
+
+#: src/flstore/flstore.c:1794
+msgid "Flatpak apps are up to date"
+msgstr "Aplikace Flatpak jsou aktuální"
+
+#: src/flstore/flstore.c:1796
+msgid "Unused runtimes removed"
+msgstr "Nepoužívaná běhová prostředí byla odstraněna"
+
+#: src/flstore/flstore.c:1798
+msgid "Flathub added"
+msgstr "Flathub přidán"
+
+#: src/flstore/flstore.c:1807
+#: src/flstore/flstore.c:2273
+msgid "unused runtimes"
+msgstr "nepoužívaná běhová prostředí"
+
+#: src/flstore/flstore.c:2064
+msgid "~%.1f GB"
+msgstr "~%.1f GB"
+
+#: src/flstore/flstore.c:2066
+msgid "~%.0f MB"
+msgstr "~%.0f MB"
+
+#: src/flstore/flstore.c:2068
+msgid "under 1 MB"
+msgstr "méně než 1 MB"
+
+#: src/flstore/flstore.c:2087
+msgid "%s download, %s installed"
+msgstr "stažení %s, nainstalováno %s"
+
+#: src/flstore/flstore.c:2091
+msgid "a few GB"
+msgstr "několik GB"
+
+#: src/flstore/flstore.c:2187
+msgid "Starting %s"
+msgstr "Spouštění %s"
+
+#: src/flstore/flstore.c:2209
+msgid "all apps"
+msgstr "všechny aplikace"
+
+#: src/flstore/flstore.c:2355
+msgid "Wait until the change is finished"
+msgstr "Počkejte, až bude změna dokončena"
+
+#: src/flstore/flstore.c:2412
+#: src/flstore/flstore.c:2466
+msgid "Software Store"
+msgstr "Softwarový obchod"
+
+#: src/flstore/index.c:28
+msgid "Games"
+msgstr "Hry"
+
+#: src/flstore/index.c:28
+msgid "Internet and chat"
+msgstr "Internet a chat"
+
+#: src/flstore/index.c:28
+msgid "Office"
+msgstr "Kancelář"
+
+#: src/flstore/index.c:28
+msgid "Graphics and photo"
+msgstr "Grafika a fotografie"
+
+#: src/flstore/index.c:29
+msgid "Audio and video"
+msgstr "Zvuk a video"
+
+#: src/flstore/index.c:29
+msgid "Development"
+msgstr "Vývoj"
+
+#: src/flstore/index.c:29
+msgid "Education and science"
+msgstr "Vzdělávání a věda"
+
+#: src/flstore/index.c:30
+msgid "Utilities and system"
+msgstr "Nástroje a systém"
+
+#: src/flstore/views.c:251
+msgid "Apps can be installed after you install FreeLFS"
+msgstr "Aplikace lze nainstalovat až po instalaci FreeLFS"
+
+#: src/flstore/views.c:252
+msgid "This is the live system: everything it writes, apps and their downloads included, is kept in memory and is gone at shutdown. One Flatpak app with its runtime takes 1 to 2 GB, more than most computers have to spare here. Install FreeLFS on this computer first; then the whole Flathub catalog is yours to use."
+msgstr "Toto je živý systém: vše, co zapisuje, včetně aplikací a jejich stažených souborů, zůstává v paměti a při vypnutí zmizí. Jedna aplikace Flatpak s běhovým prostředím zabere 1 až 2 GB, což je u většiny počítačů víc, než mají volné. Nejprve nainstalujte FreeLFS do tohoto počítače; potom bude celý katalog Flathubu k dispozici."
+
+#: src/flstore/views.c:259
+msgid "Install FreeLFS"
+msgstr "Nainstalovat FreeLFS"
+
+#: src/flstore/views.c:263
+msgid "Try one small app anyway"
+msgstr "Přesto vyzkoušet jednu malou aplikaci"
+
+#: src/flstore/views.c:269
+msgid "Room left for apps and downloads right now: %ld MB (memory). \"Try\" loads the Flathub catalog, which takes about 100 MB of it."
+msgstr "Pro aplikace a stahování je teď volných %ld MB (paměť). Tlačítko „Vyzkoušet“ načte katalog Flathubu, který zabere asi 100 MB z nich."
+
+#: src/flstore/views.c:271
+msgid "\"Try\" loads the Flathub catalog, which takes about 100 MB of memory."
+msgstr "„Vyzkoušet“ načte katalog Flathubu, který zabere asi 100 MB paměti."
+
+#: src/flstore/views.c:284
+msgid "The Flathub catalog could not be loaded."
+msgstr "Katalog Flathubu nelze načíst."
+
+#: src/flstore/views.c:287
+msgid "Check the network connection. Installed apps and FreeLFS packages still work."
+msgstr "Zkontrolujte síťové připojení. Nainstalované aplikace a balíčky FreeLFS fungují dál."
+
+#: src/flstore/views.c:288
+msgid "Try again"
+msgstr "Zkusit znovu"
+
+#: src/flstore/views.c:292
+msgid "Downloading the Flathub catalog..."
+msgstr "Stahování katalogu Flathubu..."
+
+#: src/flstore/views.c:292
+msgid "Preparing the catalog..."
+msgstr "Příprava katalogu..."
+
+#: src/flstore/views.c:293
+msgid "The first time this takes a minute (about 11 MB); after that it is kept up to date in the background."
+msgstr "Poprvé to trvá minutu (asi 11 MB); potom se katalog na pozadí udržuje aktuální."
+
+#: src/flstore/views.c:294
+msgid "Reading the app list. This happens once after each update of the catalog."
+msgstr "Načítání seznamu aplikací. Děje se to jednou po každé aktualizaci katalogu."
+
+#: src/flstore/views.c:313
+msgid "Featured"
+msgstr "Doporučené"
+
+#: src/flstore/views.c:318
+msgid "Recently updated"
+msgstr "Nedávno aktualizované"
+
+#: src/flstore/views.c:330
+msgid "Page %d of %d"
+msgstr "Stránka %d z %d"
+
+#: src/flstore/views.c:333
+msgid "Previous"
+msgstr "Předchozí"
+
+#: src/flstore/views.c:336
+msgid "Next"
+msgstr "Další"
+
+#: src/flstore/views.c:362
+msgid "%d app from Flathub. Verified apps and apps with screenshots come first."
+msgid_plural "%d apps from Flathub. Verified apps and apps with screenshots come first."
+msgstr[0] "%d aplikace z Flathubu. Ověřené aplikace a aplikace se snímky obrazovky jsou na začátku."
+msgstr[1] "%d aplikace z Flathubu. Ověřené aplikace a aplikace se snímky obrazovky jsou na začátku."
+msgstr[2] "%d aplikací z Flathubu. Ověřené aplikace a aplikace se snímky obrazovky jsou na začátku."
+
+#: src/flstore/views.c:364
+#: src/flstore/views.c:1006
+msgid "FreeLFS packages"
+msgstr "Balíčky FreeLFS"
+
+#: src/flstore/views.c:365
+msgid "%d package in the FreeLFS repository%s"
+msgid_plural "%d packages in the FreeLFS repository%s"
+msgstr[0] "%d balíček v repozitáři FreeLFS%s"
+msgstr[1] "%d balíčky v repozitáři FreeLFS%s"
+msgstr[2] "%d balíčků v repozitáři FreeLFS%s"
+
+#: src/flstore/views.c:366
+msgid ", some can be updated"
+msgstr ", některé lze aktualizovat"
+
+#: src/flstore/views.c:368
+msgid "Results for \"%s\""
+msgstr "Výsledky pro „%s“"
+
+#: src/flstore/views.c:370
+msgid "%d FreeLFS package. Flathub apps can be installed after you install FreeLFS."
+msgid_plural "%d FreeLFS packages. Flathub apps can be installed after you install FreeLFS."
+msgstr[0] "%d balíček FreeLFS. Aplikace z Flathubu lze nainstalovat až po instalaci FreeLFS."
+msgstr[1] "%d balíčky FreeLFS. Aplikace z Flathubu lze nainstalovat až po instalaci FreeLFS."
+msgstr[2] "%d balíčků FreeLFS. Aplikace z Flathubu lze nainstalovat až po instalaci FreeLFS."
+
+#: src/flstore/views.c:372
+msgid "%d apps on Flathub, %d FreeLFS package"
+msgid_plural "%d apps on Flathub, %d FreeLFS packages"
+msgstr[0] "%d aplikace na Flathubu, %d balíček FreeLFS"
+msgstr[1] "%d aplikace na Flathubu, %d balíčky FreeLFS"
+msgstr[2] "%d aplikací na Flathubu, %d balíčků FreeLFS"
+
+#: src/flstore/views.c:374
+msgid "%d app on Flathub"
+msgid_plural "%d apps on Flathub"
+msgstr[0] "%d aplikace na Flathubu"
+msgstr[1] "%d aplikace na Flathubu"
+msgstr[2] "%d aplikací na Flathubu"
+
+#: src/flstore/views.c:381
+msgid "All"
+msgstr "Vše"
+
+#: src/flstore/views.c:399
+msgid "No package repository is configured."
+msgstr "Není nastaven žádný repozitář balíčků."
+
+#: src/flstore/views.c:400
+msgid "FreeLFS has nowhere to get its own packages from yet. Add a line \"repo NAME URL\" to /etc/flpkg.conf and sync the index (flpkg sync, as root). Apps from Flathub work without it."
+msgstr "FreeLFS zatím nemá odkud získat vlastní balíčky. Přidejte řádek „repo NAME URL“ do /etc/flpkg.conf a synchronizujte index (flpkg sync, jako root). Aplikace z Flathubu fungují i bez toho."
+
+#: src/flstore/views.c:403
+#: src/flstore/views.c:663
+#: src/flstore/views.c:665
+msgid "Loading..."
+msgstr "Načítání..."
+
+#: src/flstore/views.c:405
+msgid "The repository has no packages."
+msgstr "Repozitář neobsahuje žádné balíčky."
+
+#: src/flstore/views.c:405
+msgid "Sync the index with flpkg sync (as root)."
+msgstr "Synchronizujte index příkazem flpkg sync (jako root)."
+
+#: src/flstore/views.c:407
+msgid "Nothing found."
+msgstr "Nic nenalezeno."
+
+#: src/flstore/views.c:407
+msgid "No apps in this category."
+msgstr "V této kategorii nejsou žádné aplikace."
+
+#: src/flstore/views.c:408
+msgid "Try fewer or different words."
+msgstr "Zkuste méně slov nebo jiná slova."
+
+#: src/flstore/views.c:431
+msgid "Proprietary"
+msgstr "Proprietární"
+
+#: src/flstore/views.c:494
+msgid "Version "
+msgstr "Verze "
+
+#: src/flstore/views.c:510
+msgid "Removing..."
+msgstr "Odebírání..."
+
+#: src/flstore/views.c:511
+msgid "Updating..."
+msgstr "Aktualizace..."
+
+#: src/flstore/views.c:511
+msgid "Installing..."
+msgstr "Instalace..."
+
+#: src/flstore/views.c:512
+msgid "Waiting for the other changes..."
+msgstr "Čekání na ostatní změny..."
+
+#: src/flstore/views.c:522
+msgid "Flatpak is not installed, so Flathub apps cannot be installed here."
+msgstr "Flatpak není nainstalován, takže zde nelze instalovat aplikace z Flathubu."
+
+#: src/flstore/views.c:524
+msgid "Add Flathub first"
+msgstr "Nejprve přidat Flathub"
+
+#: src/flstore/views.c:528
+msgid "Remove %s?"
+msgstr "Odebrat %s?"
+
+#: src/flstore/views.c:531
+#: src/flstore/views.c:565
+msgid "Remove"
+msgstr "Odebrat"
+
+#: src/flstore/views.c:533
+#: src/flstore/views.c:849
+#: src/flstore/views.c:1070
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/flstore/views.c:539
+msgid "Install"
+msgstr "Instalovat"
+
+#: src/flstore/views.c:546
+msgid "%.1f GB free. "
+msgstr "Volné místo: %.1f GB. "
+
+#: src/flstore/views.c:547
+msgid "%sRuntimes come along: 1 to 2 GB the first time."
+msgstr "%sBěhová prostředí jsou součástí: při prvním použití 1 až 2 GB."
+
+#: src/flstore/views.c:552
+msgid "Live system: apps stay in memory, gone at shutdown."
+msgstr "Živý systém: aplikace zůstávají v paměti a při vypnutí zmizí."
+
+#: src/flstore/views.c:556
+msgid "Update"
+msgstr "Aktualizovat"
+
+#: src/flstore/views.c:561
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/flstore/views.c:597
+msgid "This screenshot is not available."
+msgstr "Tento snímek obrazovky není k dispozici."
+
+#: src/flstore/views.c:597
+msgid "Loading screenshot..."
+msgstr "Načítání snímku obrazovky..."
+
+#: src/flstore/views.c:642
+msgid "About"
+msgstr "O aplikaci"
+
+#: src/flstore/views.c:648
+msgid "No description available."
+msgstr "Popis není k dispozici."
+
+#: src/flstore/views.c:650
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: src/flstore/views.c:654
+msgid "VERSION"
+msgstr "VERZE"
+
+#: src/flstore/views.c:660
+msgid "LICENSE"
+msgstr "LICENCE"
+
+#: src/flstore/views.c:663
+msgid "DOWNLOAD SIZE"
+msgstr "VELIKOST KE STAŽENÍ"
+
+#: src/flstore/views.c:664
+msgid "INSTALLED SIZE"
+msgstr "VELIKOST PO INSTALACI"
+
+#: src/flstore/views.c:664
+msgid "SIZE ON DISK"
+msgstr "VELIKOST NA DISKU"
+
+#: src/flstore/views.c:667
+msgid "SOURCE"
+msgstr "ZDROJ"
+
+#: src/flstore/views.c:667
+msgid "Flathub (installed for your account only)"
+msgstr "Flathub (nainstalováno jen pro váš účet)"
+
+#: src/flstore/views.c:668
+msgid "Nix (nixpkgs), installed for your account only"
+msgstr "Nix (nixpkgs), nainstalováno jen pro váš účet"
+
+#: src/flstore/views.c:668
+msgid "FreeLFS repository"
+msgstr "Repozitář FreeLFS"
+
+#: src/flstore/views.c:670
+msgid "DEVELOPER"
+msgstr "VÝVOJÁŘ"
+
+#: src/flstore/views.c:672
+#: src/flstore/views.c:674
+msgid "WEBSITE"
+msgstr "WEBOVÁ STRÁNKA"
+
+#: src/flstore/views.c:680
+#: src/flstore/views.c:1008
+msgid "CATEGORIES"
+msgstr "KATEGORIE"
+
+#: src/flstore/views.c:683
+msgid "DEPENDS ON"
+msgstr "ZÁVISÍ NA"
+
+#: src/flstore/views.c:684
+msgid "GROUPS"
+msgstr "SKUPINY"
+
+#: src/flstore/views.c:686
+msgid "APPLICATION ID"
+msgstr "ID APLIKACE"
+
+#: src/flstore/views.c:686
+msgid "PACKAGE"
+msgstr "BALÍČEK"
+
+#: src/flstore/views.c:730
+msgid "%s to %s   %s"
+msgstr "%s do %s   %s"
+
+#: src/flstore/views.c:768
+msgid "Apps  %d"
+msgstr "Aplikace  %d"
+
+#: src/flstore/views.c:769
+msgid "System packages  %d"
+msgstr "Systémové balíčky  %d"
+
+#: src/flstore/views.c:774
+msgid "Remove unused runtimes"
+msgstr "Odstranit nepoužívaná běhová prostředí"
+
+#: src/flstore/views.c:780
+msgid "Flatpak is not installed."
+msgstr "Flatpak není nainstalován."
+
+#: src/flstore/views.c:781
+msgid "Flathub apps run through Flatpak. Install the flatpak package first."
+msgstr "Aplikace z Flathubu běží přes Flatpak. Nejprve nainstalujte balíček flatpak."
+
+#: src/flstore/views.c:785
+msgid "Nothing installed matches."
+msgstr "Žádná nainstalovaná položka neodpovídá."
+
+#: src/flstore/views.c:787
+msgid "No apps installed yet."
+msgstr "Zatím nejsou nainstalované žádné aplikace."
+
+#: src/flstore/views.c:788
+msgid "Find one in Explore and press Install. Apps from Flathub are installed for your account only."
+msgstr "Najděte si ji v sekci Prozkoumat a stiskněte Instalovat. Aplikace z Flathubu se instalují jen pro váš účet."
+
+#: src/flstore/views.c:790
+msgid "No packages are installed."
+msgstr "Nejsou nainstalované žádné balíčky."
+
+#: src/flstore/views.c:805
+msgid "Checking for updates..."
+msgstr "Kontrola aktualizací..."
+
+#: src/flstore/views.c:807
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "%d aktualizace k dispozici"
+msgstr[1] "%d aktualizace k dispozici"
+msgstr[2] "%d aktualizací k dispozici"
+
+#: src/flstore/views.c:809
+msgid "Everything is up to date"
+msgstr "Vše je aktuální"
+
+#: src/flstore/views.c:815
+msgid "Last checked at %s. Flatpak apps and FreeLFS packages. Nothing is installed until you say so."
+msgstr "Naposledy zkontrolováno %s. Aplikace Flatpak a balíčky FreeLFS. Nic se neinstaluje, dokud to nepotvrdíte."
+
+#: src/flstore/views.c:820
+msgid "Update all"
+msgstr "Aktualizovat vše"
+
+#: src/flstore/views.c:822
+msgid "Check now"
+msgstr "Zkontrolovat nyní"
+
+#: src/flstore/views.c:846
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/flstore/views.c:852
+msgid "Hide log"
+msgstr "Skrýt log"
+
+#: src/flstore/views.c:852
+msgid "Show log"
+msgstr "Zobrazit log"
+
+#: src/flstore/views.c:864
+msgid "Step %d of %d"
+msgstr "Krok %d z %d"
+
+#: src/flstore/views.c:875
+msgid "%s received"
+msgstr "%s přijato"
+
+#: src/flstore/views.c:883
+msgid "waiting for the network"
+msgstr "čeká se na síť"
+
+#: src/flstore/views.c:889
+msgid "%d more waiting"
+msgstr "dalších %d čeká"
+
+#: src/flstore/views.c:930
+msgid "Waiting for output..."
+msgstr "Čekání na výstup..."
+
+#: src/flstore/views.c:930
+msgid "No output."
+msgstr "Žádný výstup."
+
+#: src/flstore/views.c:950
+msgid "Explore"
+msgstr "Prozkoumat"
+
+#: src/flstore/views.c:952
+msgid "Updates"
+msgstr "Aktualizace"
+
+#: src/flstore/views.c:982
+msgid "Filter installed"
+msgstr "Filtrovat nainstalované"
+
+#: src/flstore/views.c:982
+msgid "Search apps and packages"
+msgstr "Hledat aplikace a balíčky"
+
+#: src/flstore/views.c:1006
+msgid "Home"
+msgstr "Domů"
+
+#: src/flstore/views.c:1056
+msgid "Install on a live system?"
+msgstr "Nainstalovat na živý systém?"
+
+#: src/flstore/views.c:1064
+msgid " Room left for apps: %.1f GB."
+msgstr " Volné místo pro aplikace: %.1f GB."
+
+#: src/flstore/views.c:1065
+msgid "This is a live system. %s and what it needs (%s) will be stored in RAM and lost at shutdown.%s"
+msgstr "Toto je živý systém. %s a to, co potřebuje (%s), se uloží do paměti a při vypnutí se ztratí.%s"
+
+#: src/flstore/views.c:1068
+msgid "Install anyway"
+msgstr "Přesto nainstalovat"

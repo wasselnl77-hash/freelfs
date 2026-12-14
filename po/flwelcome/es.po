@@ -1,0 +1,60 @@
+# FreeLFS translation catalog: flwelcome, es
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flwelcome/es.po
+
+#: src/flwelcome/flwelcome.c:164
+msgid "%s, build %s"
+msgstr "%s, compilación %s"
+
+#: src/flwelcome/flwelcome.c:323
+msgid "Thanks for trying FreeLFS!"
+msgstr "¡Gracias por probar FreeLFS!"
+
+#: src/flwelcome/flwelcome.c:325
+msgid "An independent Linux distribution, built from scratch."
+msgstr "Una distribución Linux independiente, creada desde cero."
+
+#: src/flwelcome/flwelcome.c:330
+msgid "FreeLFS is using %ld MB of RAM"
+msgstr "FreeLFS usa %ld MB de memoria RAM"
+
+#: src/flwelcome/flwelcome.c:339
+msgid "Getting started"
+msgstr "Primeros pasos"
+
+#: src/flwelcome/flwelcome.c:339
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/flwelcome/flwelcome.c:339
+msgid "Software Store"
+msgstr "Tienda de software"
+
+#: src/flwelcome/flwelcome.c:339
+msgid "Manual and help"
+msgstr "Manual y ayuda"
+
+#: src/flwelcome/flwelcome.c:340
+msgid "Report a bug"
+msgstr "Informar de un error"
+
+#: src/flwelcome/flwelcome.c:340
+msgid "Website"
+msgstr "Sitio web"
+
+#: src/flwelcome/flwelcome.c:340
+msgid "Source code"
+msgstr "Código fuente"
+
+#: src/flwelcome/flwelcome.c:383
+msgid "Show this at every login"
+msgstr "Mostrar esto en cada inicio de sesión"
+
+#: src/flwelcome/flwelcome.c:385
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/flwelcome/flwelcome.c:426
+msgid "Welcome to FreeLFS"
+msgstr "Bienvenido a FreeLFS"

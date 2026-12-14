@@ -1,0 +1,551 @@
+# FreeLFS translation catalog: flhw, sv
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flhw/sv.po
+
+#: src/flhw/flhw.c:167
+msgid "Working"
+msgstr "Fungerar"
+
+#: src/flhw/flhw.c:170
+msgid "No driver"
+msgstr "Ingen drivrutin"
+
+#: src/flhw/flhw.c:173
+msgid "Firmware missing"
+msgstr "Firmware saknas"
+
+#: src/flhw/flhw.c:189
+msgid "This computer"
+msgstr "Den här datorn"
+
+#: src/flhw/flhw.c:192
+msgid "%d core, %d threads"
+msgid_plural "%d cores, %d threads"
+msgstr[0] "%d kärna, %d trådar"
+msgstr[1] "%d kärnor, %d trådar"
+
+#: src/flhw/flhw.c:193
+msgid "Processor"
+msgstr "Processor"
+
+#: src/flhw/flhw.c:196
+msgid "Memory"
+msgstr "Minne"
+
+#: src/flhw/flhw.c:196
+msgid "RAM"
+msgstr "RAM"
+
+#: src/flhw/flhw.c:200
+#: src/flhw/hw.c:187
+msgid "Graphics"
+msgstr "Grafik"
+
+#: src/flhw/flhw.c:201
+msgid "none found"
+msgstr "hittades inte"
+
+#: src/flhw/flhw.c:205
+msgid "Disk"
+msgstr "Disk"
+
+#: src/flhw/flhw.c:210
+msgid "Start"
+msgstr "Start"
+
+#: src/flhw/flhw.c:210
+msgid "How the firmware starts FreeLFS"
+msgstr "Hur firmware startar FreeLFS"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot on"
+msgstr ", Secure Boot på"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot off"
+msgstr ", Secure Boot av"
+
+#: src/flhw/flhw.c:215
+msgid "Kernel"
+msgstr "Kärna"
+
+#: src/flhw/flhw.c:215
+msgid "Linux"
+msgstr "Linux"
+
+#: src/flhw/flhw.c:219
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: src/flhw/flhw.c:219
+msgid "Processor, now"
+msgstr "Processor, just nu"
+
+#: src/flhw/flhw.c:226
+msgid "Problems"
+msgstr "Problem"
+
+#: src/flhw/flhw.c:238
+msgid "%s: the driver needs %s, which is not installed"
+msgstr "%s: drivrutinen behöver %s, som inte är installerad"
+
+#: src/flhw/flhw.c:240
+msgid "%s: no driver took this device"
+msgstr "%s: ingen drivrutin tog hand om den här enheten"
+
+#: src/flhw/flhw.c:247
+msgid "Every device that needs a driver has one."
+msgstr "Alla enheter som behöver en drivrutin har en."
+
+#: src/flhw/flhw.c:251
+msgid "A device without a driver does not work yet. Save a report and attach it to a bug report: it names the device exactly, so the driver or firmware can be added."
+msgstr "En enhet utan drivrutin fungerar ännu inte. Spara en rapport och bifoga den till en felrapport: den anger enheten exakt, så att drivrutinen eller firmware kan läggas till."
+
+#: src/flhw/flhw.c:256
+msgid "Save a hardware report"
+msgstr "Spara en hårdvarurapport"
+
+#: src/flhw/flhw.c:258
+msgid "Saved as %s"
+msgstr "Sparad som %s"
+
+#: src/flhw/flhw.c:260
+msgid "Could not save the report: %s"
+msgstr "Det gick inte att spara rapporten: %s"
+
+#: src/flhw/flhw.c:262
+msgid "Copy the report"
+msgstr "Kopiera rapporten"
+
+#: src/flhw/flhw.c:271
+msgid "The report is in the clipboard: paste it into a bug report or a forum post."
+msgstr "Rapporten finns i urklipp: klistra in den i en felrapport eller ett foruminlägg."
+
+#: src/flhw/flhw.c:274
+msgid "Look again"
+msgstr "Sök igen"
+
+#: src/flhw/flhw.c:276
+msgid "Looked at the hardware again."
+msgstr "Kollade hårdvaran igen."
+
+#: src/flhw/flhw.c:280
+msgid "The report lists the parts, their drivers and the missing firmware. It holds no personal files and no network names."
+msgstr "Rapporten listar delarna, deras drivrutiner och den saknade firmware. Den innehåller inga personliga filer och inga nätverksnamn."
+
+#: src/flhw/flhw.c:291
+#: src/flhw/flhw.c:704
+msgid "Devices"
+msgstr "Enheter"
+
+#: src/flhw/flhw.c:308
+msgid "%s, driver %s%s%s"
+msgstr "%s, drivrutin %s%s%s"
+
+#: src/flhw/flhw.c:341
+msgid "Technical details are on (Advanced). The module is the name to use there."
+msgstr "Tekniska detaljer är på (Avancerat). Modulen är namnet att använda där."
+
+#: src/flhw/flhw.c:342
+msgid "Technical details (IDs, modules, firmware requests) can be shown on the Advanced page."
+msgstr "Tekniska detaljer (ID:n, moduler, firmwarebegäranden) kan visas på sidan Avancerat."
+
+#: src/flhw/flhw.c:351
+msgid "Charging"
+msgstr "Laddar"
+
+#: src/flhw/flhw.c:351
+msgid "On battery"
+msgstr "På batteri"
+
+#: src/flhw/flhw.c:352
+msgid "Full"
+msgstr "Full"
+
+#: src/flhw/flhw.c:352
+msgid "Plugged in, not charging"
+msgstr "Ansluten, laddar inte"
+
+#: src/flhw/flhw.c:359
+#: src/flhw/flhw.c:368
+#: src/flhw/flhw.c:704
+msgid "Battery"
+msgstr "Batteri"
+
+#: src/flhw/flhw.c:362
+msgid "This computer has no battery."
+msgstr "Den här datorn har inget batteri."
+
+#: src/flhw/flhw.c:370
+msgid "Charge"
+msgstr "Laddning"
+
+#: src/flhw/flhw.c:374
+msgid "Health"
+msgstr "Hälsa"
+
+#: src/flhw/flhw.c:374
+msgid "What it holds now, compared with when it was new"
+msgstr "Hur mycket det rymmer nu, jämfört med när det var nytt"
+
+#: src/flhw/flhw.c:383
+#: src/flhw/flhw.c:396
+msgid "not reported"
+msgstr "ej angivet"
+
+#: src/flhw/flhw.c:387
+msgid "Capacity"
+msgstr "Kapacitet"
+
+#: src/flhw/flhw.c:387
+msgid "Full now / when new"
+msgstr "Fullt nu / när nytt"
+
+#: src/flhw/flhw.c:392
+msgid "Charge cycles"
+msgstr "Laddningscykler"
+
+#: src/flhw/flhw.c:399
+msgid "Type"
+msgstr "Typ"
+
+#: src/flhw/flhw.c:405
+msgid "A battery loses capacity as it ages. Above 80 % it is in good shape; below 60 % it holds clearly less than when it was new. Settings > Power has sleep and the battery warnings."
+msgstr "Ett batteri tappar kapacitet med åldern. Över 80 % är det i gott skick; under 60 % rymmer det tydligt mindre än när det var nytt. Inställningar > Ström har vilolägets- och batterivarningar."
+
+#: src/flhw/flhw.c:455
+msgid "Sleep mode"
+msgstr "Viloläge"
+
+#: src/flhw/flhw.c:455
+msgid "deep (S3) saves more power on some laptops; s2idle is what most new ones support"
+msgstr "deep (S3) sparar mer ström på vissa bärbara datorer; s2idle stöds av de flesta nyare"
+
+#: src/flhw/flhw.c:456
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:464
+msgid "Default"
+msgstr "Standard"
+
+#: src/flhw/flhw.c:457
+msgid "PCIe power saving (ASPM)"
+msgstr "Strömsparande för PCIe (ASPM)"
+
+#: src/flhw/flhw.c:457
+msgid "Off can fix Wi-Fi or disk dropouts; it costs battery time"
+msgstr "Av kan åtgärda bortfall i Wi-Fi eller disk; det kostar batteritid"
+
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:462
+msgid "Off"
+msgstr "Av"
+
+#: src/flhw/flhw.c:459
+msgid "Graphics driver"
+msgstr "Grafikdrivrutin"
+
+#: src/flhw/flhw.c:459
+msgid "Basic: the firmware's screen, no 3D, for a graphics driver that hangs"
+msgstr "Grundläggande: firmwarens skärmbild, utan 3D, för en grafikdrivrutin som hänger sig"
+
+#: src/flhw/flhw.c:460
+msgid "Normal"
+msgstr "Normal"
+
+#: src/flhw/flhw.c:460
+msgid "Basic"
+msgstr "Grundläggande"
+
+#: src/flhw/flhw.c:461
+msgid "CPU security mitigations"
+msgstr "Säkerhetsskydd för processorn"
+
+#: src/flhw/flhw.c:461
+msgid "Off is faster on old processors and LESS SAFE: only on a computer nobody else uses"
+msgstr "Av är snabbare på gamla processorer men MINDRE SÄKERT: bara på en dator som ingen annan använder"
+
+#: src/flhw/flhw.c:462
+msgid "On"
+msgstr "På"
+
+#: src/flhw/flhw.c:463
+msgid "IOMMU"
+msgstr "IOMMU"
+
+#: src/flhw/flhw.c:463
+msgid "Passthrough can help with some USB or network devices"
+msgstr "Passthrough kan hjälpa vid vissa USB- eller nätverksenheter"
+
+#: src/flhw/flhw.c:464
+msgid "Passthrough"
+msgstr "Passthrough"
+
+#: src/flhw/flhw.c:483
+#: src/flhw/flhw.c:704
+msgid "Advanced"
+msgstr "Avancerat"
+
+#: src/flhw/flhw.c:487
+msgid "For people who know what they are doing. These settings change how the computer starts: a wrong one can stop a device, or the whole desktop, from working. Every change asks for your password and applies after a restart. The boot menu always offers \"FreeLFS (without the extra options)\" as the way back."
+msgstr "För dig som vet vad du gör. Dessa inställningar ändrar hur datorn startar: en fel inställning kan göra att en enhet, eller hela skrivbordet, slutar fungera. Varje ändring kräver ditt lösenord och gäller efter omstart. Startmenyn erbjuder alltid \"FreeLFS (utan extra alternativ)\" som väg tillbaka."
+
+#: src/flhw/flhw.c:502
+msgid "ADVANCED"
+msgstr "AVANCERAT"
+
+#: src/flhw/flhw.c:506
+msgid "Show technical details"
+msgstr "Visa tekniska detaljer"
+
+#: src/flhw/flhw.c:506
+msgid "IDs, bus addresses, modules and firmware requests in Devices"
+msgstr "ID:n, bussadresser, moduler och firmwarebegäranden under Enheter"
+
+#: src/flhw/flhw.c:511
+msgid "The helper flhw-set did not answer: the settings below cannot be read or changed."
+msgstr "Hjälpprogrammet flhw-set svarade inte: inställningarna nedan kan inte läsas eller ändras."
+
+#: src/flhw/flhw.c:514
+msgid "This is the live system: nothing here would be kept after a restart, so these settings can only be changed on an installed FreeLFS."
+msgstr "Det här är livesystemet: inget här sparas efter en omstart, så dessa inställningar kan bara ändras på ett installerat FreeLFS."
+
+#: src/flhw/flhw.c:519
+msgid "Kernel options"
+msgstr "Kärnalternativ"
+
+#: src/flhw/flhw.c:539
+msgid "All extra options (the choices above write into this line):"
+msgstr "Alla extra alternativ (valen ovan skrivs till den här raden):"
+
+#: src/flhw/flhw.c:541
+msgid "none, e.g. pcie_aspm=off"
+msgstr "inga, t.ex. pcie_aspm=off"
+
+#: src/flhw/flhw.c:544
+#: src/flhw/flhw.c:545
+msgid "Apply after restart"
+msgstr "Verkställ efter omstart"
+
+#: src/flhw/flhw.c:549
+msgid "Saved. The new options apply after a restart."
+msgstr "Sparat. De nya alternativen gäller efter en omstart."
+
+#: src/flhw/flhw.c:549
+msgid "The extra options are removed."
+msgstr "De extra alternativen har tagits bort."
+
+#: src/flhw/flhw.c:551
+msgid "Revert"
+msgstr "Återställ"
+
+#: src/flhw/flhw.c:554
+msgid "Now in use: %s"
+msgstr "Används nu: %s"
+
+#: src/flhw/flhw.c:554
+msgid "none"
+msgstr "inga"
+
+#: src/flhw/flhw.c:559
+msgid "Drivers"
+msgstr "Drivrutiner"
+
+#: src/flhw/flhw.c:561
+msgid "The drivers in use (click one to fill it in):"
+msgstr "Drivrutiner i bruk (klicka på en för att fylla i den):"
+
+#: src/flhw/flhw.c:589
+msgid "driver (module)"
+msgstr "drivrutin (modul)"
+
+#: src/flhw/flhw.c:590
+msgid "Do not load it"
+msgstr "Ladda inte den"
+
+#: src/flhw/flhw.c:593
+msgid "%s will not load after a restart."
+msgstr "%s laddas inte efter en omstart."
+
+#: src/flhw/flhw.c:597
+#: src/flhw/flhw.c:598
+msgid "Set the options"
+msgstr "Ange alternativen"
+
+#: src/flhw/flhw.c:597
+msgid "options, e.g. disable_aspm_l1=Y"
+msgstr "alternativ, t.ex. disable_aspm_l1=Y"
+
+#: src/flhw/flhw.c:601
+msgid "The options of %s apply after a restart."
+msgstr "Alternativen för %s gäller efter en omstart."
+
+#: src/flhw/flhw.c:608
+msgid "Not loaded: %s"
+msgstr "Inte laddad: %s"
+
+#: src/flhw/flhw.c:610
+msgid "Load it again"
+msgstr "Ladda den igen"
+
+#: src/flhw/flhw.c:614
+msgid "Done. It loads again after a restart."
+msgstr "Klart. Den laddas igen efter en omstart."
+
+#: src/flhw/flhw.c:621
+msgid "Options of %s: %s"
+msgstr "Alternativ för %s: %s"
+
+#: src/flhw/flhw.c:623
+msgid "Remove"
+msgstr "Ta bort"
+
+#: src/flhw/flhw.c:627
+msgid "Removed. The driver's defaults apply after a restart."
+msgstr "Borttaget. Drivrutinens standardinställningar gäller efter en omstart."
+
+#: src/flhw/flhw.c:637
+msgid "Firmware the kernel asked for and did not find"
+msgstr "Firmware som kärnan begärde och inte hittade"
+
+#: src/flhw/flhw.c:644
+msgid "Often harmless: many drivers try several versions and use the one they find. A device that does not work and is listed here needs that file (the package linux-firmware)."
+msgstr "Ofta ofarligt: många drivrutiner försöker flera versioner och använder den de hittar. En enhet som inte fungerar och finns med här behöver den filen (paketet linux-firmware)."
+
+#: src/flhw/flhw.c:648
+msgid "Undo"
+msgstr "Ångra"
+
+#: src/flhw/flhw.c:651
+msgid "Undo all advanced changes"
+msgstr "Ångra alla avancerade ändringar"
+
+#: src/flhw/flhw.c:654
+msgid "Remove every extra option and driver setting?"
+msgstr "Ta bort alla extra alternativ och drivrutinsinställningar?"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:661
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:656
+msgid "Undo all"
+msgstr "Ångra allt"
+
+#: src/flhw/flhw.c:658
+msgid "Everything is back to normal after a restart."
+msgstr "Allt är tillbaka till det normala efter en omstart."
+
+#: src/flhw/flhw.c:704
+msgid "Overview"
+msgstr "Översikt"
+
+#: src/flhw/flhw.c:805
+msgid "Hardware"
+msgstr "Hårdvara"
+
+#: src/flhw/hw.c:170
+msgid "device"
+msgstr "enhet"
+
+#: src/flhw/hw.c:187
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flhw/hw.c:187
+msgid "Network"
+msgstr "Nätverk"
+
+#: src/flhw/hw.c:187
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flhw/hw.c:187
+msgid "Sound"
+msgstr "Ljud"
+
+#: src/flhw/hw.c:188
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/flhw/hw.c:188
+msgid "Disks and card readers"
+msgstr "Diskar och kortläsare"
+
+#: src/flhw/hw.c:188
+msgid "Keyboard, mouse and touchpad"
+msgstr "Tangentbord, mus och styrplatta"
+
+#: src/flhw/hw.c:189
+msgid "USB"
+msgstr "USB"
+
+#: src/flhw/hw.c:189
+msgid "Other devices"
+msgstr "Övriga enheter"
+
+#: src/flhw/hw.c:309
+msgid "PCI device"
+msgstr "PCI-enhet"
+
+#: src/flhw/hw.c:319
+msgid "shows the start screen"
+msgstr "visar startskärmen"
+
+#: src/flhw/hw.c:414
+msgid "USB device"
+msgstr "USB-enhet"
+
+#: src/flhw/hw.c:480
+msgid "optical drive"
+msgstr "optisk enhet"
+
+#: src/flhw/hw.c:487
+msgid "no medium"
+msgstr "ingen skiva"
+
+#: src/flhw/hw.c:660
+msgid "Unknown computer"
+msgstr "Okänd dator"
+
+#: src/flhw/hw.c:730
+msgid "BIOS (legacy)"
+msgstr "BIOS (legacy)"
+
+#: src/flhw/hw.c:870
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Inte ändrat: lösenordet var fel, eller så misslyckades ändringen."
+
+#: src/flhw/hw.c:871
+msgid "Canceled. Nothing was changed."
+msgstr "Avbrutet. Inget ändrades."
+
+#: src/flhw/hw.c:872
+msgid "That was not accepted: check the spelling. Options that the installer sets, or that would open a root shell, and the drivers the computer needs to start cannot be changed here."
+msgstr "Det godkändes inte: kontrollera stavningen. Alternativ som installeraren ställer in, alternativ som skulle öppna ett root-skal, och drivrutiner som datorn behöver för att starta kan inte ändras här."
+
+#: src/flhw/hw.c:874
+msgid "Only on an installed system: the live system keeps nothing after a restart."
+msgstr "Bara i ett installerat system: livesystemet behåller inget efter en omstart."
+
+#: src/flhw/hw.c:875
+msgid "This driver is built into the kernel; it cannot be kept from loading. A kernel option may turn it off instead."
+msgstr "Den här drivrutinen är inbyggd i kärnan; den kan inte hindras från att laddas. Ett kärnalternativ kan stänga av den i stället."
+
+#: src/flhw/hw.c:877
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Ditt lösenord behövs, men lösenordsdialogen (flauth) kunde inte startas. Inget ändrades."
+
+#: src/flhw/hw.c:878
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Kräver administratörsrättigheter: kontot måste vara med i gruppen seat."
+
+#: src/flhw/hw.c:879
+msgid "The helper flhw-set is not installed."
+msgstr "Hjälpprogrammet flhw-set är inte installerat."
+
+#: src/flhw/hw.c:881
+msgid "It did not work (the helper says no)."
+msgstr "Det fungerade inte (hjälpprogrammet nekade)."

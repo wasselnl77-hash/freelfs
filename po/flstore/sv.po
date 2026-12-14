@@ -1,0 +1,603 @@
+# FreeLFS translation catalog: flstore, sv
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flstore/sv.po
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:716
+msgid "Update available"
+msgstr "Uppdatering finns"
+
+#: src/flstore/flstore.c:138
+#: src/flstore/views.c:951
+msgid "Installed"
+msgstr "Installerad"
+
+#: src/flstore/flstore.c:795
+msgid "Cannot start the catalog indexer"
+msgstr "Kan inte starta katalogindexeraren"
+
+#: src/flstore/flstore.c:828
+msgid "Cannot start curl"
+msgstr "Kan inte starta curl"
+
+#: src/flstore/flstore.c:880
+msgid "Could not reach Flathub (curl status %d)"
+msgstr "Kunde inte nå Flathub (curl-status %d)"
+
+#: src/flstore/flstore.c:892
+msgid "The catalog could not be read"
+msgstr "Katalogen kunde inte läsas"
+
+#: src/flstore/flstore.c:1662
+msgid "Flatpak is not installed"
+msgstr "Flatpak är inte installerat"
+
+#: src/flstore/flstore.c:1719
+msgid "Cannot start %s: %s"
+msgstr "Kan inte starta %s: %s"
+
+#: src/flstore/flstore.c:1777
+msgid "The change failed"
+msgstr "Ändringen misslyckades"
+
+#: src/flstore/flstore.c:1782
+msgid "Not enough free memory for this app: a live system keeps apps in RAM (try a smaller app, or install FreeLFS)"
+msgstr "Det finns inte tillräckligt med ledigt minne för programmet: ett live-system håller program i RAM (prova ett mindre program, eller installera FreeLFS)"
+
+#: src/flstore/flstore.c:1783
+msgid "Not enough free disk space for this app"
+msgstr "Det finns inte tillräckligt med ledigt diskutrymme för programmet"
+
+#: src/flstore/flstore.c:1786
+msgid "Status %d. Details: flstore-changes.log in ~/.local/state/freelfs/log"
+msgstr "Status %d. Detaljer: flstore-changes.log i ~/.local/state/freelfs/log"
+
+#: src/flstore/flstore.c:1790
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Installed %s"
+msgstr "Installerade %s"
+
+#: src/flstore/flstore.c:1790
+msgid "Updated %s"
+msgstr "Uppdaterade %s"
+
+#: src/flstore/flstore.c:1791
+#: src/flstore/flstore.c:1792
+msgid "Removed %s"
+msgstr "Tog bort %s"
+
+#: src/flstore/flstore.c:1794
+msgid "Flatpak apps are up to date"
+msgstr "Flatpak-program är uppdaterade"
+
+#: src/flstore/flstore.c:1796
+msgid "Unused runtimes removed"
+msgstr "Oanvända runtimes borttagna"
+
+#: src/flstore/flstore.c:1798
+msgid "Flathub added"
+msgstr "Flathub tillagt"
+
+#: src/flstore/flstore.c:1807
+#: src/flstore/flstore.c:2273
+msgid "unused runtimes"
+msgstr "oanvända runtimes"
+
+#: src/flstore/flstore.c:2064
+msgid "~%.1f GB"
+msgstr "~%.1f GB"
+
+#: src/flstore/flstore.c:2066
+msgid "~%.0f MB"
+msgstr "~%.0f MB"
+
+#: src/flstore/flstore.c:2068
+msgid "under 1 MB"
+msgstr "under 1 MB"
+
+#: src/flstore/flstore.c:2087
+msgid "%s download, %s installed"
+msgstr "%s nedladdning, %s installerat"
+
+#: src/flstore/flstore.c:2091
+msgid "a few GB"
+msgstr "några GB"
+
+#: src/flstore/flstore.c:2187
+msgid "Starting %s"
+msgstr "Startar %s"
+
+#: src/flstore/flstore.c:2209
+msgid "all apps"
+msgstr "alla program"
+
+#: src/flstore/flstore.c:2355
+msgid "Wait until the change is finished"
+msgstr "Vänta tills ändringen är klar"
+
+#: src/flstore/flstore.c:2412
+#: src/flstore/flstore.c:2466
+msgid "Software Store"
+msgstr "Programbutik"
+
+#: src/flstore/index.c:28
+msgid "Games"
+msgstr "Spel"
+
+#: src/flstore/index.c:28
+msgid "Internet and chat"
+msgstr "Internet och chatt"
+
+#: src/flstore/index.c:28
+msgid "Office"
+msgstr "Kontor"
+
+#: src/flstore/index.c:28
+msgid "Graphics and photo"
+msgstr "Grafik och foto"
+
+#: src/flstore/index.c:29
+msgid "Audio and video"
+msgstr "Ljud och video"
+
+#: src/flstore/index.c:29
+msgid "Development"
+msgstr "Utveckling"
+
+#: src/flstore/index.c:29
+msgid "Education and science"
+msgstr "Utbildning och vetenskap"
+
+#: src/flstore/index.c:30
+msgid "Utilities and system"
+msgstr "Verktyg och system"
+
+#: src/flstore/views.c:251
+msgid "Apps can be installed after you install FreeLFS"
+msgstr "Program kan installeras efter att du har installerat FreeLFS"
+
+#: src/flstore/views.c:252
+msgid "This is the live system: everything it writes, apps and their downloads included, is kept in memory and is gone at shutdown. One Flatpak app with its runtime takes 1 to 2 GB, more than most computers have to spare here. Install FreeLFS on this computer first; then the whole Flathub catalog is yours to use."
+msgstr "Det här är live-systemet: allt det skriver, även program och deras nedladdningar, sparas i minnet och försvinner vid avstängning. Ett Flatpak-program med sin runtime tar 1 till 2 GB, mer än de flesta datorer har över här. Installera FreeLFS på den här datorn först, så är hela Flathub-katalogen tillgänglig för dig."
+
+#: src/flstore/views.c:259
+msgid "Install FreeLFS"
+msgstr "Installera FreeLFS"
+
+#: src/flstore/views.c:263
+msgid "Try one small app anyway"
+msgstr "Prova ett litet program ändå"
+
+#: src/flstore/views.c:269
+msgid "Room left for apps and downloads right now: %ld MB (memory). \"Try\" loads the Flathub catalog, which takes about 100 MB of it."
+msgstr "Plats kvar för program och nedladdningar just nu: %ld MB (minne). \"Prova\" laddar Flathub-katalogen, som tar cirka 100 MB av det."
+
+#: src/flstore/views.c:271
+msgid "\"Try\" loads the Flathub catalog, which takes about 100 MB of memory."
+msgstr "\"Prova\" laddar Flathub-katalogen, som tar cirka 100 MB minne."
+
+#: src/flstore/views.c:284
+msgid "The Flathub catalog could not be loaded."
+msgstr "Flathub-katalogen kunde inte laddas."
+
+#: src/flstore/views.c:287
+msgid "Check the network connection. Installed apps and FreeLFS packages still work."
+msgstr "Kontrollera nätverksanslutningen. Installerade program och FreeLFS-paket fungerar fortfarande."
+
+#: src/flstore/views.c:288
+msgid "Try again"
+msgstr "Försök igen"
+
+#: src/flstore/views.c:292
+msgid "Downloading the Flathub catalog..."
+msgstr "Laddar ner Flathub-katalogen..."
+
+#: src/flstore/views.c:292
+msgid "Preparing the catalog..."
+msgstr "Förbereder katalogen..."
+
+#: src/flstore/views.c:293
+msgid "The first time this takes a minute (about 11 MB); after that it is kept up to date in the background."
+msgstr "Första gången tar det en minut (cirka 11 MB); därefter hålls den uppdaterad i bakgrunden."
+
+#: src/flstore/views.c:294
+msgid "Reading the app list. This happens once after each update of the catalog."
+msgstr "Läser programlistan. Det sker en gång efter varje uppdatering av katalogen."
+
+#: src/flstore/views.c:313
+msgid "Featured"
+msgstr "Utvalda"
+
+#: src/flstore/views.c:318
+msgid "Recently updated"
+msgstr "Nyligen uppdaterade"
+
+#: src/flstore/views.c:330
+msgid "Page %d of %d"
+msgstr "Sida %d av %d"
+
+#: src/flstore/views.c:333
+msgid "Previous"
+msgstr "Föregående"
+
+#: src/flstore/views.c:336
+msgid "Next"
+msgstr "Nästa"
+
+#: src/flstore/views.c:362
+msgid "%d app from Flathub. Verified apps and apps with screenshots come first."
+msgid_plural "%d apps from Flathub. Verified apps and apps with screenshots come first."
+msgstr[0] "%d program från Flathub. Verifierade program och program med skärmbilder visas först."
+msgstr[1] "%d program från Flathub. Verifierade program och program med skärmbilder visas först."
+
+#: src/flstore/views.c:364
+#: src/flstore/views.c:1006
+msgid "FreeLFS packages"
+msgstr "FreeLFS-paket"
+
+#: src/flstore/views.c:365
+msgid "%d package in the FreeLFS repository%s"
+msgid_plural "%d packages in the FreeLFS repository%s"
+msgstr[0] "%d paket i FreeLFS-förrådet%s"
+msgstr[1] "%d paket i FreeLFS-förrådet%s"
+
+#: src/flstore/views.c:366
+msgid ", some can be updated"
+msgstr ", några kan uppdateras"
+
+#: src/flstore/views.c:368
+msgid "Results for \"%s\""
+msgstr "Resultat för \"%s\""
+
+#: src/flstore/views.c:370
+msgid "%d FreeLFS package. Flathub apps can be installed after you install FreeLFS."
+msgid_plural "%d FreeLFS packages. Flathub apps can be installed after you install FreeLFS."
+msgstr[0] "%d FreeLFS-paket. Flathub-program kan installeras efter att du har installerat FreeLFS."
+msgstr[1] "%d FreeLFS-paket. Flathub-program kan installeras efter att du har installerat FreeLFS."
+
+#: src/flstore/views.c:372
+msgid "%d apps on Flathub, %d FreeLFS package"
+msgid_plural "%d apps on Flathub, %d FreeLFS packages"
+msgstr[0] "%d program på Flathub, %d FreeLFS-paket"
+msgstr[1] "%d program på Flathub, %d FreeLFS-paket"
+
+#: src/flstore/views.c:374
+msgid "%d app on Flathub"
+msgid_plural "%d apps on Flathub"
+msgstr[0] "%d program på Flathub"
+msgstr[1] "%d program på Flathub"
+
+#: src/flstore/views.c:381
+msgid "All"
+msgstr "Alla"
+
+#: src/flstore/views.c:399
+msgid "No package repository is configured."
+msgstr "Inget paketförråd är inställt."
+
+#: src/flstore/views.c:400
+msgid "FreeLFS has nowhere to get its own packages from yet. Add a line \"repo NAME URL\" to /etc/flpkg.conf and sync the index (flpkg sync, as root). Apps from Flathub work without it."
+msgstr "FreeLFS har ännu inget ställe att hämta sina egna paket från. Lägg till en rad \"repo NAMN URL\" i /etc/flpkg.conf och synkronisera indexet (flpkg sync, som root). Program från Flathub fungerar utan det."
+
+#: src/flstore/views.c:403
+#: src/flstore/views.c:663
+#: src/flstore/views.c:665
+msgid "Loading..."
+msgstr "Laddar..."
+
+#: src/flstore/views.c:405
+msgid "The repository has no packages."
+msgstr "Förrådet har inga paket."
+
+#: src/flstore/views.c:405
+msgid "Sync the index with flpkg sync (as root)."
+msgstr "Synkronisera indexet med flpkg sync (som root)."
+
+#: src/flstore/views.c:407
+msgid "Nothing found."
+msgstr "Inget hittades."
+
+#: src/flstore/views.c:407
+msgid "No apps in this category."
+msgstr "Inga program i den här kategorin."
+
+#: src/flstore/views.c:408
+msgid "Try fewer or different words."
+msgstr "Prova färre eller andra ord."
+
+#: src/flstore/views.c:431
+msgid "Proprietary"
+msgstr "Proprietär"
+
+#: src/flstore/views.c:494
+msgid "Version "
+msgstr "Version "
+
+#: src/flstore/views.c:510
+msgid "Removing..."
+msgstr "Tar bort..."
+
+#: src/flstore/views.c:511
+msgid "Updating..."
+msgstr "Uppdaterar..."
+
+#: src/flstore/views.c:511
+msgid "Installing..."
+msgstr "Installerar..."
+
+#: src/flstore/views.c:512
+msgid "Waiting for the other changes..."
+msgstr "Väntar på de andra ändringarna..."
+
+#: src/flstore/views.c:522
+msgid "Flatpak is not installed, so Flathub apps cannot be installed here."
+msgstr "Flatpak är inte installerat, så Flathub-program kan inte installeras här."
+
+#: src/flstore/views.c:524
+msgid "Add Flathub first"
+msgstr "Lägg till Flathub först"
+
+#: src/flstore/views.c:528
+msgid "Remove %s?"
+msgstr "Ta bort %s?"
+
+#: src/flstore/views.c:531
+#: src/flstore/views.c:565
+msgid "Remove"
+msgstr "Ta bort"
+
+#: src/flstore/views.c:533
+#: src/flstore/views.c:849
+#: src/flstore/views.c:1070
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/flstore/views.c:539
+msgid "Install"
+msgstr "Installera"
+
+#: src/flstore/views.c:546
+msgid "%.1f GB free. "
+msgstr "%.1f GB ledigt. "
+
+#: src/flstore/views.c:547
+msgid "%sRuntimes come along: 1 to 2 GB the first time."
+msgstr "%sRuntimes följer med: 1 till 2 GB första gången."
+
+#: src/flstore/views.c:552
+msgid "Live system: apps stay in memory, gone at shutdown."
+msgstr "Live-system: program ligger kvar i minnet och försvinner vid avstängning."
+
+#: src/flstore/views.c:556
+msgid "Update"
+msgstr "Uppdatera"
+
+#: src/flstore/views.c:561
+msgid "Open"
+msgstr "Öppna"
+
+#: src/flstore/views.c:597
+msgid "This screenshot is not available."
+msgstr "Den här skärmbilden finns inte."
+
+#: src/flstore/views.c:597
+msgid "Loading screenshot..."
+msgstr "Laddar skärmbild..."
+
+#: src/flstore/views.c:642
+msgid "About"
+msgstr "Om"
+
+#: src/flstore/views.c:648
+msgid "No description available."
+msgstr "Ingen beskrivning finns."
+
+#: src/flstore/views.c:650
+msgid "Details"
+msgstr "Detaljer"
+
+#: src/flstore/views.c:654
+msgid "VERSION"
+msgstr "VERSION"
+
+#: src/flstore/views.c:660
+msgid "LICENSE"
+msgstr "LICENS"
+
+#: src/flstore/views.c:663
+msgid "DOWNLOAD SIZE"
+msgstr "NEDLADDNINGSSTORLEK"
+
+#: src/flstore/views.c:664
+msgid "INSTALLED SIZE"
+msgstr "INSTALLERAD STORLEK"
+
+#: src/flstore/views.c:664
+msgid "SIZE ON DISK"
+msgstr "STORLEK PÅ DISKEN"
+
+#: src/flstore/views.c:667
+msgid "SOURCE"
+msgstr "KÄLLA"
+
+#: src/flstore/views.c:667
+msgid "Flathub (installed for your account only)"
+msgstr "Flathub (installerat endast för ditt konto)"
+
+#: src/flstore/views.c:668
+msgid "Nix (nixpkgs), installed for your account only"
+msgstr "Nix (nixpkgs), installerat endast för ditt konto"
+
+#: src/flstore/views.c:668
+msgid "FreeLFS repository"
+msgstr "FreeLFS-förrådet"
+
+#: src/flstore/views.c:670
+msgid "DEVELOPER"
+msgstr "UTVECKLARE"
+
+#: src/flstore/views.c:672
+#: src/flstore/views.c:674
+msgid "WEBSITE"
+msgstr "WEBBPLATS"
+
+#: src/flstore/views.c:680
+#: src/flstore/views.c:1008
+msgid "CATEGORIES"
+msgstr "KATEGORIER"
+
+#: src/flstore/views.c:683
+msgid "DEPENDS ON"
+msgstr "BEROENDE AV"
+
+#: src/flstore/views.c:684
+msgid "GROUPS"
+msgstr "GRUPPER"
+
+#: src/flstore/views.c:686
+msgid "APPLICATION ID"
+msgstr "PROGRAM-ID"
+
+#: src/flstore/views.c:686
+msgid "PACKAGE"
+msgstr "PAKET"
+
+#: src/flstore/views.c:730
+msgid "%s to %s   %s"
+msgstr "%s till %s   %s"
+
+#: src/flstore/views.c:768
+msgid "Apps  %d"
+msgstr "Program  %d"
+
+#: src/flstore/views.c:769
+msgid "System packages  %d"
+msgstr "Systempaket  %d"
+
+#: src/flstore/views.c:774
+msgid "Remove unused runtimes"
+msgstr "Ta bort oanvända runtimes"
+
+#: src/flstore/views.c:780
+msgid "Flatpak is not installed."
+msgstr "Flatpak är inte installerat."
+
+#: src/flstore/views.c:781
+msgid "Flathub apps run through Flatpak. Install the flatpak package first."
+msgstr "Flathub-program körs via Flatpak. Installera paketet flatpak först."
+
+#: src/flstore/views.c:785
+msgid "Nothing installed matches."
+msgstr "Inget installerat matchar."
+
+#: src/flstore/views.c:787
+msgid "No apps installed yet."
+msgstr "Inga program installerade ännu."
+
+#: src/flstore/views.c:788
+msgid "Find one in Explore and press Install. Apps from Flathub are installed for your account only."
+msgstr "Hitta ett i Utforska och tryck på Installera. Program från Flathub installeras endast för ditt konto."
+
+#: src/flstore/views.c:790
+msgid "No packages are installed."
+msgstr "Inga paket är installerade."
+
+#: src/flstore/views.c:805
+msgid "Checking for updates..."
+msgstr "Letar efter uppdateringar..."
+
+#: src/flstore/views.c:807
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "%d uppdatering tillgänglig"
+msgstr[1] "%d uppdateringar tillgängliga"
+
+#: src/flstore/views.c:809
+msgid "Everything is up to date"
+msgstr "Allt är uppdaterat"
+
+#: src/flstore/views.c:815
+msgid "Last checked at %s. Flatpak apps and FreeLFS packages. Nothing is installed until you say so."
+msgstr "Senast kontrollerad %s. Flatpak-program och FreeLFS-paket. Inget installeras förrän du säger till."
+
+#: src/flstore/views.c:820
+msgid "Update all"
+msgstr "Uppdatera alla"
+
+#: src/flstore/views.c:822
+msgid "Check now"
+msgstr "Kontrollera nu"
+
+#: src/flstore/views.c:846
+msgid "Close"
+msgstr "Stäng"
+
+#: src/flstore/views.c:852
+msgid "Hide log"
+msgstr "Dölj logg"
+
+#: src/flstore/views.c:852
+msgid "Show log"
+msgstr "Visa logg"
+
+#: src/flstore/views.c:864
+msgid "Step %d of %d"
+msgstr "Steg %d av %d"
+
+#: src/flstore/views.c:875
+msgid "%s received"
+msgstr "%s mottaget"
+
+#: src/flstore/views.c:883
+msgid "waiting for the network"
+msgstr "väntar på nätverket"
+
+#: src/flstore/views.c:889
+msgid "%d more waiting"
+msgstr "%d till väntar"
+
+#: src/flstore/views.c:930
+msgid "Waiting for output..."
+msgstr "Väntar på utdata..."
+
+#: src/flstore/views.c:930
+msgid "No output."
+msgstr "Ingen utdata."
+
+#: src/flstore/views.c:950
+msgid "Explore"
+msgstr "Utforska"
+
+#: src/flstore/views.c:952
+msgid "Updates"
+msgstr "Uppdateringar"
+
+#: src/flstore/views.c:982
+msgid "Filter installed"
+msgstr "Filtrera installerade"
+
+#: src/flstore/views.c:982
+msgid "Search apps and packages"
+msgstr "Sök program och paket"
+
+#: src/flstore/views.c:1006
+msgid "Home"
+msgstr "Start"
+
+#: src/flstore/views.c:1056
+msgid "Install on a live system?"
+msgstr "Installera i ett live-system?"
+
+#: src/flstore/views.c:1064
+msgid " Room left for apps: %.1f GB."
+msgstr " Plats kvar för program: %.1f GB."
+
+#: src/flstore/views.c:1065
+msgid "This is a live system. %s and what it needs (%s) will be stored in RAM and lost at shutdown.%s"
+msgstr "Det här är ett live-system. %s och det som behövs (%s) lagras i RAM och försvinner vid avstängning.%s"
+
+#: src/flstore/views.c:1068
+msgid "Install anyway"
+msgstr "Installera ändå"

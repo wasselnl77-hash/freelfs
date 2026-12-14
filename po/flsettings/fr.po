@@ -1,0 +1,1669 @@
+# FreeLFS translation catalog: flsettings, fr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flsettings/fr.po
+
+#: src/flsettings/about.c:107
+msgid "System"
+msgstr "Système"
+
+#: src/flsettings/about.c:107
+msgid " (live, nothing is kept after shutdown)"
+msgstr " (live, rien n'est conservé après l'extinction)"
+
+#: src/flsettings/about.c:110
+msgid "Kernel"
+msgstr "Noyau"
+
+#: src/flsettings/about.c:132
+msgid "Processor"
+msgstr "Processeur"
+
+#: src/flsettings/about.c:132
+msgid "%s (%d threads)"
+msgstr "%s (%d threads)"
+
+#: src/flsettings/about.c:141
+msgid "Memory"
+msgstr "Mémoire"
+
+#: src/flsettings/about.c:141
+msgid "%.1f GB"
+msgstr "%.1f Go"
+
+#: src/flsettings/about.c:146
+msgid "Computer"
+msgstr "Ordinateur"
+
+#: src/flsettings/about.c:164
+msgid "Graphics"
+msgstr "Graphismes"
+
+#: src/flsettings/about.c:164
+msgid "no driver"
+msgstr "aucun pilote"
+
+#: src/flsettings/about.c:248
+msgid "Done. Your files and settings stay on this stick after a restart."
+msgstr "Terminé. Vos fichiers et réglages restent sur cette clé après un redémarrage."
+
+#: src/flsettings/about.c:251
+msgid "Could not keep your files%s%s"
+msgstr "Impossible de conserver vos fichiers%s%s"
+
+#: src/flsettings/about.c:251
+msgid "flpersist did not finish."
+msgstr "flpersist ne s'est pas terminé."
+
+#: src/flsettings/about.c:259
+msgid "Saved %s"
+msgstr "%s enregistré"
+
+#: src/flsettings/about.c:262
+msgid "The report could not be made%s%s"
+msgstr "Le rapport n'a pas pu être créé%s%s"
+
+#: src/flsettings/about.c:274
+#: src/flsettings/about.c:282
+msgid "Cannot start: %s"
+msgstr "Impossible de démarrer : %s"
+
+#: src/flsettings/about.c:336
+msgid "This computer"
+msgstr "Cet ordinateur"
+
+#: src/flsettings/about.c:347
+msgid "Something does not work?"
+msgstr "Un problème ?"
+
+#: src/flsettings/about.c:349
+#: src/flsettings/about.c:355
+msgid "Save a report"
+msgstr "Enregistrer un rapport"
+
+#: src/flsettings/about.c:350
+msgid "Logs and device info in one file in your home folder."
+msgstr "Journaux et informations sur le matériel, dans un seul fichier de votre dossier personnel."
+
+#: src/flsettings/about.c:354
+msgid "Collecting..."
+msgstr "Collecte..."
+
+#: src/flsettings/about.c:365
+msgid "The home folder of the live system is in memory: copy the file to a USB stick with Files before you shut down."
+msgstr "Le dossier personnel du système live est en mémoire : copiez le fichier sur une clé USB avec Fichiers avant d'éteindre."
+
+#: src/flsettings/about.c:366
+msgid "Copy it to a USB stick with Files, or send it with the problem."
+msgstr "Copiez-le sur une clé USB avec Fichiers, ou joignez-le au problème signalé."
+
+#: src/flsettings/about.c:372
+msgid "This takes about ten seconds."
+msgstr "Cela prend une dizaine de secondes."
+
+#: src/flsettings/about.c:377
+msgid "Live system"
+msgstr "Système live"
+
+#: src/flsettings/about.c:379
+#: src/flsettings/about.c:385
+msgid "Keep my files on this USB stick"
+msgstr "Conserver mes fichiers sur cette clé USB"
+
+#: src/flsettings/about.c:380
+msgid "Files and settings you save stay on the stick after a restart."
+msgstr "Les fichiers et réglages que vous enregistrez restent sur la clé après un redémarrage."
+
+#: src/flsettings/about.c:384
+msgid "Working..."
+msgstr "Traitement..."
+
+#: src/flsettings/about.c:384
+msgid "Busy"
+msgstr "Occupé"
+
+#: src/flsettings/about.c:391
+msgid "Creates a 4 GB file on the boot stick. It takes a few minutes and needs 4 GB free on the stick."
+msgstr "Crée un fichier de 4 Go sur la clé d'amorçage. Cela prend quelques minutes et nécessite 4 Go libres sur la clé."
+
+#: src/flsettings/about.c:395
+msgid "Nothing else on the stick is changed. Cancel leaves everything as it is."
+msgstr "Rien d'autre sur la clé n'est modifié. Annuler laisse tout en l'état."
+
+#: src/flsettings/about.c:398
+msgid "Create file"
+msgstr "Créer le fichier"
+
+#: src/flsettings/about.c:402
+#: src/flsettings/bluetooth.c:354
+#: src/flsettings/printers.c:350
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/flsettings/bluetooth.c:100
+msgid "Cannot start bluetoothctl."
+msgstr "Impossible de lancer bluetoothctl."
+
+#: src/flsettings/bluetooth.c:114
+msgid "Looking at the Bluetooth adapter..."
+msgstr "Recherche de l'adaptateur Bluetooth..."
+
+#: src/flsettings/bluetooth.c:122
+msgid "Reading %s..."
+msgstr "Lecture de %s..."
+
+#: src/flsettings/bluetooth.c:228
+msgid "Looking for known devices..."
+msgstr "Recherche des appareils connus..."
+
+#: src/flsettings/bluetooth.c:266
+msgid "The search did not work: %s"
+msgstr "La recherche a échoué : %s"
+
+#: src/flsettings/bluetooth.c:292
+msgid "%s, battery %d%%"
+msgstr "%s, batterie %d %%"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/wifi.c:1038
+msgid "Connected"
+msgstr "Connecté"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/display.c:598
+msgid "Not connected"
+msgstr "Non connecté"
+
+#: src/flsettings/bluetooth.c:304
+msgid "No Bluetooth adapter found"
+msgstr "Aucun adaptateur Bluetooth trouvé"
+
+#: src/flsettings/bluetooth.c:310
+msgid "Looking for the Bluetooth adapter..."
+msgstr "Recherche de l'adaptateur Bluetooth..."
+
+#: src/flsettings/bluetooth.c:314
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/flsettings.c:388
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flsettings/bluetooth.c:316
+msgid "On: other devices can find this computer"
+msgstr "Activé : les autres appareils peuvent trouver cet ordinateur"
+
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/display.c:736
+msgid "Off"
+msgstr "Désactivé"
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth on..."
+msgstr "Activation du Bluetooth..."
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth off..."
+msgstr "Désactivation du Bluetooth..."
+
+#: src/flsettings/bluetooth.c:326
+msgid "Turn Bluetooth on to pair and connect devices."
+msgstr "Activez le Bluetooth pour associer et connecter des appareils."
+
+#: src/flsettings/bluetooth.c:331
+msgid "Paired devices"
+msgstr "Appareils associés"
+
+#: src/flsettings/bluetooth.c:341
+msgid "Remove the pairing with this computer?"
+msgstr "Supprimer l'association avec cet ordinateur ?"
+
+#: src/flsettings/bluetooth.c:347
+#: src/flsettings/bluetooth.c:364
+#: src/flsettings/wifi.c:1023
+msgid "Forget"
+msgstr "Oublier"
+
+#: src/flsettings/bluetooth.c:349
+msgid "Forgetting %s..."
+msgstr "Oubli de %s..."
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:1015
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:974
+#: src/flsettings/wifi.c:1020
+msgid "Connect"
+msgstr "Connecter"
+
+#: src/flsettings/bluetooth.c:360
+msgid "Disconnecting from %s..."
+msgstr "Déconnexion de %s..."
+
+#: src/flsettings/bluetooth.c:360
+#: src/flsettings/wifi.c:838
+msgid "Connecting to %s..."
+msgstr "Connexion à %s..."
+
+#: src/flsettings/bluetooth.c:370
+msgid "No paired devices yet."
+msgstr "Aucun appareil associé pour le moment."
+
+#: src/flsettings/bluetooth.c:375
+msgid "Nearby devices"
+msgstr "Appareils à proximité"
+
+#: src/flsettings/bluetooth.c:377
+#: src/flsettings/bluetooth.c:381
+#: src/flsettings/printers.c:386
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Devices that are not paired yet"
+msgstr "Appareils pas encore associés"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Look for devices for 10 seconds"
+msgstr "Rechercher des appareils pendant 10 secondes"
+
+#: src/flsettings/bluetooth.c:384
+msgid "Searching for 10 seconds..."
+msgstr "Recherche pendant 10 secondes..."
+
+#: src/flsettings/bluetooth.c:396
+msgid "Pair"
+msgstr "Associer"
+
+#: src/flsettings/bluetooth.c:398
+msgid "Pairing with %s..."
+msgstr "Association avec %s..."
+
+#: src/flsettings/bluetooth.c:408
+msgid "No devices found. Put the device in pairing mode and search again."
+msgstr "Aucun appareil trouvé. Mettez l'appareil en mode association, puis relancez la recherche."
+
+#: src/flsettings/cmd.c:319
+msgid "it took too long"
+msgstr "le délai est dépassé"
+
+#: src/flsettings/datetime.c:85
+msgid "Off: set the date and time yourself below"
+msgstr "Désactivé : réglez vous-même la date et l'heure ci-dessous"
+
+#: src/flsettings/datetime.c:106
+msgid "just now"
+msgstr "à l'instant"
+
+#: src/flsettings/datetime.c:108
+msgid "%ld minute ago"
+msgid_plural "%ld minutes ago"
+msgstr[0] "il y a %ld minute"
+msgstr[1] "il y a %ld minutes"
+
+#: src/flsettings/datetime.c:110
+msgid "%ld hour ago"
+msgid_plural "%ld hours ago"
+msgstr[0] "il y a %ld heure"
+msgstr[1] "il y a %ld heures"
+
+#: src/flsettings/datetime.c:112
+msgid "%ld day ago"
+msgid_plural "%ld days ago"
+msgstr[0] "il y a %ld jour"
+msgstr[1] "il y a %ld jours"
+
+#: src/flsettings/datetime.c:113
+msgid "Synchronized %s with %s"
+msgstr "%s synchronisé avec %s"
+
+#: src/flsettings/datetime.c:115
+msgid "Waiting for the network to ask a time server"
+msgstr "En attente du réseau pour interroger un serveur de temps"
+
+#: src/flsettings/datetime.c:117
+msgid "On, but the time service is not running (yet)"
+msgstr "Activé, mais le service de l'heure ne tourne pas (encore)"
+
+#: src/flsettings/datetime.c:129
+msgid "Cannot start the helper: %s"
+msgstr "Impossible de lancer l'assistant : %s"
+
+#: src/flsettings/datetime.c:144
+msgid "The helper did not finish."
+msgstr "L'assistant ne s'est pas terminé."
+
+#: src/flsettings/datetime.c:149
+#: src/flsettings/snapshots.c:116
+#: src/flsettings/snapshots.c:201
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Droits d'administrateur nécessaires : le compte doit être dans le groupe seat."
+
+#: src/flsettings/datetime.c:150
+msgid "The helper fltime-set is not installed."
+msgstr "L'assistant fltime-set n'est pas installé."
+
+#: src/flsettings/datetime.c:151
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Non modifié : le mot de passe était incorrect, ou la modification a échoué."
+
+#: src/flsettings/datetime.c:152
+#: src/flsettings/snapshots.c:206
+msgid "Canceled. Nothing was changed."
+msgstr "Annulé. Rien n'a été modifié."
+
+#: src/flsettings/datetime.c:153
+msgid "Turn off automatic time first. (If it is already off: this account has no password, so nothing can be confirmed.)"
+msgstr "Désactivez d'abord l'heure automatique. (Si elle est déjà désactivée : ce compte n'a pas de mot de passe, donc rien ne peut être confirmé.)"
+
+#: src/flsettings/datetime.c:154
+msgid "That was not accepted, or the password prompt is locked for a minute after wrong tries."
+msgstr "Refusé, ou la demande de mot de passe est bloquée pendant une minute après plusieurs essais erronés."
+
+#: src/flsettings/datetime.c:155
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Votre mot de passe est nécessaire, mais la fenêtre de mot de passe (flauth) n'a pas pu être lancée. Rien n'a été modifié."
+
+#: src/flsettings/datetime.c:156
+msgid "It did not work (the helper says no)."
+msgstr "Cela n'a pas fonctionné (l'assistant refuse)."
+
+#: src/flsettings/datetime.c:178
+msgid "Time zone set to %s. Every program follows it."
+msgstr "Fuseau horaire réglé sur %s. Tous les programmes le suivent."
+
+#: src/flsettings/datetime.c:269
+msgid "The time zone of this system is not one of the listed places."
+msgstr "Le fuseau horaire de ce système ne correspond à aucun des lieux listés."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flsettings/datetime.c:290
+msgctxt "date format"
+msgid "%A %-d %B"
+msgstr "%A %-d %B"
+
+#: src/flsettings/datetime.c:324
+msgid "Write the date like 2026-11-10 and the time like 14:32."
+msgstr "Saisissez la date au format 2026-11-10 et l'heure au format 14:32."
+
+#: src/flsettings/datetime.c:331
+msgid "That day does not exist."
+msgstr "Ce jour n'existe pas."
+
+#: src/flsettings/datetime.c:338
+msgid "The clock is set."
+msgstr "L'horloge est réglée."
+
+#: src/flsettings/datetime.c:369
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+#: src/flsettings/datetime.c:402
+msgid "Click to use this place's time zone."
+msgstr "Cliquez pour utiliser le fuseau horaire de ce lieu."
+
+#: src/flsettings/datetime.c:402
+msgid "Click the map or search for a city."
+msgstr "Cliquez sur la carte ou recherchez une ville."
+
+#: src/flsettings/datetime.c:405
+msgid "Clock"
+msgstr "Horloge"
+
+#: src/flsettings/datetime.c:407
+msgid "Clock format"
+msgstr "Format de l'heure"
+
+#: src/flsettings/datetime.c:407
+msgid "How the time is written in the panel"
+msgstr "Affichage de l'heure dans le panneau"
+
+#: src/flsettings/datetime.c:408
+msgid "24-hour"
+msgstr "24 h"
+
+#: src/flsettings/datetime.c:410
+msgid "12-hour"
+msgstr "12 h"
+
+#: src/flsettings/datetime.c:414
+#: src/flsettings/datetime.c:443
+msgid "Date and time"
+msgstr "Date et heure"
+
+#: src/flsettings/datetime.c:416
+msgid "Set time automatically"
+msgstr "Régler l'heure automatiquement"
+
+#: src/flsettings/datetime.c:418
+msgid "Sync now"
+msgstr "Synchroniser maintenant"
+
+#: src/flsettings/datetime.c:421
+msgid "Asking a time server ..."
+msgstr "Interrogation d'un serveur de temps ..."
+
+#: src/flsettings/datetime.c:443
+msgid "In the time zone chosen above"
+msgstr "Dans le fuseau horaire choisi ci-dessus"
+
+#: src/flsettings/datetime.c:444
+msgid "YYYY-MM-DD"
+msgstr "AAAA-MM-JJ"
+
+#: src/flsettings/datetime.c:445
+msgid "HH:MM"
+msgstr "HH:MM"
+
+#: src/flsettings/datetime.c:446
+msgid "Set"
+msgstr "Régler"
+
+#: src/flsettings/display.c:129
+msgid "no mode"
+msgstr "aucun mode"
+
+#: src/flsettings/display.c:381
+msgid "Cannot start fldisplay."
+msgstr "Impossible de lancer fldisplay."
+
+#: src/flsettings/display.c:404
+msgid "fldisplay is not installed."
+msgstr "fldisplay n'est pas installé."
+
+#: src/flsettings/display.c:415
+msgid "The display did not accept that: %s. Going back."
+msgstr "L'écran a refusé : %s. Retour en arrière."
+
+#: src/flsettings/display.c:429
+msgid "Revert failed: %s"
+msgstr "Échec du retour en arrière : %s"
+
+#: src/flsettings/display.c:447
+#: src/flsettings/display.c:685
+msgid "Back to the previous settings."
+msgstr "Retour aux réglages précédents."
+
+#: src/flsettings/display.c:503
+msgid "Nothing to apply."
+msgstr "Rien à appliquer."
+
+#: src/flsettings/display.c:587
+msgid "Drag a screen to move it. Screens snap edge to edge."
+msgstr "Faites glisser un écran pour le déplacer. Les écrans s'alignent bord à bord."
+
+#: src/flsettings/display.c:603
+msgid "Connected, %s"
+msgstr "Connecté, %s"
+
+#: src/flsettings/display.c:605
+msgid "Connected, switched off"
+msgstr "Connecté, éteint"
+
+#: src/flsettings/display.c:608
+msgid "Enabled"
+msgstr "Activé"
+
+#: src/flsettings/display.c:617
+msgid "Resolution and refresh"
+msgstr "Résolution et fréquence"
+
+#: src/flsettings/display.c:617
+msgid "Screen size and how often it updates"
+msgstr "Taille de l'écran et fréquence de rafraîchissement"
+
+#: src/flsettings/display.c:640
+msgid "Scale"
+msgstr "Échelle"
+
+#: src/flsettings/display.c:640
+msgid "Size of text and windows"
+msgstr "Taille du texte et des fenêtres"
+
+#: src/flsettings/display.c:653
+msgid "Primary"
+msgstr "Principal"
+
+#: src/flsettings/display.c:653
+msgid "The main screen, where the panel and the start menu go"
+msgstr "L'écran principal, où s'affichent le panneau et le menu Démarrer"
+
+#: src/flsettings/display.c:676
+msgid "Going back to the old settings in %ld s"
+msgstr "Retour aux anciens réglages dans %ld s"
+
+#: src/flsettings/display.c:677
+msgid "Keep these settings?"
+msgstr "Conserver ces réglages ?"
+
+#: src/flsettings/display.c:678
+msgid "Keep"
+msgstr "Conserver"
+
+#: src/flsettings/display.c:680
+msgid "Kept. The screens stay as set."
+msgstr "Conservé. Les écrans restent réglés ainsi."
+
+#: src/flsettings/display.c:683
+msgid "Revert"
+msgstr "Annuler"
+
+#: src/flsettings/display.c:699
+msgid "You get 15 seconds to keep the change."
+msgstr "Vous avez 15 secondes pour conserver la modification."
+
+#: src/flsettings/display.c:700
+msgid "Apply"
+msgstr "Appliquer"
+
+#: src/flsettings/display.c:704
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: src/flsettings/display.c:736
+msgid "On"
+msgstr "Activé"
+
+#: src/flsettings/display.c:736
+msgid "Auto"
+msgstr "Auto"
+
+#: src/flsettings/display.c:748
+#: src/flsettings/display.c:750
+msgid "Night light"
+msgstr "Mode nuit"
+
+#: src/flsettings/display.c:750
+msgid "Warmer colors in the evening, easier on the eyes"
+msgstr "Couleurs plus chaudes le soir, moins fatigantes pour les yeux"
+
+#: src/flsettings/display.c:758
+msgid "Warmth"
+msgstr "Intensité"
+
+#: src/flsettings/display.c:758
+msgid "How orange the screen gets: drag right for warmer"
+msgstr "Intensité de l'orange de l'écran : glissez vers la droite pour plus de chaleur"
+
+#: src/flsettings/display.c:766
+msgid "From"
+msgstr "De"
+
+#: src/flsettings/display.c:766
+msgid "Warm from this time, HH:MM"
+msgstr "Couleurs chaudes à partir de cette heure, HH:MM"
+
+#: src/flsettings/display.c:772
+msgid "To"
+msgstr "À"
+
+#: src/flsettings/display.c:772
+msgid "Back to normal at this time, HH:MM"
+msgstr "Retour à la normale à cette heure, HH:MM"
+
+#: src/flsettings/display.c:790
+msgid "Screens"
+msgstr "Écrans"
+
+#: src/flsettings/display.c:798
+msgid "Looking at the screens..."
+msgstr "Recherche des écrans..."
+
+#: src/flsettings/flsettings.c:96
+#: src/flsettings/flsettings.c:527
+msgid "Settings"
+msgstr "Paramètres"
+
+#: src/flsettings/flsettings.c:131
+msgid "Buttons, selections and highlights: %s"
+msgstr "Boutons, sélections et surlignages : %s"
+
+#: src/flsettings/flsettings.c:132
+msgid "custom"
+msgstr "personnalisée"
+
+#: src/flsettings/flsettings.c:133
+msgid "Accent color"
+msgstr "Couleur d'accent"
+
+#: src/flsettings/flsettings.c:204
+msgid "Language"
+msgstr "Langue"
+
+#: src/flsettings/flsettings.c:207
+msgid "Language of the desktop"
+msgstr "Langue du bureau"
+
+#: src/flsettings/flsettings.c:207
+msgid "Menus, windows and messages"
+msgstr "Menus, fenêtres et messages"
+
+#: src/flsettings/flsettings.c:224
+msgid "Open programs follow at once; a new login makes sure everything does."
+msgstr "Les programmes ouverts suivent immédiatement ; une nouvelle connexion garantit que tout suit."
+
+#: src/flsettings/flsettings.c:238
+msgid "Appearance"
+msgstr "Apparence"
+
+#: src/flsettings/flsettings.c:240
+msgid "Theme"
+msgstr "Thème"
+
+#: src/flsettings/flsettings.c:240
+msgid "Colors of the panel, windows and menus"
+msgstr "Couleurs du panneau, des fenêtres et des menus"
+
+#: src/flsettings/flsettings.c:243
+msgid "Dark"
+msgstr "Sombre"
+
+#: src/flsettings/flsettings.c:247
+msgid "Light"
+msgstr "Clair"
+
+#: src/flsettings/flsettings.c:254
+msgid "More in Themes"
+msgstr "Plus d'options dans Thèmes"
+
+#: src/flsettings/flsettings.c:254
+msgid "Fonts, window buttons, panel, animations and presets"
+msgstr "Polices, boutons de fenêtre, panneau, animations et préréglages"
+
+#: src/flsettings/flsettings.c:255
+msgid "Open Themes"
+msgstr "Ouvrir Thèmes"
+
+#: src/flsettings/flsettings.c:259
+msgid "Panel"
+msgstr "Panneau"
+
+#: src/flsettings/flsettings.c:261
+msgid "Show names"
+msgstr "Afficher les noms"
+
+#: src/flsettings/flsettings.c:261
+msgid "Put the window's name next to its icon in the panel"
+msgstr "Affiche le nom de la fenêtre à côté de son icône dans le panneau"
+
+#: src/flsettings/flsettings.c:267
+msgid "Sounds"
+msgstr "Sons"
+
+#: src/flsettings/flsettings.c:269
+msgid "System sounds"
+msgstr "Sons système"
+
+#: src/flsettings/flsettings.c:269
+msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
+msgstr "Sons discrets pour la connexion, les alertes, le volume et les captures d'écran"
+
+#: src/flsettings/flsettings.c:273
+msgid "Test"
+msgstr "Tester"
+
+#: src/flsettings/flsettings.c:380
+msgid "General"
+msgstr "Général"
+
+#: src/flsettings/flsettings.c:381
+msgid "Display"
+msgstr "Écran"
+
+#: src/flsettings/flsettings.c:382
+msgid "Power"
+msgstr "Alimentation"
+
+#: src/flsettings/flsettings.c:383
+msgid "Mouse & touchpad"
+msgstr "Souris et pavé tactile"
+
+#: src/flsettings/flsettings.c:384
+msgid "Keyboard"
+msgstr "Clavier"
+
+#: src/flsettings/flsettings.c:385
+#: src/flsettings/workspaces.c:159
+msgid "Workspaces"
+msgstr "Espaces de travail"
+
+#: src/flsettings/flsettings.c:386
+msgid "Date & time"
+msgstr "Date et heure"
+
+#: src/flsettings/flsettings.c:387
+#: src/flsettings/wifi.c:1049
+#: src/flsettings/wifi.c:1060
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flsettings/flsettings.c:389
+#: src/flsettings/printers.c:326
+msgid "Printers"
+msgstr "Imprimantes"
+
+#: src/flsettings/flsettings.c:390
+#: src/flsettings/snapshots.c:225
+msgid "Snapshots"
+msgstr "Instantanés"
+
+#: src/flsettings/flsettings.c:391
+msgid "About"
+msgstr "À propos"
+
+#: src/flsettings/pages.c:281
+msgid "Cannot change it: %s (the account needs to be in the group seat)."
+msgstr "Impossible de le modifier : %s (le compte doit être dans le groupe seat)."
+
+#: src/flsettings/pages.c:316
+#: src/flsettings/pages.c:322
+#: src/flsettings/pages.c:331
+msgid "Brightness"
+msgstr "Luminosité"
+
+#: src/flsettings/pages.c:322
+msgid "Backlight of this screen"
+msgstr "Rétroéclairage de cet écran"
+
+#: src/flsettings/pages.c:331
+msgid "This screen has no backlight to adjust"
+msgstr "Cet écran n'a pas de rétroéclairage réglable"
+
+#: src/flsettings/pages.c:372
+msgid "Pointer"
+msgstr "Pointeur"
+
+#: src/flsettings/pages.c:375
+msgid "Pointer speed"
+msgstr "Vitesse du pointeur"
+
+#: src/flsettings/pages.c:375
+msgid "How far the pointer moves"
+msgstr "Distance parcourue par le pointeur"
+
+#: src/flsettings/pages.c:379
+msgid "Acceleration"
+msgstr "Accélération"
+
+#: src/flsettings/pages.c:379
+msgid "Adaptive speeds up with quick movements"
+msgstr "Adaptative : accélère avec les mouvements rapides"
+
+#: src/flsettings/pages.c:381
+msgid "Adaptive"
+msgstr "Adaptative"
+
+#: src/flsettings/pages.c:383
+msgid "Flat"
+msgstr "Plate"
+
+#: src/flsettings/pages.c:386
+msgid "Left-handed"
+msgstr "Gaucher"
+
+#: src/flsettings/pages.c:386
+msgid "Swap the left and right buttons"
+msgstr "Inverser les boutons gauche et droit"
+
+#: src/flsettings/pages.c:389
+msgid "Mouse"
+msgstr "Souris"
+
+#: src/flsettings/pages.c:391
+#: src/flsettings/pages.c:398
+msgid "none detected"
+msgstr "aucune détectée"
+
+#: src/flsettings/pages.c:393
+#: src/flsettings/pages.c:400
+msgid "Natural scrolling"
+msgstr "Défilement naturel"
+
+#: src/flsettings/pages.c:393
+msgid "Content follows the wheel, like on a phone"
+msgstr "Le contenu suit la molette, comme sur un téléphone"
+
+#: src/flsettings/pages.c:396
+msgid "Touchpad"
+msgstr "Pavé tactile"
+
+#: src/flsettings/pages.c:400
+msgid "Two fingers move the content, not the scrollbar"
+msgstr "Deux doigts déplacent le contenu, pas la barre de défilement"
+
+#: src/flsettings/pages.c:403
+msgid "Tap to click"
+msgstr "Toucher pour cliquer"
+
+#: src/flsettings/pages.c:403
+msgid "A light tap on the pad is a click"
+msgstr "Un léger toucher sur le pavé équivaut à un clic"
+
+#: src/flsettings/pages.c:405
+msgid "Disable while typing"
+msgstr "Désactiver pendant la frappe"
+
+#: src/flsettings/pages.c:405
+msgid "Ignore the pad while keys are pressed"
+msgstr "Ignorer le pavé pendant la frappe"
+
+#: src/flsettings/pages.c:426
+msgid "Saved for every user, from the next start."
+msgstr "Enregistré pour tous les utilisateurs, à partir du prochain démarrage."
+
+#: src/flsettings/pages.c:428
+msgid "Saved for you. For all users it needs administrator rights (%s)."
+msgstr "Enregistré pour vous. Pour tous les utilisateurs, il faut des droits d'administrateur (%s)."
+
+#: src/flsettings/pages.c:435
+msgid "Start menu"
+msgstr "Menu Démarrer"
+
+#: src/flsettings/pages.c:436
+msgid "Files"
+msgstr "Fichiers"
+
+#: src/flsettings/pages.c:437
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/flsettings/pages.c:438
+msgid "Switch windows (hold Alt)"
+msgstr "Changer de fenêtre (maintenir Alt)"
+
+#: src/flsettings/pages.c:439
+msgid "General Manager (task manager)"
+msgstr "Gestionnaire général (gestionnaire des tâches)"
+
+#: src/flsettings/pages.c:440
+msgid "Snap to the left or right half"
+msgstr "Ancrer à moitié gauche ou droite"
+
+#: src/flsettings/pages.c:441
+msgid "Maximize"
+msgstr "Agrandir"
+
+#: src/flsettings/pages.c:442
+msgid "Restore, or minimize"
+msgstr "Restaurer ou réduire"
+
+#: src/flsettings/pages.c:443
+msgid "Switch workspace"
+msgstr "Changer d'espace de travail"
+
+#: src/flsettings/pages.c:444
+msgid "Move the window to another workspace"
+msgstr "Déplacer la fenêtre vers un autre espace de travail"
+
+#: src/flsettings/pages.c:445
+msgid "Overview of the workspaces"
+msgstr "Vue d'ensemble des espaces de travail"
+
+#: src/flsettings/pages.c:446
+msgid "Screenshot to the pictures folder"
+msgstr "Capture d'écran dans le dossier Images"
+
+#: src/flsettings/pages.c:447
+msgid "Volume, brightness, microphone"
+msgstr "Volume, luminosité, microphone"
+
+#: src/flsettings/pages.c:448
+msgid "Log out at once"
+msgstr "Déconnexion immédiate"
+
+#: src/flsettings/pages.c:449
+msgid "Text consoles"
+msgstr "Consoles texte"
+
+#: src/flsettings/pages.c:492
+#: src/flsettings/workspaces.c:195
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
+#: src/flsettings/pages.c:515
+msgid "Layout"
+msgstr "Disposition"
+
+#: src/flsettings/pages.c:521
+msgid "Applies at once in every program."
+msgstr "S'applique immédiatement dans tous les programmes."
+
+#: src/flsettings/pages.c:524
+msgid "Typing"
+msgstr "Saisie"
+
+#: src/flsettings/pages.c:528
+msgid "Repeat delay"
+msgstr "Délai de répétition"
+
+#: src/flsettings/pages.c:528
+msgid "How long a key is held before it repeats"
+msgstr "Durée d'appui sur une touche avant sa répétition"
+
+#: src/flsettings/pages.c:535
+msgid "Repeat rate"
+msgstr "Vitesse de répétition"
+
+#: src/flsettings/pages.c:535
+msgid "How fast it repeats, keys per second"
+msgstr "Vitesse de répétition, en touches par seconde"
+
+#: src/flsettings/pages.c:540
+msgid "Num Lock at start"
+msgstr "Verr. num. au démarrage"
+
+#: src/flsettings/pages.c:540
+msgid "Number pad types digits when the desktop starts"
+msgstr "Le pavé numérique saisit des chiffres au démarrage du bureau"
+
+#: src/flsettings/pages.c:544
+msgid "Try it"
+msgstr "Essayer"
+
+#: src/flsettings/pages.c:547
+msgid "Click here and type to try the layout and the repeat"
+msgstr "Cliquez ici et tapez pour tester la disposition et la répétition"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Sleep"
+msgstr "Veille"
+
+#: src/flsettings/pages.c:598
+msgid "Lock"
+msgstr "Verrouiller"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Nothing"
+msgstr "Ne rien faire"
+
+#: src/flsettings/pages.c:599
+msgid "Ask"
+msgstr "Demander"
+
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Shut down"
+msgstr "Éteindre"
+
+#: src/flsettings/pages.c:601
+msgid "Never"
+msgstr "Jamais"
+
+#: src/flsettings/pages.c:601
+msgid "5 min"
+msgstr "5 min"
+
+#: src/flsettings/pages.c:601
+msgid "10 min"
+msgstr "10 min"
+
+#: src/flsettings/pages.c:601
+msgid "15 min"
+msgstr "15 min"
+
+#: src/flsettings/pages.c:601
+msgid "30 min"
+msgstr "30 min"
+
+#: src/flsettings/pages.c:603
+msgid "Closing the lid and the power button"
+msgstr "Fermeture du capot et bouton d'alimentation"
+
+#: src/flsettings/pages.c:605
+msgid "this computer cannot sleep"
+msgstr "cet ordinateur ne peut pas se mettre en veille"
+
+#: src/flsettings/pages.c:607
+msgid "When the lid is closed"
+msgstr "À la fermeture du capot"
+
+#: src/flsettings/pages.c:607
+msgid "The screen locks before the computer sleeps"
+msgstr "L'écran se verrouille avant la mise en veille"
+
+#: src/flsettings/pages.c:610
+msgid "Power button"
+msgstr "Bouton d'alimentation"
+
+#: src/flsettings/pages.c:610
+msgid "What one press does"
+msgstr "Action d'une pression"
+
+#: src/flsettings/pages.c:614
+msgid "Battery"
+msgstr "Batterie"
+
+#: src/flsettings/pages.c:616
+msgid "Battery critically low"
+msgstr "Batterie presque vide"
+
+#: src/flsettings/pages.c:616
+msgid "After 60 seconds, unless the charger is plugged in"
+msgstr "Après 60 secondes, sauf si le chargeur est branché"
+
+#: src/flsettings/pages.c:619
+msgid "Sleep when idle on battery"
+msgstr "Veille en inactivité sur batterie"
+
+#: src/flsettings/pages.c:619
+#: src/flsettings/pages.c:622
+msgid "Nothing touched for this long"
+msgstr "Aucune action pendant ce délai"
+
+#: src/flsettings/pages.c:622
+msgid "Sleep when idle on mains"
+msgstr "Veille en inactivité sur secteur"
+
+#: src/flsettings/pages.c:625
+msgid "Say when the charger is plugged in or out"
+msgstr "Signaler le branchement ou le débranchement du chargeur"
+
+#: src/flsettings/pages.c:625
+msgid "A notice with the charge and the time left"
+msgstr "Une notification avec la charge et le temps restant"
+
+#: src/flsettings/pages.c:629
+msgid "Power saving"
+msgstr "Économie d'énergie"
+
+#: src/flsettings/pages.c:631
+msgid "Power saving mode"
+msgstr "Mode économie d'énergie"
+
+#: src/flsettings/pages.c:631
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Processeur plus lent, écran plus sombre, 30 images par seconde"
+
+#: src/flsettings/pages.c:637
+msgid "Idle sleep waits for videos, music and fullscreen windows."
+msgstr "La veille en inactivité attend la fin des vidéos, de la musique et des fenêtres en plein écran."
+
+#: src/flsettings/pages.c:640
+msgid "With a monitor connected the lid only locks. Log: /var/log/flpower.log"
+msgstr "Avec un écran externe connecté, la fermeture du capot verrouille seulement. Journal : /var/log/flpower.log"
+
+#: src/flsettings/printers.c:88
+msgid "Cannot start the printing tools."
+msgstr "Impossible de lancer les outils d'impression."
+
+#: src/flsettings/printers.c:103
+#: src/flsettings/printers.c:322
+msgid "Looking at the printers..."
+msgstr "Recherche des imprimantes..."
+
+#: src/flsettings/printers.c:124
+msgid "Disabled"
+msgstr "Désactivée"
+
+#: src/flsettings/printers.c:124
+msgid "Printing"
+msgstr "Impression"
+
+#: src/flsettings/printers.c:124
+msgid "Idle"
+msgstr "En attente"
+
+#: src/flsettings/printers.c:177
+msgid "Printer"
+msgstr "Imprimante"
+
+#: src/flsettings/printers.c:219
+msgid "Cannot make the test page: %s"
+msgstr "Impossible de créer la page de test : %s"
+
+#: src/flsettings/printers.c:233
+msgid "Sending the test page..."
+msgstr "Envoi de la page de test..."
+
+#: src/flsettings/printers.c:264
+msgid "Looking for printers failed: %s"
+msgstr "La recherche d'imprimantes a échoué : %s"
+
+#: src/flsettings/printers.c:316
+msgid "Printing is not installed"
+msgstr "L'impression n'est pas installée"
+
+#: src/flsettings/printers.c:330
+msgid "No printers are set up yet. Add one below."
+msgstr "Aucune imprimante configurée pour le moment. Ajoutez-en une ci-dessous."
+
+#: src/flsettings/printers.c:341
+msgid "Remove this printer? Its queue and settings go."
+msgstr "Supprimer cette imprimante ? Sa file d'attente et ses réglages seront supprimés."
+
+#: src/flsettings/printers.c:342
+#: src/flsettings/printers.c:373
+#: src/flsettings/wallpaper.c:722
+msgid "Remove"
+msgstr "Supprimer"
+
+#: src/flsettings/printers.c:347
+msgid "Removing %s..."
+msgstr "Suppression de %s..."
+
+#: src/flsettings/printers.c:355
+msgid "Default"
+msgstr "Par défaut"
+
+#: src/flsettings/printers.c:359
+msgid "Setting the default printer..."
+msgstr "Définition de l'imprimante par défaut..."
+
+#: src/flsettings/printers.c:363
+msgid "Test page"
+msgstr "Page de test"
+
+#: src/flsettings/printers.c:366
+msgid "Cancel jobs"
+msgstr "Annuler les travaux"
+
+#: src/flsettings/printers.c:370
+msgid "Canceling the jobs..."
+msgstr "Annulation des travaux..."
+
+#: src/flsettings/printers.c:380
+msgid "Add a printer"
+msgstr "Ajouter une imprimante"
+
+#: src/flsettings/printers.c:382
+msgid "Find printers"
+msgstr "Rechercher des imprimantes"
+
+#: src/flsettings/printers.c:383
+msgid "On the network and on USB"
+msgstr "Sur le réseau et en USB"
+
+#: src/flsettings/printers.c:383
+msgid "Looks on the network and on USB, about 10 seconds"
+msgstr "Recherche sur le réseau et en USB, environ 10 secondes"
+
+#: src/flsettings/printers.c:390
+msgid "Looking for printers, about 10 seconds..."
+msgstr "Recherche d'imprimantes, environ 10 secondes..."
+
+#: src/flsettings/printers.c:397
+msgid "Add"
+msgstr "Ajouter"
+
+#: src/flsettings/printers.c:406
+msgid "Adding %s..."
+msgstr "Ajout de %s..."
+
+#: src/flsettings/printers.c:413
+msgid "No printers found. Check that it is on and connected."
+msgstr "Aucune imprimante trouvée. Vérifiez qu'elle est allumée et connectée."
+
+#: src/flsettings/snapshots.c:111
+#: src/flsettings/snapshots.c:203
+msgid "The snapshot tool flsnap is not installed."
+msgstr "L'outil d'instantanés flsnap n'est pas installé."
+
+#: src/flsettings/snapshots.c:206
+msgid "Not changed: the password was wrong."
+msgstr "Non modifié : le mot de passe était incorrect."
+
+#: src/flsettings/snapshots.c:206
+msgid "It did not work."
+msgstr "Cela n'a pas fonctionné."
+
+#: src/flsettings/snapshots.c:228
+msgid "Snapshots are not available"
+msgstr "Les instantanés ne sont pas disponibles"
+
+#: src/flsettings/snapshots.c:237
+msgid "You are in an earlier state (snapshot #%ld)"
+msgstr "Vous êtes dans un état antérieur (instantané n° %ld)"
+
+#: src/flsettings/snapshots.c:240
+msgid "It is read-only: nothing you change here is kept. Restart to go back to normal,"
+msgstr "Il est en lecture seule : rien de ce que vous modifiez ici n'est conservé. Redémarrez pour revenir à la normale,"
+
+#: src/flsettings/snapshots.c:241
+msgid "or make this state the current one."
+msgstr "ou faites de cet état l'état actuel."
+
+#: src/flsettings/snapshots.c:242
+msgid "Make this the current state"
+msgstr "Faire de cet état l'état actuel"
+
+#: src/flsettings/snapshots.c:245
+msgid "Done."
+msgstr "Terminé."
+
+#: src/flsettings/snapshots.c:250
+msgid "Not while an earlier state is running."
+msgstr "Impossible pendant l'exécution d'un état antérieur."
+
+#: src/flsettings/snapshots.c:251
+msgid "Also taken before every update. Keeps the last %d."
+msgstr "Créé aussi avant chaque mise à jour. Conserve les %d derniers."
+
+#: src/flsettings/snapshots.c:252
+msgid "Take a snapshot now"
+msgstr "Créer un instantané maintenant"
+
+#: src/flsettings/snapshots.c:255
+msgid "Take a snapshot"
+msgstr "Créer un instantané"
+
+#: src/flsettings/snapshots.c:256
+msgid "taken in Settings"
+msgstr "créé dans Paramètres"
+
+#: src/flsettings/snapshots.c:257
+msgid "Snapshot taken."
+msgstr "Instantané créé."
+
+#: src/flsettings/snapshots.c:266
+msgid "Saved states"
+msgstr "États enregistrés"
+
+#: src/flsettings/snapshots.c:269
+msgid "No snapshots yet"
+msgstr "Aucun instantané pour le moment"
+
+#: src/flsettings/snapshots.c:269
+msgid "The first one is taken before the next software change."
+msgstr "Le premier est créé avant la prochaine modification logicielle."
+
+#: src/flsettings/snapshots.c:275
+msgid "   (running now)"
+msgstr "   (en cours)"
+
+#: src/flsettings/snapshots.c:278
+msgid "%d package"
+msgid_plural "%d packages"
+msgstr[0] "%d paquet"
+msgstr[1] "%d paquets"
+
+#: src/flsettings/snapshots.c:284
+msgid "Go back to this state?"
+msgstr "Revenir à cet état ?"
+
+#: src/flsettings/snapshots.c:284
+msgid "Delete this snapshot?"
+msgstr "Supprimer cet instantané ?"
+
+#: src/flsettings/snapshots.c:286
+msgid "The current system is kept as a snapshot. Restart to start it."
+msgstr "Le système actuel est conservé en instantané. Redémarrez pour le lancer."
+
+#: src/flsettings/snapshots.c:287
+msgid "It cannot be brought back."
+msgstr "Il ne pourra pas être rétabli."
+
+#: src/flsettings/snapshots.c:289
+msgid "Go back"
+msgstr "Revenir"
+
+#: src/flsettings/snapshots.c:289
+#: src/flsettings/snapshots.c:311
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld is the current state after a restart."
+msgstr "L'instantané n° %ld sera l'état actuel après un redémarrage."
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld deleted."
+msgstr "Instantané n° %ld supprimé."
+
+#: src/flsettings/snapshots.c:306
+msgid "Go back to this"
+msgstr "Revenir à celui-ci"
+
+#: src/flsettings/wallpaper.c:285
+msgid "That PNG file cannot be read (%s)."
+msgstr "Ce fichier PNG ne peut pas être lu (%s)."
+
+#: src/flsettings/wallpaper.c:313
+#: src/flsettings/wallpaper.c:346
+#: src/flsettings/wallpaper.c:361
+msgid "Out of memory."
+msgstr "Mémoire insuffisante."
+
+#: src/flsettings/wallpaper.c:324
+#: src/flsettings/wallpaper.c:418
+msgid "That picture is too big (over 64 megapixels)."
+msgstr "Cette image est trop grande (plus de 64 mégapixels)."
+
+#: src/flsettings/wallpaper.c:328
+msgid "That interlaced PNG is too big to convert; save it without interlacing."
+msgstr "Ce PNG entrelacé est trop grand pour être converti ; enregistrez-le sans entrelacement."
+
+#: src/flsettings/wallpaper.c:354
+msgid "That PNG file cannot be read (unexpected format)."
+msgstr "Ce fichier PNG ne peut pas être lu (format inattendu)."
+
+#: src/flsettings/wallpaper.c:409
+msgid "That JPEG file cannot be read."
+msgstr "Ce fichier JPEG ne peut pas être lu."
+
+#: src/flsettings/wallpaper.c:423
+msgid "CMYK JPEG files are not supported."
+msgstr "Les fichiers JPEG CMJN ne sont pas pris en charge."
+
+#: src/flsettings/wallpaper.c:479
+msgid "Cannot open the file: %s."
+msgstr "Impossible d'ouvrir le fichier : %s."
+
+#: src/flsettings/wallpaper.c:485
+msgid "That is not a picture file."
+msgstr "Ce n'est pas un fichier image."
+
+#: src/flsettings/wallpaper.c:500
+msgid "Only PNG and JPEG pictures can be used."
+msgstr "Seules les images PNG et JPEG peuvent être utilisées."
+
+#: src/flsettings/wallpaper.c:506
+msgid "That picture cannot be read."
+msgstr "Cette image ne peut pas être lue."
+
+#: src/flsettings/wallpaper.c:529
+msgid "Cannot save the wallpaper in %s: %s."
+msgstr "Impossible d'enregistrer le fond d'écran dans %s : %s."
+
+#: src/flsettings/wallpaper.c:542
+msgid "Cannot write desktop.conf."
+msgstr "Impossible d'écrire desktop.conf."
+
+#: src/flsettings/wallpaper.c:662
+msgid "Wallpaper"
+msgstr "Fond d'écran"
+
+#: src/flsettings/wallpaper.c:672
+msgid "Match the accent color"
+msgstr "Suivre la couleur d'accent"
+
+#: src/flsettings/wallpaper.c:673
+msgid "The wallpaper's F changes color with the accent"
+msgstr "Le F du fond d'écran change de couleur avec l'accent"
+
+#: src/flsettings/wallpaper.c:716
+msgid "Use your own picture (PNG or JPEG): type or paste its path"
+msgstr "Utiliser votre propre image (PNG ou JPEG) : saisissez ou collez son chemin"
+
+#: src/flsettings/wallpaper.c:720
+msgid "Use picture"
+msgstr "Utiliser l'image"
+
+#: src/flsettings/wallpaper.c:725
+msgid "Removed."
+msgstr "Supprimé."
+
+#: src/flsettings/wallpaper.c:739
+msgid "Type the path of a picture first."
+msgstr "Saisissez d'abord le chemin d'une image."
+
+#: src/flsettings/wallpaper.c:750
+msgid "The wallpaper is set."
+msgstr "Le fond d'écran est défini."
+
+#: src/flsettings/wifi.c:181
+msgid "You are not allowed to change Wi-Fi settings."
+msgstr "Vous n'êtes pas autorisé à modifier les réglages Wi-Fi."
+
+#: src/flsettings/wifi.c:183
+msgid "That did not work (%s)."
+msgstr "Cela n'a pas fonctionné (%s)."
+
+#: src/flsettings/wifi.c:570
+msgid "This network needs sign-in details that Settings cannot ask for yet."
+msgstr "Ce réseau demande des identifiants que Paramètres ne peut pas encore demander."
+
+#: src/flsettings/wifi.c:628
+msgid "Could not connect to %s. The password may be wrong."
+msgstr "Connexion à %s impossible. Le mot de passe est peut-être incorrect."
+
+#: src/flsettings/wifi.c:630
+msgid "Wi-Fi is busy. Try again in a moment."
+msgstr "Le Wi-Fi est occupé. Réessayez dans un instant."
+
+#: src/flsettings/wifi.c:632
+msgid "Could not ask for the password: no password agent."
+msgstr "Impossible de demander le mot de passe : aucun agent de mot de passe."
+
+#: src/flsettings/wifi.c:634
+msgid "%s uses a kind of security that is not supported."
+msgstr "%s utilise un type de sécurité non pris en charge."
+
+#: src/flsettings/wifi.c:638
+msgid "You are not allowed to use Wi-Fi."
+msgstr "Vous n'êtes pas autorisé à utiliser le Wi-Fi."
+
+#: src/flsettings/wifi.c:640
+msgid "Could not connect to %s."
+msgstr "Connexion à %s impossible."
+
+#: src/flsettings/wifi.c:658
+msgid "Cannot reach the Wi-Fi service."
+msgstr "Impossible de joindre le service Wi-Fi."
+
+#: src/flsettings/wifi.c:833
+msgid "Turned off"
+msgstr "Désactivé"
+
+#: src/flsettings/wifi.c:835
+msgid "Connected to %s"
+msgstr "Connecté à %s"
+
+#: src/flsettings/wifi.c:835
+msgid "a network"
+msgstr "un réseau"
+
+#: src/flsettings/wifi.c:840
+msgid "Connecting..."
+msgstr "Connexion..."
+
+#: src/flsettings/wifi.c:842
+msgid "Disconnecting..."
+msgstr "Déconnexion..."
+
+#: src/flsettings/wifi.c:846
+msgid " (scanning)"
+msgstr " (recherche)"
+
+#: src/flsettings/wifi.c:865
+msgid "Password for %s"
+msgstr "Mot de passe pour %s"
+
+#: src/flsettings/wifi.c:869
+msgid "%d to %d characters"
+msgstr "%d à %d caractères"
+
+#: src/flsettings/wifi.c:967
+msgid "Hide"
+msgstr "Masquer"
+
+#: src/flsettings/wifi.c:967
+msgid "Show"
+msgstr "Afficher"
+
+#: src/flsettings/wifi.c:1007
+msgid "Open"
+msgstr "Ouvert"
+
+#: src/flsettings/wifi.c:1007
+msgid "Enterprise"
+msgstr "Entreprise"
+
+#: src/flsettings/wifi.c:1010
+msgid "Connected, "
+msgstr "Connecté, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Connecting..., "
+msgstr "Connexion..., "
+
+#: src/flsettings/wifi.c:1010
+msgid "Saved, "
+msgstr "Enregistré, "
+
+#: src/flsettings/wifi.c:1012
+msgid "(hidden)"
+msgstr "(masqué)"
+
+#: src/flsettings/wifi.c:1025
+msgid "Forgot %s."
+msgstr "%s oublié."
+
+#: src/flsettings/wifi.c:1036
+msgid "Connection"
+msgstr "Connexion"
+
+#: src/flsettings/wifi.c:1038
+msgid "No cable plugged in"
+msgstr "Aucun câble branché"
+
+#: src/flsettings/wifi.c:1038
+msgid "No wired adapter"
+msgstr "Aucun adaptateur filaire"
+
+#: src/flsettings/wifi.c:1042
+msgid "Wired"
+msgstr "Filaire"
+
+#: src/flsettings/wifi.c:1056
+#: src/flsettings/wifi.c:1095
+msgid "Looking for the Wi-Fi service..."
+msgstr "Recherche du service Wi-Fi..."
+
+#: src/flsettings/wifi.c:1057
+#: src/flsettings/wifi.c:1100
+msgid "No Wi-Fi hardware found"
+msgstr "Aucun matériel Wi-Fi trouvé"
+
+#: src/flsettings/wifi.c:1058
+msgid "Not allowed to use Wi-Fi"
+msgstr "Utilisation du Wi-Fi non autorisée"
+
+#: src/flsettings/wifi.c:1059
+msgid "System message bus not available"
+msgstr "Bus de messages du système indisponible"
+
+#: src/flsettings/wifi.c:1059
+msgid "Wi-Fi service not running"
+msgstr "Service Wi-Fi arrêté"
+
+#: src/flsettings/wifi.c:1065
+msgid "Networks"
+msgstr "Réseaux"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scanning..."
+msgstr "Recherche..."
+
+#: src/flsettings/wifi.c:1068
+msgid "Scan"
+msgstr "Rechercher"
+
+#: src/flsettings/wifi.c:1083
+msgid "The system message bus is not running"
+msgstr "Le bus de messages du système ne tourne pas"
+
+#: src/flsettings/wifi.c:1084
+msgid "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start"
+msgstr "Le Wi-Fi a besoin de D-Bus. Un administrateur peut le démarrer : /etc/rc.d/init.d/dbus start"
+
+#: src/flsettings/wifi.c:1087
+msgid "The Wi-Fi service (iwd) is not running"
+msgstr "Le service Wi-Fi (iwd) ne tourne pas"
+
+#: src/flsettings/wifi.c:1088
+msgid "An administrator can start it: /etc/rc.d/init.d/iwd start"
+msgstr "Un administrateur peut le démarrer : /etc/rc.d/init.d/iwd start"
+
+#: src/flsettings/wifi.c:1091
+msgid "You are not allowed to use Wi-Fi"
+msgstr "Vous n'êtes pas autorisé à utiliser le Wi-Fi"
+
+#: src/flsettings/wifi.c:1092
+msgid "Your account needs to be in the group seat (or netdev)."
+msgstr "Votre compte doit être dans le groupe seat (ou netdev)."
+
+#: src/flsettings/wifi.c:1101
+msgid "This computer has no Wi-Fi adapter, or its driver or firmware did not load."
+msgstr "Cet ordinateur n'a pas d'adaptateur Wi-Fi, ou son pilote ou son micrologiciel ne s'est pas chargé."
+
+#: src/flsettings/wifi.c:1103
+msgid "Wi-Fi is turned off"
+msgstr "Le Wi-Fi est désactivé"
+
+#: src/flsettings/wifi.c:1103
+msgid "Use the switch above to turn it on."
+msgstr "Utilisez l'interrupteur ci-dessus pour l'activer."
+
+#: src/flsettings/wifi.c:1114
+msgid "Looking for networks..."
+msgstr "Recherche de réseaux..."
+
+#: src/flsettings/wifi.c:1114
+msgid "No networks found"
+msgstr "Aucun réseau trouvé"
+
+#: src/flsettings/wifi.c:1115
+msgid "Press Scan to look again."
+msgstr "Cliquez sur Rechercher pour relancer la recherche."
+
+#: src/flsettings/workspaces.c:162
+msgid "Across"
+msgstr "En largeur"
+
+#: src/flsettings/workspaces.c:162
+msgid "How many workspaces side by side, 1 to 8"
+msgstr "Nombre d'espaces de travail côte à côte, de 1 à 8"
+
+#: src/flsettings/workspaces.c:165
+msgid "Down"
+msgstr "En hauteur"
+
+#: src/flsettings/workspaces.c:165
+msgid "How many rows of workspaces, 1 to 8"
+msgstr "Nombre de rangées d'espaces de travail, de 1 à 8"
+
+#: src/flsettings/workspaces.c:170
+msgid "%d workspace"
+msgid_plural "%d workspaces"
+msgstr[0] "%d espace de travail"
+msgstr[1] "%d espaces de travail"
+
+#: src/flsettings/workspaces.c:171
+msgid "%d across, %d down"
+msgstr "%d en largeur, %d en hauteur"
+
+#: src/flsettings/workspaces.c:176
+msgid "Quick choice"
+msgstr "Choix rapide"
+
+#: src/flsettings/workspaces.c:176
+msgid "Total number of workspaces"
+msgstr "Nombre total d'espaces de travail"
+
+#: src/flsettings/workspaces.c:192
+msgid "Windows on workspaces that are taken away move to the last workspace that is left."
+msgstr "Les fenêtres des espaces supprimés passent sur le dernier espace restant."
+
+#: src/flsettings/workspaces.c:198
+msgid "Switch to the workspace next to this one"
+msgstr "Passer à l'espace de travail voisin"
+
+#: src/flsettings/workspaces.c:199
+msgid "Move the window to the workspace next to this one"
+msgstr "Déplacer la fenêtre vers l'espace de travail voisin"
+
+#: src/flsettings/workspaces.c:200
+msgid "Overview of all workspaces"
+msgstr "Vue d'ensemble de tous les espaces de travail"
+
+#: src/flsettings/workspaces.c:217
+msgid "In the panel, click a square of the workspace picture to go there, scroll over it to step through them, or right-click it to add or remove a workspace."
+msgstr "Dans le panneau, cliquez sur une case de l'aperçu pour y aller, faites défiler dessus pour passer d'un espace à l'autre, ou cliquez droit pour ajouter ou supprimer un espace de travail."

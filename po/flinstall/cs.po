@@ -1,0 +1,1280 @@
+# FreeLFS translation catalog: flinstall, cs
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flinstall/cs.po
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1757
+msgid "Language"
+msgstr "Jazyk"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1759
+msgid "Keyboard"
+msgstr "Klávesnice"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/helper.c:2654
+#: src/flinstall/helper.c:2656
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flinstall/flinstall.c:37
+msgid "Check"
+msgstr "Kontrola"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1765
+#: src/flinstall/helper.c:2717
+msgid "Disk"
+msgstr "Disk"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1771
+msgid "Account"
+msgstr "Účet"
+
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:1779
+msgid "Time zone"
+msgstr "Časové pásmo"
+
+#: src/flinstall/flinstall.c:37
+msgid "Summary"
+msgstr "Shrnutí"
+
+#. the step in the list on the left (the noun, "Installation"), not the button
+#: src/flinstall/flinstall.c:37
+#: src/flinstall/flinstall.c:42
+msgctxt "step"
+msgid "Install"
+msgstr "Instalace"
+
+#: src/flinstall/flinstall.c:63
+msgid "United States"
+msgstr "Spojené státy"
+
+#: src/flinstall/flinstall.c:64
+msgid "United Kingdom"
+msgstr "Velká Británie"
+
+#: src/flinstall/flinstall.c:65
+msgid "German"
+msgstr "Němčina"
+
+#: src/flinstall/flinstall.c:66
+msgid "French"
+msgstr "Francouzština"
+
+#: src/flinstall/flinstall.c:67
+msgid "Spanish"
+msgstr "Španělština"
+
+#: src/flinstall/flinstall.c:68
+msgid "Italian"
+msgstr "Italština"
+
+#: src/flinstall/flinstall.c:69
+msgid "Portuguese"
+msgstr "Portugalština"
+
+#: src/flinstall/flinstall.c:70
+msgid "Dutch"
+msgstr "Nizozemština"
+
+#: src/flinstall/flinstall.c:71
+msgid "Polish"
+msgstr "Polština"
+
+#: src/flinstall/flinstall.c:72
+msgid "Czech"
+msgstr "Čeština"
+
+#: src/flinstall/flinstall.c:73
+msgid "Swedish"
+msgstr "Švédština"
+
+#: src/flinstall/flinstall.c:74
+msgid "Turkish"
+msgstr "Turečtina"
+
+#: src/flinstall/flinstall.c:314
+msgid "Erase the partition table of %s"
+msgstr "Smazat tabulku oddílů disku %s"
+
+#: src/flinstall/flinstall.c:316
+msgid "Delete partition %s"
+msgstr "Smazat oddíl %s"
+
+#: src/flinstall/flinstall.c:318
+msgid "Keep %s as it is (%s%s%s), used at %s"
+msgstr "Ponechat %s beze změny (%s%s%s), použitý v %s"
+
+#: src/flinstall/flinstall.c:318
+msgid "Keep %s as it is (%s%s%s)"
+msgstr "Ponechat %s beze změny (%s%s%s)"
+
+#: src/flinstall/flinstall.c:322
+msgid "Format the system partition, %s%s%s"
+msgstr "Naformátovat systémový oddíl, %s%s%s"
+
+#: src/flinstall/flinstall.c:322
+msgid "Make a new system partition, %s%s%s"
+msgstr "Vytvořit nový systémový oddíl, %s%s%s"
+
+#: src/flinstall/flinstall.c:323
+msgid "Format the boot partition, %s%s%s"
+msgstr "Naformátovat oddíl pro spouštění, %s%s%s"
+
+#: src/flinstall/flinstall.c:323
+msgid "Make a new boot partition, %s%s%s"
+msgstr "Vytvořit nový oddíl pro spouštění, %s%s%s"
+
+#: src/flinstall/flinstall.c:324
+msgid "Format the swap partition, %s%s%s"
+msgstr "Naformátovat oddíl swap, %s%s%s"
+
+#: src/flinstall/flinstall.c:324
+msgid "Make a new swap partition, %s%s%s"
+msgstr "Vytvořit nový oddíl swap, %s%s%s"
+
+#: src/flinstall/flinstall.c:325
+msgid "Format the data partition, %s%s%s"
+msgstr "Naformátovat datový oddíl, %s%s%s"
+
+#: src/flinstall/flinstall.c:325
+msgid "Make a new data partition, %s%s%s"
+msgstr "Vytvořit nový datový oddíl, %s%s%s"
+
+#: src/flinstall/flinstall.c:328
+msgid ", used at %s"
+msgstr ", použitý v %s"
+
+#: src/flinstall/flinstall.c:415
+#: src/flinstall/flinstall.c:2002
+msgid "The installer helper is not running any more."
+msgstr "Pomocník instalátoru už neběží."
+
+#: src/flinstall/flinstall.c:419
+msgid "The installer helper stopped unexpectedly."
+msgstr "Pomocník instalátoru neočekávaně skončil."
+
+#: src/flinstall/flinstall.c:423
+#: src/flinstall/flinstall.c:1132
+msgid "The installer helper is not running."
+msgstr "Pomocník instalátoru neběží."
+
+#: src/flinstall/flinstall.c:458
+msgid "The password was not right. Nothing was changed on the disk. Start the installer again to retry."
+msgstr "Heslo nebylo správné. Na disku se nic nezměnilo. Pro nový pokus spusťte instalátor znovu."
+
+#: src/flinstall/flinstall.c:459
+msgid "The password question was canceled. Nothing was changed on the disk."
+msgstr "Dotaz na heslo byl zrušen. Na disku se nic nezměnilo."
+
+#: src/flinstall/flinstall.c:460
+msgid "The password check is locked for now (too many wrong tries) or could not run. Nothing was changed on the disk. Wait a minute and start the installer again."
+msgstr "Kontrola hesla je prozatím zamčená (příliš mnoho špatných pokusů) nebo nemohla proběhnout. Na disku se nic nezměnilo. Počkejte minutu a spusťte instalátor znovu."
+
+#: src/flinstall/flinstall.c:461
+msgid "This account has no password, so the installation cannot be confirmed. Set a password first. Nothing was changed on the disk."
+msgstr "Tento účet nemá heslo, takže instalaci nelze potvrdit. Nejprve nastavte heslo. Na disku se nic nezměnilo."
+
+#: src/flinstall/flinstall.c:484
+msgid "The password question could not be started. Nothing was changed on the disk."
+msgstr "Dotaz na heslo nelze spustit. Na disku se nic nezměnilo."
+
+#: src/flinstall/flinstall.c:747
+msgid "No disk."
+msgstr "Žádný disk."
+
+#: src/flinstall/flinstall.c:755
+msgid "This disk needs a GPT partition table: choose \"New partition table\"."
+msgstr "Tento disk potřebuje tabulku oddílů GPT: zvolte „Nová tabulka oddílů“."
+
+#: src/flinstall/flinstall.c:757
+msgid "Choose a partition for the system (use it as \"/\")."
+msgstr "Vyberte oddíl pro systém (použijte jako „/“)."
+
+#: src/flinstall/flinstall.c:761
+msgid "The system partition needs at least %s."
+msgstr "Systémový oddíl potřebuje alespoň %s."
+
+#: src/flinstall/flinstall.c:765
+msgid "Choose a partition for the boot files (use it as \"/boot\")."
+msgstr "Vyberte oddíl pro soubory spouštění (použijte jako „/boot“)."
+
+#: src/flinstall/flinstall.c:767
+msgid "The boot partition needs at least 200 MiB."
+msgstr "Oddíl pro spouštění potřebuje alespoň 200 MiB."
+
+#: src/flinstall/flinstall.c:769
+msgid "The boot partition must be FAT32: format it."
+msgstr "Oddíl pro spouštění musí být FAT32: naformátujte ho."
+
+#: src/flinstall/flinstall.c:921
+#: src/flinstall/flinstall.c:2382
+msgid "FreeLFS install"
+msgstr "Instalace FreeLFS"
+
+#: src/flinstall/flinstall.c:1087
+msgid "This sets the language of the installer, the desktop and the installed system, and of dates and numbers. More languages follow; a program without a translation yet stays in English."
+msgstr "Tím se nastaví jazyk instalátoru, plochy a nainstalovaného systému, a také data a čísla. Další jazyky přijdou; program bez překladu zůstane zatím v angličtině."
+
+#: src/flinstall/flinstall.c:1110
+msgid "Try it: click here and type something"
+msgstr "Zkuste to: klikněte sem a něco napište"
+
+#: src/flinstall/flinstall.c:1132
+msgid "Checking this computer..."
+msgstr "Kontroluji tento počítač..."
+
+#: src/flinstall/flinstall.c:1146
+msgid "FreeLFS cannot be installed on this computer as it is. Fix the red items, then check again."
+msgstr "FreeLFS na tomto počítači takto nainstalovat nelze. Opravte červené položky a zkontrolujte znovu."
+
+#: src/flinstall/flinstall.c:1148
+msgid "You can install, but please read the amber items first."
+msgstr "Instalovat můžete, ale nejprve si přečtěte oranžové položky."
+
+#: src/flinstall/flinstall.c:1150
+msgid "This computer is ready for FreeLFS."
+msgstr "Tento počítač je připraven pro FreeLFS."
+
+#: src/flinstall/flinstall.c:1152
+msgid "Check again"
+msgstr "Zkontrolovat znovu"
+
+#: src/flinstall/flinstall.c:1170
+msgid "Looking for disks..."
+msgstr "Hledám disky..."
+
+#: src/flinstall/flinstall.c:1176
+msgid "The installer could not look at the disks."
+msgstr "Instalátor nemohl disky prohlédnout."
+
+#: src/flinstall/flinstall.c:1176
+msgid "No disk was found."
+msgstr "Nebyl nalezen žádný disk."
+
+#: src/flinstall/flinstall.c:1180
+msgid "Try again"
+msgstr "Zkusit znovu"
+
+#: src/flinstall/flinstall.c:1201
+msgid "%d partition: "
+msgid_plural "%d partitions: "
+msgstr[0] "%d oddíl: "
+msgstr[1] "%d oddíly: "
+msgstr[2] "%d oddílů: "
+
+#: src/flinstall/flinstall.c:1203
+msgid "unknown"
+msgstr "neznámé"
+
+#: src/flinstall/flinstall.c:1205
+msgid "No partitions"
+msgstr "Žádné oddíly"
+
+#: src/flinstall/flinstall.c:1205
+msgid "Empty, no partition table"
+msgstr "Prázdné, bez tabulky oddílů"
+
+#: src/flinstall/flinstall.c:1213
+msgid "Installation medium"
+msgstr "Instalační médium"
+
+#: src/flinstall/flinstall.c:1215
+msgid "In use"
+msgstr "Používá se"
+
+#: src/flinstall/flinstall.c:1217
+msgid "Read-only"
+msgstr "Jen pro čtení"
+
+#: src/flinstall/flinstall.c:1219
+msgid "Too small: 8 GB needed"
+msgstr "Příliš malé: potřeba 8 GB"
+
+#: src/flinstall/flinstall.c:1221
+msgid "Removable"
+msgstr "Vyjímatelný"
+
+#: src/flinstall/flinstall.c:1227
+msgid "None of these disks can be used."
+msgstr "Žádný z těchto disků nelze použít."
+
+#: src/flinstall/flinstall.c:1236
+msgid "Erases everything on this disk. FreeLFS gets all of it."
+msgstr "Smaže vše na tomto disku. FreeLFS získá celý disk."
+
+#: src/flinstall/flinstall.c:1237
+msgid "Use the whole disk"
+msgstr "Použít celý disk"
+
+#: src/flinstall/flinstall.c:1241
+msgid "The disk is empty: this is the same as using the whole disk."
+msgstr "Disk je prázdný: to je totéž jako použít celý disk."
+
+#: src/flinstall/flinstall.c:1243
+msgid "Not possible: this disk has an old (MBR) partition table."
+msgstr "Nelze: tento disk má starou tabulku oddílů (MBR)."
+
+#: src/flinstall/flinstall.c:1245
+msgid "Not possible: the largest free space is %s; FreeLFS needs %s."
+msgstr "Nelze: největší volné místo je %s; FreeLFS potřebuje %s."
+
+#: src/flinstall/flinstall.c:1247
+msgid "Nothing is erased. FreeLFS uses free space only (%s free in the largest piece)."
+msgstr "Nic se nesmaže. FreeLFS použije jen volné místo (%s v největším kuse)."
+
+#: src/flinstall/flinstall.c:1248
+msgid "Install next to existing partitions"
+msgstr "Instalovat vedle stávajících oddílů"
+
+#: src/flinstall/flinstall.c:1251
+msgid "Manual"
+msgstr "Ručně"
+
+#: src/flinstall/flinstall.c:1251
+msgid "Make, delete and format partitions, and choose where each is used."
+msgstr "Vytvářet, mazat a formátovat oddíly a vybrat, k čemu se každý použije."
+
+#: src/flinstall/flinstall.c:1264
+msgid "Everything on %s will be erased: %s."
+msgstr "Vše na %s bude smazáno: %s."
+
+#: src/flinstall/flinstall.c:1266
+msgid "Nothing is on %s now."
+msgstr "Na %s teď nic není."
+
+#: src/flinstall/flinstall.c:1269
+msgid "Edit partitions..."
+msgstr "Upravit oddíly…"
+
+#: src/flinstall/flinstall.c:1276
+msgid "Open the editor and choose the system and boot partitions."
+msgstr "Otevřete editor a vyberte systémový oddíl a oddíl pro spouštění."
+
+#: src/flinstall/flinstall.c:1277
+#: src/flinstall/flinstall.c:1523
+msgid "The layout is ready."
+msgstr "Rozvržení je připraveno."
+
+#: src/flinstall/flinstall.c:1279
+msgid "Existing partitions are not touched."
+msgstr "Stávající oddíly se nemění."
+
+#: src/flinstall/flinstall.c:1305
+msgid "System  /"
+msgstr "Systém  /"
+
+#: src/flinstall/flinstall.c:1306
+msgid "Boot  /boot"
+msgstr "Spouštění  /boot"
+
+#: src/flinstall/flinstall.c:1307
+#: src/flinstall/flinstall.c:1417
+#: src/flinstall/flinstall.c:1463
+msgid "Swap"
+msgstr "Swap"
+
+#: src/flinstall/flinstall.c:1308
+msgid "Data  /drives/%s"
+msgstr "Data  /drives/%s"
+
+#: src/flinstall/flinstall.c:1310
+#: src/flinstall/flinstall.c:1463
+msgid "Not used"
+msgstr "Nepoužito"
+
+#: src/flinstall/flinstall.c:1348
+msgid "Partition"
+msgstr "Oddíl"
+
+#: src/flinstall/flinstall.c:1349
+msgid "Size"
+msgstr "Velikost"
+
+#: src/flinstall/flinstall.c:1350
+msgid "Holds"
+msgstr "Obsahuje"
+
+#: src/flinstall/flinstall.c:1351
+msgid "Use"
+msgstr "Použití"
+
+#: src/flinstall/flinstall.c:1371
+#: src/flinstall/flinstall.c:1455
+msgid "New partition"
+msgstr "Nový oddíl"
+
+#: src/flinstall/flinstall.c:1373
+msgid "%s (new)"
+msgstr "%s (nový)"
+
+#: src/flinstall/flinstall.c:1378
+#: src/flinstall/flinstall.c:1411
+msgid "Free space"
+msgstr "Volné místo"
+
+#: src/flinstall/flinstall.c:1390
+msgid "All old partitions will be removed."
+msgstr "Všechny staré oddíly budou odstraněny."
+
+#: src/flinstall/flinstall.c:1392
+msgid "Will be deleted: "
+msgstr "Bude smazáno: "
+
+#: src/flinstall/flinstall.c:1415
+msgid "Make a partition for"
+msgstr "Vytvořit oddíl pro"
+
+#: src/flinstall/flinstall.c:1417
+msgid "System"
+msgstr "Systém"
+
+#: src/flinstall/flinstall.c:1417
+msgid "Boot"
+msgstr "Spouštění"
+
+#: src/flinstall/flinstall.c:1417
+#: src/flinstall/flinstall.c:1463
+msgid "Data"
+msgstr "Data"
+
+#: src/flinstall/flinstall.c:1423
+msgid "Size in GiB (empty: all)"
+msgstr "Velikost v GiB (prázdné: vše)"
+
+#: src/flinstall/flinstall.c:1427
+msgid "Make partition"
+msgstr "Vytvořit oddíl"
+
+#: src/flinstall/flinstall.c:1435
+msgid "Enter a size of at least 1 MiB."
+msgstr "Zadejte velikost alespoň 1 MiB."
+
+#: src/flinstall/flinstall.c:1448
+msgid "This disk has no GPT partition table. Make a new one below first."
+msgstr "Tento disk nemá tabulku oddílů GPT. Nejprve níže vytvořte novou."
+
+#: src/flinstall/flinstall.c:1458
+msgid ", holds "
+msgstr ", obsahuje "
+
+#: src/flinstall/flinstall.c:1461
+msgid "Use as"
+msgstr "Použít jako"
+
+#: src/flinstall/flinstall.c:1463
+msgid "System /"
+msgstr "Systém /"
+
+#: src/flinstall/flinstall.c:1463
+msgid "Boot /boot"
+msgstr "Spouštění /boot"
+
+#: src/flinstall/flinstall.c:1472
+msgid "Folder name in /drives"
+msgstr "Název složky v /drives"
+
+#: src/flinstall/flinstall.c:1491
+msgid "Format: contents will be erased"
+msgstr "Formát: obsah bude smazán"
+
+#: src/flinstall/flinstall.c:1491
+msgid "Keep what is on it"
+msgstr "Ponechat, co je na něm"
+
+#: src/flinstall/flinstall.c:1495
+msgid "Formatted as btrfs with the FreeLFS layout."
+msgstr "Naformátováno jako btrfs s rozvržením FreeLFS."
+
+#: src/flinstall/flinstall.c:1497
+msgid "Left alone."
+msgstr "Ponecháno beze změny."
+
+#: src/flinstall/flinstall.c:1498
+msgid "Delete partition"
+msgstr "Smazat oddíl"
+
+#: src/flinstall/flinstall.c:1503
+msgid "In use: cannot be changed."
+msgstr "Používá se: nelze změnit."
+
+#: src/flinstall/flinstall.c:1508
+msgid "New partition table"
+msgstr "Nová tabulka oddílů"
+
+#: src/flinstall/flinstall.c:1510
+msgid "All partitions of this disk are removed."
+msgstr "Všechny oddíly tohoto disku budou odstraněny."
+
+#: src/flinstall/flinstall.c:1512
+msgid "Reset"
+msgstr "Obnovit"
+
+#: src/flinstall/flinstall.c:1516
+#: src/flinstall/flinstall.c:2145
+msgid "Done"
+msgstr "Hotovo"
+
+#: src/flinstall/flinstall.c:1578
+msgid "Your name"
+msgstr "Vaše jméno"
+
+#: src/flinstall/flinstall.c:1579
+msgid "Your full name (optional)"
+msgstr "Vaše celé jméno (nepovinné)"
+
+#: src/flinstall/flinstall.c:1581
+msgid "User name"
+msgstr "Uživatelské jméno"
+
+#: src/flinstall/flinstall.c:1582
+msgid "for example anna"
+msgstr "například anna"
+
+#: src/flinstall/flinstall.c:1590
+msgid "Your folder will be /home/<name>."
+msgstr "Vaše složka bude /home/<jméno>."
+
+#: src/flinstall/flinstall.c:1592
+msgid "Lowercase letters, digits, - and _."
+msgstr "Malá písmena, číslice, - a _."
+
+#: src/flinstall/flinstall.c:1594
+msgid "Password"
+msgstr "Heslo"
+
+#: src/flinstall/flinstall.c:1597
+msgid "Password again"
+msgstr "Heslo znovu"
+
+#: src/flinstall/flinstall.c:1604
+msgid "The two passwords are not the same."
+msgstr "Obě hesla se neshodují."
+
+#: src/flinstall/flinstall.c:1606
+#: src/flinstall/flinstall.c:1654
+msgid "The passwords match."
+msgstr "Hesla se shodují."
+
+#: src/flinstall/flinstall.c:1610
+#: src/flinstall/flinstall.c:1773
+msgid "Computer name"
+msgstr "Název počítače"
+
+#: src/flinstall/flinstall.c:1611
+msgid "for example anna-freelfs"
+msgstr "například anna-freelfs"
+
+#: src/flinstall/flinstall.c:1615
+msgid "Pick a computer name."
+msgstr "Zadejte název počítače."
+
+#: src/flinstall/flinstall.c:1619
+msgid "How this computer is called on the network."
+msgstr "Jak se tento počítač jmenuje v síti."
+
+#: src/flinstall/flinstall.c:1621
+msgid "Log in automatically"
+msgstr "Přihlašovat automaticky"
+
+#: src/flinstall/flinstall.c:1624
+msgid "The desktop starts after power-on without the password question. The lock screen still asks."
+msgstr "Plocha se po zapnutí spustí bez dotazu na heslo. Zamykací obrazovka se stále zeptá."
+
+#: src/flinstall/flinstall.c:1625
+msgid "Off: the login screen asks for your password at every start."
+msgstr "Vypnuto: přihlašovací obrazovka se na heslo zeptá při každém spuštění."
+
+#: src/flinstall/flinstall.c:1626
+msgid "Administrator (root)"
+msgstr "Správce (root)"
+
+#: src/flinstall/flinstall.c:1628
+msgid "Same password as yours"
+msgstr "Stejné heslo jako vaše"
+
+#: src/flinstall/flinstall.c:1628
+#: src/flinstall/flinstall.c:1778
+msgid "Its own password"
+msgstr "Vlastní heslo"
+
+#: src/flinstall/flinstall.c:1628
+msgid "Locked"
+msgstr "Zamčeno"
+
+#: src/flinstall/flinstall.c:1637
+msgid "The administrator account (root) logs in with your password."
+msgstr "Účet správce (root) se přihlašuje vaším heslem."
+
+#: src/flinstall/flinstall.c:1640
+msgid "Nobody can log in as root. Programs that need administrator rights ask for your own password."
+msgstr "Jako root se nikdo nepřihlásí. Programy, které potřebují práva správce, se zeptají na vaše heslo."
+
+#: src/flinstall/flinstall.c:1642
+msgid "Administrator (root) password"
+msgstr "Heslo správce (root)"
+
+#: src/flinstall/flinstall.c:1645
+msgid "Administrator password again"
+msgstr "Heslo správce znovu"
+
+#: src/flinstall/flinstall.c:1652
+msgid "The two administrator passwords are not the same."
+msgstr "Obě hesla správce se neshodují."
+
+#: src/flinstall/flinstall.c:1731
+msgid "Click the map or search for a city."
+msgstr "Klikněte na mapu nebo vyhledejte město."
+
+#: src/flinstall/flinstall.c:1768
+msgid "the whole disk"
+msgstr "celý disk"
+
+#: src/flinstall/flinstall.c:1768
+msgid "next to existing partitions"
+msgstr "vedle stávajících oddílů"
+
+#: src/flinstall/flinstall.c:1768
+msgid "partitions set by hand"
+msgstr "oddíly nastavené ručně"
+
+#: src/flinstall/flinstall.c:1775
+msgid "Login"
+msgstr "Přihlášení"
+
+#: src/flinstall/flinstall.c:1776
+msgid "Automatic: the desktop starts without the password question"
+msgstr "Automaticky: plocha se spustí bez dotazu na heslo"
+
+#: src/flinstall/flinstall.c:1776
+msgid "The login screen asks for the password"
+msgstr "Přihlašovací obrazovka se zeptá na heslo"
+
+#: src/flinstall/flinstall.c:1777
+msgid "Administrator"
+msgstr "Správce"
+
+#: src/flinstall/flinstall.c:1778
+msgid "Locked: nobody logs in as root"
+msgstr "Zamčeno: jako root se nikdo nepřihlásí"
+
+#: src/flinstall/flinstall.c:1778
+msgid "The same password as yours"
+msgstr "Stejné heslo jako vaše"
+
+#: src/flinstall/flinstall.c:1781
+#: src/flinstall/helper.c:2515
+#: src/flinstall/helper.c:2517
+msgid "Memory"
+msgstr "Paměť"
+
+#: src/flinstall/flinstall.c:1795
+msgid "zram: %.1f GiB of compressed swap in RAM (zstd, half of the memory, at most 8 GiB)"
+msgstr "zram: %.1f GiB komprimované odkládací paměti v RAM (zstd, polovina paměti, nejvýše 8 GiB)"
+
+#: src/flinstall/flinstall.c:1797
+msgid "zram is off"
+msgstr "zram je vypnutý"
+
+#: src/flinstall/flinstall.c:1805
+msgid "Use zram (compressed swap in RAM; makes small memories go further)"
+msgstr "Použít zram (komprimovaná odkládací paměť v RAM; u malé paměti pomůže)"
+
+#: src/flinstall/flinstall.c:1809
+msgid "What will happen"
+msgstr "Co se stane"
+
+#: src/flinstall/flinstall.c:1812
+#: src/flinstall/flinstall.c:2078
+msgid "Checking..."
+msgstr "Kontroluji..."
+
+#: src/flinstall/flinstall.c:1816
+msgid "Go back and change it."
+msgstr "Vraťte se a změňte to."
+
+#: src/flinstall/flinstall.c:1824
+msgid "Then copy FreeLFS, install the boot loader and set up the account."
+msgstr "Pak se zkopíruje FreeLFS, nainstaluje zavaděč a nastaví účet."
+
+#: src/flinstall/flinstall.c:1827
+msgid "Dry run: the helper only lists what it would do. Nothing is written."
+msgstr "Zkušební běh: pomocník jen vypíše, co by udělal. Nic se nezapisuje."
+
+#: src/flinstall/flinstall.c:1836
+msgid "I understand that the changes above cannot be undone."
+msgstr "Rozumím tomu, že výše uvedené změny nelze vrátit zpět."
+
+#: src/flinstall/flinstall.c:1867
+msgid "The computer did not restart. Remove the stick and restart it with the power button: FreeLFS is installed."
+msgstr "Počítač se nerestartoval. Vyjměte flash disk a restartujte ho vypínačem: FreeLFS je nainstalován."
+
+#: src/flinstall/flinstall.c:1898
+#: src/flinstall/flinstall.c:1903
+#: src/flinstall/flinstall.c:1923
+msgid "Could not restart: %s"
+msgstr "Restart se nezdařil: %s"
+
+#: src/flinstall/flinstall.c:1954
+#: src/flinstall/helper.c:2947
+msgid "Preparing the disk"
+msgstr "Příprava disku"
+
+#: src/flinstall/flinstall.c:1954
+#: src/flinstall/helper.c:2955
+msgid "Formatting"
+msgstr "Formátování"
+
+#: src/flinstall/flinstall.c:1954
+#: src/flinstall/helper.c:2966
+msgid "Copying the system"
+msgstr "Kopírování systému"
+
+#: src/flinstall/flinstall.c:1954
+#: src/flinstall/helper.c:2976
+msgid "Installing the boot loader"
+msgstr "Instalace zavaděče"
+
+#: src/flinstall/flinstall.c:1954
+#: src/flinstall/helper.c:2985
+msgid "Writing to the disk"
+msgstr "Zapisování na disk"
+
+#: src/flinstall/flinstall.c:1983
+msgid "Dry run finished. Nothing was written."
+msgstr "Zkušební běh skončil. Nic se nezapsalo."
+
+#: src/flinstall/flinstall.c:1983
+msgid "FreeLFS is installed."
+msgstr "FreeLFS je nainstalován."
+
+#: src/flinstall/flinstall.c:1986
+msgid "Remove the installation medium, then restart. Your account is ready to log in."
+msgstr "Vyjměte instalační médium a restartujte. Váš účet je připraven k přihlášení."
+
+#: src/flinstall/flinstall.c:1988
+msgid "Restart now"
+msgstr "Restartovat hned"
+
+#: src/flinstall/flinstall.c:1994
+msgid "The installation did not finish."
+msgstr "Instalace se nedokončila."
+
+#: src/flinstall/flinstall.c:1997
+msgid "The disk may be partly changed. Start the installer again to retry."
+msgstr "Disk mohl být částečně změněn. Pro nový pokus spusťte instalátor znovu."
+
+#: src/flinstall/flinstall.c:1999
+msgid "Save report"
+msgstr "Uložit hlášení"
+
+#: src/flinstall/flinstall.c:2009
+msgid "Writes a file with the install log, the hardware check and the kernel messages, to send to the developers."
+msgstr "Zapíše soubor s protokolem instalace, kontrolou hardwaru a zprávami jádra, aby ho bylo možné poslat vývojářům."
+
+#: src/flinstall/flinstall.c:2014
+msgid "Writing the report..."
+msgstr "Zapisování hlášení..."
+
+#: src/flinstall/flinstall.c:2018
+msgid "Report saved: %s"
+msgstr "Hlášení uloženo: %s"
+
+#: src/flinstall/flinstall.c:2021
+msgid "A copy is on the stick: %s"
+msgstr "Kopie je na flash disku: %s"
+
+#: src/flinstall/flinstall.c:2024
+msgid "No stick was found to copy it to: the file in /var/log only lasts until you restart."
+msgstr "Nebyl nalezen flash disk, na který by se zkopíroval: soubor v /var/log vydrží jen do restartu."
+
+#: src/flinstall/flinstall.c:2028
+msgid "This takes a few minutes. Please do not turn the computer off."
+msgstr "Trvá to několik minut. Počítač prosím nevypínejte."
+
+#: src/flinstall/flinstall.c:2059
+msgid "Choose a disk."
+msgstr "Vyberte disk."
+
+#: src/flinstall/flinstall.c:2063
+msgid "Press Done first."
+msgstr "Nejprve stiskněte Hotovo."
+
+#: src/flinstall/flinstall.c:2067
+msgid "Set up the partitions first."
+msgstr "Nejprve nastavte oddíly."
+
+#: src/flinstall/flinstall.c:2071
+msgid "There is not enough free space on this disk."
+msgstr "Na tomto disku není dost volného místa."
+
+#: src/flinstall/flinstall.c:2082
+msgid "Fix the red items first."
+msgstr "Nejprve opravte červené položky."
+
+#: src/flinstall/flinstall.c:2088
+msgid "Pick a valid computer name."
+msgstr "Zadejte platný název počítače."
+
+#: src/flinstall/flinstall.c:2088
+msgid "Fill in a user name and the same password twice (at least 8 characters)."
+msgstr "Vyplňte uživatelské jméno a dvakrát stejné heslo (alespoň 8 znaků)."
+
+#: src/flinstall/flinstall.c:2105
+msgid "FreeLFS"
+msgstr "FreeLFS"
+
+#: src/flinstall/flinstall.c:2106
+msgid "install (dry run)"
+msgstr "instalace (zkušební běh)"
+
+#: src/flinstall/flinstall.c:2131
+msgid "Which language do you speak?"
+msgstr "Jakým jazykem mluvíte?"
+
+#: src/flinstall/flinstall.c:2131
+msgid "Which keyboard do you have?"
+msgstr "Jakou klávesnici máte?"
+
+#: src/flinstall/flinstall.c:2131
+msgid "Connect to a network (you can skip this)"
+msgstr "Připojte se k síti (můžete přeskočit)"
+
+#: src/flinstall/flinstall.c:2132
+msgid "Can this computer run FreeLFS?"
+msgstr "Zvládne tento počítač FreeLFS?"
+
+#: src/flinstall/flinstall.c:2132
+msgid "Where should FreeLFS go?"
+msgstr "Kam má FreeLFS jít?"
+
+#: src/flinstall/flinstall.c:2132
+msgid "Who will use this computer?"
+msgstr "Kdo bude počítač používat?"
+
+#: src/flinstall/flinstall.c:2132
+msgid "Where are you?"
+msgstr "Kde jste?"
+
+#: src/flinstall/flinstall.c:2133
+msgid "Check it before anything is written"
+msgstr "Zkontrolujte před zapsáním čehokoli"
+
+#: src/flinstall/flinstall.c:2133
+#: src/flinstall/flinstall.c:2148
+msgid "Installing"
+msgstr "Instalace"
+
+#: src/flinstall/flinstall.c:2148
+msgid "All set"
+msgstr "Vše připraveno"
+
+#: src/flinstall/flinstall.c:2148
+msgid "Something went wrong"
+msgstr "Něco se pokazilo"
+
+#: src/flinstall/flinstall.c:2172
+msgid "Back"
+msgstr "Zpět"
+
+#: src/flinstall/flinstall.c:2178
+msgid "Erase and install"
+msgstr "Smazat a nainstalovat"
+
+#: src/flinstall/flinstall.c:2178
+msgid "Install"
+msgstr "Instalovat"
+
+#: src/flinstall/flinstall.c:2178
+msgid "Continue"
+msgstr "Pokračovat"
+
+#: src/flinstall/flinstall.c:2392
+msgid "Could not start the installer helper."
+msgstr "Pomocníka instalátoru nelze spustit."
+
+#: src/flinstall/helper.c:2515
+#: src/flinstall/helper.c:2549
+msgid "could not be read."
+msgstr "nelze přečíst."
+
+#: src/flinstall/helper.c:2517
+msgid "%.1f GiB is too little. FreeLFS needs at least 1 GB of RAM to install, and runs best with 2 GB or more."
+msgstr "%.1f GiB je málo. FreeLFS potřebuje k instalaci alespoň 1 GB paměti RAM a nejlépe běží s 2 GB nebo více."
+
+#: src/flinstall/helper.c:2520
+msgid "%.1f GiB. This works, but 2 GB or more is better. The install may be slow."
+msgstr "%.1f GiB. Funguje to, ale 2 GB nebo více je lepší. Instalace může být pomalá."
+
+#: src/flinstall/helper.c:2522
+msgid "%.1f GiB"
+msgstr "%.1f GiB"
+
+#: src/flinstall/helper.c:2549
+#: src/flinstall/helper.c:2551
+#: src/flinstall/helper.c:2553
+msgid "Processor"
+msgstr "Procesor"
+
+#: src/flinstall/helper.c:2551
+msgid "%s is not a 64-bit x86 processor. FreeLFS needs x86-64."
+msgstr "%s není 64bitový procesor x86. FreeLFS potřebuje x86-64."
+
+#: src/flinstall/helper.c:2553
+msgid "%s (64-bit x86-64)"
+msgstr "%s (64bitový x86-64)"
+
+#: src/flinstall/helper.c:2561
+#: src/flinstall/helper.c:2565
+msgid "Boot mode"
+msgstr "Režim spouštění"
+
+#: src/flinstall/helper.c:2561
+msgid "This computer started in BIOS (legacy) mode. FreeLFS boots with UEFI only. Restart, open the firmware setup, turn off Legacy or CSM mode, and start this stick again in UEFI mode."
+msgstr "Tento počítač se spustil v režimu BIOS (legacy). FreeLFS se spouští jen přes UEFI. Restartujte, otevřete nastavení firmwaru, vypněte režim Legacy nebo CSM a tento flash disk spusťte znovu v režimu UEFI."
+
+#: src/flinstall/helper.c:2565
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/flinstall/helper.c:2575
+#: src/flinstall/helper.c:2578
+#: src/flinstall/helper.c:2580
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: src/flinstall/helper.c:2575
+msgid "is ON. FreeLFS has no signed boot loader yet, so the installed system will not start. Turn Secure Boot off in the firmware setup before you restart into it."
+msgstr "je ZAPNUTÝ. FreeLFS zatím nemá podepsaný zavaděč, takže nainstalovaný systém se nespustí. Před restartem do něj vypněte Secure Boot v nastavení firmwaru."
+
+#: src/flinstall/helper.c:2580
+msgid "could not be read. If the installed system does not start, turn Secure Boot off in the firmware setup."
+msgstr "nelze přečíst. Pokud se nainstalovaný systém nespustí, vypněte Secure Boot v nastavení firmwaru."
+
+#: src/flinstall/helper.c:2621
+#: src/flinstall/helper.c:2623
+#: src/flinstall/helper.c:2625
+msgid "Graphics"
+msgstr "Grafika"
+
+#: src/flinstall/helper.c:2621
+msgid "no graphics driver found. The desktop may use basic graphics only, or not start."
+msgstr "nebyl nalezen ovladač grafiky. Plocha může použít jen základní grafiku, nebo se nemusí spustit."
+
+#: src/flinstall/helper.c:2623
+msgid "basic graphics (%s). It works, but slowly and without 3D. A graphics driver may be missing for this hardware."
+msgstr "základní grafika (%s). Funguje, ale pomalu a bez 3D. Pro tento hardware možná chybí ovladač grafiky."
+
+#: src/flinstall/helper.c:2625
+msgid "virtual machine graphics (%s)"
+msgstr "grafika virtuálního počítače (%s)"
+
+#: src/flinstall/helper.c:2627
+msgid "%s%snouveau (open NVIDIA driver). It works; 3D is slow."
+msgstr "%s%snouveau (otevřený ovladač NVIDIA). Funguje; 3D je pomalé."
+
+#: src/flinstall/helper.c:2654
+msgid "%s (you can connect in the next step)"
+msgstr "%s (můžete se připojit v dalším kroku)"
+
+#: src/flinstall/helper.c:2656
+msgid "no Wi-Fi card found, or its driver did not load. A network cable works; Wi-Fi may need a firmware or driver later."
+msgstr "nebyla nalezena karta Wi-Fi, nebo se nenačetl její ovladač. Síťový kabel funguje; Wi-Fi může později potřebovat firmware nebo ovladač."
+
+#: src/flinstall/helper.c:2685
+#: src/flinstall/helper.c:2687
+#: src/flinstall/helper.c:2689
+msgid "Battery"
+msgstr "Baterie"
+
+#: src/flinstall/helper.c:2685
+msgid "none (a desktop computer)"
+msgstr "žádná (stolní počítač)"
+
+#: src/flinstall/helper.c:2687
+msgid "%d%%, not charging. Plug in the charger before you install."
+msgstr "%d%%, nenabíjí se. Před instalací připojte nabíječku."
+
+#: src/flinstall/helper.c:2717
+msgid "no disk to install on was found (the installation medium itself cannot be used)."
+msgstr "nebyl nalezen disk, na který by se dalo instalovat (instalační médium samo použít nelze)."
+
+#: src/flinstall/helper.c:2719
+msgid "the biggest disk (%s) is %s. FreeLFS needs at least 8 GB."
+msgstr "největší disk (%s) má %s. FreeLFS potřebuje alespoň 8 GB."
+
+#: src/flinstall/helper.c:2721
+msgid "the biggest disk (%s) is %s. FreeLFS fits, but updates, snapshots and Flatpak apps will fill it quickly."
+msgstr "největší disk (%s) má %s. FreeLFS se tam vejde, ale aktualizace, snímky a aplikace Flatpak ho rychle zaplní."
+
+#: src/flinstall/helper.c:2829
+msgid "The report could not be written."
+msgstr "Hlášení nelze zapsat."
+
+#: src/flinstall/helper.c:2914
+msgid "This installer medium has no kernel for the new system (looked in /run/live/iso/live and /boot)."
+msgstr "Toto instalační médium nemá jádro pro nový systém (hledáno v /run/live/iso/live a /boot)."
+
+#: src/flinstall/helper.c:2921
+msgid "The tool %s is missing on this system."
+msgstr "Na tomto systému chybí nástroj %s."
+
+#: src/flinstall/helper.c:2925
+msgid "flboot.efi is missing on this system."
+msgstr "Na tomto systému chybí flboot.efi."
+
+#: src/flinstall/helper.c:3010
+msgid "The installation stopped. The messages above say where."
+msgstr "Instalace se zastavila. Zprávy výše ukazují, kde."
+
+#: src/flinstall/helper.c:3283
+msgid "This is not the live system."
+msgstr "Toto není živý systém."
+
+#: src/flinstall/helper.c:3290
+msgid "Your password is needed to install (flauth). Nothing was changed."
+msgstr "K instalaci je potřeba vaše heslo (flauth). Nic se nezměnilo."
+
+#: src/flinstall/helper.c:3294
+msgid "The installation already ran in this session."
+msgstr "Instalace v této relaci už proběhla."
+
+#: src/flsettings/wifi.c:181
+msgid "You are not allowed to change Wi-Fi settings."
+msgstr "Nemáte oprávnění měnit nastavení Wi-Fi."
+
+#: src/flsettings/wifi.c:183
+msgid "That did not work (%s)."
+msgstr "To nefungovalo (%s)."
+
+#: src/flsettings/wifi.c:570
+msgid "This network needs sign-in details that Settings cannot ask for yet."
+msgstr "Tato síť vyžaduje přihlašovací údaje, na které se Nastavení zatím nemůže zeptat."
+
+#: src/flsettings/wifi.c:628
+msgid "Could not connect to %s. The password may be wrong."
+msgstr "Nelze se připojit k %s. Heslo možná není správné."
+
+#: src/flsettings/wifi.c:630
+msgid "Wi-Fi is busy. Try again in a moment."
+msgstr "Wi-Fi je zaneprázdněna. Zkuste to za chvíli znovu."
+
+#: src/flsettings/wifi.c:632
+msgid "Could not ask for the password: no password agent."
+msgstr "Heslo nelze vyžádat: chybí agent pro hesla."
+
+#: src/flsettings/wifi.c:634
+msgid "%s uses a kind of security that is not supported."
+msgstr "%s používá typ zabezpečení, který není podporován."
+
+#: src/flsettings/wifi.c:638
+msgid "You are not allowed to use Wi-Fi."
+msgstr "Nemáte oprávnění používat Wi-Fi."
+
+#: src/flsettings/wifi.c:640
+msgid "Could not connect to %s."
+msgstr "Nelze se připojit k %s."
+
+#: src/flsettings/wifi.c:658
+msgid "Cannot reach the Wi-Fi service."
+msgstr "Službu Wi-Fi nelze kontaktovat."
+
+#: src/flsettings/wifi.c:833
+msgid "Turned off"
+msgstr "Vypnuto"
+
+#: src/flsettings/wifi.c:835
+msgid "Connected to %s"
+msgstr "Připojeno k %s"
+
+#: src/flsettings/wifi.c:835
+msgid "a network"
+msgstr "síti"
+
+#: src/flsettings/wifi.c:838
+msgid "Connecting to %s..."
+msgstr "Připojování k %s..."
+
+#: src/flsettings/wifi.c:840
+msgid "Connecting..."
+msgstr "Připojování..."
+
+#: src/flsettings/wifi.c:842
+msgid "Disconnecting..."
+msgstr "Odpojování..."
+
+#: src/flsettings/wifi.c:844
+msgid "Not connected"
+msgstr "Nepřipojeno"
+
+#: src/flsettings/wifi.c:846
+msgid " (scanning)"
+msgstr " (hledání)"
+
+#: src/flsettings/wifi.c:865
+msgid "Password for %s"
+msgstr "Heslo pro %s"
+
+#: src/flsettings/wifi.c:869
+msgid "%d to %d characters"
+msgstr "%d až %d znaků"
+
+#: src/flsettings/wifi.c:967
+msgid "Hide"
+msgstr "Skrýt"
+
+#: src/flsettings/wifi.c:967
+msgid "Show"
+msgstr "Zobrazit"
+
+#: src/flsettings/wifi.c:969
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/flsettings/wifi.c:974
+#: src/flsettings/wifi.c:1020
+msgid "Connect"
+msgstr "Připojit"
+
+#: src/flsettings/wifi.c:1007
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/flsettings/wifi.c:1007
+msgid "Enterprise"
+msgstr "Podnik"
+
+#: src/flsettings/wifi.c:1010
+msgid "Connected, "
+msgstr "Připojeno, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Connecting..., "
+msgstr "Připojování..., "
+
+#: src/flsettings/wifi.c:1010
+msgid "Saved, "
+msgstr "Uloženo, "
+
+#: src/flsettings/wifi.c:1012
+msgid "(hidden)"
+msgstr "(skryté)"
+
+#: src/flsettings/wifi.c:1015
+msgid "Disconnect"
+msgstr "Odpojit"
+
+#: src/flsettings/wifi.c:1023
+msgid "Forget"
+msgstr "Zapomenout"
+
+#: src/flsettings/wifi.c:1025
+msgid "Forgot %s."
+msgstr "Zapomenuto: %s."
+
+#: src/flsettings/wifi.c:1036
+msgid "Connection"
+msgstr "Připojení"
+
+#: src/flsettings/wifi.c:1038
+msgid "Connected"
+msgstr "Připojeno"
+
+#: src/flsettings/wifi.c:1038
+msgid "No cable plugged in"
+msgstr "Není zapojen kabel"
+
+#: src/flsettings/wifi.c:1038
+msgid "No wired adapter"
+msgstr "Žádný kabelový adaptér"
+
+#: src/flsettings/wifi.c:1042
+msgid "Wired"
+msgstr "Kabelové"
+
+#: src/flsettings/wifi.c:1056
+#: src/flsettings/wifi.c:1095
+msgid "Looking for the Wi-Fi service..."
+msgstr "Hledání služby Wi-Fi..."
+
+#: src/flsettings/wifi.c:1057
+#: src/flsettings/wifi.c:1100
+msgid "No Wi-Fi hardware found"
+msgstr "Nebyl nalezen hardware Wi-Fi"
+
+#: src/flsettings/wifi.c:1058
+msgid "Not allowed to use Wi-Fi"
+msgstr "Používání Wi-Fi není povoleno"
+
+#: src/flsettings/wifi.c:1059
+msgid "System message bus not available"
+msgstr "Systémová sběrnice zpráv není dostupná"
+
+#: src/flsettings/wifi.c:1059
+msgid "Wi-Fi service not running"
+msgstr "Služba Wi-Fi neběží"
+
+#: src/flsettings/wifi.c:1065
+msgid "Networks"
+msgstr "Sítě"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scanning..."
+msgstr "Hledání..."
+
+#: src/flsettings/wifi.c:1068
+msgid "Scan"
+msgstr "Hledat"
+
+#: src/flsettings/wifi.c:1083
+msgid "The system message bus is not running"
+msgstr "Systémová sběrnice zpráv neběží"
+
+#: src/flsettings/wifi.c:1084
+msgid "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start"
+msgstr "Wi-Fi potřebuje D-Bus. Správce ho může spustit: /etc/rc.d/init.d/dbus start"
+
+#: src/flsettings/wifi.c:1087
+msgid "The Wi-Fi service (iwd) is not running"
+msgstr "Služba Wi-Fi (iwd) neběží"
+
+#: src/flsettings/wifi.c:1088
+msgid "An administrator can start it: /etc/rc.d/init.d/iwd start"
+msgstr "Správce ji může spustit: /etc/rc.d/init.d/iwd start"
+
+#: src/flsettings/wifi.c:1091
+msgid "You are not allowed to use Wi-Fi"
+msgstr "Nemáte oprávnění používat Wi-Fi"
+
+#: src/flsettings/wifi.c:1092
+msgid "Your account needs to be in the group seat (or netdev)."
+msgstr "Váš účet musí být ve skupině seat (nebo netdev)."
+
+#: src/flsettings/wifi.c:1101
+msgid "This computer has no Wi-Fi adapter, or its driver or firmware did not load."
+msgstr "Tento počítač nemá adaptér Wi-Fi, nebo se nenačetl jeho ovladač či firmware."
+
+#: src/flsettings/wifi.c:1103
+msgid "Wi-Fi is turned off"
+msgstr "Wi-Fi je vypnuté"
+
+#: src/flsettings/wifi.c:1103
+msgid "Use the switch above to turn it on."
+msgstr "Zapněte přepínačem výše."
+
+#: src/flsettings/wifi.c:1114
+msgid "Looking for networks..."
+msgstr "Hledání sítí..."
+
+#: src/flsettings/wifi.c:1114
+msgid "No networks found"
+msgstr "Žádné sítě nenalezeny"
+
+#: src/flsettings/wifi.c:1115
+msgid "Press Scan to look again."
+msgstr "Pro nové hledání stiskněte Hledat."

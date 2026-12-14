@@ -20,7 +20,8 @@ NFORMS = {"pl": 3, "cs": 3}
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PO = os.environ.get("FL_PO_DIR") or os.path.join(ROOT, "po")  # FL_PO_DIR: another catalog tree (the suite breaks a copy on purpose)
 
-SPEC = re.compile(r"%(?:\d+\$)?[-+ #0']*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|z|j|t|L)?[diouxXeEfFgGaAcspn%]")
+# No space flag: "80 % it is" in a sentence is text, and no FreeLFS string uses "% d".
+SPEC = re.compile(r"%(?:\d+\$)?[-+#0']*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|z|j|t|L)?[diouxXeEfFgGaAcspn%]")
 
 
 def specs(s):

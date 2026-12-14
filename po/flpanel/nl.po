@@ -1,0 +1,613 @@
+# FreeLFS translation catalog: flpanel, nl
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flpanel/nl.po
+
+#: src/flpanel/battery.c:247
+#: src/flpanel/battery.c:485
+msgid "Charging"
+msgstr "Wordt opgeladen"
+
+#: src/flpanel/battery.c:247
+msgid "Plugged in"
+msgstr "Aangesloten"
+
+#: src/flpanel/battery.c:249
+msgid "On battery: %d %%"
+msgstr "Op batterij: %d %%"
+
+#: src/flpanel/battery.c:253
+msgid "(less than a minute left)"
+msgstr "(minder dan een minuut over)"
+
+#: src/flpanel/battery.c:255
+msgid "(about %s left)"
+msgstr "(ongeveer %s over)"
+
+#: src/flpanel/battery.c:259
+#: src/flpanel/battery.c:309
+#: src/flpanel/battery.c:315
+msgid "Battery"
+msgstr "Batterij"
+
+#: src/flpanel/battery.c:303
+msgid "Battery is at %d%%. The computer goes to sleep in 60 seconds unless you plug in the charger."
+msgstr "Batterij op %d%%. De computer gaat over 60 seconden slapen, tenzij je de oplader aansluit."
+
+#: src/flpanel/battery.c:304
+msgid "Battery is at %d%%. The computer shuts down in 60 seconds unless you plug in the charger."
+msgstr "Batterij op %d%%. De computer wordt over 60 seconden uitgeschakeld, tenzij je de oplader aansluit."
+
+#: src/flpanel/battery.c:307
+msgid "Battery is at %d%%. Plug in the charger now."
+msgstr "Batterij op %d%%. Sluit nu de oplader aan."
+
+#: src/flpanel/battery.c:309
+msgid "Battery critically low"
+msgstr "Batterij bijna leeg"
+
+#: src/flpanel/battery.c:314
+msgid "Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer."
+msgstr "Batterij op %d%%. Sluit de oplader aan of zet energiebesparing aan om het langer te laten meegaan."
+
+#: src/flpanel/battery.c:315
+msgid "Battery is low"
+msgstr "Batterij is bijna leeg"
+
+#: src/flpanel/battery.c:317
+msgid "Turn on power saving"
+msgstr "Energiebesparing aanzetten"
+
+#: src/flpanel/battery.c:456
+msgid "less than a minute"
+msgstr "minder dan een minuut"
+
+#: src/flpanel/battery.c:458
+msgid "%d min"
+msgstr "%d min"
+
+#: src/flpanel/battery.c:460
+msgid "%d h %d min"
+msgstr "%d u %d min"
+
+#: src/flpanel/battery.c:462
+msgid "%d h"
+msgstr "%d u"
+
+#: src/flpanel/battery.c:484
+msgid "On battery"
+msgstr "Op batterij"
+
+#: src/flpanel/battery.c:486
+msgid "Fully charged"
+msgstr "Volledig opgeladen"
+
+#: src/flpanel/battery.c:487
+msgid "Plugged in, not charging"
+msgstr "Aangesloten, wordt niet opgeladen"
+
+#: src/flpanel/battery.c:488
+msgid "Status unknown"
+msgstr "Status onbekend"
+
+#: src/flpanel/battery.c:501
+msgid "%s left"
+msgstr "%s over"
+
+#: src/flpanel/battery.c:503
+msgid "Calculating time left..."
+msgstr "Resterende tijd berekenen..."
+
+#: src/flpanel/battery.c:508
+msgid "%s until full"
+msgstr "%s tot vol"
+
+#: src/flpanel/battery.c:510
+msgid "Calculating..."
+msgstr "Berekenen..."
+
+#: src/flpanel/battery.c:513
+msgid "Connected to power"
+msgstr "Aangesloten op stroom"
+
+#: src/flpanel/battery.c:522
+msgid "Power saving"
+msgstr "Energiebesparing"
+
+#: src/flpanel/battery.c:523
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Langzamere processor, zachter scherm, 30 beelden per seconde"
+
+#: src/flpanel/deskicons.c:446
+msgid "could not write the trash record"
+msgstr "kon het prullenbakbestand niet schrijven"
+
+#: src/flpanel/deskicons.c:459
+msgid "too many files with that name in the trash"
+msgstr "te veel bestanden met die naam in de prullenbak"
+
+#: src/flpanel/deskicons.c:483
+msgid "Name not allowed"
+msgstr "Naam niet toegestaan"
+
+#: src/flpanel/deskicons.c:483
+msgid "A name cannot contain a slash, and not be . or .."
+msgstr "Een naam mag geen schuine streep bevatten en niet . of .. zijn"
+
+#: src/flpanel/deskicons.c:507
+msgid "Could not do that"
+msgstr "Dat lukt niet"
+
+#: src/flpanel/deskicons.c:517
+#: src/flpanel/deskicons.c:518
+#: src/flpanel/deskicons.c:834
+msgid "New folder"
+msgstr "Nieuwe map"
+
+#: src/flpanel/deskicons.c:520
+#: src/flpanel/deskicons.c:521
+#: src/flpanel/deskicons.c:835
+msgid "New text file"
+msgstr "Nieuw tekstbestand"
+
+#: src/flpanel/deskicons.c:751
+msgid "No app opens this file"
+msgstr "Geen app opent dit bestand"
+
+#: src/flpanel/deskicons.c:813
+msgid "Rename"
+msgstr "Hernoemen"
+
+#: src/flpanel/deskicons.c:818
+msgid "Could not remove the shortcut"
+msgstr "Snelkoppeling kon niet worden verwijderd"
+
+#: src/flpanel/deskicons.c:824
+msgid "Could not move it to the trash"
+msgstr "Kon niet naar de prullenbak worden verplaatst"
+
+#: src/flpanel/deskicons.c:836
+msgid "Open terminal here"
+msgstr "Terminal hier openen"
+
+#: src/flpanel/deskicons.c:838
+msgid "Change wallpaper…"
+msgstr "Achtergrond wijzigen…"
+
+#: src/flpanel/deskicons.c:839
+#: src/flpanel/quick.c:406
+msgid "Display settings…"
+msgstr "Weergave-instellingen…"
+
+#: src/flpanel/deskicons.c:840
+#: src/flpanel/menu.c:28
+msgid "Settings"
+msgstr "Instellingen"
+
+#: src/flpanel/deskicons.c:847
+msgid "Hide desktop icons"
+msgstr "Bureaubladpictogrammen verbergen"
+
+#: src/flpanel/deskicons.c:847
+msgid "Show desktop icons"
+msgstr "Bureaubladpictogrammen tonen"
+
+#: src/flpanel/deskicons.c:860
+#: src/flpanel/panel.c:719
+msgid "Open"
+msgstr "Openen"
+
+#: src/flpanel/deskicons.c:862
+msgid "Open with…"
+msgstr "Openen met…"
+
+#: src/flpanel/deskicons.c:865
+msgid "Remove from desktop"
+msgstr "Van bureaublad verwijderen"
+
+#: src/flpanel/deskicons.c:869
+msgid "Rename…"
+msgstr "Hernoemen…"
+
+#: src/flpanel/deskicons.c:870
+msgid "Move to Trash"
+msgstr "Naar prullenbak verplaatsen"
+
+#: src/flpanel/deskicons.c:872
+#: src/flpanel/fileinfo.c:601
+msgid "Properties"
+msgstr "Eigenschappen"
+
+#: src/flpanel/dialog.c:53
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:366
+msgid "Shut down"
+msgstr "Uitschakelen"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down now"
+msgstr "Nu uitschakelen"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down in %d s"
+msgstr "Uitschakelen over %d s"
+
+#: src/flpanel/dialog.c:54
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:363
+msgid "Restart"
+msgstr "Opnieuw opstarten"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart now"
+msgstr "Nu opnieuw opstarten"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart in %d s"
+msgstr "Opnieuw opstarten over %d s"
+
+#: src/flpanel/dialog.c:55
+#: src/flpanel/menu.c:740
+#: src/flpanel/menu.c:742
+msgid "Log out"
+msgstr "Afmelden"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out now"
+msgstr "Nu afmelden"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out in %d s"
+msgstr "Afmelden over %d s"
+
+#: src/flpanel/dialog.c:183
+msgid "The command failed with status %d."
+msgstr "De opdracht is mislukt met status %d."
+
+#: src/flpanel/dialog.c:185
+msgid "The command did not finish."
+msgstr "De opdracht is niet afgerond."
+
+#: src/flpanel/dialog.c:186
+msgid "%s did not work"
+msgstr "%s werkte niet"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/dialog.c:207
+msgid "Could not run it"
+msgstr "Kon het niet uitvoeren"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/fileinfo.c:302
+msgid "No pipe for the command."
+msgstr "Geen pijp voor de opdracht."
+
+#: src/flpanel/dialog.c:207
+#: src/flpanel/fileinfo.c:320
+msgid "fork failed."
+msgstr "fork is mislukt."
+
+#: src/flpanel/dialog.c:231
+msgid "The panel cannot watch the command."
+msgstr "Het paneel kan de opdracht niet volgen."
+
+#: src/flpanel/dialog.c:282
+msgid "Error"
+msgstr "Fout"
+
+#: src/flpanel/dialog.c:300
+#: src/flpanel/fileinfo.c:348
+msgid "Name"
+msgstr "Naam"
+
+#: src/flpanel/dialog.c:332
+msgid "Running %s"
+msgstr "%s wordt uitgevoerd"
+
+#: src/flpanel/dialog.c:337
+msgid "Waiting for the system to answer."
+msgstr "Wachten op antwoord van het systeem."
+
+#: src/flpanel/dialog.c:337
+msgid "Unsaved work in open windows is lost."
+msgstr "Niet-opgeslagen werk in geopende vensters gaat verloren."
+
+#: src/flpanel/dialog.c:341
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:369
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/flpanel/dialog.c:351
+msgid "What should the computer do?"
+msgstr "Wat moet de computer doen?"
+
+#: src/flpanel/dialog.c:352
+msgid "Unsaved work is lost on Restart and Shut down."
+msgstr "Niet-opgeslagen werk gaat verloren bij opnieuw opstarten en uitschakelen."
+
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:358
+#: src/flpanel/menu.c:749
+msgid "Sleep"
+msgstr "Slapen"
+
+#: src/flpanel/dialog.c:393
+#: src/flpanel/dialog.c:404
+msgid "OK"
+msgstr "OK"
+
+#: src/flpanel/dialog.c:415
+msgid "Power"
+msgstr "Energie"
+
+#: src/flpanel/fileinfo.c:294
+#: src/flpanel/fileinfo.c:302
+#: src/flpanel/fileinfo.c:320
+msgid "Cannot open the file"
+msgstr "Bestand kan niet worden geopend"
+
+#: src/flpanel/fileinfo.c:294
+msgid "The application's launcher has no usable Exec= line."
+msgstr "De starter van de app heeft geen bruikbare Exec=-regel."
+
+#: src/flpanel/fileinfo.c:331
+msgid "Cannot start %s: %s"
+msgstr "%s kan niet worden gestart: %s"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Type"
+msgstr "Type"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Size"
+msgstr "Grootte"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Modified"
+msgstr "Gewijzigd"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Permissions"
+msgstr "Rechten"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Location"
+msgstr "Locatie"
+
+#: src/flpanel/fileinfo.c:384
+msgid "bytes"
+msgstr "bytes"
+
+#: src/flpanel/fileinfo.c:386
+msgid "%lld bytes"
+msgstr "%lld bytes"
+
+#: src/flpanel/fileinfo.c:395
+msgid "%.1f %s (%lld bytes)"
+msgstr "%.1f %s (%lld bytes)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/fileinfo.c:554
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d %b %Y  %H:%M"
+
+#: src/flpanel/fileinfo.c:582
+#: src/flpanel/panel.c:697
+msgid "Close"
+msgstr "Sluiten"
+
+#: src/flpanel/flyout.c:49
+msgid "No sound"
+msgstr "Geen geluid"
+
+#: src/flpanel/flyout.c:49
+msgid "Muted"
+msgstr "Gedempt"
+
+#: src/flpanel/flyout.c:52
+msgid "Volume"
+msgstr "Volume"
+
+#: src/flpanel/menu.c:28
+msgid "All programs"
+msgstr "Alle programma's"
+
+#: src/flpanel/menu.c:28
+msgid "Internet"
+msgstr "Internet"
+
+#: src/flpanel/menu.c:28
+msgid "Office"
+msgstr "Kantoor"
+
+#: src/flpanel/menu.c:28
+msgid "System"
+msgstr "Systeem"
+
+#: src/flpanel/menu.c:28
+msgid "Recent"
+msgstr "Recent"
+
+#: src/flpanel/menu.c:636
+msgid "Search programs"
+msgstr "Programma's zoeken"
+
+#: src/flpanel/menu.c:638
+msgid "Type to search"
+msgstr "Typ om te zoeken"
+
+#: src/flpanel/menu.c:715
+msgid "No program matches"
+msgstr "Geen programma gevonden"
+
+#: src/flpanel/menu.c:715
+msgid "No programs here"
+msgstr "Hier geen programma's"
+
+#: src/flpanel/menu.c:758
+#: src/flpanel/menu.c:761
+#: src/flpanel/menu.c:767
+msgid "Lock"
+msgstr "Vergrendelen"
+
+#. as in "just now", lower case
+#: src/flpanel/notify.c:161
+msgid "now"
+msgstr "nu"
+
+#: src/flpanel/notify.c:163
+msgid "%ld min ago"
+msgstr "%ld min geleden"
+
+#: src/flpanel/notify.c:167
+msgid "Yesterday %H:%M"
+msgstr "Gisteren %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/notify.c:169
+msgctxt "date format"
+msgid "%-d %b"
+msgstr "%-d %b"
+
+#: src/flpanel/notify.c:620
+#: src/flpanel/notify.c:814
+msgid "Notification"
+msgstr "Melding"
+
+#: src/flpanel/notify.c:745
+msgid "Notifications"
+msgstr "Meldingen"
+
+#: src/flpanel/notify.c:747
+msgid "Clear all"
+msgstr "Alles wissen"
+
+#: src/flpanel/notify.c:754
+msgid "Do not disturb"
+msgstr "Niet storen"
+
+#: src/flpanel/notify.c:755
+msgid "On: only urgent ones appear"
+msgstr "Aan: alleen dringende meldingen verschijnen"
+
+#: src/flpanel/notify.c:755
+#: src/flpanel/perfmode.c:36
+msgid "Off"
+msgstr "Uit"
+
+#: src/flpanel/notify.c:770
+msgid "No notifications"
+msgstr "Geen meldingen"
+
+#: src/flpanel/notify.c:770
+msgid "You are all caught up."
+msgstr "Je bent helemaal bij."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %H:%M"
+msgstr "%a %-d %b  %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %-I:%M %p"
+msgstr "%a %-d %b  %-I:%M %p"
+
+#: src/flpanel/panel.c:681
+msgid "Restore"
+msgstr "Herstellen"
+
+#: src/flpanel/panel.c:681
+msgid "Minimize"
+msgstr "Minimaliseren"
+
+#: src/flpanel/panel.c:688
+msgid "Move to workspace %d"
+msgstr "Naar werkruimte %d verplaatsen"
+
+#: src/flpanel/panel.c:695
+#: src/flpanel/panel.c:719
+msgid "Unpin from taskbar"
+msgstr "Losmaken van taakbalk"
+
+#: src/flpanel/panel.c:695
+msgid "Pin to taskbar"
+msgstr "Vastmaken aan taakbalk"
+
+#: src/flpanel/perfmode.c:35
+msgid "Always on: no frame limit"
+msgstr "Altijd aan: geen beeldlimiet"
+
+#: src/flpanel/perfmode.c:37
+msgid "Automatic: on while an app is fullscreen"
+msgstr "Automatisch: aan terwijl een app op volledig scherm staat"
+
+#: src/flpanel/perfmode.c:39
+msgid "Performance mode"
+msgstr "Prestatiemodus"
+
+#: src/flpanel/preview.c:685
+msgid "Minimized"
+msgstr "Geminimaliseerd"
+
+#: src/flpanel/quick.c:347
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flpanel/quick.c:357
+msgid "Checking..."
+msgstr "Controleren..."
+
+#: src/flpanel/quick.c:357
+msgid "No answer from Bluetooth"
+msgstr "Geen antwoord van Bluetooth"
+
+#: src/flpanel/quick.c:359
+msgid "Bluetooth is off"
+msgstr "Bluetooth is uit"
+
+#: src/flpanel/quick.c:361
+msgid "No devices connected"
+msgstr "Geen apparaten verbonden"
+
+#: src/flpanel/quick.c:367
+msgid "connected"
+msgstr "verbonden"
+
+#: src/flpanel/quick.c:370
+msgid "and more"
+msgstr "en meer"
+
+#: src/flpanel/quick.c:378
+msgid "Bluetooth settings…"
+msgstr "Bluetooth-instellingen…"
+
+#: src/flpanel/quick.c:395
+msgid "Quick settings"
+msgstr "Snelle instellingen"
+
+#: src/flpanel/quick.c:396
+msgid "Night light"
+msgstr "Nachtlampje"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace overview"
+msgstr "Overzicht werkruimten"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Add workspace"
+msgstr "Werkruimte toevoegen"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Remove workspace"
+msgstr "Werkruimte verwijderen"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace settings…"
+msgstr "Werkruimte-instellingen…"

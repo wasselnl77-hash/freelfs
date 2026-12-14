@@ -39,7 +39,7 @@ Settings writes its values to `~/.config/freelfs/desktop.conf`. Programs that ar
 
 | Setting | Key | What it does |
 |---|---|---|
-| **Language of the desktop** | `language` | Shows the current language as a button. Press it to choose a language. Only languages with a translation are listed: today English (US), English (UK) and Deutsch; more appear as they are translated. Programs that are open switch at once. |
+| **Language of the desktop** | `language` | Shows the current language as a button. Press it to choose a language. Only languages with a translation are listed; more appear as they are translated. Programs that are open switch at once. For text in Chinese, Japanese, Korean, Arabic, Hindi, Bengali, Hebrew or Thai (on web pages, in file names), install the optional package **fonts-noto-world** from the Software Store. |
 | **Theme** | `theme` | **Dark** or **Light**: the colours of the panel, windows and menus. |
 | **Accent color** | `accent` | Six colour squares: green, teal, blue, amber, orange and rose. The chosen colour is used for buttons, selections and highlights. |
 | **More in Themes** | | The **Open Themes** button opens the Themes app. See [Themes](#themes). |

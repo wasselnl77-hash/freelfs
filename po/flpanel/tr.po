@@ -1,0 +1,613 @@
+# FreeLFS translation catalog: flpanel, tr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flpanel/tr.po
+
+#: src/flpanel/battery.c:247
+#: src/flpanel/battery.c:485
+msgid "Charging"
+msgstr "Şarj ediliyor"
+
+#: src/flpanel/battery.c:247
+msgid "Plugged in"
+msgstr "Prize takılı"
+
+#: src/flpanel/battery.c:249
+msgid "On battery: %d %%"
+msgstr "Pilde: %d %%"
+
+#: src/flpanel/battery.c:253
+msgid "(less than a minute left)"
+msgstr "(bir dakikadan az kaldı)"
+
+#: src/flpanel/battery.c:255
+msgid "(about %s left)"
+msgstr "(yaklaşık %s kaldı)"
+
+#: src/flpanel/battery.c:259
+#: src/flpanel/battery.c:309
+#: src/flpanel/battery.c:315
+msgid "Battery"
+msgstr "Pil"
+
+#: src/flpanel/battery.c:303
+msgid "Battery is at %d%%. The computer goes to sleep in 60 seconds unless you plug in the charger."
+msgstr "Pil seviyesi %d%%. Şarj cihazını takmazsanız bilgisayar 60 saniye içinde uyku moduna geçer."
+
+#: src/flpanel/battery.c:304
+msgid "Battery is at %d%%. The computer shuts down in 60 seconds unless you plug in the charger."
+msgstr "Pil seviyesi %d%%. Şarj cihazını takmazsanız bilgisayar 60 saniye içinde kapanır."
+
+#: src/flpanel/battery.c:307
+msgid "Battery is at %d%%. Plug in the charger now."
+msgstr "Pil seviyesi %d%%. Şarj cihazını hemen takın."
+
+#: src/flpanel/battery.c:309
+msgid "Battery critically low"
+msgstr "Pil çok düşük"
+
+#: src/flpanel/battery.c:314
+msgid "Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer."
+msgstr "Pil seviyesi %d%%. Şarj cihazını takın ya da pil tasarrufunu açarak pilin daha uzun dayanmasını sağlayın."
+
+#: src/flpanel/battery.c:315
+msgid "Battery is low"
+msgstr "Pil az"
+
+#: src/flpanel/battery.c:317
+msgid "Turn on power saving"
+msgstr "Pil tasarrufunu aç"
+
+#: src/flpanel/battery.c:456
+msgid "less than a minute"
+msgstr "bir dakikadan az"
+
+#: src/flpanel/battery.c:458
+msgid "%d min"
+msgstr "%d dk"
+
+#: src/flpanel/battery.c:460
+msgid "%d h %d min"
+msgstr "%d sa %d dk"
+
+#: src/flpanel/battery.c:462
+msgid "%d h"
+msgstr "%d sa"
+
+#: src/flpanel/battery.c:484
+msgid "On battery"
+msgstr "Pilde"
+
+#: src/flpanel/battery.c:486
+msgid "Fully charged"
+msgstr "Tam dolu"
+
+#: src/flpanel/battery.c:487
+msgid "Plugged in, not charging"
+msgstr "Prize takılı, şarj edilmiyor"
+
+#: src/flpanel/battery.c:488
+msgid "Status unknown"
+msgstr "Durum bilinmiyor"
+
+#: src/flpanel/battery.c:501
+msgid "%s left"
+msgstr "%s kaldı"
+
+#: src/flpanel/battery.c:503
+msgid "Calculating time left..."
+msgstr "Kalan süre hesaplanıyor..."
+
+#: src/flpanel/battery.c:508
+msgid "%s until full"
+msgstr "Dolmasına %s kaldı"
+
+#: src/flpanel/battery.c:510
+msgid "Calculating..."
+msgstr "Hesaplanıyor..."
+
+#: src/flpanel/battery.c:513
+msgid "Connected to power"
+msgstr "Güç kaynağına bağlı"
+
+#: src/flpanel/battery.c:522
+msgid "Power saving"
+msgstr "Pil tasarrufu"
+
+#: src/flpanel/battery.c:523
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Daha yavaş işlemci, daha loş ekran, saniyede 30 kare"
+
+#: src/flpanel/deskicons.c:446
+msgid "could not write the trash record"
+msgstr "Çöp kutusu kaydı yazılamadı"
+
+#: src/flpanel/deskicons.c:459
+msgid "too many files with that name in the trash"
+msgstr "Çöp kutusunda bu adla çok fazla dosya var"
+
+#: src/flpanel/deskicons.c:483
+msgid "Name not allowed"
+msgstr "Bu ada izin verilmiyor"
+
+#: src/flpanel/deskicons.c:483
+msgid "A name cannot contain a slash, and not be . or .."
+msgstr "Bir ad eğik çizgi içeremez ve . ya da .. olamaz"
+
+#: src/flpanel/deskicons.c:507
+msgid "Could not do that"
+msgstr "İşlem yapılamadı"
+
+#: src/flpanel/deskicons.c:517
+#: src/flpanel/deskicons.c:518
+#: src/flpanel/deskicons.c:834
+msgid "New folder"
+msgstr "Yeni klasör"
+
+#: src/flpanel/deskicons.c:520
+#: src/flpanel/deskicons.c:521
+#: src/flpanel/deskicons.c:835
+msgid "New text file"
+msgstr "Yeni metin dosyası"
+
+#: src/flpanel/deskicons.c:751
+msgid "No app opens this file"
+msgstr "Bu dosyayı açacak bir program yok"
+
+#: src/flpanel/deskicons.c:813
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+#: src/flpanel/deskicons.c:818
+msgid "Could not remove the shortcut"
+msgstr "Kısayol kaldırılamadı"
+
+#: src/flpanel/deskicons.c:824
+msgid "Could not move it to the trash"
+msgstr "Çöp kutusuna taşınamadı"
+
+#: src/flpanel/deskicons.c:836
+msgid "Open terminal here"
+msgstr "Buraya terminal aç"
+
+#: src/flpanel/deskicons.c:838
+msgid "Change wallpaper…"
+msgstr "Duvar kağıdını değiştir…"
+
+#: src/flpanel/deskicons.c:839
+#: src/flpanel/quick.c:406
+msgid "Display settings…"
+msgstr "Ekran ayarları…"
+
+#: src/flpanel/deskicons.c:840
+#: src/flpanel/menu.c:28
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: src/flpanel/deskicons.c:847
+msgid "Hide desktop icons"
+msgstr "Masaüstü simgelerini gizle"
+
+#: src/flpanel/deskicons.c:847
+msgid "Show desktop icons"
+msgstr "Masaüstü simgelerini göster"
+
+#: src/flpanel/deskicons.c:860
+#: src/flpanel/panel.c:719
+msgid "Open"
+msgstr "Aç"
+
+#: src/flpanel/deskicons.c:862
+msgid "Open with…"
+msgstr "Birlikte aç…"
+
+#: src/flpanel/deskicons.c:865
+msgid "Remove from desktop"
+msgstr "Masaüstünden kaldır"
+
+#: src/flpanel/deskicons.c:869
+msgid "Rename…"
+msgstr "Yeniden adlandır…"
+
+#: src/flpanel/deskicons.c:870
+msgid "Move to Trash"
+msgstr "Çöp kutusuna taşı"
+
+#: src/flpanel/deskicons.c:872
+#: src/flpanel/fileinfo.c:601
+msgid "Properties"
+msgstr "Özellikler"
+
+#: src/flpanel/dialog.c:53
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:366
+msgid "Shut down"
+msgstr "Kapat"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down now"
+msgstr "Hemen kapat"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down in %d s"
+msgstr "%d sn içinde kapat"
+
+#: src/flpanel/dialog.c:54
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:363
+msgid "Restart"
+msgstr "Yeniden başlat"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart now"
+msgstr "Hemen yeniden başlat"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart in %d s"
+msgstr "%d sn içinde yeniden başlat"
+
+#: src/flpanel/dialog.c:55
+#: src/flpanel/menu.c:740
+#: src/flpanel/menu.c:742
+msgid "Log out"
+msgstr "Oturumu kapat"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out now"
+msgstr "Hemen oturumu kapat"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out in %d s"
+msgstr "%d sn içinde oturumu kapat"
+
+#: src/flpanel/dialog.c:183
+msgid "The command failed with status %d."
+msgstr "Komut %d durum koduyla başarısız oldu."
+
+#: src/flpanel/dialog.c:185
+msgid "The command did not finish."
+msgstr "Komut tamamlanmadı."
+
+#: src/flpanel/dialog.c:186
+msgid "%s did not work"
+msgstr "%s çalışmadı"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/dialog.c:207
+msgid "Could not run it"
+msgstr "Çalıştırılamadı"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/fileinfo.c:302
+msgid "No pipe for the command."
+msgstr "Komut için boru yok."
+
+#: src/flpanel/dialog.c:207
+#: src/flpanel/fileinfo.c:320
+msgid "fork failed."
+msgstr "fork başarısız oldu."
+
+#: src/flpanel/dialog.c:231
+msgid "The panel cannot watch the command."
+msgstr "Panel komutu izleyemiyor."
+
+#: src/flpanel/dialog.c:282
+msgid "Error"
+msgstr "Hata"
+
+#: src/flpanel/dialog.c:300
+#: src/flpanel/fileinfo.c:348
+msgid "Name"
+msgstr "Ad"
+
+#: src/flpanel/dialog.c:332
+msgid "Running %s"
+msgstr "%s çalışıyor"
+
+#: src/flpanel/dialog.c:337
+msgid "Waiting for the system to answer."
+msgstr "Sistemin yanıtı bekleniyor."
+
+#: src/flpanel/dialog.c:337
+msgid "Unsaved work in open windows is lost."
+msgstr "Açık pencerelerdeki kaydedilmemiş işler kaybolur."
+
+#: src/flpanel/dialog.c:341
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:369
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/flpanel/dialog.c:351
+msgid "What should the computer do?"
+msgstr "Bilgisayar ne yapsın?"
+
+#: src/flpanel/dialog.c:352
+msgid "Unsaved work is lost on Restart and Shut down."
+msgstr "Yeniden başlatma ve kapatmada kaydedilmemiş işler kaybolur."
+
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:358
+#: src/flpanel/menu.c:749
+msgid "Sleep"
+msgstr "Uyku"
+
+#: src/flpanel/dialog.c:393
+#: src/flpanel/dialog.c:404
+msgid "OK"
+msgstr "Tamam"
+
+#: src/flpanel/dialog.c:415
+msgid "Power"
+msgstr "Güç"
+
+#: src/flpanel/fileinfo.c:294
+#: src/flpanel/fileinfo.c:302
+#: src/flpanel/fileinfo.c:320
+msgid "Cannot open the file"
+msgstr "Dosya açılamadı"
+
+#: src/flpanel/fileinfo.c:294
+msgid "The application's launcher has no usable Exec= line."
+msgstr "Uygulamanın başlatıcısında kullanılabilir bir Exec= satırı yok."
+
+#: src/flpanel/fileinfo.c:331
+msgid "Cannot start %s: %s"
+msgstr "%s başlatılamadı: %s"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Type"
+msgstr "Tür"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Size"
+msgstr "Boyut"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Modified"
+msgstr "Değiştirilme"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Permissions"
+msgstr "İzinler"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Location"
+msgstr "Konum"
+
+#: src/flpanel/fileinfo.c:384
+msgid "bytes"
+msgstr "bayt"
+
+#: src/flpanel/fileinfo.c:386
+msgid "%lld bytes"
+msgstr "%lld bayt"
+
+#: src/flpanel/fileinfo.c:395
+msgid "%.1f %s (%lld bytes)"
+msgstr "%.1f %s (%lld bayt)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/fileinfo.c:554
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d %b %Y  %H:%M"
+
+#: src/flpanel/fileinfo.c:582
+#: src/flpanel/panel.c:697
+msgid "Close"
+msgstr "Kapat"
+
+#: src/flpanel/flyout.c:49
+msgid "No sound"
+msgstr "Ses yok"
+
+#: src/flpanel/flyout.c:49
+msgid "Muted"
+msgstr "Sessiz"
+
+#: src/flpanel/flyout.c:52
+msgid "Volume"
+msgstr "Ses düzeyi"
+
+#: src/flpanel/menu.c:28
+msgid "All programs"
+msgstr "Tüm programlar"
+
+#: src/flpanel/menu.c:28
+msgid "Internet"
+msgstr "İnternet"
+
+#: src/flpanel/menu.c:28
+msgid "Office"
+msgstr "Ofis"
+
+#: src/flpanel/menu.c:28
+msgid "System"
+msgstr "Sistem"
+
+#: src/flpanel/menu.c:28
+msgid "Recent"
+msgstr "Son kullanılanlar"
+
+#: src/flpanel/menu.c:636
+msgid "Search programs"
+msgstr "Programlarda ara"
+
+#: src/flpanel/menu.c:638
+msgid "Type to search"
+msgstr "Aramak için yazın"
+
+#: src/flpanel/menu.c:715
+msgid "No program matches"
+msgstr "Eşleşen program yok"
+
+#: src/flpanel/menu.c:715
+msgid "No programs here"
+msgstr "Burada program yok"
+
+#: src/flpanel/menu.c:758
+#: src/flpanel/menu.c:761
+#: src/flpanel/menu.c:767
+msgid "Lock"
+msgstr "Kilitle"
+
+#. as in "just now", lower case
+#: src/flpanel/notify.c:161
+msgid "now"
+msgstr "şimdi"
+
+#: src/flpanel/notify.c:163
+msgid "%ld min ago"
+msgstr "%ld dk önce"
+
+#: src/flpanel/notify.c:167
+msgid "Yesterday %H:%M"
+msgstr "Dün %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/notify.c:169
+msgctxt "date format"
+msgid "%-d %b"
+msgstr "%-d %b"
+
+#: src/flpanel/notify.c:620
+#: src/flpanel/notify.c:814
+msgid "Notification"
+msgstr "Bildirim"
+
+#: src/flpanel/notify.c:745
+msgid "Notifications"
+msgstr "Bildirimler"
+
+#: src/flpanel/notify.c:747
+msgid "Clear all"
+msgstr "Tümünü temizle"
+
+#: src/flpanel/notify.c:754
+msgid "Do not disturb"
+msgstr "Rahatsız etme"
+
+#: src/flpanel/notify.c:755
+msgid "On: only urgent ones appear"
+msgstr "Açık: yalnızca acil olanlar görünür"
+
+#: src/flpanel/notify.c:755
+#: src/flpanel/perfmode.c:36
+msgid "Off"
+msgstr "Kapalı"
+
+#: src/flpanel/notify.c:770
+msgid "No notifications"
+msgstr "Bildirim yok"
+
+#: src/flpanel/notify.c:770
+msgid "You are all caught up."
+msgstr "Tüm bildirimleri gördünüz."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %H:%M"
+msgstr "%a %-d %b  %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %-I:%M %p"
+msgstr "%a %-d %b  %-I:%M %p"
+
+#: src/flpanel/panel.c:681
+msgid "Restore"
+msgstr "Geri yükle"
+
+#: src/flpanel/panel.c:681
+msgid "Minimize"
+msgstr "Simge durumuna küçült"
+
+#: src/flpanel/panel.c:688
+msgid "Move to workspace %d"
+msgstr "%d. çalışma alanına taşı"
+
+#: src/flpanel/panel.c:695
+#: src/flpanel/panel.c:719
+msgid "Unpin from taskbar"
+msgstr "Görev çubuğundan kaldır"
+
+#: src/flpanel/panel.c:695
+msgid "Pin to taskbar"
+msgstr "Görev çubuğuna sabitle"
+
+#: src/flpanel/perfmode.c:35
+msgid "Always on: no frame limit"
+msgstr "Her zaman açık: kare sınırı yok"
+
+#: src/flpanel/perfmode.c:37
+msgid "Automatic: on while an app is fullscreen"
+msgstr "Otomatik: bir uygulama tam ekrandayken açık"
+
+#: src/flpanel/perfmode.c:39
+msgid "Performance mode"
+msgstr "Performans modu"
+
+#: src/flpanel/preview.c:685
+msgid "Minimized"
+msgstr "Simge durumuna küçültüldü"
+
+#: src/flpanel/quick.c:347
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flpanel/quick.c:357
+msgid "Checking..."
+msgstr "Denetleniyor..."
+
+#: src/flpanel/quick.c:357
+msgid "No answer from Bluetooth"
+msgstr "Bluetooth yanıt vermiyor"
+
+#: src/flpanel/quick.c:359
+msgid "Bluetooth is off"
+msgstr "Bluetooth kapalı"
+
+#: src/flpanel/quick.c:361
+msgid "No devices connected"
+msgstr "Bağlı cihaz yok"
+
+#: src/flpanel/quick.c:367
+msgid "connected"
+msgstr "bağlı"
+
+#: src/flpanel/quick.c:370
+msgid "and more"
+msgstr "ve daha fazlası"
+
+#: src/flpanel/quick.c:378
+msgid "Bluetooth settings…"
+msgstr "Bluetooth ayarları…"
+
+#: src/flpanel/quick.c:395
+msgid "Quick settings"
+msgstr "Hızlı ayarlar"
+
+#: src/flpanel/quick.c:396
+msgid "Night light"
+msgstr "Gece ışığı"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace overview"
+msgstr "Çalışma alanlarına genel bakış"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Add workspace"
+msgstr "Çalışma alanı ekle"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Remove workspace"
+msgstr "Çalışma alanını kaldır"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace settings…"
+msgstr "Çalışma alanı ayarları…"

@@ -2,7 +2,7 @@
 # report) and flhw-set, its setuid helper for the advanced page (kernel options, driver settings; password each time).
 pkgname=flhw
 version=0.1
-release=1
+release=2
 summary="Hardware: the parts of this computer, their drivers, the battery, a report; advanced kernel and driver options"
 license=(MIT)
 arch=(x86_64)

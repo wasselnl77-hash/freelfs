@@ -1,0 +1,613 @@
+# FreeLFS translation catalog: flpanel, sv
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flpanel/sv.po
+
+#: src/flpanel/battery.c:247
+#: src/flpanel/battery.c:485
+msgid "Charging"
+msgstr "Laddar"
+
+#: src/flpanel/battery.c:247
+msgid "Plugged in"
+msgstr "Ansluten till nätet"
+
+#: src/flpanel/battery.c:249
+msgid "On battery: %d %%"
+msgstr "På batteri: %d %%"
+
+#: src/flpanel/battery.c:253
+msgid "(less than a minute left)"
+msgstr "(mindre än en minut kvar)"
+
+#: src/flpanel/battery.c:255
+msgid "(about %s left)"
+msgstr "(ungefär %s kvar)"
+
+#: src/flpanel/battery.c:259
+#: src/flpanel/battery.c:309
+#: src/flpanel/battery.c:315
+msgid "Battery"
+msgstr "Batteri"
+
+#: src/flpanel/battery.c:303
+msgid "Battery is at %d%%. The computer goes to sleep in 60 seconds unless you plug in the charger."
+msgstr "Batteriet är på %d %%. Datorn går i viloläge om 60 sekunder om du inte ansluter laddaren."
+
+#: src/flpanel/battery.c:304
+msgid "Battery is at %d%%. The computer shuts down in 60 seconds unless you plug in the charger."
+msgstr "Batteriet är på %d %%. Datorn stängs av om 60 sekunder om du inte ansluter laddaren."
+
+#: src/flpanel/battery.c:307
+msgid "Battery is at %d%%. Plug in the charger now."
+msgstr "Batteriet är på %d %%. Anslut laddaren nu."
+
+#: src/flpanel/battery.c:309
+msgid "Battery critically low"
+msgstr "Batteriet är kritiskt lågt"
+
+#: src/flpanel/battery.c:314
+msgid "Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer."
+msgstr "Batteriet är på %d %%. Anslut laddaren eller slå på energisparläget så räcker det längre."
+
+#: src/flpanel/battery.c:315
+msgid "Battery is low"
+msgstr "Batteriet är lågt"
+
+#: src/flpanel/battery.c:317
+msgid "Turn on power saving"
+msgstr "Slå på energisparläget"
+
+#: src/flpanel/battery.c:456
+msgid "less than a minute"
+msgstr "mindre än en minut"
+
+#: src/flpanel/battery.c:458
+msgid "%d min"
+msgstr "%d min"
+
+#: src/flpanel/battery.c:460
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#: src/flpanel/battery.c:462
+msgid "%d h"
+msgstr "%d h"
+
+#: src/flpanel/battery.c:484
+msgid "On battery"
+msgstr "På batteri"
+
+#: src/flpanel/battery.c:486
+msgid "Fully charged"
+msgstr "Fulladdat"
+
+#: src/flpanel/battery.c:487
+msgid "Plugged in, not charging"
+msgstr "Ansluten, laddas inte"
+
+#: src/flpanel/battery.c:488
+msgid "Status unknown"
+msgstr "Okänd status"
+
+#: src/flpanel/battery.c:501
+msgid "%s left"
+msgstr "%s kvar"
+
+#: src/flpanel/battery.c:503
+msgid "Calculating time left..."
+msgstr "Beräknar återstående tid..."
+
+#: src/flpanel/battery.c:508
+msgid "%s until full"
+msgstr "%s tills fulladdat"
+
+#: src/flpanel/battery.c:510
+msgid "Calculating..."
+msgstr "Beräknar..."
+
+#: src/flpanel/battery.c:513
+msgid "Connected to power"
+msgstr "Ansluten till nätström"
+
+#: src/flpanel/battery.c:522
+msgid "Power saving"
+msgstr "Energisparläge"
+
+#: src/flpanel/battery.c:523
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Långsammare processor, mörkare skärm, 30 bildrutor per sekund"
+
+#: src/flpanel/deskicons.c:446
+msgid "could not write the trash record"
+msgstr "kunde inte skriva papperskorgens post"
+
+#: src/flpanel/deskicons.c:459
+msgid "too many files with that name in the trash"
+msgstr "för många filer med det namnet i papperskorgen"
+
+#: src/flpanel/deskicons.c:483
+msgid "Name not allowed"
+msgstr "Namnet är inte tillåtet"
+
+#: src/flpanel/deskicons.c:483
+msgid "A name cannot contain a slash, and not be . or .."
+msgstr "Ett namn får inte innehålla snedstreck och inte vara . eller .."
+
+#: src/flpanel/deskicons.c:507
+msgid "Could not do that"
+msgstr "Det gick inte"
+
+#: src/flpanel/deskicons.c:517
+#: src/flpanel/deskicons.c:518
+#: src/flpanel/deskicons.c:834
+msgid "New folder"
+msgstr "Ny mapp"
+
+#: src/flpanel/deskicons.c:520
+#: src/flpanel/deskicons.c:521
+#: src/flpanel/deskicons.c:835
+msgid "New text file"
+msgstr "Ny textfil"
+
+#: src/flpanel/deskicons.c:751
+msgid "No app opens this file"
+msgstr "Inget program öppnar den här filen"
+
+#: src/flpanel/deskicons.c:813
+msgid "Rename"
+msgstr "Byt namn"
+
+#: src/flpanel/deskicons.c:818
+msgid "Could not remove the shortcut"
+msgstr "Kunde inte ta bort genvägen"
+
+#: src/flpanel/deskicons.c:824
+msgid "Could not move it to the trash"
+msgstr "Kunde inte flytta den till papperskorgen"
+
+#: src/flpanel/deskicons.c:836
+msgid "Open terminal here"
+msgstr "Öppna terminal här"
+
+#: src/flpanel/deskicons.c:838
+msgid "Change wallpaper…"
+msgstr "Byt bakgrund…"
+
+#: src/flpanel/deskicons.c:839
+#: src/flpanel/quick.c:406
+msgid "Display settings…"
+msgstr "Skärminställningar…"
+
+#: src/flpanel/deskicons.c:840
+#: src/flpanel/menu.c:28
+msgid "Settings"
+msgstr "Inställningar"
+
+#: src/flpanel/deskicons.c:847
+msgid "Hide desktop icons"
+msgstr "Dölj skrivbordsikoner"
+
+#: src/flpanel/deskicons.c:847
+msgid "Show desktop icons"
+msgstr "Visa skrivbordsikoner"
+
+#: src/flpanel/deskicons.c:860
+#: src/flpanel/panel.c:719
+msgid "Open"
+msgstr "Öppna"
+
+#: src/flpanel/deskicons.c:862
+msgid "Open with…"
+msgstr "Öppna med…"
+
+#: src/flpanel/deskicons.c:865
+msgid "Remove from desktop"
+msgstr "Ta bort från skrivbordet"
+
+#: src/flpanel/deskicons.c:869
+msgid "Rename…"
+msgstr "Byt namn…"
+
+#: src/flpanel/deskicons.c:870
+msgid "Move to Trash"
+msgstr "Flytta till papperskorgen"
+
+#: src/flpanel/deskicons.c:872
+#: src/flpanel/fileinfo.c:601
+msgid "Properties"
+msgstr "Egenskaper"
+
+#: src/flpanel/dialog.c:53
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:366
+msgid "Shut down"
+msgstr "Stäng av"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down now"
+msgstr "Stäng av nu"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down in %d s"
+msgstr "Stäng av om %d s"
+
+#: src/flpanel/dialog.c:54
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:363
+msgid "Restart"
+msgstr "Starta om"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart now"
+msgstr "Starta om nu"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart in %d s"
+msgstr "Starta om om %d s"
+
+#: src/flpanel/dialog.c:55
+#: src/flpanel/menu.c:740
+#: src/flpanel/menu.c:742
+msgid "Log out"
+msgstr "Logga ut"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out now"
+msgstr "Logga ut nu"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out in %d s"
+msgstr "Logga ut om %d s"
+
+#: src/flpanel/dialog.c:183
+msgid "The command failed with status %d."
+msgstr "Kommandot misslyckades med status %d."
+
+#: src/flpanel/dialog.c:185
+msgid "The command did not finish."
+msgstr "Kommandot avslutades inte."
+
+#: src/flpanel/dialog.c:186
+msgid "%s did not work"
+msgstr "%s fungerade inte"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/dialog.c:207
+msgid "Could not run it"
+msgstr "Kunde inte köra det"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/fileinfo.c:302
+msgid "No pipe for the command."
+msgstr "Ingen pipe för kommandot."
+
+#: src/flpanel/dialog.c:207
+#: src/flpanel/fileinfo.c:320
+msgid "fork failed."
+msgstr "fork misslyckades."
+
+#: src/flpanel/dialog.c:231
+msgid "The panel cannot watch the command."
+msgstr "Panelen kan inte övervaka kommandot."
+
+#: src/flpanel/dialog.c:282
+msgid "Error"
+msgstr "Fel"
+
+#: src/flpanel/dialog.c:300
+#: src/flpanel/fileinfo.c:348
+msgid "Name"
+msgstr "Namn"
+
+#: src/flpanel/dialog.c:332
+msgid "Running %s"
+msgstr "Kör %s"
+
+#: src/flpanel/dialog.c:337
+msgid "Waiting for the system to answer."
+msgstr "Väntar på att systemet ska svara."
+
+#: src/flpanel/dialog.c:337
+msgid "Unsaved work in open windows is lost."
+msgstr "Osparat arbete i öppna fönster går förlorat."
+
+#: src/flpanel/dialog.c:341
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:369
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/flpanel/dialog.c:351
+msgid "What should the computer do?"
+msgstr "Vad ska datorn göra?"
+
+#: src/flpanel/dialog.c:352
+msgid "Unsaved work is lost on Restart and Shut down."
+msgstr "Osparat arbete går förlorat vid omstart och avstängning."
+
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:358
+#: src/flpanel/menu.c:749
+msgid "Sleep"
+msgstr "Viloläge"
+
+#: src/flpanel/dialog.c:393
+#: src/flpanel/dialog.c:404
+msgid "OK"
+msgstr "OK"
+
+#: src/flpanel/dialog.c:415
+msgid "Power"
+msgstr "Ström"
+
+#: src/flpanel/fileinfo.c:294
+#: src/flpanel/fileinfo.c:302
+#: src/flpanel/fileinfo.c:320
+msgid "Cannot open the file"
+msgstr "Kan inte öppna filen"
+
+#: src/flpanel/fileinfo.c:294
+msgid "The application's launcher has no usable Exec= line."
+msgstr "Programmets startfil har ingen användbar Exec=-rad."
+
+#: src/flpanel/fileinfo.c:331
+msgid "Cannot start %s: %s"
+msgstr "Kan inte starta %s: %s"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Type"
+msgstr "Typ"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Size"
+msgstr "Storlek"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Modified"
+msgstr "Ändrad"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Permissions"
+msgstr "Behörigheter"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Location"
+msgstr "Plats"
+
+#: src/flpanel/fileinfo.c:384
+msgid "bytes"
+msgstr "byte"
+
+#: src/flpanel/fileinfo.c:386
+msgid "%lld bytes"
+msgstr "%lld byte"
+
+#: src/flpanel/fileinfo.c:395
+msgid "%.1f %s (%lld bytes)"
+msgstr "%.1f %s (%lld byte)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/fileinfo.c:554
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d %b %Y  %H:%M"
+
+#: src/flpanel/fileinfo.c:582
+#: src/flpanel/panel.c:697
+msgid "Close"
+msgstr "Stäng"
+
+#: src/flpanel/flyout.c:49
+msgid "No sound"
+msgstr "Inget ljud"
+
+#: src/flpanel/flyout.c:49
+msgid "Muted"
+msgstr "Ljudet är avstängt"
+
+#: src/flpanel/flyout.c:52
+msgid "Volume"
+msgstr "Volym"
+
+#: src/flpanel/menu.c:28
+msgid "All programs"
+msgstr "Alla program"
+
+#: src/flpanel/menu.c:28
+msgid "Internet"
+msgstr "Internet"
+
+#: src/flpanel/menu.c:28
+msgid "Office"
+msgstr "Kontor"
+
+#: src/flpanel/menu.c:28
+msgid "System"
+msgstr "System"
+
+#: src/flpanel/menu.c:28
+msgid "Recent"
+msgstr "Senaste"
+
+#: src/flpanel/menu.c:636
+msgid "Search programs"
+msgstr "Sök program"
+
+#: src/flpanel/menu.c:638
+msgid "Type to search"
+msgstr "Skriv för att söka"
+
+#: src/flpanel/menu.c:715
+msgid "No program matches"
+msgstr "Inget program matchar"
+
+#: src/flpanel/menu.c:715
+msgid "No programs here"
+msgstr "Inga program här"
+
+#: src/flpanel/menu.c:758
+#: src/flpanel/menu.c:761
+#: src/flpanel/menu.c:767
+msgid "Lock"
+msgstr "Lås"
+
+#. as in "just now", lower case
+#: src/flpanel/notify.c:161
+msgid "now"
+msgstr "nu"
+
+#: src/flpanel/notify.c:163
+msgid "%ld min ago"
+msgstr "för %ld min sedan"
+
+#: src/flpanel/notify.c:167
+msgid "Yesterday %H:%M"
+msgstr "I går %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/notify.c:169
+msgctxt "date format"
+msgid "%-d %b"
+msgstr "%-d %b"
+
+#: src/flpanel/notify.c:620
+#: src/flpanel/notify.c:814
+msgid "Notification"
+msgstr "Avisering"
+
+#: src/flpanel/notify.c:745
+msgid "Notifications"
+msgstr "Aviseringar"
+
+#: src/flpanel/notify.c:747
+msgid "Clear all"
+msgstr "Rensa alla"
+
+#: src/flpanel/notify.c:754
+msgid "Do not disturb"
+msgstr "Stör ej"
+
+#: src/flpanel/notify.c:755
+msgid "On: only urgent ones appear"
+msgstr "På: bara brådskande visas"
+
+#: src/flpanel/notify.c:755
+#: src/flpanel/perfmode.c:36
+msgid "Off"
+msgstr "Av"
+
+#: src/flpanel/notify.c:770
+msgid "No notifications"
+msgstr "Inga aviseringar"
+
+#: src/flpanel/notify.c:770
+msgid "You are all caught up."
+msgstr "Du har inga nya aviseringar."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %H:%M"
+msgstr "%a %-d %b  %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %-I:%M %p"
+msgstr "%a %-d %b  %-I:%M %p"
+
+#: src/flpanel/panel.c:681
+msgid "Restore"
+msgstr "Återställ"
+
+#: src/flpanel/panel.c:681
+msgid "Minimize"
+msgstr "Minimera"
+
+#: src/flpanel/panel.c:688
+msgid "Move to workspace %d"
+msgstr "Flytta till arbetsyta %d"
+
+#: src/flpanel/panel.c:695
+#: src/flpanel/panel.c:719
+msgid "Unpin from taskbar"
+msgstr "Ta bort från aktivitetsfältet"
+
+#: src/flpanel/panel.c:695
+msgid "Pin to taskbar"
+msgstr "Fäst i aktivitetsfältet"
+
+#: src/flpanel/perfmode.c:35
+msgid "Always on: no frame limit"
+msgstr "Alltid på: ingen gräns för bildrutor"
+
+#: src/flpanel/perfmode.c:37
+msgid "Automatic: on while an app is fullscreen"
+msgstr "Automatiskt: på när ett program är i helskärm"
+
+#: src/flpanel/perfmode.c:39
+msgid "Performance mode"
+msgstr "Prestandaläge"
+
+#: src/flpanel/preview.c:685
+msgid "Minimized"
+msgstr "Minimerad"
+
+#: src/flpanel/quick.c:347
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flpanel/quick.c:357
+msgid "Checking..."
+msgstr "Kontrollerar..."
+
+#: src/flpanel/quick.c:357
+msgid "No answer from Bluetooth"
+msgstr "Inget svar från Bluetooth"
+
+#: src/flpanel/quick.c:359
+msgid "Bluetooth is off"
+msgstr "Bluetooth är av"
+
+#: src/flpanel/quick.c:361
+msgid "No devices connected"
+msgstr "Inga enheter anslutna"
+
+#: src/flpanel/quick.c:367
+msgid "connected"
+msgstr "ansluten"
+
+#: src/flpanel/quick.c:370
+msgid "and more"
+msgstr "och fler"
+
+#: src/flpanel/quick.c:378
+msgid "Bluetooth settings…"
+msgstr "Bluetooth-inställningar…"
+
+#: src/flpanel/quick.c:395
+msgid "Quick settings"
+msgstr "Snabbinställningar"
+
+#: src/flpanel/quick.c:396
+msgid "Night light"
+msgstr "Nattljus"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace overview"
+msgstr "Arbetsytöversikt"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Add workspace"
+msgstr "Lägg till arbetsyta"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Remove workspace"
+msgstr "Ta bort arbetsyta"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace settings…"
+msgstr "Arbetsytinställningar…"

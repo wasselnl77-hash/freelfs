@@ -1,0 +1,54 @@
+# FreeLFS translation catalog: fllock, nl
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/fllock/nl.po
+
+#: src/fllock/fllock.c:77
+#: src/fllock/fllock.c:399
+msgid "Wrong password."
+msgstr "Onjuist wachtwoord."
+
+#: src/fllock/fllock.c:79
+#: src/fllock/fllock.c:403
+msgid "This account has no password that can unlock the screen."
+msgstr "Dit account heeft geen wachtwoord waarmee het scherm kan worden ontgrendeld."
+
+#: src/fllock/fllock.c:80
+#: src/fllock/fllock.c:83
+#: src/fllock/fllock.c:404
+msgid "Press Ctrl+Alt+F2, log in there and run: pkill flcomp"
+msgstr "Druk op Ctrl+Alt+F2, meld je daar aan en voer uit: pkill flcomp"
+
+#: src/fllock/fllock.c:82
+msgid "The password could not be checked (fllock-check)."
+msgstr "Het wachtwoord kon niet worden gecontroleerd (fllock-check)."
+
+#: src/fllock/fllock.c:159
+msgid "The password could not be checked."
+msgstr "Het wachtwoord kon niet worden gecontroleerd."
+
+#: src/fllock/fllock.c:229
+msgid "Password"
+msgstr "Wachtwoord"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/fllock/fllock.c:263
+msgctxt "date format"
+msgid "%A %-d %B"
+msgstr "%A %-d %B"
+
+#: src/fllock/fllock.c:289
+msgid "Checking..."
+msgstr "Controleren..."
+
+#: src/fllock/fllock.c:289
+msgid "Enter unlocks"
+msgstr "Enter ontgrendelt"
+
+#: src/fllock/fllock.c:301
+msgid "Locked at 14:20"
+msgstr "Vergrendeld om 14:20"
+
+#: src/fllock/fllock.c:306
+msgid "Locked at %H:%M"
+msgstr "Vergrendeld om %H:%M"

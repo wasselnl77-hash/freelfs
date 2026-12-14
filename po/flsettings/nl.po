@@ -1,0 +1,1669 @@
+# FreeLFS translation catalog: flsettings, nl
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flsettings/nl.po
+
+#: src/flsettings/about.c:107
+msgid "System"
+msgstr "Systeem"
+
+#: src/flsettings/about.c:107
+msgid " (live, nothing is kept after shutdown)"
+msgstr " (live, er wordt niets bewaard na het uitschakelen)"
+
+#: src/flsettings/about.c:110
+msgid "Kernel"
+msgstr "Kernel"
+
+#: src/flsettings/about.c:132
+msgid "Processor"
+msgstr "Processor"
+
+#: src/flsettings/about.c:132
+msgid "%s (%d threads)"
+msgstr "%s (%d threads)"
+
+#: src/flsettings/about.c:141
+msgid "Memory"
+msgstr "Geheugen"
+
+#: src/flsettings/about.c:141
+msgid "%.1f GB"
+msgstr "%.1f GB"
+
+#: src/flsettings/about.c:146
+msgid "Computer"
+msgstr "Computer"
+
+#: src/flsettings/about.c:164
+msgid "Graphics"
+msgstr "Grafisch"
+
+#: src/flsettings/about.c:164
+msgid "no driver"
+msgstr "geen stuurprogramma"
+
+#: src/flsettings/about.c:248
+msgid "Done. Your files and settings stay on this stick after a restart."
+msgstr "Klaar. Je bestanden en instellingen blijven na een herstart op deze stick staan."
+
+#: src/flsettings/about.c:251
+msgid "Could not keep your files%s%s"
+msgstr "Je bestanden konden niet worden bewaard%s%s"
+
+#: src/flsettings/about.c:251
+msgid "flpersist did not finish."
+msgstr "flpersist is niet afgerond."
+
+#: src/flsettings/about.c:259
+msgid "Saved %s"
+msgstr "%s opgeslagen"
+
+#: src/flsettings/about.c:262
+msgid "The report could not be made%s%s"
+msgstr "Het rapport kon niet worden gemaakt%s%s"
+
+#: src/flsettings/about.c:274
+#: src/flsettings/about.c:282
+msgid "Cannot start: %s"
+msgstr "Kan niet starten: %s"
+
+#: src/flsettings/about.c:336
+msgid "This computer"
+msgstr "Deze computer"
+
+#: src/flsettings/about.c:347
+msgid "Something does not work?"
+msgstr "Werkt iets niet?"
+
+#: src/flsettings/about.c:349
+#: src/flsettings/about.c:355
+msgid "Save a report"
+msgstr "Rapport opslaan"
+
+#: src/flsettings/about.c:350
+msgid "Logs and device info in one file in your home folder."
+msgstr "Logs en apparaatinfo in één bestand in je thuismap."
+
+#: src/flsettings/about.c:354
+msgid "Collecting..."
+msgstr "Verzamelen..."
+
+#: src/flsettings/about.c:365
+msgid "The home folder of the live system is in memory: copy the file to a USB stick with Files before you shut down."
+msgstr "De thuismap van het live-systeem staat in het geheugen: kopieer het bestand met Bestanden naar een usb-stick voordat je uitschakelt."
+
+#: src/flsettings/about.c:366
+msgid "Copy it to a USB stick with Files, or send it with the problem."
+msgstr "Kopieer het met Bestanden naar een usb-stick, of stuur het mee met het probleem."
+
+#: src/flsettings/about.c:372
+msgid "This takes about ten seconds."
+msgstr "Dit duurt ongeveer tien seconden."
+
+#: src/flsettings/about.c:377
+msgid "Live system"
+msgstr "Live-systeem"
+
+#: src/flsettings/about.c:379
+#: src/flsettings/about.c:385
+msgid "Keep my files on this USB stick"
+msgstr "Mijn bestanden op deze usb-stick bewaren"
+
+#: src/flsettings/about.c:380
+msgid "Files and settings you save stay on the stick after a restart."
+msgstr "Bestanden en instellingen die je opslaat, blijven na een herstart op de stick staan."
+
+#: src/flsettings/about.c:384
+msgid "Working..."
+msgstr "Bezig..."
+
+#: src/flsettings/about.c:384
+msgid "Busy"
+msgstr "Bezig"
+
+#: src/flsettings/about.c:391
+msgid "Creates a 4 GB file on the boot stick. It takes a few minutes and needs 4 GB free on the stick."
+msgstr "Maakt een bestand van 4 GB op de opstartstick. Dit duurt een paar minuten en heeft 4 GB vrije ruimte op de stick nodig."
+
+#: src/flsettings/about.c:395
+msgid "Nothing else on the stick is changed. Cancel leaves everything as it is."
+msgstr "Verder wordt niets op de stick veranderd. Bij annuleren blijft alles zoals het is."
+
+#: src/flsettings/about.c:398
+msgid "Create file"
+msgstr "Bestand maken"
+
+#: src/flsettings/about.c:402
+#: src/flsettings/bluetooth.c:354
+#: src/flsettings/printers.c:350
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/flsettings/bluetooth.c:100
+msgid "Cannot start bluetoothctl."
+msgstr "Kan bluetoothctl niet starten."
+
+#: src/flsettings/bluetooth.c:114
+msgid "Looking at the Bluetooth adapter..."
+msgstr "Bluetooth-adapter controleren..."
+
+#: src/flsettings/bluetooth.c:122
+msgid "Reading %s..."
+msgstr "%s lezen..."
+
+#: src/flsettings/bluetooth.c:228
+msgid "Looking for known devices..."
+msgstr "Bekende apparaten zoeken..."
+
+#: src/flsettings/bluetooth.c:266
+msgid "The search did not work: %s"
+msgstr "Zoeken is mislukt: %s"
+
+#: src/flsettings/bluetooth.c:292
+msgid "%s, battery %d%%"
+msgstr "%s, batterij %d%%"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/wifi.c:1038
+msgid "Connected"
+msgstr "Verbonden"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/display.c:598
+msgid "Not connected"
+msgstr "Niet verbonden"
+
+#: src/flsettings/bluetooth.c:304
+msgid "No Bluetooth adapter found"
+msgstr "Geen Bluetooth-adapter gevonden"
+
+#: src/flsettings/bluetooth.c:310
+msgid "Looking for the Bluetooth adapter..."
+msgstr "Bluetooth-adapter zoeken..."
+
+#: src/flsettings/bluetooth.c:314
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/flsettings.c:388
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flsettings/bluetooth.c:316
+msgid "On: other devices can find this computer"
+msgstr "Aan: andere apparaten kunnen deze computer vinden"
+
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/display.c:736
+msgid "Off"
+msgstr "Uit"
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth on..."
+msgstr "Bluetooth wordt ingeschakeld..."
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth off..."
+msgstr "Bluetooth wordt uitgeschakeld..."
+
+#: src/flsettings/bluetooth.c:326
+msgid "Turn Bluetooth on to pair and connect devices."
+msgstr "Schakel Bluetooth in om apparaten te koppelen en te verbinden."
+
+#: src/flsettings/bluetooth.c:331
+msgid "Paired devices"
+msgstr "Gekoppelde apparaten"
+
+#: src/flsettings/bluetooth.c:341
+msgid "Remove the pairing with this computer?"
+msgstr "Koppeling met deze computer verwijderen?"
+
+#: src/flsettings/bluetooth.c:347
+#: src/flsettings/bluetooth.c:364
+#: src/flsettings/wifi.c:1023
+msgid "Forget"
+msgstr "Vergeten"
+
+#: src/flsettings/bluetooth.c:349
+msgid "Forgetting %s..."
+msgstr "%s vergeten..."
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:1015
+msgid "Disconnect"
+msgstr "Verbreken"
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:974
+#: src/flsettings/wifi.c:1020
+msgid "Connect"
+msgstr "Verbinden"
+
+#: src/flsettings/bluetooth.c:360
+msgid "Disconnecting from %s..."
+msgstr "Verbinding met %s verbreken..."
+
+#: src/flsettings/bluetooth.c:360
+#: src/flsettings/wifi.c:838
+msgid "Connecting to %s..."
+msgstr "Verbinden met %s..."
+
+#: src/flsettings/bluetooth.c:370
+msgid "No paired devices yet."
+msgstr "Nog geen gekoppelde apparaten."
+
+#: src/flsettings/bluetooth.c:375
+msgid "Nearby devices"
+msgstr "Apparaten in de buurt"
+
+#: src/flsettings/bluetooth.c:377
+#: src/flsettings/bluetooth.c:381
+#: src/flsettings/printers.c:386
+msgid "Search"
+msgstr "Zoeken"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Devices that are not paired yet"
+msgstr "Apparaten die nog niet zijn gekoppeld"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Look for devices for 10 seconds"
+msgstr "10 seconden naar apparaten zoeken"
+
+#: src/flsettings/bluetooth.c:384
+msgid "Searching for 10 seconds..."
+msgstr "10 seconden zoeken..."
+
+#: src/flsettings/bluetooth.c:396
+msgid "Pair"
+msgstr "Koppelen"
+
+#: src/flsettings/bluetooth.c:398
+msgid "Pairing with %s..."
+msgstr "Koppelen met %s..."
+
+#: src/flsettings/bluetooth.c:408
+msgid "No devices found. Put the device in pairing mode and search again."
+msgstr "Geen apparaten gevonden. Zet het apparaat in de koppelmodus en zoek opnieuw."
+
+#: src/flsettings/cmd.c:319
+msgid "it took too long"
+msgstr "het duurde te lang"
+
+#: src/flsettings/datetime.c:85
+msgid "Off: set the date and time yourself below"
+msgstr "Uit: stel hieronder zelf de datum en tijd in"
+
+#: src/flsettings/datetime.c:106
+msgid "just now"
+msgstr "zojuist"
+
+#: src/flsettings/datetime.c:108
+msgid "%ld minute ago"
+msgid_plural "%ld minutes ago"
+msgstr[0] "%ld minuut geleden"
+msgstr[1] "%ld minuten geleden"
+
+#: src/flsettings/datetime.c:110
+msgid "%ld hour ago"
+msgid_plural "%ld hours ago"
+msgstr[0] "%ld uur geleden"
+msgstr[1] "%ld uur geleden"
+
+#: src/flsettings/datetime.c:112
+msgid "%ld day ago"
+msgid_plural "%ld days ago"
+msgstr[0] "%ld dag geleden"
+msgstr[1] "%ld dagen geleden"
+
+#: src/flsettings/datetime.c:113
+msgid "Synchronized %s with %s"
+msgstr "%s gesynchroniseerd met %s"
+
+#: src/flsettings/datetime.c:115
+msgid "Waiting for the network to ask a time server"
+msgstr "Wachten tot het netwerk een tijdserver vraagt"
+
+#: src/flsettings/datetime.c:117
+msgid "On, but the time service is not running (yet)"
+msgstr "Aan, maar de tijdservice draait nog niet"
+
+#: src/flsettings/datetime.c:129
+msgid "Cannot start the helper: %s"
+msgstr "Hulpprogramma kan niet worden gestart: %s"
+
+#: src/flsettings/datetime.c:144
+msgid "The helper did not finish."
+msgstr "Het hulpprogramma is niet afgerond."
+
+#: src/flsettings/datetime.c:149
+#: src/flsettings/snapshots.c:116
+#: src/flsettings/snapshots.c:201
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Beheerdersrechten nodig: het account moet in de groep seat zitten."
+
+#: src/flsettings/datetime.c:150
+msgid "The helper fltime-set is not installed."
+msgstr "Het hulpprogramma fltime-set is niet geïnstalleerd."
+
+#: src/flsettings/datetime.c:151
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Niet gewijzigd: het wachtwoord was onjuist, of de wijziging is mislukt."
+
+#: src/flsettings/datetime.c:152
+#: src/flsettings/snapshots.c:206
+msgid "Canceled. Nothing was changed."
+msgstr "Geannuleerd. Er is niets gewijzigd."
+
+#: src/flsettings/datetime.c:153
+msgid "Turn off automatic time first. (If it is already off: this account has no password, so nothing can be confirmed.)"
+msgstr "Zet eerst de automatische tijd uit. (Als die al uit staat: dit account heeft geen wachtwoord, dus niets kan worden bevestigd.)"
+
+#: src/flsettings/datetime.c:154
+msgid "That was not accepted, or the password prompt is locked for a minute after wrong tries."
+msgstr "Dat is niet geaccepteerd, of het wachtwoordvenster is een minuut vergrendeld na verkeerde pogingen."
+
+#: src/flsettings/datetime.c:155
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Je wachtwoord is nodig, maar het wachtwoordvenster (flauth) kon niet worden gestart. Er is niets gewijzigd."
+
+#: src/flsettings/datetime.c:156
+msgid "It did not work (the helper says no)."
+msgstr "Het werkte niet (het hulpprogramma weigert)."
+
+#: src/flsettings/datetime.c:178
+msgid "Time zone set to %s. Every program follows it."
+msgstr "Tijdzone ingesteld op %s. Alle programma's volgen die."
+
+#: src/flsettings/datetime.c:269
+msgid "The time zone of this system is not one of the listed places."
+msgstr "De tijdzone van dit systeem staat niet in de lijst met plaatsen."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flsettings/datetime.c:290
+msgctxt "date format"
+msgid "%A %-d %B"
+msgstr "%A %-d %B"
+
+#: src/flsettings/datetime.c:324
+msgid "Write the date like 2026-11-10 and the time like 14:32."
+msgstr "Schrijf de datum als 2026-11-10 en de tijd als 14:32."
+
+#: src/flsettings/datetime.c:331
+msgid "That day does not exist."
+msgstr "Die dag bestaat niet."
+
+#: src/flsettings/datetime.c:338
+msgid "The clock is set."
+msgstr "De klok is ingesteld."
+
+#: src/flsettings/datetime.c:369
+msgid "Time zone"
+msgstr "Tijdzone"
+
+#: src/flsettings/datetime.c:402
+msgid "Click to use this place's time zone."
+msgstr "Klik om de tijdzone van deze plaats te gebruiken."
+
+#: src/flsettings/datetime.c:402
+msgid "Click the map or search for a city."
+msgstr "Klik op de kaart of zoek naar een stad."
+
+#: src/flsettings/datetime.c:405
+msgid "Clock"
+msgstr "Klok"
+
+#: src/flsettings/datetime.c:407
+msgid "Clock format"
+msgstr "Klokweergave"
+
+#: src/flsettings/datetime.c:407
+msgid "How the time is written in the panel"
+msgstr "Hoe de tijd op het paneel wordt getoond"
+
+#: src/flsettings/datetime.c:408
+msgid "24-hour"
+msgstr "24 uur"
+
+#: src/flsettings/datetime.c:410
+msgid "12-hour"
+msgstr "12 uur"
+
+#: src/flsettings/datetime.c:414
+#: src/flsettings/datetime.c:443
+msgid "Date and time"
+msgstr "Datum en tijd"
+
+#: src/flsettings/datetime.c:416
+msgid "Set time automatically"
+msgstr "Tijd automatisch instellen"
+
+#: src/flsettings/datetime.c:418
+msgid "Sync now"
+msgstr "Nu synchroniseren"
+
+#: src/flsettings/datetime.c:421
+msgid "Asking a time server ..."
+msgstr "Tijdserver vragen ..."
+
+#: src/flsettings/datetime.c:443
+msgid "In the time zone chosen above"
+msgstr "In de hierboven gekozen tijdzone"
+
+#: src/flsettings/datetime.c:444
+msgid "YYYY-MM-DD"
+msgstr "JJJJ-MM-DD"
+
+#: src/flsettings/datetime.c:445
+msgid "HH:MM"
+msgstr "UU:MM"
+
+#: src/flsettings/datetime.c:446
+msgid "Set"
+msgstr "Instellen"
+
+#: src/flsettings/display.c:129
+msgid "no mode"
+msgstr "geen modus"
+
+#: src/flsettings/display.c:381
+msgid "Cannot start fldisplay."
+msgstr "Kan fldisplay niet starten."
+
+#: src/flsettings/display.c:404
+msgid "fldisplay is not installed."
+msgstr "fldisplay is niet geïnstalleerd."
+
+#: src/flsettings/display.c:415
+msgid "The display did not accept that: %s. Going back."
+msgstr "Het scherm accepteerde dat niet: %s. Terug naar vorige."
+
+#: src/flsettings/display.c:429
+msgid "Revert failed: %s"
+msgstr "Terugzetten mislukt: %s"
+
+#: src/flsettings/display.c:447
+#: src/flsettings/display.c:685
+msgid "Back to the previous settings."
+msgstr "Terug naar de vorige instellingen."
+
+#: src/flsettings/display.c:503
+msgid "Nothing to apply."
+msgstr "Niets om toe te passen."
+
+#: src/flsettings/display.c:587
+msgid "Drag a screen to move it. Screens snap edge to edge."
+msgstr "Sleep een scherm om het te verplaatsen. Schermen klikken rand aan rand vast."
+
+#: src/flsettings/display.c:603
+msgid "Connected, %s"
+msgstr "Verbonden, %s"
+
+#: src/flsettings/display.c:605
+msgid "Connected, switched off"
+msgstr "Verbonden, uitgeschakeld"
+
+#: src/flsettings/display.c:608
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+#: src/flsettings/display.c:617
+msgid "Resolution and refresh"
+msgstr "Resolutie en verversing"
+
+#: src/flsettings/display.c:617
+msgid "Screen size and how often it updates"
+msgstr "Schermgrootte en hoe vaak het scherm ververst"
+
+#: src/flsettings/display.c:640
+msgid "Scale"
+msgstr "Schaal"
+
+#: src/flsettings/display.c:640
+msgid "Size of text and windows"
+msgstr "Grootte van tekst en vensters"
+
+#: src/flsettings/display.c:653
+msgid "Primary"
+msgstr "Primair"
+
+#: src/flsettings/display.c:653
+msgid "The main screen, where the panel and the start menu go"
+msgstr "Het hoofdscherm, waar het paneel en het startmenu komen"
+
+#: src/flsettings/display.c:676
+msgid "Going back to the old settings in %ld s"
+msgstr "Over %ld s terug naar de oude instellingen"
+
+#: src/flsettings/display.c:677
+msgid "Keep these settings?"
+msgstr "Deze instellingen behouden?"
+
+#: src/flsettings/display.c:678
+msgid "Keep"
+msgstr "Behouden"
+
+#: src/flsettings/display.c:680
+msgid "Kept. The screens stay as set."
+msgstr "Behouden. De schermen blijven zo ingesteld."
+
+#: src/flsettings/display.c:683
+msgid "Revert"
+msgstr "Terugzetten"
+
+#: src/flsettings/display.c:699
+msgid "You get 15 seconds to keep the change."
+msgstr "Je hebt 15 seconden om de wijziging te behouden."
+
+#: src/flsettings/display.c:700
+msgid "Apply"
+msgstr "Toepassen"
+
+#: src/flsettings/display.c:704
+msgid "Reset"
+msgstr "Herstellen"
+
+#: src/flsettings/display.c:736
+msgid "On"
+msgstr "Aan"
+
+#: src/flsettings/display.c:736
+msgid "Auto"
+msgstr "Auto"
+
+#: src/flsettings/display.c:748
+#: src/flsettings/display.c:750
+msgid "Night light"
+msgstr "Nachtlampje"
+
+#: src/flsettings/display.c:750
+msgid "Warmer colors in the evening, easier on the eyes"
+msgstr "Warmere kleuren 's avonds, prettiger voor de ogen"
+
+#: src/flsettings/display.c:758
+msgid "Warmth"
+msgstr "Warmte"
+
+#: src/flsettings/display.c:758
+msgid "How orange the screen gets: drag right for warmer"
+msgstr "Hoe oranje het scherm wordt: sleep naar rechts voor warmer"
+
+#: src/flsettings/display.c:766
+msgid "From"
+msgstr "Van"
+
+#: src/flsettings/display.c:766
+msgid "Warm from this time, HH:MM"
+msgstr "Warm vanaf deze tijd, UU:MM"
+
+#: src/flsettings/display.c:772
+msgid "To"
+msgstr "Tot"
+
+#: src/flsettings/display.c:772
+msgid "Back to normal at this time, HH:MM"
+msgstr "Weer normaal op deze tijd, UU:MM"
+
+#: src/flsettings/display.c:790
+msgid "Screens"
+msgstr "Schermen"
+
+#: src/flsettings/display.c:798
+msgid "Looking at the screens..."
+msgstr "Schermen controleren..."
+
+#: src/flsettings/flsettings.c:96
+#: src/flsettings/flsettings.c:527
+msgid "Settings"
+msgstr "Instellingen"
+
+#: src/flsettings/flsettings.c:131
+msgid "Buttons, selections and highlights: %s"
+msgstr "Knoppen, selecties en accenten: %s"
+
+#: src/flsettings/flsettings.c:132
+msgid "custom"
+msgstr "aangepast"
+
+#: src/flsettings/flsettings.c:133
+msgid "Accent color"
+msgstr "Accentkleur"
+
+#: src/flsettings/flsettings.c:204
+msgid "Language"
+msgstr "Taal"
+
+#: src/flsettings/flsettings.c:207
+msgid "Language of the desktop"
+msgstr "Taal van het bureaublad"
+
+#: src/flsettings/flsettings.c:207
+msgid "Menus, windows and messages"
+msgstr "Menu's, vensters en berichten"
+
+#: src/flsettings/flsettings.c:224
+msgid "Open programs follow at once; a new login makes sure everything does."
+msgstr "Open programma's volgen meteen; een nieuwe aanmelding zorgt dat alles dat doet."
+
+#: src/flsettings/flsettings.c:238
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+#: src/flsettings/flsettings.c:240
+msgid "Theme"
+msgstr "Thema"
+
+#: src/flsettings/flsettings.c:240
+msgid "Colors of the panel, windows and menus"
+msgstr "Kleuren van het paneel, de vensters en de menu's"
+
+#: src/flsettings/flsettings.c:243
+msgid "Dark"
+msgstr "Donker"
+
+#: src/flsettings/flsettings.c:247
+msgid "Light"
+msgstr "Licht"
+
+#: src/flsettings/flsettings.c:254
+msgid "More in Themes"
+msgstr "Meer in Thema's"
+
+#: src/flsettings/flsettings.c:254
+msgid "Fonts, window buttons, panel, animations and presets"
+msgstr "Lettertypen, vensterknoppen, paneel, animaties en voorinstellingen"
+
+#: src/flsettings/flsettings.c:255
+msgid "Open Themes"
+msgstr "Thema's openen"
+
+#: src/flsettings/flsettings.c:259
+msgid "Panel"
+msgstr "Paneel"
+
+#: src/flsettings/flsettings.c:261
+msgid "Show names"
+msgstr "Namen tonen"
+
+#: src/flsettings/flsettings.c:261
+msgid "Put the window's name next to its icon in the panel"
+msgstr "Zet de naam van het venster naast het pictogram in het paneel"
+
+#: src/flsettings/flsettings.c:267
+msgid "Sounds"
+msgstr "Geluiden"
+
+#: src/flsettings/flsettings.c:269
+msgid "System sounds"
+msgstr "Systeemgeluiden"
+
+#: src/flsettings/flsettings.c:269
+msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
+msgstr "Geluiden voor aanmelden, meldingen, volume en schermafbeeldingen"
+
+#: src/flsettings/flsettings.c:273
+msgid "Test"
+msgstr "Testen"
+
+#: src/flsettings/flsettings.c:380
+msgid "General"
+msgstr "Algemeen"
+
+#: src/flsettings/flsettings.c:381
+msgid "Display"
+msgstr "Beeldscherm"
+
+#: src/flsettings/flsettings.c:382
+msgid "Power"
+msgstr "Energie"
+
+#: src/flsettings/flsettings.c:383
+msgid "Mouse & touchpad"
+msgstr "Muis en touchpad"
+
+#: src/flsettings/flsettings.c:384
+msgid "Keyboard"
+msgstr "Toetsenbord"
+
+#: src/flsettings/flsettings.c:385
+#: src/flsettings/workspaces.c:159
+msgid "Workspaces"
+msgstr "Werkruimten"
+
+#: src/flsettings/flsettings.c:386
+msgid "Date & time"
+msgstr "Datum en tijd"
+
+#: src/flsettings/flsettings.c:387
+#: src/flsettings/wifi.c:1049
+#: src/flsettings/wifi.c:1060
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flsettings/flsettings.c:389
+#: src/flsettings/printers.c:326
+msgid "Printers"
+msgstr "Printers"
+
+#: src/flsettings/flsettings.c:390
+#: src/flsettings/snapshots.c:225
+msgid "Snapshots"
+msgstr "Snapshots"
+
+#: src/flsettings/flsettings.c:391
+msgid "About"
+msgstr "Info"
+
+#: src/flsettings/pages.c:281
+msgid "Cannot change it: %s (the account needs to be in the group seat)."
+msgstr "Kan het niet wijzigen: %s (het account moet in de groep seat zitten)."
+
+#: src/flsettings/pages.c:316
+#: src/flsettings/pages.c:322
+#: src/flsettings/pages.c:331
+msgid "Brightness"
+msgstr "Helderheid"
+
+#: src/flsettings/pages.c:322
+msgid "Backlight of this screen"
+msgstr "Achtergrondverlichting van dit scherm"
+
+#: src/flsettings/pages.c:331
+msgid "This screen has no backlight to adjust"
+msgstr "Dit scherm heeft geen achtergrondverlichting om aan te passen"
+
+#: src/flsettings/pages.c:372
+msgid "Pointer"
+msgstr "Aanwijzer"
+
+#: src/flsettings/pages.c:375
+msgid "Pointer speed"
+msgstr "Aanwijzersnelheid"
+
+#: src/flsettings/pages.c:375
+msgid "How far the pointer moves"
+msgstr "Hoe ver de aanwijzer beweegt"
+
+#: src/flsettings/pages.c:379
+msgid "Acceleration"
+msgstr "Versnelling"
+
+#: src/flsettings/pages.c:379
+msgid "Adaptive speeds up with quick movements"
+msgstr "Adaptief versnelt bij snelle bewegingen"
+
+#: src/flsettings/pages.c:381
+msgid "Adaptive"
+msgstr "Adaptief"
+
+#: src/flsettings/pages.c:383
+msgid "Flat"
+msgstr "Vlak"
+
+#: src/flsettings/pages.c:386
+msgid "Left-handed"
+msgstr "Linkshandig"
+
+#: src/flsettings/pages.c:386
+msgid "Swap the left and right buttons"
+msgstr "Wissel de linker- en rechterknop om"
+
+#: src/flsettings/pages.c:389
+msgid "Mouse"
+msgstr "Muis"
+
+#: src/flsettings/pages.c:391
+#: src/flsettings/pages.c:398
+msgid "none detected"
+msgstr "niets gevonden"
+
+#: src/flsettings/pages.c:393
+#: src/flsettings/pages.c:400
+msgid "Natural scrolling"
+msgstr "Natuurlijk scrollen"
+
+#: src/flsettings/pages.c:393
+msgid "Content follows the wheel, like on a phone"
+msgstr "De inhoud volgt het wiel, zoals op een telefoon"
+
+#: src/flsettings/pages.c:396
+msgid "Touchpad"
+msgstr "Touchpad"
+
+#: src/flsettings/pages.c:400
+msgid "Two fingers move the content, not the scrollbar"
+msgstr "Met twee vingers beweeg je de inhoud, niet de schuifbalk"
+
+#: src/flsettings/pages.c:403
+msgid "Tap to click"
+msgstr "Tikken om te klikken"
+
+#: src/flsettings/pages.c:403
+msgid "A light tap on the pad is a click"
+msgstr "Een lichte tik op het pad is een klik"
+
+#: src/flsettings/pages.c:405
+msgid "Disable while typing"
+msgstr "Uitschakelen tijdens typen"
+
+#: src/flsettings/pages.c:405
+msgid "Ignore the pad while keys are pressed"
+msgstr "Het pad negeren terwijl toetsen zijn ingedrukt"
+
+#: src/flsettings/pages.c:426
+msgid "Saved for every user, from the next start."
+msgstr "Voor elke gebruiker opgeslagen, vanaf de volgende start."
+
+#: src/flsettings/pages.c:428
+msgid "Saved for you. For all users it needs administrator rights (%s)."
+msgstr "Voor jou opgeslagen. Voor alle gebruikers zijn beheerdersrechten nodig (%s)."
+
+#: src/flsettings/pages.c:435
+msgid "Start menu"
+msgstr "Startmenu"
+
+#: src/flsettings/pages.c:436
+msgid "Files"
+msgstr "Bestanden"
+
+#: src/flsettings/pages.c:437
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/flsettings/pages.c:438
+msgid "Switch windows (hold Alt)"
+msgstr "Vensters wisselen (Alt ingedrukt houden)"
+
+#: src/flsettings/pages.c:439
+msgid "General Manager (task manager)"
+msgstr "General Manager (taakbeheer)"
+
+#: src/flsettings/pages.c:440
+msgid "Snap to the left or right half"
+msgstr "Vastzetten op de linker- of rechterhelft"
+
+#: src/flsettings/pages.c:441
+msgid "Maximize"
+msgstr "Maximaliseren"
+
+#: src/flsettings/pages.c:442
+msgid "Restore, or minimize"
+msgstr "Herstellen of minimaliseren"
+
+#: src/flsettings/pages.c:443
+msgid "Switch workspace"
+msgstr "Werkruimte wisselen"
+
+#: src/flsettings/pages.c:444
+msgid "Move the window to another workspace"
+msgstr "Venster naar een andere werkruimte verplaatsen"
+
+#: src/flsettings/pages.c:445
+msgid "Overview of the workspaces"
+msgstr "Overzicht van de werkruimten"
+
+#: src/flsettings/pages.c:446
+msgid "Screenshot to the pictures folder"
+msgstr "Schermafbeelding naar de afbeeldingenmap"
+
+#: src/flsettings/pages.c:447
+msgid "Volume, brightness, microphone"
+msgstr "Volume, helderheid, microfoon"
+
+#: src/flsettings/pages.c:448
+msgid "Log out at once"
+msgstr "Meteen afmelden"
+
+#: src/flsettings/pages.c:449
+msgid "Text consoles"
+msgstr "Tekstconsoles"
+
+#: src/flsettings/pages.c:492
+#: src/flsettings/workspaces.c:195
+msgid "Shortcuts"
+msgstr "Sneltoetsen"
+
+#: src/flsettings/pages.c:515
+msgid "Layout"
+msgstr "Indeling"
+
+#: src/flsettings/pages.c:521
+msgid "Applies at once in every program."
+msgstr "Werkt meteen in elk programma."
+
+#: src/flsettings/pages.c:524
+msgid "Typing"
+msgstr "Typen"
+
+#: src/flsettings/pages.c:528
+msgid "Repeat delay"
+msgstr "Herhaalvertraging"
+
+#: src/flsettings/pages.c:528
+msgid "How long a key is held before it repeats"
+msgstr "Hoe lang een toets ingedrukt moet blijven voordat hij herhaalt"
+
+#: src/flsettings/pages.c:535
+msgid "Repeat rate"
+msgstr "Herhaalsnelheid"
+
+#: src/flsettings/pages.c:535
+msgid "How fast it repeats, keys per second"
+msgstr "Hoe snel het herhaalt, toetsen per seconde"
+
+#: src/flsettings/pages.c:540
+msgid "Num Lock at start"
+msgstr "Num Lock bij start"
+
+#: src/flsettings/pages.c:540
+msgid "Number pad types digits when the desktop starts"
+msgstr "Het cijferblok typt cijfers wanneer het bureaublad start"
+
+#: src/flsettings/pages.c:544
+msgid "Try it"
+msgstr "Probeer het"
+
+#: src/flsettings/pages.c:547
+msgid "Click here and type to try the layout and the repeat"
+msgstr "Klik hier en typ om de indeling en de herhaling te proberen"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Sleep"
+msgstr "Slapen"
+
+#: src/flsettings/pages.c:598
+msgid "Lock"
+msgstr "Vergrendelen"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Nothing"
+msgstr "Niets"
+
+#: src/flsettings/pages.c:599
+msgid "Ask"
+msgstr "Vragen"
+
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Shut down"
+msgstr "Uitschakelen"
+
+#: src/flsettings/pages.c:601
+msgid "Never"
+msgstr "Nooit"
+
+#: src/flsettings/pages.c:601
+msgid "5 min"
+msgstr "5 min"
+
+#: src/flsettings/pages.c:601
+msgid "10 min"
+msgstr "10 min"
+
+#: src/flsettings/pages.c:601
+msgid "15 min"
+msgstr "15 min"
+
+#: src/flsettings/pages.c:601
+msgid "30 min"
+msgstr "30 min"
+
+#: src/flsettings/pages.c:603
+msgid "Closing the lid and the power button"
+msgstr "Deksel sluiten en de aan/uitknop"
+
+#: src/flsettings/pages.c:605
+msgid "this computer cannot sleep"
+msgstr "deze computer kan niet slapen"
+
+#: src/flsettings/pages.c:607
+msgid "When the lid is closed"
+msgstr "Wanneer het deksel dicht is"
+
+#: src/flsettings/pages.c:607
+msgid "The screen locks before the computer sleeps"
+msgstr "Het scherm wordt vergrendeld voordat de computer slaapt"
+
+#: src/flsettings/pages.c:610
+msgid "Power button"
+msgstr "Aan/uitknop"
+
+#: src/flsettings/pages.c:610
+msgid "What one press does"
+msgstr "Wat één druk doet"
+
+#: src/flsettings/pages.c:614
+msgid "Battery"
+msgstr "Batterij"
+
+#: src/flsettings/pages.c:616
+msgid "Battery critically low"
+msgstr "Batterij bijna leeg"
+
+#: src/flsettings/pages.c:616
+msgid "After 60 seconds, unless the charger is plugged in"
+msgstr "Na 60 seconden, tenzij de oplader is aangesloten"
+
+#: src/flsettings/pages.c:619
+msgid "Sleep when idle on battery"
+msgstr "Slapen bij inactiviteit op batterij"
+
+#: src/flsettings/pages.c:619
+#: src/flsettings/pages.c:622
+msgid "Nothing touched for this long"
+msgstr "Zo lang niets aangeraakt"
+
+#: src/flsettings/pages.c:622
+msgid "Sleep when idle on mains"
+msgstr "Slapen bij inactiviteit op stroom"
+
+#: src/flsettings/pages.c:625
+msgid "Say when the charger is plugged in or out"
+msgstr "Melden wanneer de oplader wordt aangesloten of losgekoppeld"
+
+#: src/flsettings/pages.c:625
+msgid "A notice with the charge and the time left"
+msgstr "Een melding met de lading en de resterende tijd"
+
+#: src/flsettings/pages.c:629
+msgid "Power saving"
+msgstr "Energiebesparing"
+
+#: src/flsettings/pages.c:631
+msgid "Power saving mode"
+msgstr "Energiebesparende modus"
+
+#: src/flsettings/pages.c:631
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Langzamere processor, zachter scherm, 30 beelden per seconde"
+
+#: src/flsettings/pages.c:637
+msgid "Idle sleep waits for videos, music and fullscreen windows."
+msgstr "Slapen bij inactiviteit wacht op video's, muziek en schermvullende vensters."
+
+#: src/flsettings/pages.c:640
+msgid "With a monitor connected the lid only locks. Log: /var/log/flpower.log"
+msgstr "Met een aangesloten monitor vergrendelt het deksel alleen. Log: /var/log/flpower.log"
+
+#: src/flsettings/printers.c:88
+msgid "Cannot start the printing tools."
+msgstr "Kan de printertools niet starten."
+
+#: src/flsettings/printers.c:103
+#: src/flsettings/printers.c:322
+msgid "Looking at the printers..."
+msgstr "Printers controleren..."
+
+#: src/flsettings/printers.c:124
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: src/flsettings/printers.c:124
+msgid "Printing"
+msgstr "Afdrukken"
+
+#: src/flsettings/printers.c:124
+msgid "Idle"
+msgstr "Inactief"
+
+#: src/flsettings/printers.c:177
+msgid "Printer"
+msgstr "Printer"
+
+#: src/flsettings/printers.c:219
+msgid "Cannot make the test page: %s"
+msgstr "Testpagina kan niet worden gemaakt: %s"
+
+#: src/flsettings/printers.c:233
+msgid "Sending the test page..."
+msgstr "Testpagina wordt verzonden..."
+
+#: src/flsettings/printers.c:264
+msgid "Looking for printers failed: %s"
+msgstr "Zoeken naar printers is mislukt: %s"
+
+#: src/flsettings/printers.c:316
+msgid "Printing is not installed"
+msgstr "Afdrukken is niet geïnstalleerd"
+
+#: src/flsettings/printers.c:330
+msgid "No printers are set up yet. Add one below."
+msgstr "Er zijn nog geen printers ingesteld. Voeg hieronder een printer toe."
+
+#: src/flsettings/printers.c:341
+msgid "Remove this printer? Its queue and settings go."
+msgstr "Deze printer verwijderen? De wachtrij en instellingen worden ook verwijderd."
+
+#: src/flsettings/printers.c:342
+#: src/flsettings/printers.c:373
+#: src/flsettings/wallpaper.c:722
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: src/flsettings/printers.c:347
+msgid "Removing %s..."
+msgstr "%s verwijderen..."
+
+#: src/flsettings/printers.c:355
+msgid "Default"
+msgstr "Standaard"
+
+#: src/flsettings/printers.c:359
+msgid "Setting the default printer..."
+msgstr "Standaardprinter instellen..."
+
+#: src/flsettings/printers.c:363
+msgid "Test page"
+msgstr "Testpagina"
+
+#: src/flsettings/printers.c:366
+msgid "Cancel jobs"
+msgstr "Taken annuleren"
+
+#: src/flsettings/printers.c:370
+msgid "Canceling the jobs..."
+msgstr "Taken annuleren..."
+
+#: src/flsettings/printers.c:380
+msgid "Add a printer"
+msgstr "Een printer toevoegen"
+
+#: src/flsettings/printers.c:382
+msgid "Find printers"
+msgstr "Printers zoeken"
+
+#: src/flsettings/printers.c:383
+msgid "On the network and on USB"
+msgstr "Op het netwerk en via usb"
+
+#: src/flsettings/printers.c:383
+msgid "Looks on the network and on USB, about 10 seconds"
+msgstr "Zoekt op het netwerk en via usb, ongeveer 10 seconden"
+
+#: src/flsettings/printers.c:390
+msgid "Looking for printers, about 10 seconds..."
+msgstr "Printers zoeken, ongeveer 10 seconden..."
+
+#: src/flsettings/printers.c:397
+msgid "Add"
+msgstr "Toevoegen"
+
+#: src/flsettings/printers.c:406
+msgid "Adding %s..."
+msgstr "%s toevoegen..."
+
+#: src/flsettings/printers.c:413
+msgid "No printers found. Check that it is on and connected."
+msgstr "Geen printers gevonden. Controleer of hij aan staat en is aangesloten."
+
+#: src/flsettings/snapshots.c:111
+#: src/flsettings/snapshots.c:203
+msgid "The snapshot tool flsnap is not installed."
+msgstr "De snapshot-tool flsnap is niet geïnstalleerd."
+
+#: src/flsettings/snapshots.c:206
+msgid "Not changed: the password was wrong."
+msgstr "Niet gewijzigd: het wachtwoord was onjuist."
+
+#: src/flsettings/snapshots.c:206
+msgid "It did not work."
+msgstr "Het werkte niet."
+
+#: src/flsettings/snapshots.c:228
+msgid "Snapshots are not available"
+msgstr "Snapshots zijn niet beschikbaar"
+
+#: src/flsettings/snapshots.c:237
+msgid "You are in an earlier state (snapshot #%ld)"
+msgstr "Je bent in een eerdere status (snapshot #%ld)"
+
+#: src/flsettings/snapshots.c:240
+msgid "It is read-only: nothing you change here is kept. Restart to go back to normal,"
+msgstr "Het is alleen-lezen: wat je hier wijzigt blijft niet bewaard. Start opnieuw op om terug te keren naar normaal,"
+
+#: src/flsettings/snapshots.c:241
+msgid "or make this state the current one."
+msgstr "of maak deze status de huidige."
+
+#: src/flsettings/snapshots.c:242
+msgid "Make this the current state"
+msgstr "Deze status de huidige maken"
+
+#: src/flsettings/snapshots.c:245
+msgid "Done."
+msgstr "Klaar."
+
+#: src/flsettings/snapshots.c:250
+msgid "Not while an earlier state is running."
+msgstr "Niet terwijl een eerdere status actief is."
+
+#: src/flsettings/snapshots.c:251
+msgid "Also taken before every update. Keeps the last %d."
+msgstr "Ook voor elke update gemaakt. Bewaart de laatste %d."
+
+#: src/flsettings/snapshots.c:252
+msgid "Take a snapshot now"
+msgstr "Nu een snapshot maken"
+
+#: src/flsettings/snapshots.c:255
+msgid "Take a snapshot"
+msgstr "Een snapshot maken"
+
+#: src/flsettings/snapshots.c:256
+msgid "taken in Settings"
+msgstr "gemaakt in Instellingen"
+
+#: src/flsettings/snapshots.c:257
+msgid "Snapshot taken."
+msgstr "Snapshot gemaakt."
+
+#: src/flsettings/snapshots.c:266
+msgid "Saved states"
+msgstr "Opgeslagen statussen"
+
+#: src/flsettings/snapshots.c:269
+msgid "No snapshots yet"
+msgstr "Nog geen snapshots"
+
+#: src/flsettings/snapshots.c:269
+msgid "The first one is taken before the next software change."
+msgstr "De eerste wordt gemaakt voor de volgende softwarewijziging."
+
+#: src/flsettings/snapshots.c:275
+msgid "   (running now)"
+msgstr "   (nu actief)"
+
+#: src/flsettings/snapshots.c:278
+msgid "%d package"
+msgid_plural "%d packages"
+msgstr[0] "%d pakket"
+msgstr[1] "%d pakketten"
+
+#: src/flsettings/snapshots.c:284
+msgid "Go back to this state?"
+msgstr "Teruggaan naar deze status?"
+
+#: src/flsettings/snapshots.c:284
+msgid "Delete this snapshot?"
+msgstr "Dit snapshot verwijderen?"
+
+#: src/flsettings/snapshots.c:286
+msgid "The current system is kept as a snapshot. Restart to start it."
+msgstr "Het huidige systeem wordt als snapshot bewaard. Start opnieuw op om het te starten."
+
+#: src/flsettings/snapshots.c:287
+msgid "It cannot be brought back."
+msgstr "Dit kan niet worden teruggehaald."
+
+#: src/flsettings/snapshots.c:289
+msgid "Go back"
+msgstr "Terugzetten"
+
+#: src/flsettings/snapshots.c:289
+#: src/flsettings/snapshots.c:311
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld is the current state after a restart."
+msgstr "Snapshot #%ld is na een herstart de huidige status."
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld deleted."
+msgstr "Snapshot #%ld verwijderd."
+
+#: src/flsettings/snapshots.c:306
+msgid "Go back to this"
+msgstr "Hierheen terugkeren"
+
+#: src/flsettings/wallpaper.c:285
+msgid "That PNG file cannot be read (%s)."
+msgstr "Dat PNG-bestand kan niet worden gelezen (%s)."
+
+#: src/flsettings/wallpaper.c:313
+#: src/flsettings/wallpaper.c:346
+#: src/flsettings/wallpaper.c:361
+msgid "Out of memory."
+msgstr "Geheugen vol."
+
+#: src/flsettings/wallpaper.c:324
+#: src/flsettings/wallpaper.c:418
+msgid "That picture is too big (over 64 megapixels)."
+msgstr "Die afbeelding is te groot (meer dan 64 megapixel)."
+
+#: src/flsettings/wallpaper.c:328
+msgid "That interlaced PNG is too big to convert; save it without interlacing."
+msgstr "Die geïnterlinieerde PNG is te groot om te converteren; sla hem op zonder interlacing."
+
+#: src/flsettings/wallpaper.c:354
+msgid "That PNG file cannot be read (unexpected format)."
+msgstr "Dat PNG-bestand kan niet worden gelezen (onverwacht formaat)."
+
+#: src/flsettings/wallpaper.c:409
+msgid "That JPEG file cannot be read."
+msgstr "Dat JPEG-bestand kan niet worden gelezen."
+
+#: src/flsettings/wallpaper.c:423
+msgid "CMYK JPEG files are not supported."
+msgstr "CMYK-JPEG-bestanden worden niet ondersteund."
+
+#: src/flsettings/wallpaper.c:479
+msgid "Cannot open the file: %s."
+msgstr "Bestand kan niet worden geopend: %s."
+
+#: src/flsettings/wallpaper.c:485
+msgid "That is not a picture file."
+msgstr "Dat is geen afbeeldingsbestand."
+
+#: src/flsettings/wallpaper.c:500
+msgid "Only PNG and JPEG pictures can be used."
+msgstr "Alleen PNG- en JPEG-afbeeldingen kunnen worden gebruikt."
+
+#: src/flsettings/wallpaper.c:506
+msgid "That picture cannot be read."
+msgstr "Die afbeelding kan niet worden gelezen."
+
+#: src/flsettings/wallpaper.c:529
+msgid "Cannot save the wallpaper in %s: %s."
+msgstr "Achtergrond kan niet worden opgeslagen in %s: %s."
+
+#: src/flsettings/wallpaper.c:542
+msgid "Cannot write desktop.conf."
+msgstr "Kan desktop.conf niet schrijven."
+
+#: src/flsettings/wallpaper.c:662
+msgid "Wallpaper"
+msgstr "Achtergrond"
+
+#: src/flsettings/wallpaper.c:672
+msgid "Match the accent color"
+msgstr "Afstemmen op de accentkleur"
+
+#: src/flsettings/wallpaper.c:673
+msgid "The wallpaper's F changes color with the accent"
+msgstr "De F van de achtergrond verandert van kleur met de accentkleur"
+
+#: src/flsettings/wallpaper.c:716
+msgid "Use your own picture (PNG or JPEG): type or paste its path"
+msgstr "Gebruik je eigen afbeelding (PNG of JPEG): typ of plak het pad"
+
+#: src/flsettings/wallpaper.c:720
+msgid "Use picture"
+msgstr "Afbeelding gebruiken"
+
+#: src/flsettings/wallpaper.c:725
+msgid "Removed."
+msgstr "Verwijderd."
+
+#: src/flsettings/wallpaper.c:739
+msgid "Type the path of a picture first."
+msgstr "Typ eerst het pad van een afbeelding."
+
+#: src/flsettings/wallpaper.c:750
+msgid "The wallpaper is set."
+msgstr "De achtergrond is ingesteld."
+
+#: src/flsettings/wifi.c:181
+msgid "You are not allowed to change Wi-Fi settings."
+msgstr "Je mag de Wi-Fi-instellingen niet wijzigen."
+
+#: src/flsettings/wifi.c:183
+msgid "That did not work (%s)."
+msgstr "Dat werkte niet (%s)."
+
+#: src/flsettings/wifi.c:570
+msgid "This network needs sign-in details that Settings cannot ask for yet."
+msgstr "Dit netwerk vraagt om inloggegevens die Instellingen nog niet kan vragen."
+
+#: src/flsettings/wifi.c:628
+msgid "Could not connect to %s. The password may be wrong."
+msgstr "Verbinden met %s is niet gelukt. Het wachtwoord is mogelijk onjuist."
+
+#: src/flsettings/wifi.c:630
+msgid "Wi-Fi is busy. Try again in a moment."
+msgstr "Wi-Fi is bezig. Probeer het zo nog eens."
+
+#: src/flsettings/wifi.c:632
+msgid "Could not ask for the password: no password agent."
+msgstr "Wachtwoord kan niet worden gevraagd: geen wachtwoordagent."
+
+#: src/flsettings/wifi.c:634
+msgid "%s uses a kind of security that is not supported."
+msgstr "%s gebruikt een beveiligingstype dat niet wordt ondersteund."
+
+#: src/flsettings/wifi.c:638
+msgid "You are not allowed to use Wi-Fi."
+msgstr "Je mag geen Wi-Fi gebruiken."
+
+#: src/flsettings/wifi.c:640
+msgid "Could not connect to %s."
+msgstr "Verbinden met %s is niet gelukt."
+
+#: src/flsettings/wifi.c:658
+msgid "Cannot reach the Wi-Fi service."
+msgstr "De Wi-Fi-service is niet bereikbaar."
+
+#: src/flsettings/wifi.c:833
+msgid "Turned off"
+msgstr "Uitgeschakeld"
+
+#: src/flsettings/wifi.c:835
+msgid "Connected to %s"
+msgstr "Verbonden met %s"
+
+#: src/flsettings/wifi.c:835
+msgid "a network"
+msgstr "een netwerk"
+
+#: src/flsettings/wifi.c:840
+msgid "Connecting..."
+msgstr "Verbinden..."
+
+#: src/flsettings/wifi.c:842
+msgid "Disconnecting..."
+msgstr "Verbinding verbreken..."
+
+#: src/flsettings/wifi.c:846
+msgid " (scanning)"
+msgstr " (zoeken)"
+
+#: src/flsettings/wifi.c:865
+msgid "Password for %s"
+msgstr "Wachtwoord voor %s"
+
+#: src/flsettings/wifi.c:869
+msgid "%d to %d characters"
+msgstr "%d tot %d tekens"
+
+#: src/flsettings/wifi.c:967
+msgid "Hide"
+msgstr "Verbergen"
+
+#: src/flsettings/wifi.c:967
+msgid "Show"
+msgstr "Tonen"
+
+#: src/flsettings/wifi.c:1007
+msgid "Open"
+msgstr "Open"
+
+#: src/flsettings/wifi.c:1007
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#: src/flsettings/wifi.c:1010
+msgid "Connected, "
+msgstr "Verbonden, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Connecting..., "
+msgstr "Verbinden..., "
+
+#: src/flsettings/wifi.c:1010
+msgid "Saved, "
+msgstr "Opgeslagen, "
+
+#: src/flsettings/wifi.c:1012
+msgid "(hidden)"
+msgstr "(verborgen)"
+
+#: src/flsettings/wifi.c:1025
+msgid "Forgot %s."
+msgstr "%s vergeten."
+
+#: src/flsettings/wifi.c:1036
+msgid "Connection"
+msgstr "Verbinding"
+
+#: src/flsettings/wifi.c:1038
+msgid "No cable plugged in"
+msgstr "Geen kabel aangesloten"
+
+#: src/flsettings/wifi.c:1038
+msgid "No wired adapter"
+msgstr "Geen bekabelde adapter"
+
+#: src/flsettings/wifi.c:1042
+msgid "Wired"
+msgstr "Bekabeld"
+
+#: src/flsettings/wifi.c:1056
+#: src/flsettings/wifi.c:1095
+msgid "Looking for the Wi-Fi service..."
+msgstr "Wi-Fi-service zoeken..."
+
+#: src/flsettings/wifi.c:1057
+#: src/flsettings/wifi.c:1100
+msgid "No Wi-Fi hardware found"
+msgstr "Geen Wi-Fi-hardware gevonden"
+
+#: src/flsettings/wifi.c:1058
+msgid "Not allowed to use Wi-Fi"
+msgstr "Geen toestemming voor Wi-Fi"
+
+#: src/flsettings/wifi.c:1059
+msgid "System message bus not available"
+msgstr "Systeemberichtenbus niet beschikbaar"
+
+#: src/flsettings/wifi.c:1059
+msgid "Wi-Fi service not running"
+msgstr "Wi-Fi-service draait niet"
+
+#: src/flsettings/wifi.c:1065
+msgid "Networks"
+msgstr "Netwerken"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scanning..."
+msgstr "Zoeken..."
+
+#: src/flsettings/wifi.c:1068
+msgid "Scan"
+msgstr "Zoeken"
+
+#: src/flsettings/wifi.c:1083
+msgid "The system message bus is not running"
+msgstr "De systeemberichtenbus draait niet"
+
+#: src/flsettings/wifi.c:1084
+msgid "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start"
+msgstr "Wi-Fi heeft D-Bus nodig. Een beheerder kan het starten: /etc/rc.d/init.d/dbus start"
+
+#: src/flsettings/wifi.c:1087
+msgid "The Wi-Fi service (iwd) is not running"
+msgstr "De Wi-Fi-service (iwd) draait niet"
+
+#: src/flsettings/wifi.c:1088
+msgid "An administrator can start it: /etc/rc.d/init.d/iwd start"
+msgstr "Een beheerder kan het starten: /etc/rc.d/init.d/iwd start"
+
+#: src/flsettings/wifi.c:1091
+msgid "You are not allowed to use Wi-Fi"
+msgstr "Je mag geen Wi-Fi gebruiken"
+
+#: src/flsettings/wifi.c:1092
+msgid "Your account needs to be in the group seat (or netdev)."
+msgstr "Je account moet in de groep seat (of netdev) zitten."
+
+#: src/flsettings/wifi.c:1101
+msgid "This computer has no Wi-Fi adapter, or its driver or firmware did not load."
+msgstr "Deze computer heeft geen Wi-Fi-adapter, of het stuurprogramma of de firmware is niet geladen."
+
+#: src/flsettings/wifi.c:1103
+msgid "Wi-Fi is turned off"
+msgstr "Wi-Fi is uitgeschakeld"
+
+#: src/flsettings/wifi.c:1103
+msgid "Use the switch above to turn it on."
+msgstr "Gebruik de schakelaar hierboven om het in te schakelen."
+
+#: src/flsettings/wifi.c:1114
+msgid "Looking for networks..."
+msgstr "Netwerken zoeken..."
+
+#: src/flsettings/wifi.c:1114
+msgid "No networks found"
+msgstr "Geen netwerken gevonden"
+
+#: src/flsettings/wifi.c:1115
+msgid "Press Scan to look again."
+msgstr "Klik op Zoeken om opnieuw te kijken."
+
+#: src/flsettings/workspaces.c:162
+msgid "Across"
+msgstr "Naast elkaar"
+
+#: src/flsettings/workspaces.c:162
+msgid "How many workspaces side by side, 1 to 8"
+msgstr "Hoeveel werkruimten naast elkaar, 1 tot 8"
+
+#: src/flsettings/workspaces.c:165
+msgid "Down"
+msgstr "Onder elkaar"
+
+#: src/flsettings/workspaces.c:165
+msgid "How many rows of workspaces, 1 to 8"
+msgstr "Hoeveel rijen werkruimten, 1 tot 8"
+
+#: src/flsettings/workspaces.c:170
+msgid "%d workspace"
+msgid_plural "%d workspaces"
+msgstr[0] "%d werkruimte"
+msgstr[1] "%d werkruimten"
+
+#: src/flsettings/workspaces.c:171
+msgid "%d across, %d down"
+msgstr "%d naast elkaar, %d onder elkaar"
+
+#: src/flsettings/workspaces.c:176
+msgid "Quick choice"
+msgstr "Snelle keuze"
+
+#: src/flsettings/workspaces.c:176
+msgid "Total number of workspaces"
+msgstr "Totaal aantal werkruimten"
+
+#: src/flsettings/workspaces.c:192
+msgid "Windows on workspaces that are taken away move to the last workspace that is left."
+msgstr "Vensters op werkruimten die worden verwijderd, verhuizen naar de laatste overgebleven werkruimte."
+
+#: src/flsettings/workspaces.c:198
+msgid "Switch to the workspace next to this one"
+msgstr "Naar de werkruimte naast deze wisselen"
+
+#: src/flsettings/workspaces.c:199
+msgid "Move the window to the workspace next to this one"
+msgstr "Venster naar de werkruimte naast deze verplaatsen"
+
+#: src/flsettings/workspaces.c:200
+msgid "Overview of all workspaces"
+msgstr "Overzicht van alle werkruimten"
+
+#: src/flsettings/workspaces.c:217
+msgid "In the panel, click a square of the workspace picture to go there, scroll over it to step through them, or right-click it to add or remove a workspace."
+msgstr "Klik in het paneel op een vierkantje van het werkruimtebeeld om erheen te gaan, scroll erover om ze te doorlopen, of klik er met de rechtermuisknop op om een werkruimte toe te voegen of te verwijderen."

@@ -1,0 +1,613 @@
+# FreeLFS translation catalog: flpanel, cs
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flpanel/cs.po
+
+#: src/flpanel/battery.c:247
+#: src/flpanel/battery.c:485
+msgid "Charging"
+msgstr "Nabíjení"
+
+#: src/flpanel/battery.c:247
+msgid "Plugged in"
+msgstr "Připojeno k napájení"
+
+#: src/flpanel/battery.c:249
+msgid "On battery: %d %%"
+msgstr "Na baterii: %d %%"
+
+#: src/flpanel/battery.c:253
+msgid "(less than a minute left)"
+msgstr "(zbývá méně než minuta)"
+
+#: src/flpanel/battery.c:255
+msgid "(about %s left)"
+msgstr "(zbývá asi %s)"
+
+#: src/flpanel/battery.c:259
+#: src/flpanel/battery.c:309
+#: src/flpanel/battery.c:315
+msgid "Battery"
+msgstr "Baterie"
+
+#: src/flpanel/battery.c:303
+msgid "Battery is at %d%%. The computer goes to sleep in 60 seconds unless you plug in the charger."
+msgstr "Baterie má %d %%. Počítač přejde do spánku za 60 sekund, pokud nepřipojíte nabíječku."
+
+#: src/flpanel/battery.c:304
+msgid "Battery is at %d%%. The computer shuts down in 60 seconds unless you plug in the charger."
+msgstr "Baterie má %d %%. Počítač se za 60 sekund vypne, pokud nepřipojíte nabíječku."
+
+#: src/flpanel/battery.c:307
+msgid "Battery is at %d%%. Plug in the charger now."
+msgstr "Baterie má %d %%. Připojte nabíječku hned."
+
+#: src/flpanel/battery.c:309
+msgid "Battery critically low"
+msgstr "Baterie je kriticky nízko"
+
+#: src/flpanel/battery.c:314
+msgid "Battery is at %d%%. Plug in the charger, or turn on power saving to make it last longer."
+msgstr "Baterie má %d %%. Připojte nabíječku, nebo zapněte úsporný režim, aby vydržela déle."
+
+#: src/flpanel/battery.c:315
+msgid "Battery is low"
+msgstr "Baterie je slabá"
+
+#: src/flpanel/battery.c:317
+msgid "Turn on power saving"
+msgstr "Zapnout úsporný režim"
+
+#: src/flpanel/battery.c:456
+msgid "less than a minute"
+msgstr "méně než minuta"
+
+#: src/flpanel/battery.c:458
+msgid "%d min"
+msgstr "%d min"
+
+#: src/flpanel/battery.c:460
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#: src/flpanel/battery.c:462
+msgid "%d h"
+msgstr "%d h"
+
+#: src/flpanel/battery.c:484
+msgid "On battery"
+msgstr "Na baterii"
+
+#: src/flpanel/battery.c:486
+msgid "Fully charged"
+msgstr "Plně nabito"
+
+#: src/flpanel/battery.c:487
+msgid "Plugged in, not charging"
+msgstr "Připojeno, nenabíjí se"
+
+#: src/flpanel/battery.c:488
+msgid "Status unknown"
+msgstr "Stav není znám"
+
+#: src/flpanel/battery.c:501
+msgid "%s left"
+msgstr "zbývá %s"
+
+#: src/flpanel/battery.c:503
+msgid "Calculating time left..."
+msgstr "Počítám zbývající čas..."
+
+#: src/flpanel/battery.c:508
+msgid "%s until full"
+msgstr "%s do plného nabití"
+
+#: src/flpanel/battery.c:510
+msgid "Calculating..."
+msgstr "Počítám..."
+
+#: src/flpanel/battery.c:513
+msgid "Connected to power"
+msgstr "Připojeno k napájení"
+
+#: src/flpanel/battery.c:522
+msgid "Power saving"
+msgstr "Úsporný režim"
+
+#: src/flpanel/battery.c:523
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Pomalejší procesor, ztlumená obrazovka, 30 snímků za sekundu"
+
+#: src/flpanel/deskicons.c:446
+msgid "could not write the trash record"
+msgstr "nelze zapsat záznam do koše"
+
+#: src/flpanel/deskicons.c:459
+msgid "too many files with that name in the trash"
+msgstr "v koši je příliš mnoho souborů se stejným názvem"
+
+#: src/flpanel/deskicons.c:483
+msgid "Name not allowed"
+msgstr "Název není povolen"
+
+#: src/flpanel/deskicons.c:483
+msgid "A name cannot contain a slash, and not be . or .."
+msgstr "Název nesmí obsahovat lomítko a nesmí být . ani .."
+
+#: src/flpanel/deskicons.c:507
+msgid "Could not do that"
+msgstr "Nelze to provést"
+
+#: src/flpanel/deskicons.c:517
+#: src/flpanel/deskicons.c:518
+#: src/flpanel/deskicons.c:834
+msgid "New folder"
+msgstr "Nová složka"
+
+#: src/flpanel/deskicons.c:520
+#: src/flpanel/deskicons.c:521
+#: src/flpanel/deskicons.c:835
+msgid "New text file"
+msgstr "Nový textový soubor"
+
+#: src/flpanel/deskicons.c:751
+msgid "No app opens this file"
+msgstr "Žádná aplikace neotevře tento soubor"
+
+#: src/flpanel/deskicons.c:813
+msgid "Rename"
+msgstr "Přejmenovat"
+
+#: src/flpanel/deskicons.c:818
+msgid "Could not remove the shortcut"
+msgstr "Zkratku nelze odstranit"
+
+#: src/flpanel/deskicons.c:824
+msgid "Could not move it to the trash"
+msgstr "Nelze přesunout do koše"
+
+#: src/flpanel/deskicons.c:836
+msgid "Open terminal here"
+msgstr "Otevřít terminál zde"
+
+#: src/flpanel/deskicons.c:838
+msgid "Change wallpaper…"
+msgstr "Změnit tapetu…"
+
+#: src/flpanel/deskicons.c:839
+#: src/flpanel/quick.c:406
+msgid "Display settings…"
+msgstr "Nastavení displeje…"
+
+#: src/flpanel/deskicons.c:840
+#: src/flpanel/menu.c:28
+msgid "Settings"
+msgstr "Nastavení"
+
+#: src/flpanel/deskicons.c:847
+msgid "Hide desktop icons"
+msgstr "Skrýt ikony na ploše"
+
+#: src/flpanel/deskicons.c:847
+msgid "Show desktop icons"
+msgstr "Zobrazit ikony na ploše"
+
+#: src/flpanel/deskicons.c:860
+#: src/flpanel/panel.c:719
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/flpanel/deskicons.c:862
+msgid "Open with…"
+msgstr "Otevřít pomocí…"
+
+#: src/flpanel/deskicons.c:865
+msgid "Remove from desktop"
+msgstr "Odebrat z plochy"
+
+#: src/flpanel/deskicons.c:869
+msgid "Rename…"
+msgstr "Přejmenovat…"
+
+#: src/flpanel/deskicons.c:870
+msgid "Move to Trash"
+msgstr "Přesunout do koše"
+
+#: src/flpanel/deskicons.c:872
+#: src/flpanel/fileinfo.c:601
+msgid "Properties"
+msgstr "Vlastnosti"
+
+#: src/flpanel/dialog.c:53
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:366
+msgid "Shut down"
+msgstr "Vypnout"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down now"
+msgstr "Vypnout hned"
+
+#: src/flpanel/dialog.c:53
+msgid "Shut down in %d s"
+msgstr "Vypnout za %d s"
+
+#: src/flpanel/dialog.c:54
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:363
+msgid "Restart"
+msgstr "Restartovat"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart now"
+msgstr "Restartovat hned"
+
+#: src/flpanel/dialog.c:54
+msgid "Restart in %d s"
+msgstr "Restartovat za %d s"
+
+#: src/flpanel/dialog.c:55
+#: src/flpanel/menu.c:740
+#: src/flpanel/menu.c:742
+msgid "Log out"
+msgstr "Odhlásit"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out now"
+msgstr "Odhlásit hned"
+
+#: src/flpanel/dialog.c:55
+msgid "Log out in %d s"
+msgstr "Odhlásit za %d s"
+
+#: src/flpanel/dialog.c:183
+msgid "The command failed with status %d."
+msgstr "Příkaz selhal se stavem %d."
+
+#: src/flpanel/dialog.c:185
+msgid "The command did not finish."
+msgstr "Příkaz neskončil."
+
+#: src/flpanel/dialog.c:186
+msgid "%s did not work"
+msgstr "%s nefungoval"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/dialog.c:207
+msgid "Could not run it"
+msgstr "Nelze spustit"
+
+#: src/flpanel/dialog.c:195
+#: src/flpanel/dialog.c:199
+#: src/flpanel/fileinfo.c:302
+msgid "No pipe for the command."
+msgstr "Pro příkaz chybí roura."
+
+#: src/flpanel/dialog.c:207
+#: src/flpanel/fileinfo.c:320
+msgid "fork failed."
+msgstr "fork selhal."
+
+#: src/flpanel/dialog.c:231
+msgid "The panel cannot watch the command."
+msgstr "Panel nemůže sledovat příkaz."
+
+#: src/flpanel/dialog.c:282
+msgid "Error"
+msgstr "Chyba"
+
+#: src/flpanel/dialog.c:300
+#: src/flpanel/fileinfo.c:348
+msgid "Name"
+msgstr "Název"
+
+#: src/flpanel/dialog.c:332
+msgid "Running %s"
+msgstr "Spouštím %s"
+
+#: src/flpanel/dialog.c:337
+msgid "Waiting for the system to answer."
+msgstr "Čekání na odpověď systému."
+
+#: src/flpanel/dialog.c:337
+msgid "Unsaved work in open windows is lost."
+msgstr "Neuložená práce v otevřených oknech se ztratí."
+
+#: src/flpanel/dialog.c:341
+#: src/flpanel/dialog.c:355
+#: src/flpanel/dialog.c:369
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/flpanel/dialog.c:351
+msgid "What should the computer do?"
+msgstr "Co má počítač udělat?"
+
+#: src/flpanel/dialog.c:352
+msgid "Unsaved work is lost on Restart and Shut down."
+msgstr "Neuložená práce se ztratí při restartu a vypnutí."
+
+#: src/flpanel/dialog.c:354
+#: src/flpanel/dialog.c:358
+#: src/flpanel/menu.c:749
+msgid "Sleep"
+msgstr "Spánek"
+
+#: src/flpanel/dialog.c:393
+#: src/flpanel/dialog.c:404
+msgid "OK"
+msgstr "OK"
+
+#: src/flpanel/dialog.c:415
+msgid "Power"
+msgstr "Napájení"
+
+#: src/flpanel/fileinfo.c:294
+#: src/flpanel/fileinfo.c:302
+#: src/flpanel/fileinfo.c:320
+msgid "Cannot open the file"
+msgstr "Soubor nelze otevřít"
+
+#: src/flpanel/fileinfo.c:294
+msgid "The application's launcher has no usable Exec= line."
+msgstr "Spouštěč aplikace nemá použitelný řádek Exec=."
+
+#: src/flpanel/fileinfo.c:331
+msgid "Cannot start %s: %s"
+msgstr "Nelze spustit %s: %s"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Type"
+msgstr "Typ"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Size"
+msgstr "Velikost"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Modified"
+msgstr "Změněno"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Permissions"
+msgstr "Oprávnění"
+
+#: src/flpanel/fileinfo.c:348
+msgid "Location"
+msgstr "Umístění"
+
+#: src/flpanel/fileinfo.c:384
+msgid "bytes"
+msgstr "bajty"
+
+#: src/flpanel/fileinfo.c:386
+msgid "%lld bytes"
+msgstr "%lld bajtů"
+
+#: src/flpanel/fileinfo.c:395
+msgid "%.1f %s (%lld bytes)"
+msgstr "%.1f %s (%lld bajtů)"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/fileinfo.c:554
+msgctxt "date format"
+msgid "%-d %b %Y  %H:%M"
+msgstr "%-d. %b %Y  %H:%M"
+
+#: src/flpanel/fileinfo.c:582
+#: src/flpanel/panel.c:697
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/flpanel/flyout.c:49
+msgid "No sound"
+msgstr "Bez zvuku"
+
+#: src/flpanel/flyout.c:49
+msgid "Muted"
+msgstr "Ztlumeno"
+
+#: src/flpanel/flyout.c:52
+msgid "Volume"
+msgstr "Hlasitost"
+
+#: src/flpanel/menu.c:28
+msgid "All programs"
+msgstr "Všechny programy"
+
+#: src/flpanel/menu.c:28
+msgid "Internet"
+msgstr "Internet"
+
+#: src/flpanel/menu.c:28
+msgid "Office"
+msgstr "Kancelář"
+
+#: src/flpanel/menu.c:28
+msgid "System"
+msgstr "Systém"
+
+#: src/flpanel/menu.c:28
+msgid "Recent"
+msgstr "Nedávné"
+
+#: src/flpanel/menu.c:636
+msgid "Search programs"
+msgstr "Hledat programy"
+
+#: src/flpanel/menu.c:638
+msgid "Type to search"
+msgstr "Pište pro hledání"
+
+#: src/flpanel/menu.c:715
+msgid "No program matches"
+msgstr "Žádný program neodpovídá"
+
+#: src/flpanel/menu.c:715
+msgid "No programs here"
+msgstr "Tady nejsou žádné programy"
+
+#: src/flpanel/menu.c:758
+#: src/flpanel/menu.c:761
+#: src/flpanel/menu.c:767
+msgid "Lock"
+msgstr "Zamknout"
+
+#. as in "just now", lower case
+#: src/flpanel/notify.c:161
+msgid "now"
+msgstr "nyní"
+
+#: src/flpanel/notify.c:163
+msgid "%ld min ago"
+msgstr "před %ld min"
+
+#: src/flpanel/notify.c:167
+msgid "Yesterday %H:%M"
+msgstr "Včera %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/notify.c:169
+msgctxt "date format"
+msgid "%-d %b"
+msgstr "%-d. %b"
+
+#: src/flpanel/notify.c:620
+#: src/flpanel/notify.c:814
+msgid "Notification"
+msgstr "Oznámení"
+
+#: src/flpanel/notify.c:745
+msgid "Notifications"
+msgstr "Oznámení"
+
+#: src/flpanel/notify.c:747
+msgid "Clear all"
+msgstr "Vymazat vše"
+
+#: src/flpanel/notify.c:754
+msgid "Do not disturb"
+msgstr "Nerušit"
+
+#: src/flpanel/notify.c:755
+msgid "On: only urgent ones appear"
+msgstr "Zapnuto: zobrazí se jen naléhavá"
+
+#: src/flpanel/notify.c:755
+#: src/flpanel/perfmode.c:36
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/flpanel/notify.c:770
+msgid "No notifications"
+msgstr "Žádná oznámení"
+
+#: src/flpanel/notify.c:770
+msgid "You are all caught up."
+msgstr "Všechno je vyřízeno."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %H:%M"
+msgstr "%a %-d. %b  %H:%M"
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flpanel/panel.c:628
+msgctxt "date format"
+msgid "%a %-d %b  %-I:%M %p"
+msgstr "%a %-d. %b  %-I:%M %p"
+
+#: src/flpanel/panel.c:681
+msgid "Restore"
+msgstr "Obnovit"
+
+#: src/flpanel/panel.c:681
+msgid "Minimize"
+msgstr "Minimalizovat"
+
+#: src/flpanel/panel.c:688
+msgid "Move to workspace %d"
+msgstr "Přesunout na plochu %d"
+
+#: src/flpanel/panel.c:695
+#: src/flpanel/panel.c:719
+msgid "Unpin from taskbar"
+msgstr "Odepnout z hlavního panelu"
+
+#: src/flpanel/panel.c:695
+msgid "Pin to taskbar"
+msgstr "Připnout na hlavní panel"
+
+#: src/flpanel/perfmode.c:35
+msgid "Always on: no frame limit"
+msgstr "Vždy zapnuto: bez omezení snímků"
+
+#: src/flpanel/perfmode.c:37
+msgid "Automatic: on while an app is fullscreen"
+msgstr "Automaticky: zapnuto, když je aplikace na celou obrazovku"
+
+#: src/flpanel/perfmode.c:39
+msgid "Performance mode"
+msgstr "Režim výkonu"
+
+#: src/flpanel/preview.c:685
+msgid "Minimized"
+msgstr "Minimalizováno"
+
+#: src/flpanel/quick.c:347
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flpanel/quick.c:357
+msgid "Checking..."
+msgstr "Kontrola..."
+
+#: src/flpanel/quick.c:357
+msgid "No answer from Bluetooth"
+msgstr "Bluetooth neodpovídá"
+
+#: src/flpanel/quick.c:359
+msgid "Bluetooth is off"
+msgstr "Bluetooth je vypnutý"
+
+#: src/flpanel/quick.c:361
+msgid "No devices connected"
+msgstr "Nejsou připojena žádná zařízení"
+
+#: src/flpanel/quick.c:367
+msgid "connected"
+msgstr "připojeno"
+
+#: src/flpanel/quick.c:370
+msgid "and more"
+msgstr "a další"
+
+#: src/flpanel/quick.c:378
+msgid "Bluetooth settings…"
+msgstr "Nastavení Bluetooth…"
+
+#: src/flpanel/quick.c:395
+msgid "Quick settings"
+msgstr "Rychlá nastavení"
+
+#: src/flpanel/quick.c:396
+msgid "Night light"
+msgstr "Noční světlo"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace overview"
+msgstr "Přehled ploch"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Add workspace"
+msgstr "Přidat plochu"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Remove workspace"
+msgstr "Odebrat plochu"
+
+#: src/flpanel/wsmenu.c:153
+msgid "Workspace settings…"
+msgstr "Nastavení ploch…"

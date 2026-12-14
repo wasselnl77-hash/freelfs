@@ -1,0 +1,1669 @@
+# FreeLFS translation catalog: flsettings, tr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flsettings/tr.po
+
+#: src/flsettings/about.c:107
+msgid "System"
+msgstr "Sistem"
+
+#: src/flsettings/about.c:107
+msgid " (live, nothing is kept after shutdown)"
+msgstr " (canlı sistem, kapatınca hiçbir şey saklanmaz)"
+
+#: src/flsettings/about.c:110
+msgid "Kernel"
+msgstr "Çekirdek"
+
+#: src/flsettings/about.c:132
+msgid "Processor"
+msgstr "İşlemci"
+
+#: src/flsettings/about.c:132
+msgid "%s (%d threads)"
+msgstr "%s (%d iş parçacığı)"
+
+#: src/flsettings/about.c:141
+msgid "Memory"
+msgstr "Bellek"
+
+#: src/flsettings/about.c:141
+msgid "%.1f GB"
+msgstr "%.1f GB"
+
+#: src/flsettings/about.c:146
+msgid "Computer"
+msgstr "Bilgisayar"
+
+#: src/flsettings/about.c:164
+msgid "Graphics"
+msgstr "Grafik"
+
+#: src/flsettings/about.c:164
+msgid "no driver"
+msgstr "sürücü yok"
+
+#: src/flsettings/about.c:248
+msgid "Done. Your files and settings stay on this stick after a restart."
+msgstr "Tamam. Dosyalarınız ve ayarlarınız yeniden başlatmadan sonra bu stick üzerinde kalır."
+
+#: src/flsettings/about.c:251
+msgid "Could not keep your files%s%s"
+msgstr "Dosyalarınız saklanamadı%s%s"
+
+#: src/flsettings/about.c:251
+msgid "flpersist did not finish."
+msgstr "flpersist tamamlanamadı."
+
+#: src/flsettings/about.c:259
+msgid "Saved %s"
+msgstr "%s kaydedildi"
+
+#: src/flsettings/about.c:262
+msgid "The report could not be made%s%s"
+msgstr "Rapor oluşturulamadı%s%s"
+
+#: src/flsettings/about.c:274
+#: src/flsettings/about.c:282
+msgid "Cannot start: %s"
+msgstr "Başlatılamadı: %s"
+
+#: src/flsettings/about.c:336
+msgid "This computer"
+msgstr "Bu bilgisayar"
+
+#: src/flsettings/about.c:347
+msgid "Something does not work?"
+msgstr "Bir şey çalışmıyor mu?"
+
+#: src/flsettings/about.c:349
+#: src/flsettings/about.c:355
+msgid "Save a report"
+msgstr "Rapor kaydet"
+
+#: src/flsettings/about.c:350
+msgid "Logs and device info in one file in your home folder."
+msgstr "Günlükler ve aygıt bilgileri tek bir dosyada, ana klasörünüzde."
+
+#: src/flsettings/about.c:354
+msgid "Collecting..."
+msgstr "Toplanıyor..."
+
+#: src/flsettings/about.c:365
+msgid "The home folder of the live system is in memory: copy the file to a USB stick with Files before you shut down."
+msgstr "Canlı sistemin ana klasörü bellekte: kapatmadan önce dosyayı Dosyalar ile bir USB stick'e kopyalayın."
+
+#: src/flsettings/about.c:366
+msgid "Copy it to a USB stick with Files, or send it with the problem."
+msgstr "Dosyalar ile bir USB stick'e kopyalayın ya da sorunla birlikte gönderin."
+
+#: src/flsettings/about.c:372
+msgid "This takes about ten seconds."
+msgstr "Bu yaklaşık on saniye sürer."
+
+#: src/flsettings/about.c:377
+msgid "Live system"
+msgstr "Canlı sistem"
+
+#: src/flsettings/about.c:379
+#: src/flsettings/about.c:385
+msgid "Keep my files on this USB stick"
+msgstr "Dosyalarımı bu USB stick'te tut"
+
+#: src/flsettings/about.c:380
+msgid "Files and settings you save stay on the stick after a restart."
+msgstr "Kaydettiğiniz dosyalar ve ayarlar yeniden başlatmadan sonra stick üzerinde kalır."
+
+#: src/flsettings/about.c:384
+msgid "Working..."
+msgstr "Çalışıyor..."
+
+#: src/flsettings/about.c:384
+msgid "Busy"
+msgstr "Meşgul"
+
+#: src/flsettings/about.c:391
+msgid "Creates a 4 GB file on the boot stick. It takes a few minutes and needs 4 GB free on the stick."
+msgstr "Önyükleme stick'inde 4 GB'lık bir dosya oluşturur. Birkaç dakika sürer ve stick'te 4 GB boş alan gerekir."
+
+#: src/flsettings/about.c:395
+msgid "Nothing else on the stick is changed. Cancel leaves everything as it is."
+msgstr "Stick'teki başka hiçbir şey değiştirilmez. İptal her şeyi olduğu gibi bırakır."
+
+#: src/flsettings/about.c:398
+msgid "Create file"
+msgstr "Dosya oluştur"
+
+#: src/flsettings/about.c:402
+#: src/flsettings/bluetooth.c:354
+#: src/flsettings/printers.c:350
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/flsettings/bluetooth.c:100
+msgid "Cannot start bluetoothctl."
+msgstr "bluetoothctl başlatılamadı."
+
+#: src/flsettings/bluetooth.c:114
+msgid "Looking at the Bluetooth adapter..."
+msgstr "Bluetooth adaptörü inceleniyor..."
+
+#: src/flsettings/bluetooth.c:122
+msgid "Reading %s..."
+msgstr "%s okunuyor..."
+
+#: src/flsettings/bluetooth.c:228
+msgid "Looking for known devices..."
+msgstr "Bilinen aygıtlar aranıyor..."
+
+#: src/flsettings/bluetooth.c:266
+msgid "The search did not work: %s"
+msgstr "Arama başarısız oldu: %s"
+
+#: src/flsettings/bluetooth.c:292
+msgid "%s, battery %d%%"
+msgstr "%s, pil %d%%"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/wifi.c:1038
+msgid "Connected"
+msgstr "Bağlı"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/display.c:598
+msgid "Not connected"
+msgstr "Bağlı değil"
+
+#: src/flsettings/bluetooth.c:304
+msgid "No Bluetooth adapter found"
+msgstr "Bluetooth adaptörü bulunamadı"
+
+#: src/flsettings/bluetooth.c:310
+msgid "Looking for the Bluetooth adapter..."
+msgstr "Bluetooth adaptörü aranıyor..."
+
+#: src/flsettings/bluetooth.c:314
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/flsettings.c:388
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flsettings/bluetooth.c:316
+msgid "On: other devices can find this computer"
+msgstr "Açık: diğer aygıtlar bu bilgisayarı bulabilir"
+
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/display.c:736
+msgid "Off"
+msgstr "Kapalı"
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth on..."
+msgstr "Bluetooth açılıyor..."
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth off..."
+msgstr "Bluetooth kapatılıyor..."
+
+#: src/flsettings/bluetooth.c:326
+msgid "Turn Bluetooth on to pair and connect devices."
+msgstr "Aygıtları eşleştirmek ve bağlamak için Bluetooth'u açın."
+
+#: src/flsettings/bluetooth.c:331
+msgid "Paired devices"
+msgstr "Eşleştirilmiş aygıtlar"
+
+#: src/flsettings/bluetooth.c:341
+msgid "Remove the pairing with this computer?"
+msgstr "Bu bilgisayarla olan eşleştirme kaldırılsın mı?"
+
+#: src/flsettings/bluetooth.c:347
+#: src/flsettings/bluetooth.c:364
+#: src/flsettings/wifi.c:1023
+msgid "Forget"
+msgstr "Unut"
+
+#: src/flsettings/bluetooth.c:349
+msgid "Forgetting %s..."
+msgstr "%s unutuluyor..."
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:1015
+msgid "Disconnect"
+msgstr "Bağlantıyı kes"
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:974
+#: src/flsettings/wifi.c:1020
+msgid "Connect"
+msgstr "Bağlan"
+
+#: src/flsettings/bluetooth.c:360
+msgid "Disconnecting from %s..."
+msgstr "%s bağlantısı kesiliyor..."
+
+#: src/flsettings/bluetooth.c:360
+#: src/flsettings/wifi.c:838
+msgid "Connecting to %s..."
+msgstr "%s bağlanılıyor..."
+
+#: src/flsettings/bluetooth.c:370
+msgid "No paired devices yet."
+msgstr "Henüz eşleştirilmiş aygıt yok."
+
+#: src/flsettings/bluetooth.c:375
+msgid "Nearby devices"
+msgstr "Yakındaki aygıtlar"
+
+#: src/flsettings/bluetooth.c:377
+#: src/flsettings/bluetooth.c:381
+#: src/flsettings/printers.c:386
+msgid "Search"
+msgstr "Ara"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Devices that are not paired yet"
+msgstr "Henüz eşleştirilmemiş aygıtlar"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Look for devices for 10 seconds"
+msgstr "10 saniye boyunca aygıt ara"
+
+#: src/flsettings/bluetooth.c:384
+msgid "Searching for 10 seconds..."
+msgstr "10 saniye aranıyor..."
+
+#: src/flsettings/bluetooth.c:396
+msgid "Pair"
+msgstr "Eşleştir"
+
+#: src/flsettings/bluetooth.c:398
+msgid "Pairing with %s..."
+msgstr "%s ile eşleştiriliyor..."
+
+#: src/flsettings/bluetooth.c:408
+msgid "No devices found. Put the device in pairing mode and search again."
+msgstr "Aygıt bulunamadı. Aygıtı eşleştirme kipine alın ve yeniden arayın."
+
+#: src/flsettings/cmd.c:319
+msgid "it took too long"
+msgstr "çok uzun sürdü"
+
+#: src/flsettings/datetime.c:85
+msgid "Off: set the date and time yourself below"
+msgstr "Kapalı: tarih ve saati aşağıdan kendiniz ayarlayın"
+
+#: src/flsettings/datetime.c:106
+msgid "just now"
+msgstr "az önce"
+
+#: src/flsettings/datetime.c:108
+msgid "%ld minute ago"
+msgid_plural "%ld minutes ago"
+msgstr[0] "%ld dakika önce"
+msgstr[1] "%ld dakika önce"
+
+#: src/flsettings/datetime.c:110
+msgid "%ld hour ago"
+msgid_plural "%ld hours ago"
+msgstr[0] "%ld saat önce"
+msgstr[1] "%ld saat önce"
+
+#: src/flsettings/datetime.c:112
+msgid "%ld day ago"
+msgid_plural "%ld days ago"
+msgstr[0] "%ld gün önce"
+msgstr[1] "%ld gün önce"
+
+#: src/flsettings/datetime.c:113
+msgid "Synchronized %s with %s"
+msgstr "%s, %s ile eşitlendi"
+
+#: src/flsettings/datetime.c:115
+msgid "Waiting for the network to ask a time server"
+msgstr "Ağın bir zaman sunucusuna sormasını bekleniyor"
+
+#: src/flsettings/datetime.c:117
+msgid "On, but the time service is not running (yet)"
+msgstr "Açık, ama zaman servisi (henüz) çalışmıyor"
+
+#: src/flsettings/datetime.c:129
+msgid "Cannot start the helper: %s"
+msgstr "Yardımcı başlatılamadı: %s"
+
+#: src/flsettings/datetime.c:144
+msgid "The helper did not finish."
+msgstr "Yardımcı tamamlanamadı."
+
+#: src/flsettings/datetime.c:149
+#: src/flsettings/snapshots.c:116
+#: src/flsettings/snapshots.c:201
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Yönetici yetkisi gerekli: hesabın seat grubunda olması gerekir."
+
+#: src/flsettings/datetime.c:150
+msgid "The helper fltime-set is not installed."
+msgstr "fltime-set yardımcısı kurulu değil."
+
+#: src/flsettings/datetime.c:151
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Değiştirilmedi: parola yanlıştı ya da değişiklik başarısız oldu."
+
+#: src/flsettings/datetime.c:152
+#: src/flsettings/snapshots.c:206
+msgid "Canceled. Nothing was changed."
+msgstr "İptal edildi. Hiçbir şey değiştirilmedi."
+
+#: src/flsettings/datetime.c:153
+msgid "Turn off automatic time first. (If it is already off: this account has no password, so nothing can be confirmed.)"
+msgstr "Önce otomatik saati kapatın. (Zaten kapalıysa: bu hesabın parolası yok, bu yüzden hiçbir şey onaylanamaz.)"
+
+#: src/flsettings/datetime.c:154
+msgid "That was not accepted, or the password prompt is locked for a minute after wrong tries."
+msgstr "Kabul edilmedi ya da yanlış denemelerden sonra parola penceresi bir dakika kilitlendi."
+
+#: src/flsettings/datetime.c:155
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Parola gerekli, ama parola penceresi (flauth) başlatılamadı. Hiçbir şey değiştirilmedi."
+
+#: src/flsettings/datetime.c:156
+msgid "It did not work (the helper says no)."
+msgstr "Çalışmadı (yardımcı reddetti)."
+
+#: src/flsettings/datetime.c:178
+msgid "Time zone set to %s. Every program follows it."
+msgstr "Saat dilimi %s olarak ayarlandı. Tüm programlar buna uyar."
+
+#: src/flsettings/datetime.c:269
+msgid "The time zone of this system is not one of the listed places."
+msgstr "Bu sistemin saat dilimi listelenen yerlerden biri değil."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flsettings/datetime.c:290
+msgctxt "date format"
+msgid "%A %-d %B"
+msgstr "%A %-d %B"
+
+#: src/flsettings/datetime.c:324
+msgid "Write the date like 2026-11-10 and the time like 14:32."
+msgstr "Tarihi 2026-11-10 gibi, saati 14:32 gibi yazın."
+
+#: src/flsettings/datetime.c:331
+msgid "That day does not exist."
+msgstr "Bu gün yok."
+
+#: src/flsettings/datetime.c:338
+msgid "The clock is set."
+msgstr "Saat ayarlandı."
+
+#: src/flsettings/datetime.c:369
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+#: src/flsettings/datetime.c:402
+msgid "Click to use this place's time zone."
+msgstr "Bu yerin saat dilimini kullanmak için tıklayın."
+
+#: src/flsettings/datetime.c:402
+msgid "Click the map or search for a city."
+msgstr "Haritaya tıklayın ya da bir şehir arayın."
+
+#: src/flsettings/datetime.c:405
+msgid "Clock"
+msgstr "Saat"
+
+#: src/flsettings/datetime.c:407
+msgid "Clock format"
+msgstr "Saat biçimi"
+
+#: src/flsettings/datetime.c:407
+msgid "How the time is written in the panel"
+msgstr "Saatin panelde nasıl yazılacağı"
+
+#: src/flsettings/datetime.c:408
+msgid "24-hour"
+msgstr "24 saat"
+
+#: src/flsettings/datetime.c:410
+msgid "12-hour"
+msgstr "12 saat"
+
+#: src/flsettings/datetime.c:414
+#: src/flsettings/datetime.c:443
+msgid "Date and time"
+msgstr "Tarih ve saat"
+
+#: src/flsettings/datetime.c:416
+msgid "Set time automatically"
+msgstr "Saati otomatik ayarla"
+
+#: src/flsettings/datetime.c:418
+msgid "Sync now"
+msgstr "Şimdi eşitle"
+
+#: src/flsettings/datetime.c:421
+msgid "Asking a time server ..."
+msgstr "Bir zaman sunucusuna soruluyor..."
+
+#: src/flsettings/datetime.c:443
+msgid "In the time zone chosen above"
+msgstr "Yukarıda seçilen saat dilimine göre"
+
+#: src/flsettings/datetime.c:444
+msgid "YYYY-MM-DD"
+msgstr "YYYY-AA-GG"
+
+#: src/flsettings/datetime.c:445
+msgid "HH:MM"
+msgstr "SS:DD"
+
+#: src/flsettings/datetime.c:446
+msgid "Set"
+msgstr "Ayarla"
+
+#: src/flsettings/display.c:129
+msgid "no mode"
+msgstr "kip yok"
+
+#: src/flsettings/display.c:381
+msgid "Cannot start fldisplay."
+msgstr "fldisplay başlatılamadı."
+
+#: src/flsettings/display.c:404
+msgid "fldisplay is not installed."
+msgstr "fldisplay kurulu değil."
+
+#: src/flsettings/display.c:415
+msgid "The display did not accept that: %s. Going back."
+msgstr "Ekran bunu kabul etmedi: %s. Eski ayarlara dönülüyor."
+
+#: src/flsettings/display.c:429
+msgid "Revert failed: %s"
+msgstr "Geri alma başarısız: %s"
+
+#: src/flsettings/display.c:447
+#: src/flsettings/display.c:685
+msgid "Back to the previous settings."
+msgstr "Önceki ayarlara dönüldü."
+
+#: src/flsettings/display.c:503
+msgid "Nothing to apply."
+msgstr "Uygulanacak bir şey yok."
+
+#: src/flsettings/display.c:587
+msgid "Drag a screen to move it. Screens snap edge to edge."
+msgstr "Bir ekranı taşımak için sürükleyin. Ekranlar kenarlara yapışır."
+
+#: src/flsettings/display.c:603
+msgid "Connected, %s"
+msgstr "Bağlı, %s"
+
+#: src/flsettings/display.c:605
+msgid "Connected, switched off"
+msgstr "Bağlı, kapalı"
+
+#: src/flsettings/display.c:608
+msgid "Enabled"
+msgstr "Etkin"
+
+#: src/flsettings/display.c:617
+msgid "Resolution and refresh"
+msgstr "Çözünürlük ve yenileme hızı"
+
+#: src/flsettings/display.c:617
+msgid "Screen size and how often it updates"
+msgstr "Ekran boyutu ve ne sıklıkla güncellendiği"
+
+#: src/flsettings/display.c:640
+msgid "Scale"
+msgstr "Ölçek"
+
+#: src/flsettings/display.c:640
+msgid "Size of text and windows"
+msgstr "Yazı ve pencere boyutu"
+
+#: src/flsettings/display.c:653
+msgid "Primary"
+msgstr "Birincil"
+
+#: src/flsettings/display.c:653
+msgid "The main screen, where the panel and the start menu go"
+msgstr "Ana ekran; panel ve başlat menüsü burada yer alır"
+
+#: src/flsettings/display.c:676
+msgid "Going back to the old settings in %ld s"
+msgstr "%ld sn içinde eski ayarlara dönülecek"
+
+#: src/flsettings/display.c:677
+msgid "Keep these settings?"
+msgstr "Bu ayarlar korunsun mu?"
+
+#: src/flsettings/display.c:678
+msgid "Keep"
+msgstr "Koru"
+
+#: src/flsettings/display.c:680
+msgid "Kept. The screens stay as set."
+msgstr "Korundu. Ekranlar ayarlandığı gibi kalır."
+
+#: src/flsettings/display.c:683
+msgid "Revert"
+msgstr "Geri al"
+
+#: src/flsettings/display.c:699
+msgid "You get 15 seconds to keep the change."
+msgstr "Değişikliği korumak için 15 saniyeniz var."
+
+#: src/flsettings/display.c:700
+msgid "Apply"
+msgstr "Uygula"
+
+#: src/flsettings/display.c:704
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: src/flsettings/display.c:736
+msgid "On"
+msgstr "Açık"
+
+#: src/flsettings/display.c:736
+msgid "Auto"
+msgstr "Otomatik"
+
+#: src/flsettings/display.c:748
+#: src/flsettings/display.c:750
+msgid "Night light"
+msgstr "Gece ışığı"
+
+#: src/flsettings/display.c:750
+msgid "Warmer colors in the evening, easier on the eyes"
+msgstr "Akşamları daha sıcak renkler, gözlere daha rahat"
+
+#: src/flsettings/display.c:758
+msgid "Warmth"
+msgstr "Sıcaklık"
+
+#: src/flsettings/display.c:758
+msgid "How orange the screen gets: drag right for warmer"
+msgstr "Ekran ne kadar turuncu olur: daha sıcak için sağa sürükleyin"
+
+#: src/flsettings/display.c:766
+msgid "From"
+msgstr "Başlangıç"
+
+#: src/flsettings/display.c:766
+msgid "Warm from this time, HH:MM"
+msgstr "Bu saatten itibaren sıcak, SS:DD"
+
+#: src/flsettings/display.c:772
+msgid "To"
+msgstr "Bitiş"
+
+#: src/flsettings/display.c:772
+msgid "Back to normal at this time, HH:MM"
+msgstr "Bu saatte normale dön, SS:DD"
+
+#: src/flsettings/display.c:790
+msgid "Screens"
+msgstr "Ekranlar"
+
+#: src/flsettings/display.c:798
+msgid "Looking at the screens..."
+msgstr "Ekranlar inceleniyor..."
+
+#: src/flsettings/flsettings.c:96
+#: src/flsettings/flsettings.c:527
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: src/flsettings/flsettings.c:131
+msgid "Buttons, selections and highlights: %s"
+msgstr "Düğmeler, seçimler ve vurgular: %s"
+
+#: src/flsettings/flsettings.c:132
+msgid "custom"
+msgstr "özel"
+
+#: src/flsettings/flsettings.c:133
+msgid "Accent color"
+msgstr "Vurgu rengi"
+
+#: src/flsettings/flsettings.c:204
+msgid "Language"
+msgstr "Dil"
+
+#: src/flsettings/flsettings.c:207
+msgid "Language of the desktop"
+msgstr "Masaüstünün dili"
+
+#: src/flsettings/flsettings.c:207
+msgid "Menus, windows and messages"
+msgstr "Menüler, pencereler ve iletiler"
+
+#: src/flsettings/flsettings.c:224
+msgid "Open programs follow at once; a new login makes sure everything does."
+msgstr "Açık programlar hemen uygulanır; yeni bir oturum açma her şeyin uygulanmasını sağlar."
+
+#: src/flsettings/flsettings.c:238
+msgid "Appearance"
+msgstr "Görünüm"
+
+#: src/flsettings/flsettings.c:240
+msgid "Theme"
+msgstr "Tema"
+
+#: src/flsettings/flsettings.c:240
+msgid "Colors of the panel, windows and menus"
+msgstr "Panelin, pencerelerin ve menülerin renkleri"
+
+#: src/flsettings/flsettings.c:243
+msgid "Dark"
+msgstr "Koyu"
+
+#: src/flsettings/flsettings.c:247
+msgid "Light"
+msgstr "Açık"
+
+#: src/flsettings/flsettings.c:254
+msgid "More in Themes"
+msgstr "Daha fazlası Temalar'da"
+
+#: src/flsettings/flsettings.c:254
+msgid "Fonts, window buttons, panel, animations and presets"
+msgstr "Yazı tipleri, pencere düğmeleri, panel, animasyonlar ve hazır ayarlar"
+
+#: src/flsettings/flsettings.c:255
+msgid "Open Themes"
+msgstr "Temalar'ı aç"
+
+#: src/flsettings/flsettings.c:259
+msgid "Panel"
+msgstr "Panel"
+
+#: src/flsettings/flsettings.c:261
+msgid "Show names"
+msgstr "Adları göster"
+
+#: src/flsettings/flsettings.c:261
+msgid "Put the window's name next to its icon in the panel"
+msgstr "Pencerenin adını panelde simgesinin yanında göster"
+
+#: src/flsettings/flsettings.c:267
+msgid "Sounds"
+msgstr "Sesler"
+
+#: src/flsettings/flsettings.c:269
+msgid "System sounds"
+msgstr "Sistem sesleri"
+
+#: src/flsettings/flsettings.c:269
+msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
+msgstr "Oturum açma, uyarılar, ses düzeyi ve ekran görüntüleri için sessiz sesler"
+
+#: src/flsettings/flsettings.c:273
+msgid "Test"
+msgstr "Dene"
+
+#: src/flsettings/flsettings.c:380
+msgid "General"
+msgstr "Genel"
+
+#: src/flsettings/flsettings.c:381
+msgid "Display"
+msgstr "Ekran"
+
+#: src/flsettings/flsettings.c:382
+msgid "Power"
+msgstr "Güç"
+
+#: src/flsettings/flsettings.c:383
+msgid "Mouse & touchpad"
+msgstr "Fare ve dokunmatik yüzey"
+
+#: src/flsettings/flsettings.c:384
+msgid "Keyboard"
+msgstr "Klavye"
+
+#: src/flsettings/flsettings.c:385
+#: src/flsettings/workspaces.c:159
+msgid "Workspaces"
+msgstr "Çalışma alanları"
+
+#: src/flsettings/flsettings.c:386
+msgid "Date & time"
+msgstr "Tarih ve saat"
+
+#: src/flsettings/flsettings.c:387
+#: src/flsettings/wifi.c:1049
+#: src/flsettings/wifi.c:1060
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flsettings/flsettings.c:389
+#: src/flsettings/printers.c:326
+msgid "Printers"
+msgstr "Yazıcılar"
+
+#: src/flsettings/flsettings.c:390
+#: src/flsettings/snapshots.c:225
+msgid "Snapshots"
+msgstr "Anlık görüntüler"
+
+#: src/flsettings/flsettings.c:391
+msgid "About"
+msgstr "Hakkında"
+
+#: src/flsettings/pages.c:281
+msgid "Cannot change it: %s (the account needs to be in the group seat)."
+msgstr "Değiştirilemedi: %s (hesabın seat grubunda olması gerekir)."
+
+#: src/flsettings/pages.c:316
+#: src/flsettings/pages.c:322
+#: src/flsettings/pages.c:331
+msgid "Brightness"
+msgstr "Parlaklık"
+
+#: src/flsettings/pages.c:322
+msgid "Backlight of this screen"
+msgstr "Bu ekranın arka ışığı"
+
+#: src/flsettings/pages.c:331
+msgid "This screen has no backlight to adjust"
+msgstr "Bu ekranın ayarlanacak arka ışığı yok"
+
+#: src/flsettings/pages.c:372
+msgid "Pointer"
+msgstr "İmleç"
+
+#: src/flsettings/pages.c:375
+msgid "Pointer speed"
+msgstr "İmleç hızı"
+
+#: src/flsettings/pages.c:375
+msgid "How far the pointer moves"
+msgstr "İmlecin ne kadar hareket ettiği"
+
+#: src/flsettings/pages.c:379
+msgid "Acceleration"
+msgstr "Hızlanma"
+
+#: src/flsettings/pages.c:379
+msgid "Adaptive speeds up with quick movements"
+msgstr "Uyarlanabilir: hızlı hareketlerde hızlanır"
+
+#: src/flsettings/pages.c:381
+msgid "Adaptive"
+msgstr "Uyarlanabilir"
+
+#: src/flsettings/pages.c:383
+msgid "Flat"
+msgstr "Düz"
+
+#: src/flsettings/pages.c:386
+msgid "Left-handed"
+msgstr "Solak"
+
+#: src/flsettings/pages.c:386
+msgid "Swap the left and right buttons"
+msgstr "Sol ve sağ düğmeleri değiştir"
+
+#: src/flsettings/pages.c:389
+msgid "Mouse"
+msgstr "Fare"
+
+#: src/flsettings/pages.c:391
+#: src/flsettings/pages.c:398
+msgid "none detected"
+msgstr "bulunamadı"
+
+#: src/flsettings/pages.c:393
+#: src/flsettings/pages.c:400
+msgid "Natural scrolling"
+msgstr "Doğal kaydırma"
+
+#: src/flsettings/pages.c:393
+msgid "Content follows the wheel, like on a phone"
+msgstr "İçerik tekerlekle birlikte hareket eder, telefondaki gibi"
+
+#: src/flsettings/pages.c:396
+msgid "Touchpad"
+msgstr "Dokunmatik yüzey"
+
+#: src/flsettings/pages.c:400
+msgid "Two fingers move the content, not the scrollbar"
+msgstr "İki parmakla içerik kayar, kaydırma çubuğu değil"
+
+#: src/flsettings/pages.c:403
+msgid "Tap to click"
+msgstr "Dokunarak tıkla"
+
+#: src/flsettings/pages.c:403
+msgid "A light tap on the pad is a click"
+msgstr "Yüzeye hafifçe dokunmak tıklamadır"
+
+#: src/flsettings/pages.c:405
+msgid "Disable while typing"
+msgstr "Yazarken devre dışı bırak"
+
+#: src/flsettings/pages.c:405
+msgid "Ignore the pad while keys are pressed"
+msgstr "Tuşlara basılıyken yüzeyi yok say"
+
+#: src/flsettings/pages.c:426
+msgid "Saved for every user, from the next start."
+msgstr "Her kullanıcı için, bir sonraki açılıştan itibaren kaydedilir."
+
+#: src/flsettings/pages.c:428
+msgid "Saved for you. For all users it needs administrator rights (%s)."
+msgstr "Sizin için kaydedildi. Tüm kullanıcılar için yönetici yetkisi gerekir (%s)."
+
+#: src/flsettings/pages.c:435
+msgid "Start menu"
+msgstr "Başlat menüsü"
+
+#: src/flsettings/pages.c:436
+msgid "Files"
+msgstr "Dosyalar"
+
+#: src/flsettings/pages.c:437
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/flsettings/pages.c:438
+msgid "Switch windows (hold Alt)"
+msgstr "Pencereler arasında geçiş (Alt tuşunu basılı tutun)"
+
+#: src/flsettings/pages.c:439
+msgid "General Manager (task manager)"
+msgstr "General Manager (görev yöneticisi)"
+
+#: src/flsettings/pages.c:440
+msgid "Snap to the left or right half"
+msgstr "Sol ya da sağ yarıya yasla"
+
+#: src/flsettings/pages.c:441
+msgid "Maximize"
+msgstr "Ekranı kapla"
+
+#: src/flsettings/pages.c:442
+msgid "Restore, or minimize"
+msgstr "Eski boyutuna getir ya da simge durumuna küçült"
+
+#: src/flsettings/pages.c:443
+msgid "Switch workspace"
+msgstr "Çalışma alanı değiştir"
+
+#: src/flsettings/pages.c:444
+msgid "Move the window to another workspace"
+msgstr "Pencereyi başka bir çalışma alanına taşı"
+
+#: src/flsettings/pages.c:445
+msgid "Overview of the workspaces"
+msgstr "Çalışma alanlarına genel bakış"
+
+#: src/flsettings/pages.c:446
+msgid "Screenshot to the pictures folder"
+msgstr "Ekran görüntüsü resimler klasörüne"
+
+#: src/flsettings/pages.c:447
+msgid "Volume, brightness, microphone"
+msgstr "Ses düzeyi, parlaklık, mikrofon"
+
+#: src/flsettings/pages.c:448
+msgid "Log out at once"
+msgstr "Hemen oturumu kapat"
+
+#: src/flsettings/pages.c:449
+msgid "Text consoles"
+msgstr "Metin konsolları"
+
+#: src/flsettings/pages.c:492
+#: src/flsettings/workspaces.c:195
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+#: src/flsettings/pages.c:515
+msgid "Layout"
+msgstr "Düzen"
+
+#: src/flsettings/pages.c:521
+msgid "Applies at once in every program."
+msgstr "Her programda hemen uygulanır."
+
+#: src/flsettings/pages.c:524
+msgid "Typing"
+msgstr "Yazma"
+
+#: src/flsettings/pages.c:528
+msgid "Repeat delay"
+msgstr "Tekrarlama gecikmesi"
+
+#: src/flsettings/pages.c:528
+msgid "How long a key is held before it repeats"
+msgstr "Bir tuşun, tekrarlamadan önce ne kadar basılı tutulacağı"
+
+#: src/flsettings/pages.c:535
+msgid "Repeat rate"
+msgstr "Tekrarlama hızı"
+
+#: src/flsettings/pages.c:535
+msgid "How fast it repeats, keys per second"
+msgstr "Ne kadar hızlı tekrarlar, saniyedeki tuş sayısı"
+
+#: src/flsettings/pages.c:540
+msgid "Num Lock at start"
+msgstr "Açılışta Num Lock"
+
+#: src/flsettings/pages.c:540
+msgid "Number pad types digits when the desktop starts"
+msgstr "Masaüstü açıldığında sayısal tuş takımı rakam yazar"
+
+#: src/flsettings/pages.c:544
+msgid "Try it"
+msgstr "Dene"
+
+#: src/flsettings/pages.c:547
+msgid "Click here and type to try the layout and the repeat"
+msgstr "Düzeni ve tekrarı denemek için buraya tıklayın ve yazın"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Sleep"
+msgstr "Uyku"
+
+#: src/flsettings/pages.c:598
+msgid "Lock"
+msgstr "Kilit"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Nothing"
+msgstr "Hiçbir şey"
+
+#: src/flsettings/pages.c:599
+msgid "Ask"
+msgstr "Sor"
+
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Shut down"
+msgstr "Kapat"
+
+#: src/flsettings/pages.c:601
+msgid "Never"
+msgstr "Asla"
+
+#: src/flsettings/pages.c:601
+msgid "5 min"
+msgstr "5 dk"
+
+#: src/flsettings/pages.c:601
+msgid "10 min"
+msgstr "10 dk"
+
+#: src/flsettings/pages.c:601
+msgid "15 min"
+msgstr "15 dk"
+
+#: src/flsettings/pages.c:601
+msgid "30 min"
+msgstr "30 dk"
+
+#: src/flsettings/pages.c:603
+msgid "Closing the lid and the power button"
+msgstr "Kapağı kapatma ve güç düğmesi"
+
+#: src/flsettings/pages.c:605
+msgid "this computer cannot sleep"
+msgstr "bu bilgisayar uykuya geçemiyor"
+
+#: src/flsettings/pages.c:607
+msgid "When the lid is closed"
+msgstr "Kapak kapandığında"
+
+#: src/flsettings/pages.c:607
+msgid "The screen locks before the computer sleeps"
+msgstr "Bilgisayar uyumadan önce ekran kilitlenir"
+
+#: src/flsettings/pages.c:610
+msgid "Power button"
+msgstr "Güç düğmesi"
+
+#: src/flsettings/pages.c:610
+msgid "What one press does"
+msgstr "Bir kez basıldığında ne olur"
+
+#: src/flsettings/pages.c:614
+msgid "Battery"
+msgstr "Pil"
+
+#: src/flsettings/pages.c:616
+msgid "Battery critically low"
+msgstr "Pil çok düşük"
+
+#: src/flsettings/pages.c:616
+msgid "After 60 seconds, unless the charger is plugged in"
+msgstr "60 saniye sonra, şarj cihazı takılı değilse"
+
+#: src/flsettings/pages.c:619
+msgid "Sleep when idle on battery"
+msgstr "Pildeyken boşta kalınca uyku"
+
+#: src/flsettings/pages.c:619
+#: src/flsettings/pages.c:622
+msgid "Nothing touched for this long"
+msgstr "Bu kadar süre hiçbir şeye dokunulmazsa"
+
+#: src/flsettings/pages.c:622
+msgid "Sleep when idle on mains"
+msgstr "Prizdeyken boşta kalınca uyku"
+
+#: src/flsettings/pages.c:625
+msgid "Say when the charger is plugged in or out"
+msgstr "Şarj cihazı takıldığında ya da çıkarıldığında bildir"
+
+#: src/flsettings/pages.c:625
+msgid "A notice with the charge and the time left"
+msgstr "Şarj durumu ve kalan süreyle bir bildirim"
+
+#: src/flsettings/pages.c:629
+msgid "Power saving"
+msgstr "Pil tasarrufu"
+
+#: src/flsettings/pages.c:631
+msgid "Power saving mode"
+msgstr "Pil tasarrufu kipi"
+
+#: src/flsettings/pages.c:631
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Daha yavaş işlemci, daha loş ekran, saniyede 30 kare"
+
+#: src/flsettings/pages.c:637
+msgid "Idle sleep waits for videos, music and fullscreen windows."
+msgstr "Boşta uyku, videolar, müzik ve tam ekran pencerelerde bekler."
+
+#: src/flsettings/pages.c:640
+msgid "With a monitor connected the lid only locks. Log: /var/log/flpower.log"
+msgstr "Bir monitör bağlıyken kapak yalnızca kilitler. Günlük: /var/log/flpower.log"
+
+#: src/flsettings/printers.c:88
+msgid "Cannot start the printing tools."
+msgstr "Yazdırma araçları başlatılamadı."
+
+#: src/flsettings/printers.c:103
+#: src/flsettings/printers.c:322
+msgid "Looking at the printers..."
+msgstr "Yazıcılar aranıyor..."
+
+#: src/flsettings/printers.c:124
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: src/flsettings/printers.c:124
+msgid "Printing"
+msgstr "Yazdırma"
+
+#: src/flsettings/printers.c:124
+msgid "Idle"
+msgstr "Boşta"
+
+#: src/flsettings/printers.c:177
+msgid "Printer"
+msgstr "Yazıcı"
+
+#: src/flsettings/printers.c:219
+msgid "Cannot make the test page: %s"
+msgstr "Deneme sayfası oluşturulamadı: %s"
+
+#: src/flsettings/printers.c:233
+msgid "Sending the test page..."
+msgstr "Deneme sayfası gönderiliyor..."
+
+#: src/flsettings/printers.c:264
+msgid "Looking for printers failed: %s"
+msgstr "Yazıcılar aranamadı: %s"
+
+#: src/flsettings/printers.c:316
+msgid "Printing is not installed"
+msgstr "Yazdırma kurulu değil"
+
+#: src/flsettings/printers.c:330
+msgid "No printers are set up yet. Add one below."
+msgstr "Henüz yazıcı kurulmadı. Aşağıdan bir tane ekleyin."
+
+#: src/flsettings/printers.c:341
+msgid "Remove this printer? Its queue and settings go."
+msgstr "Bu yazıcı kaldırılsın mı? Kuyruğu ve ayarları gider."
+
+#: src/flsettings/printers.c:342
+#: src/flsettings/printers.c:373
+#: src/flsettings/wallpaper.c:722
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/flsettings/printers.c:347
+msgid "Removing %s..."
+msgstr "%s kaldırılıyor..."
+
+#: src/flsettings/printers.c:355
+msgid "Default"
+msgstr "Varsayılan"
+
+#: src/flsettings/printers.c:359
+msgid "Setting the default printer..."
+msgstr "Varsayılan yazıcı ayarlanıyor..."
+
+#: src/flsettings/printers.c:363
+msgid "Test page"
+msgstr "Deneme sayfası"
+
+#: src/flsettings/printers.c:366
+msgid "Cancel jobs"
+msgstr "İşleri iptal et"
+
+#: src/flsettings/printers.c:370
+msgid "Canceling the jobs..."
+msgstr "İşler iptal ediliyor..."
+
+#: src/flsettings/printers.c:380
+msgid "Add a printer"
+msgstr "Yazıcı ekle"
+
+#: src/flsettings/printers.c:382
+msgid "Find printers"
+msgstr "Yazıcı bul"
+
+#: src/flsettings/printers.c:383
+msgid "On the network and on USB"
+msgstr "Ağda ve USB üzerinde"
+
+#: src/flsettings/printers.c:383
+msgid "Looks on the network and on USB, about 10 seconds"
+msgstr "Ağda ve USB üzerinde bakar, yaklaşık 10 saniye"
+
+#: src/flsettings/printers.c:390
+msgid "Looking for printers, about 10 seconds..."
+msgstr "Yazıcılar aranıyor, yaklaşık 10 saniye..."
+
+#: src/flsettings/printers.c:397
+msgid "Add"
+msgstr "Ekle"
+
+#: src/flsettings/printers.c:406
+msgid "Adding %s..."
+msgstr "%s ekleniyor..."
+
+#: src/flsettings/printers.c:413
+msgid "No printers found. Check that it is on and connected."
+msgstr "Yazıcı bulunamadı. Açık ve bağlı olduğundan emin olun."
+
+#: src/flsettings/snapshots.c:111
+#: src/flsettings/snapshots.c:203
+msgid "The snapshot tool flsnap is not installed."
+msgstr "Anlık görüntü aracı flsnap kurulu değil."
+
+#: src/flsettings/snapshots.c:206
+msgid "Not changed: the password was wrong."
+msgstr "Değiştirilmedi: parola yanlıştı."
+
+#: src/flsettings/snapshots.c:206
+msgid "It did not work."
+msgstr "Çalışmadı."
+
+#: src/flsettings/snapshots.c:228
+msgid "Snapshots are not available"
+msgstr "Anlık görüntüler kullanılamıyor"
+
+#: src/flsettings/snapshots.c:237
+msgid "You are in an earlier state (snapshot #%ld)"
+msgstr "Önceki bir durumdasınız (anlık görüntü #%ld)"
+
+#: src/flsettings/snapshots.c:240
+msgid "It is read-only: nothing you change here is kept. Restart to go back to normal,"
+msgstr "Salt okunur: burada yaptığınız hiçbir şey saklanmaz. Normale dönmek için yeniden başlatın,"
+
+#: src/flsettings/snapshots.c:241
+msgid "or make this state the current one."
+msgstr "ya da bu durumu geçerli durum yapın."
+
+#: src/flsettings/snapshots.c:242
+msgid "Make this the current state"
+msgstr "Bu durumu geçerli yap"
+
+#: src/flsettings/snapshots.c:245
+msgid "Done."
+msgstr "Tamam."
+
+#: src/flsettings/snapshots.c:250
+msgid "Not while an earlier state is running."
+msgstr "Önceki bir durum çalışırken yapılamaz."
+
+#: src/flsettings/snapshots.c:251
+msgid "Also taken before every update. Keeps the last %d."
+msgstr "Her yazılım değişikliğinden önce de alınır. Son %d tanesini tutar."
+
+#: src/flsettings/snapshots.c:252
+msgid "Take a snapshot now"
+msgstr "Şimdi bir anlık görüntü al"
+
+#: src/flsettings/snapshots.c:255
+msgid "Take a snapshot"
+msgstr "Anlık görüntü al"
+
+#: src/flsettings/snapshots.c:256
+msgid "taken in Settings"
+msgstr "Ayarlar'dan alındı"
+
+#: src/flsettings/snapshots.c:257
+msgid "Snapshot taken."
+msgstr "Anlık görüntü alındı."
+
+#: src/flsettings/snapshots.c:266
+msgid "Saved states"
+msgstr "Kaydedilmiş durumlar"
+
+#: src/flsettings/snapshots.c:269
+msgid "No snapshots yet"
+msgstr "Henüz anlık görüntü yok"
+
+#: src/flsettings/snapshots.c:269
+msgid "The first one is taken before the next software change."
+msgstr "İlki bir sonraki yazılım değişikliğinden önce alınır."
+
+#: src/flsettings/snapshots.c:275
+msgid "   (running now)"
+msgstr "   (şu an çalışıyor)"
+
+#: src/flsettings/snapshots.c:278
+msgid "%d package"
+msgid_plural "%d packages"
+msgstr[0] "%d paket"
+msgstr[1] "%d paket"
+
+#: src/flsettings/snapshots.c:284
+msgid "Go back to this state?"
+msgstr "Bu duruma dönülsün mü?"
+
+#: src/flsettings/snapshots.c:284
+msgid "Delete this snapshot?"
+msgstr "Bu anlık görüntü silinsin mi?"
+
+#: src/flsettings/snapshots.c:286
+msgid "The current system is kept as a snapshot. Restart to start it."
+msgstr "Geçerli sistem bir anlık görüntü olarak saklanır. Başlatmak için yeniden başlatın."
+
+#: src/flsettings/snapshots.c:287
+msgid "It cannot be brought back."
+msgstr "Geri getirilemez."
+
+#: src/flsettings/snapshots.c:289
+msgid "Go back"
+msgstr "Geri dön"
+
+#: src/flsettings/snapshots.c:289
+#: src/flsettings/snapshots.c:311
+msgid "Delete"
+msgstr "Sil"
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld is the current state after a restart."
+msgstr "Anlık görüntü #%ld, yeniden başlatmadan sonra geçerli durum olur."
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld deleted."
+msgstr "Anlık görüntü #%ld silindi."
+
+#: src/flsettings/snapshots.c:306
+msgid "Go back to this"
+msgstr "Buna geri dön"
+
+#: src/flsettings/wallpaper.c:285
+msgid "That PNG file cannot be read (%s)."
+msgstr "Bu PNG dosyası okunamadı (%s)."
+
+#: src/flsettings/wallpaper.c:313
+#: src/flsettings/wallpaper.c:346
+#: src/flsettings/wallpaper.c:361
+msgid "Out of memory."
+msgstr "Bellek yetersiz."
+
+#: src/flsettings/wallpaper.c:324
+#: src/flsettings/wallpaper.c:418
+msgid "That picture is too big (over 64 megapixels)."
+msgstr "Bu resim çok büyük (64 megapikselden fazla)."
+
+#: src/flsettings/wallpaper.c:328
+msgid "That interlaced PNG is too big to convert; save it without interlacing."
+msgstr "Bu taranmış (interlaced) PNG dönüştürmek için çok büyük; taramasız kaydedin."
+
+#: src/flsettings/wallpaper.c:354
+msgid "That PNG file cannot be read (unexpected format)."
+msgstr "Bu PNG dosyası okunamadı (beklenmeyen biçim)."
+
+#: src/flsettings/wallpaper.c:409
+msgid "That JPEG file cannot be read."
+msgstr "Bu JPEG dosyası okunamadı."
+
+#: src/flsettings/wallpaper.c:423
+msgid "CMYK JPEG files are not supported."
+msgstr "CMYK JPEG dosyaları desteklenmiyor."
+
+#: src/flsettings/wallpaper.c:479
+msgid "Cannot open the file: %s."
+msgstr "Dosya açılamadı: %s."
+
+#: src/flsettings/wallpaper.c:485
+msgid "That is not a picture file."
+msgstr "Bu bir resim dosyası değil."
+
+#: src/flsettings/wallpaper.c:500
+msgid "Only PNG and JPEG pictures can be used."
+msgstr "Yalnızca PNG ve JPEG resimler kullanılabilir."
+
+#: src/flsettings/wallpaper.c:506
+msgid "That picture cannot be read."
+msgstr "Bu resim okunamadı."
+
+#: src/flsettings/wallpaper.c:529
+msgid "Cannot save the wallpaper in %s: %s."
+msgstr "Duvar kağıdı %s içine kaydedilemedi: %s."
+
+#: src/flsettings/wallpaper.c:542
+msgid "Cannot write desktop.conf."
+msgstr "desktop.conf yazılamadı."
+
+#: src/flsettings/wallpaper.c:662
+msgid "Wallpaper"
+msgstr "Duvar kağıdı"
+
+#: src/flsettings/wallpaper.c:672
+msgid "Match the accent color"
+msgstr "Vurgu rengiyle eşleştir"
+
+#: src/flsettings/wallpaper.c:673
+msgid "The wallpaper's F changes color with the accent"
+msgstr "Duvar kağıdındaki F, vurgu rengiyle birlikte değişir"
+
+#: src/flsettings/wallpaper.c:716
+msgid "Use your own picture (PNG or JPEG): type or paste its path"
+msgstr "Kendi resminizi kullanın (PNG ya da JPEG): yolunu yazın ya da yapıştırın"
+
+#: src/flsettings/wallpaper.c:720
+msgid "Use picture"
+msgstr "Resmi kullan"
+
+#: src/flsettings/wallpaper.c:725
+msgid "Removed."
+msgstr "Kaldırıldı."
+
+#: src/flsettings/wallpaper.c:739
+msgid "Type the path of a picture first."
+msgstr "Önce bir resmin yolunu yazın."
+
+#: src/flsettings/wallpaper.c:750
+msgid "The wallpaper is set."
+msgstr "Duvar kağıdı ayarlandı."
+
+#: src/flsettings/wifi.c:181
+msgid "You are not allowed to change Wi-Fi settings."
+msgstr "Wi-Fi ayarlarını değiştirme izniniz yok."
+
+#: src/flsettings/wifi.c:183
+msgid "That did not work (%s)."
+msgstr "Bu işe yaramadı (%s)."
+
+#: src/flsettings/wifi.c:570
+msgid "This network needs sign-in details that Settings cannot ask for yet."
+msgstr "Bu ağ, Ayarlar'ın henüz soramadığı oturum açma bilgileri istiyor."
+
+#: src/flsettings/wifi.c:628
+msgid "Could not connect to %s. The password may be wrong."
+msgstr "%s ağına bağlanılamadı. Parola yanlış olabilir."
+
+#: src/flsettings/wifi.c:630
+msgid "Wi-Fi is busy. Try again in a moment."
+msgstr "Wi-Fi meşgul. Birazdan yeniden deneyin."
+
+#: src/flsettings/wifi.c:632
+msgid "Could not ask for the password: no password agent."
+msgstr "Parola sorulamadı: parola aracısı yok."
+
+#: src/flsettings/wifi.c:634
+msgid "%s uses a kind of security that is not supported."
+msgstr "%s desteklenmeyen bir güvenlik türü kullanıyor."
+
+#: src/flsettings/wifi.c:638
+msgid "You are not allowed to use Wi-Fi."
+msgstr "Wi-Fi kullanma izniniz yok."
+
+#: src/flsettings/wifi.c:640
+msgid "Could not connect to %s."
+msgstr "%s ağına bağlanılamadı."
+
+#: src/flsettings/wifi.c:658
+msgid "Cannot reach the Wi-Fi service."
+msgstr "Wi-Fi servisine ulaşılamıyor."
+
+#: src/flsettings/wifi.c:833
+msgid "Turned off"
+msgstr "Kapalı"
+
+#: src/flsettings/wifi.c:835
+msgid "Connected to %s"
+msgstr "%s ağına bağlı"
+
+#: src/flsettings/wifi.c:835
+msgid "a network"
+msgstr "bir ağ"
+
+#: src/flsettings/wifi.c:840
+msgid "Connecting..."
+msgstr "Bağlanılıyor..."
+
+#: src/flsettings/wifi.c:842
+msgid "Disconnecting..."
+msgstr "Bağlantı kesiliyor..."
+
+#: src/flsettings/wifi.c:846
+msgid " (scanning)"
+msgstr " (taranıyor)"
+
+#: src/flsettings/wifi.c:865
+msgid "Password for %s"
+msgstr "%s için parola"
+
+#: src/flsettings/wifi.c:869
+msgid "%d to %d characters"
+msgstr "%d ile %d karakter arası"
+
+#: src/flsettings/wifi.c:967
+msgid "Hide"
+msgstr "Gizle"
+
+#: src/flsettings/wifi.c:967
+msgid "Show"
+msgstr "Göster"
+
+#: src/flsettings/wifi.c:1007
+msgid "Open"
+msgstr "Açık"
+
+#: src/flsettings/wifi.c:1007
+msgid "Enterprise"
+msgstr "Kurumsal"
+
+#: src/flsettings/wifi.c:1010
+msgid "Connected, "
+msgstr "Bağlı, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Connecting..., "
+msgstr "Bağlanılıyor..., "
+
+#: src/flsettings/wifi.c:1010
+msgid "Saved, "
+msgstr "Kayıtlı, "
+
+#: src/flsettings/wifi.c:1012
+msgid "(hidden)"
+msgstr "(gizli)"
+
+#: src/flsettings/wifi.c:1025
+msgid "Forgot %s."
+msgstr "%s unutuldu."
+
+#: src/flsettings/wifi.c:1036
+msgid "Connection"
+msgstr "Bağlantı"
+
+#: src/flsettings/wifi.c:1038
+msgid "No cable plugged in"
+msgstr "Kablo takılı değil"
+
+#: src/flsettings/wifi.c:1038
+msgid "No wired adapter"
+msgstr "Kablolu adaptör yok"
+
+#: src/flsettings/wifi.c:1042
+msgid "Wired"
+msgstr "Kablolu"
+
+#: src/flsettings/wifi.c:1056
+#: src/flsettings/wifi.c:1095
+msgid "Looking for the Wi-Fi service..."
+msgstr "Wi-Fi servisi aranıyor..."
+
+#: src/flsettings/wifi.c:1057
+#: src/flsettings/wifi.c:1100
+msgid "No Wi-Fi hardware found"
+msgstr "Wi-Fi donanımı bulunamadı"
+
+#: src/flsettings/wifi.c:1058
+msgid "Not allowed to use Wi-Fi"
+msgstr "Wi-Fi kullanma izni yok"
+
+#: src/flsettings/wifi.c:1059
+msgid "System message bus not available"
+msgstr "Sistem mesaj yolu kullanılamıyor"
+
+#: src/flsettings/wifi.c:1059
+msgid "Wi-Fi service not running"
+msgstr "Wi-Fi servisi çalışmıyor"
+
+#: src/flsettings/wifi.c:1065
+msgid "Networks"
+msgstr "Ağlar"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scanning..."
+msgstr "Taranıyor..."
+
+#: src/flsettings/wifi.c:1068
+msgid "Scan"
+msgstr "Tara"
+
+#: src/flsettings/wifi.c:1083
+msgid "The system message bus is not running"
+msgstr "Sistem mesaj yolu çalışmıyor"
+
+#: src/flsettings/wifi.c:1084
+msgid "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start"
+msgstr "Wi-Fi için D-Bus gerekir. Bir yönetici başlatabilir: /etc/rc.d/init.d/dbus start"
+
+#: src/flsettings/wifi.c:1087
+msgid "The Wi-Fi service (iwd) is not running"
+msgstr "Wi-Fi servisi (iwd) çalışmıyor"
+
+#: src/flsettings/wifi.c:1088
+msgid "An administrator can start it: /etc/rc.d/init.d/iwd start"
+msgstr "Bir yönetici başlatabilir: /etc/rc.d/init.d/iwd start"
+
+#: src/flsettings/wifi.c:1091
+msgid "You are not allowed to use Wi-Fi"
+msgstr "Wi-Fi kullanma izniniz yok"
+
+#: src/flsettings/wifi.c:1092
+msgid "Your account needs to be in the group seat (or netdev)."
+msgstr "Hesabınızın seat grubunda (ya da netdev) olması gerekir."
+
+#: src/flsettings/wifi.c:1101
+msgid "This computer has no Wi-Fi adapter, or its driver or firmware did not load."
+msgstr "Bu bilgisayarda Wi-Fi adaptörü yok ya da sürücüsü ya da donanım yazılımı yüklenmedi."
+
+#: src/flsettings/wifi.c:1103
+msgid "Wi-Fi is turned off"
+msgstr "Wi-Fi kapalı"
+
+#: src/flsettings/wifi.c:1103
+msgid "Use the switch above to turn it on."
+msgstr "Açmak için yukarıdaki anahtarı kullanın."
+
+#: src/flsettings/wifi.c:1114
+msgid "Looking for networks..."
+msgstr "Ağlar aranıyor..."
+
+#: src/flsettings/wifi.c:1114
+msgid "No networks found"
+msgstr "Ağ bulunamadı"
+
+#: src/flsettings/wifi.c:1115
+msgid "Press Scan to look again."
+msgstr "Yeniden aramak için Tara'ya basın."
+
+#: src/flsettings/workspaces.c:162
+msgid "Across"
+msgstr "Yatay"
+
+#: src/flsettings/workspaces.c:162
+msgid "How many workspaces side by side, 1 to 8"
+msgstr "Yan yana kaç çalışma alanı olsun, 1 ila 8"
+
+#: src/flsettings/workspaces.c:165
+msgid "Down"
+msgstr "Dikey"
+
+#: src/flsettings/workspaces.c:165
+msgid "How many rows of workspaces, 1 to 8"
+msgstr "Kaç sıra çalışma alanı olsun, 1 ila 8"
+
+#: src/flsettings/workspaces.c:170
+msgid "%d workspace"
+msgid_plural "%d workspaces"
+msgstr[0] "%d çalışma alanı"
+msgstr[1] "%d çalışma alanı"
+
+#: src/flsettings/workspaces.c:171
+msgid "%d across, %d down"
+msgstr "Yatay %d, dikey %d"
+
+#: src/flsettings/workspaces.c:176
+msgid "Quick choice"
+msgstr "Hızlı seçim"
+
+#: src/flsettings/workspaces.c:176
+msgid "Total number of workspaces"
+msgstr "Toplam çalışma alanı sayısı"
+
+#: src/flsettings/workspaces.c:192
+msgid "Windows on workspaces that are taken away move to the last workspace that is left."
+msgstr "Kaldırılan çalışma alanlarındaki pencereler, kalan son çalışma alanına taşınır."
+
+#: src/flsettings/workspaces.c:198
+msgid "Switch to the workspace next to this one"
+msgstr "Bunun yanındaki çalışma alanına geç"
+
+#: src/flsettings/workspaces.c:199
+msgid "Move the window to the workspace next to this one"
+msgstr "Pencereyi bunun yanındaki çalışma alanına taşı"
+
+#: src/flsettings/workspaces.c:200
+msgid "Overview of all workspaces"
+msgstr "Tüm çalışma alanlarına genel bakış"
+
+#: src/flsettings/workspaces.c:217
+msgid "In the panel, click a square of the workspace picture to go there, scroll over it to step through them, or right-click it to add or remove a workspace."
+msgstr "Panelde, çalışma alanı resminin bir karesine tıklayarak oraya geçin; üzerinde kaydırarak aralarında gezinin ya da sağ tıklayarak çalışma alanı ekleyin ya da kaldırın."

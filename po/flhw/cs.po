@@ -1,0 +1,552 @@
+# FreeLFS translation catalog: flhw, cs
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flhw/cs.po
+
+#: src/flhw/flhw.c:167
+msgid "Working"
+msgstr "Funguje"
+
+#: src/flhw/flhw.c:170
+msgid "No driver"
+msgstr "Chybí ovladač"
+
+#: src/flhw/flhw.c:173
+msgid "Firmware missing"
+msgstr "Chybí firmware"
+
+#: src/flhw/flhw.c:189
+msgid "This computer"
+msgstr "Tento počítač"
+
+#: src/flhw/flhw.c:192
+msgid "%d core, %d threads"
+msgid_plural "%d cores, %d threads"
+msgstr[0] "%d jádro, %d vláken"
+msgstr[1] "%d jádra, %d vláken"
+msgstr[2] "%d jader, %d vláken"
+
+#: src/flhw/flhw.c:193
+msgid "Processor"
+msgstr "Procesor"
+
+#: src/flhw/flhw.c:196
+msgid "Memory"
+msgstr "Paměť"
+
+#: src/flhw/flhw.c:196
+msgid "RAM"
+msgstr "RAM"
+
+#: src/flhw/flhw.c:200
+#: src/flhw/hw.c:187
+msgid "Graphics"
+msgstr "Grafika"
+
+#: src/flhw/flhw.c:201
+msgid "none found"
+msgstr "nenalezeno"
+
+#: src/flhw/flhw.c:205
+msgid "Disk"
+msgstr "Disk"
+
+#: src/flhw/flhw.c:210
+msgid "Start"
+msgstr "Start"
+
+#: src/flhw/flhw.c:210
+msgid "How the firmware starts FreeLFS"
+msgstr "Jak firmware spouští FreeLFS"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot on"
+msgstr ", Secure Boot zapnutý"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot off"
+msgstr ", Secure Boot vypnutý"
+
+#: src/flhw/flhw.c:215
+msgid "Kernel"
+msgstr "Jádro"
+
+#: src/flhw/flhw.c:215
+msgid "Linux"
+msgstr "Linux"
+
+#: src/flhw/flhw.c:219
+msgid "Temperature"
+msgstr "Teplota"
+
+#: src/flhw/flhw.c:219
+msgid "Processor, now"
+msgstr "Procesor, nyní"
+
+#: src/flhw/flhw.c:226
+msgid "Problems"
+msgstr "Problémy"
+
+#: src/flhw/flhw.c:238
+msgid "%s: the driver needs %s, which is not installed"
+msgstr "%s: ovladač potřebuje %s, které není nainstalováno"
+
+#: src/flhw/flhw.c:240
+msgid "%s: no driver took this device"
+msgstr "%s: žádný ovladač toto zařízení neobsluhuje"
+
+#: src/flhw/flhw.c:247
+msgid "Every device that needs a driver has one."
+msgstr "Každé zařízení, které ovladač potřebuje, ho má."
+
+#: src/flhw/flhw.c:251
+msgid "A device without a driver does not work yet. Save a report and attach it to a bug report: it names the device exactly, so the driver or firmware can be added."
+msgstr "Zařízení bez ovladače zatím nefunguje. Uložte hlášení a připojte ho k hlášení chyby: přesně pojmenuje zařízení, aby se mohl doplnit ovladač nebo firmware."
+
+#: src/flhw/flhw.c:256
+msgid "Save a hardware report"
+msgstr "Uložit hlášení o hardwaru"
+
+#: src/flhw/flhw.c:258
+msgid "Saved as %s"
+msgstr "Uloženo jako %s"
+
+#: src/flhw/flhw.c:260
+msgid "Could not save the report: %s"
+msgstr "Hlášení se nepodařilo uložit: %s"
+
+#: src/flhw/flhw.c:262
+msgid "Copy the report"
+msgstr "Zkopírovat hlášení"
+
+#: src/flhw/flhw.c:271
+msgid "The report is in the clipboard: paste it into a bug report or a forum post."
+msgstr "Hlášení je ve schránce: vložte ho do hlášení chyby nebo do příspěvku na fóru."
+
+#: src/flhw/flhw.c:274
+msgid "Look again"
+msgstr "Znovu hledat"
+
+#: src/flhw/flhw.c:276
+msgid "Looked at the hardware again."
+msgstr "Hardware znovu prohlédnut."
+
+#: src/flhw/flhw.c:280
+msgid "The report lists the parts, their drivers and the missing firmware. It holds no personal files and no network names."
+msgstr "Hlášení vypisuje části, jejich ovladače a chybějící firmware. Neobsahuje osobní soubory ani názvy sítí."
+
+#: src/flhw/flhw.c:291
+#: src/flhw/flhw.c:704
+msgid "Devices"
+msgstr "Zařízení"
+
+#: src/flhw/flhw.c:308
+msgid "%s, driver %s%s%s"
+msgstr "%s, ovladač %s%s%s"
+
+#: src/flhw/flhw.c:341
+msgid "Technical details are on (Advanced). The module is the name to use there."
+msgstr "Technické údaje jsou zapnuté (Pokročilé). Tam se použije název modulu."
+
+#: src/flhw/flhw.c:342
+msgid "Technical details (IDs, modules, firmware requests) can be shown on the Advanced page."
+msgstr "Technické údaje (ID, moduly, požadavky firmwaru) lze zobrazit na stránce Pokročilé."
+
+#: src/flhw/flhw.c:351
+msgid "Charging"
+msgstr "Nabíjí se"
+
+#: src/flhw/flhw.c:351
+msgid "On battery"
+msgstr "Na baterii"
+
+#: src/flhw/flhw.c:352
+msgid "Full"
+msgstr "Nabitá"
+
+#: src/flhw/flhw.c:352
+msgid "Plugged in, not charging"
+msgstr "Připojeno, nenabíjí se"
+
+#: src/flhw/flhw.c:359
+#: src/flhw/flhw.c:368
+#: src/flhw/flhw.c:704
+msgid "Battery"
+msgstr "Baterie"
+
+#: src/flhw/flhw.c:362
+msgid "This computer has no battery."
+msgstr "Tento počítač nemá baterii."
+
+#: src/flhw/flhw.c:370
+msgid "Charge"
+msgstr "Nabití"
+
+#: src/flhw/flhw.c:374
+msgid "Health"
+msgstr "Stav"
+
+#: src/flhw/flhw.c:374
+msgid "What it holds now, compared with when it was new"
+msgstr "Kolik pojme nyní oproti době, kdy byla nová"
+
+#: src/flhw/flhw.c:383
+#: src/flhw/flhw.c:396
+msgid "not reported"
+msgstr "neuvedeno"
+
+#: src/flhw/flhw.c:387
+msgid "Capacity"
+msgstr "Kapacita"
+
+#: src/flhw/flhw.c:387
+msgid "Full now / when new"
+msgstr "Nyní plná / když byla nová"
+
+#: src/flhw/flhw.c:392
+msgid "Charge cycles"
+msgstr "Počet nabíjecích cyklů"
+
+#: src/flhw/flhw.c:399
+msgid "Type"
+msgstr "Typ"
+
+#: src/flhw/flhw.c:405
+msgid "A battery loses capacity as it ages. Above 80 % it is in good shape; below 60 % it holds clearly less than when it was new. Settings > Power has sleep and the battery warnings."
+msgstr "Baterie s věkem ztrácí kapacitu. Nad 80 % je v dobrém stavu; pod 60 % drží výrazně méně než nová. Nastavení > Napájení obsahuje uspání a upozornění na baterii."
+
+#: src/flhw/flhw.c:455
+msgid "Sleep mode"
+msgstr "Režim spánku"
+
+#: src/flhw/flhw.c:455
+msgid "deep (S3) saves more power on some laptops; s2idle is what most new ones support"
+msgstr "deep (S3) šetří více energie u některých notebooků; s2idle podporuje většina novějších"
+
+#: src/flhw/flhw.c:456
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:464
+msgid "Default"
+msgstr "Výchozí"
+
+#: src/flhw/flhw.c:457
+msgid "PCIe power saving (ASPM)"
+msgstr "Úspora energie PCIe (ASPM)"
+
+#: src/flhw/flhw.c:457
+msgid "Off can fix Wi-Fi or disk dropouts; it costs battery time"
+msgstr "Vypnutí může opravit výpadky Wi-Fi nebo disku; stojí výdrž baterie"
+
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:462
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/flhw/flhw.c:459
+msgid "Graphics driver"
+msgstr "Ovladač grafiky"
+
+#: src/flhw/flhw.c:459
+msgid "Basic: the firmware's screen, no 3D, for a graphics driver that hangs"
+msgstr "Základní: obraz z firmwaru, bez 3D, pro ovladač grafiky, který se zasekává"
+
+#: src/flhw/flhw.c:460
+msgid "Normal"
+msgstr "Normální"
+
+#: src/flhw/flhw.c:460
+msgid "Basic"
+msgstr "Základní"
+
+#: src/flhw/flhw.c:461
+msgid "CPU security mitigations"
+msgstr "Ochrany zabezpečení CPU"
+
+#: src/flhw/flhw.c:461
+msgid "Off is faster on old processors and LESS SAFE: only on a computer nobody else uses"
+msgstr "Vypnutí zrychlí staré procesory, ale je MÉNĚ BEZPEČNÉ: jen na počítači, který nikdo jiný nepoužívá"
+
+#: src/flhw/flhw.c:462
+msgid "On"
+msgstr "Zapnuto"
+
+#: src/flhw/flhw.c:463
+msgid "IOMMU"
+msgstr "IOMMU"
+
+#: src/flhw/flhw.c:463
+msgid "Passthrough can help with some USB or network devices"
+msgstr "Passthrough může pomoci u některých zařízení USB nebo sítě"
+
+#: src/flhw/flhw.c:464
+msgid "Passthrough"
+msgstr "Passthrough"
+
+#: src/flhw/flhw.c:483
+#: src/flhw/flhw.c:704
+msgid "Advanced"
+msgstr "Pokročilé"
+
+#: src/flhw/flhw.c:487
+msgid "For people who know what they are doing. These settings change how the computer starts: a wrong one can stop a device, or the whole desktop, from working. Every change asks for your password and applies after a restart. The boot menu always offers \"FreeLFS (without the extra options)\" as the way back."
+msgstr "Pro ty, kdo vědí, co dělají. Tato nastavení mění způsob spouštění počítače: špatné může vypnout zařízení nebo celou plochu. Každá změna vyžaduje heslo a platí po restartu. Nabídka spouštění vždy nabízí \"FreeLFS (bez dodatečných voleb)\" jako cestu zpět."
+
+#: src/flhw/flhw.c:502
+msgid "ADVANCED"
+msgstr "POKROČILÉ"
+
+#: src/flhw/flhw.c:506
+msgid "Show technical details"
+msgstr "Zobrazit technické údaje"
+
+#: src/flhw/flhw.c:506
+msgid "IDs, bus addresses, modules and firmware requests in Devices"
+msgstr "ID, adresy sběrnice, moduly a požadavky firmwaru v Zařízeních"
+
+#: src/flhw/flhw.c:511
+msgid "The helper flhw-set did not answer: the settings below cannot be read or changed."
+msgstr "Pomocník flhw-set neodpověděl: níže uvedená nastavení nelze číst ani měnit."
+
+#: src/flhw/flhw.c:514
+msgid "This is the live system: nothing here would be kept after a restart, so these settings can only be changed on an installed FreeLFS."
+msgstr "Toto je živý systém: nic by se po restartu neuchovalo, proto lze tato nastavení měnit jen na nainstalovaném FreeLFS."
+
+#: src/flhw/flhw.c:519
+msgid "Kernel options"
+msgstr "Volby jádra"
+
+#: src/flhw/flhw.c:539
+msgid "All extra options (the choices above write into this line):"
+msgstr "Všechny dodatečné volby (výběr výše se zapisuje do tohoto řádku):"
+
+#: src/flhw/flhw.c:541
+msgid "none, e.g. pcie_aspm=off"
+msgstr "žádné, např. pcie_aspm=off"
+
+#: src/flhw/flhw.c:544
+#: src/flhw/flhw.c:545
+msgid "Apply after restart"
+msgstr "Použít po restartu"
+
+#: src/flhw/flhw.c:549
+msgid "Saved. The new options apply after a restart."
+msgstr "Uloženo. Nové volby platí po restartu."
+
+#: src/flhw/flhw.c:549
+msgid "The extra options are removed."
+msgstr "Dodatečné volby byly odstraněny."
+
+#: src/flhw/flhw.c:551
+msgid "Revert"
+msgstr "Vrátit"
+
+#: src/flhw/flhw.c:554
+msgid "Now in use: %s"
+msgstr "Právě použito: %s"
+
+#: src/flhw/flhw.c:554
+msgid "none"
+msgstr "žádné"
+
+#: src/flhw/flhw.c:559
+msgid "Drivers"
+msgstr "Ovladače"
+
+#: src/flhw/flhw.c:561
+msgid "The drivers in use (click one to fill it in):"
+msgstr "Používané ovladače (kliknutím jeden vyplníte):"
+
+#: src/flhw/flhw.c:589
+msgid "driver (module)"
+msgstr "ovladač (modul)"
+
+#: src/flhw/flhw.c:590
+msgid "Do not load it"
+msgstr "Nenačítat ho"
+
+#: src/flhw/flhw.c:593
+msgid "%s will not load after a restart."
+msgstr "%s se po restartu nenačte."
+
+#: src/flhw/flhw.c:597
+#: src/flhw/flhw.c:598
+msgid "Set the options"
+msgstr "Nastavit volby"
+
+#: src/flhw/flhw.c:597
+msgid "options, e.g. disable_aspm_l1=Y"
+msgstr "volby, např. disable_aspm_l1=Y"
+
+#: src/flhw/flhw.c:601
+msgid "The options of %s apply after a restart."
+msgstr "Volby %s platí po restartu."
+
+#: src/flhw/flhw.c:608
+msgid "Not loaded: %s"
+msgstr "Nenačteno: %s"
+
+#: src/flhw/flhw.c:610
+msgid "Load it again"
+msgstr "Načíst znovu"
+
+#: src/flhw/flhw.c:614
+msgid "Done. It loads again after a restart."
+msgstr "Hotovo. Po restartu se načte znovu."
+
+#: src/flhw/flhw.c:621
+msgid "Options of %s: %s"
+msgstr "Volby %s: %s"
+
+#: src/flhw/flhw.c:623
+msgid "Remove"
+msgstr "Odebrat"
+
+#: src/flhw/flhw.c:627
+msgid "Removed. The driver's defaults apply after a restart."
+msgstr "Odebráno. Výchozí nastavení ovladače platí po restartu."
+
+#: src/flhw/flhw.c:637
+msgid "Firmware the kernel asked for and did not find"
+msgstr "Firmware, který jádro požadovalo a nenašlo"
+
+#: src/flhw/flhw.c:644
+msgid "Often harmless: many drivers try several versions and use the one they find. A device that does not work and is listed here needs that file (the package linux-firmware)."
+msgstr "Často neškodné: mnoho ovladačů zkouší několik verzí a použije tu, kterou najde. Zařízení, které nefunguje a je zde uvedeno, potřebuje tento soubor (balíček linux-firmware)."
+
+#: src/flhw/flhw.c:648
+msgid "Undo"
+msgstr "Vrátit zpět"
+
+#: src/flhw/flhw.c:651
+msgid "Undo all advanced changes"
+msgstr "Vrátit zpět všechny pokročilé změny"
+
+#: src/flhw/flhw.c:654
+msgid "Remove every extra option and driver setting?"
+msgstr "Odebrat všechny dodatečné volby a nastavení ovladačů?"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:661
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:656
+msgid "Undo all"
+msgstr "Vrátit vše"
+
+#: src/flhw/flhw.c:658
+msgid "Everything is back to normal after a restart."
+msgstr "Po restartu je vše zase v normálu."
+
+#: src/flhw/flhw.c:704
+msgid "Overview"
+msgstr "Přehled"
+
+#: src/flhw/flhw.c:805
+msgid "Hardware"
+msgstr "Hardware"
+
+#: src/flhw/hw.c:170
+msgid "device"
+msgstr "zařízení"
+
+#: src/flhw/hw.c:187
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flhw/hw.c:187
+msgid "Network"
+msgstr "Síť"
+
+#: src/flhw/hw.c:187
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flhw/hw.c:187
+msgid "Sound"
+msgstr "Zvuk"
+
+#: src/flhw/hw.c:188
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/flhw/hw.c:188
+msgid "Disks and card readers"
+msgstr "Disky a čtečky karet"
+
+#: src/flhw/hw.c:188
+msgid "Keyboard, mouse and touchpad"
+msgstr "Klávesnice, myš a touchpad"
+
+#: src/flhw/hw.c:189
+msgid "USB"
+msgstr "USB"
+
+#: src/flhw/hw.c:189
+msgid "Other devices"
+msgstr "Ostatní zařízení"
+
+#: src/flhw/hw.c:309
+msgid "PCI device"
+msgstr "Zařízení PCI"
+
+#: src/flhw/hw.c:319
+msgid "shows the start screen"
+msgstr "zobrazuje úvodní obrazovku"
+
+#: src/flhw/hw.c:414
+msgid "USB device"
+msgstr "Zařízení USB"
+
+#: src/flhw/hw.c:480
+msgid "optical drive"
+msgstr "optická mechanika"
+
+#: src/flhw/hw.c:487
+msgid "no medium"
+msgstr "bez média"
+
+#: src/flhw/hw.c:660
+msgid "Unknown computer"
+msgstr "Neznámý počítač"
+
+#: src/flhw/hw.c:730
+msgid "BIOS (legacy)"
+msgstr "BIOS (legacy)"
+
+#: src/flhw/hw.c:870
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Nezměněno: heslo bylo špatné nebo změna selhala."
+
+#: src/flhw/hw.c:871
+msgid "Canceled. Nothing was changed."
+msgstr "Zrušeno. Nic se nezměnilo."
+
+#: src/flhw/hw.c:872
+msgid "That was not accepted: check the spelling. Options that the installer sets, or that would open a root shell, and the drivers the computer needs to start cannot be changed here."
+msgstr "Nebylo přijato: zkontrolujte pravopis. Volby, které nastavuje instalátor, volby, které by otevřely kořenový shell, a ovladače potřebné ke spuštění počítače zde nelze změnit."
+
+#: src/flhw/hw.c:874
+msgid "Only on an installed system: the live system keeps nothing after a restart."
+msgstr "Jen v nainstalovaném systému: živý systém po restartu nic neuchovává."
+
+#: src/flhw/hw.c:875
+msgid "This driver is built into the kernel; it cannot be kept from loading. A kernel option may turn it off instead."
+msgstr "Tento ovladač je zabudován do jádra; nelze mu zabránit v načtení. Místo toho ho může vypnout volba jádra."
+
+#: src/flhw/hw.c:877
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Je potřeba heslo, ale dialog pro heslo (flauth) nešel spustit. Nic se nezměnilo."
+
+#: src/flhw/hw.c:878
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Vyžaduje práva správce: účet musí být ve skupině seat."
+
+#: src/flhw/hw.c:879
+msgid "The helper flhw-set is not installed."
+msgstr "Pomocník flhw-set není nainstalován."
+
+#: src/flhw/hw.c:881
+msgid "It did not work (the helper says no)."
+msgstr "Nefungovalo to (pomocník odmítl)."

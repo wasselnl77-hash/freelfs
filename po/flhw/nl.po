@@ -1,0 +1,551 @@
+# FreeLFS translation catalog: flhw, nl
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flhw/nl.po
+
+#: src/flhw/flhw.c:167
+msgid "Working"
+msgstr "Bezig"
+
+#: src/flhw/flhw.c:170
+msgid "No driver"
+msgstr "Geen stuurprogramma"
+
+#: src/flhw/flhw.c:173
+msgid "Firmware missing"
+msgstr "Firmware ontbreekt"
+
+#: src/flhw/flhw.c:189
+msgid "This computer"
+msgstr "Deze computer"
+
+#: src/flhw/flhw.c:192
+msgid "%d core, %d threads"
+msgid_plural "%d cores, %d threads"
+msgstr[0] "%d kern, %d threads"
+msgstr[1] "%d kernen, %d threads"
+
+#: src/flhw/flhw.c:193
+msgid "Processor"
+msgstr "Processor"
+
+#: src/flhw/flhw.c:196
+msgid "Memory"
+msgstr "Geheugen"
+
+#: src/flhw/flhw.c:196
+msgid "RAM"
+msgstr "RAM"
+
+#: src/flhw/flhw.c:200
+#: src/flhw/hw.c:187
+msgid "Graphics"
+msgstr "Grafisch"
+
+#: src/flhw/flhw.c:201
+msgid "none found"
+msgstr "niets gevonden"
+
+#: src/flhw/flhw.c:205
+msgid "Disk"
+msgstr "Schijf"
+
+#: src/flhw/flhw.c:210
+msgid "Start"
+msgstr "Start"
+
+#: src/flhw/flhw.c:210
+msgid "How the firmware starts FreeLFS"
+msgstr "Hoe de firmware FreeLFS opstart"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot on"
+msgstr ", Secure Boot aan"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot off"
+msgstr ", Secure Boot uit"
+
+#: src/flhw/flhw.c:215
+msgid "Kernel"
+msgstr "Kernel"
+
+#: src/flhw/flhw.c:215
+msgid "Linux"
+msgstr "Linux"
+
+#: src/flhw/flhw.c:219
+msgid "Temperature"
+msgstr "Temperatuur"
+
+#: src/flhw/flhw.c:219
+msgid "Processor, now"
+msgstr "Processor, nu"
+
+#: src/flhw/flhw.c:226
+msgid "Problems"
+msgstr "Problemen"
+
+#: src/flhw/flhw.c:238
+msgid "%s: the driver needs %s, which is not installed"
+msgstr "%s: het stuurprogramma heeft %s nodig, dat niet is geïnstalleerd"
+
+#: src/flhw/flhw.c:240
+msgid "%s: no driver took this device"
+msgstr "%s: geen enkel stuurprogramma heeft dit apparaat overgenomen"
+
+#: src/flhw/flhw.c:247
+msgid "Every device that needs a driver has one."
+msgstr "Elk apparaat dat een stuurprogramma nodig heeft, heeft er een."
+
+#: src/flhw/flhw.c:251
+msgid "A device without a driver does not work yet. Save a report and attach it to a bug report: it names the device exactly, so the driver or firmware can be added."
+msgstr "Een apparaat zonder stuurprogramma werkt nog niet. Sla een rapport op en voeg het toe aan een foutmelding: het noemt het apparaat precies, zodat het stuurprogramma of de firmware kan worden toegevoegd."
+
+#: src/flhw/flhw.c:256
+msgid "Save a hardware report"
+msgstr "Een hardwarerapport opslaan"
+
+#: src/flhw/flhw.c:258
+msgid "Saved as %s"
+msgstr "Opgeslagen als %s"
+
+#: src/flhw/flhw.c:260
+msgid "Could not save the report: %s"
+msgstr "Het rapport kon niet worden opgeslagen: %s"
+
+#: src/flhw/flhw.c:262
+msgid "Copy the report"
+msgstr "Het rapport kopiëren"
+
+#: src/flhw/flhw.c:271
+msgid "The report is in the clipboard: paste it into a bug report or a forum post."
+msgstr "Het rapport staat op het klembord: plak het in een foutmelding of een forumbericht."
+
+#: src/flhw/flhw.c:274
+msgid "Look again"
+msgstr "Opnieuw kijken"
+
+#: src/flhw/flhw.c:276
+msgid "Looked at the hardware again."
+msgstr "De hardware is opnieuw bekeken."
+
+#: src/flhw/flhw.c:280
+msgid "The report lists the parts, their drivers and the missing firmware. It holds no personal files and no network names."
+msgstr "Het rapport toont de onderdelen, hun stuurprogramma's en de ontbrekende firmware. Het bevat geen persoonlijke bestanden en geen netwerknamen."
+
+#: src/flhw/flhw.c:291
+#: src/flhw/flhw.c:704
+msgid "Devices"
+msgstr "Apparaten"
+
+#: src/flhw/flhw.c:308
+msgid "%s, driver %s%s%s"
+msgstr "%s, stuurprogramma %s%s%s"
+
+#: src/flhw/flhw.c:341
+msgid "Technical details are on (Advanced). The module is the name to use there."
+msgstr "Technische details staan aan (Geavanceerd). De module is de naam die daar gebruikt moet worden."
+
+#: src/flhw/flhw.c:342
+msgid "Technical details (IDs, modules, firmware requests) can be shown on the Advanced page."
+msgstr "Technische details (ID's, modules, firmwareverzoeken) kunnen op de pagina Geavanceerd worden getoond."
+
+#: src/flhw/flhw.c:351
+msgid "Charging"
+msgstr "Wordt opgeladen"
+
+#: src/flhw/flhw.c:351
+msgid "On battery"
+msgstr "Op batterij"
+
+#: src/flhw/flhw.c:352
+msgid "Full"
+msgstr "Vol"
+
+#: src/flhw/flhw.c:352
+msgid "Plugged in, not charging"
+msgstr "Aangesloten, niet aan het laden"
+
+#: src/flhw/flhw.c:359
+#: src/flhw/flhw.c:368
+#: src/flhw/flhw.c:704
+msgid "Battery"
+msgstr "Batterij"
+
+#: src/flhw/flhw.c:362
+msgid "This computer has no battery."
+msgstr "Deze computer heeft geen batterij."
+
+#: src/flhw/flhw.c:370
+msgid "Charge"
+msgstr "Lading"
+
+#: src/flhw/flhw.c:374
+msgid "Health"
+msgstr "Gezondheid"
+
+#: src/flhw/flhw.c:374
+msgid "What it holds now, compared with when it was new"
+msgstr "Wat er nu in zit, vergeleken met toen hij nieuw was"
+
+#: src/flhw/flhw.c:383
+#: src/flhw/flhw.c:396
+msgid "not reported"
+msgstr "niet opgegeven"
+
+#: src/flhw/flhw.c:387
+msgid "Capacity"
+msgstr "Capaciteit"
+
+#: src/flhw/flhw.c:387
+msgid "Full now / when new"
+msgstr "Nu vol / toen nieuw"
+
+#: src/flhw/flhw.c:392
+msgid "Charge cycles"
+msgstr "Oplaadcycli"
+
+#: src/flhw/flhw.c:399
+msgid "Type"
+msgstr "Type"
+
+#: src/flhw/flhw.c:405
+msgid "A battery loses capacity as it ages. Above 80 % it is in good shape; below 60 % it holds clearly less than when it was new. Settings > Power has sleep and the battery warnings."
+msgstr "Een batterij verliest capaciteit naarmate hij ouder wordt. Boven 80 % is hij in goede staat; onder 60 % houdt hij duidelijk minder vast dan toen hij nieuw was. Energie bevat slaapstand en de batterijwaarschuwingen."
+
+#: src/flhw/flhw.c:455
+msgid "Sleep mode"
+msgstr "Slaapstand"
+
+#: src/flhw/flhw.c:455
+msgid "deep (S3) saves more power on some laptops; s2idle is what most new ones support"
+msgstr "deep (S3) bespaart op sommige laptops meer stroom; s2idle is wat de meeste nieuwe ondersteunen"
+
+#: src/flhw/flhw.c:456
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:464
+msgid "Default"
+msgstr "Standaard"
+
+#: src/flhw/flhw.c:457
+msgid "PCIe power saving (ASPM)"
+msgstr "PCIe-energiebesparing (ASPM)"
+
+#: src/flhw/flhw.c:457
+msgid "Off can fix Wi-Fi or disk dropouts; it costs battery time"
+msgstr "Uit kan Wi-Fi- of schijfstoringen verhelpen; het kost batterijtijd"
+
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:462
+msgid "Off"
+msgstr "Uit"
+
+#: src/flhw/flhw.c:459
+msgid "Graphics driver"
+msgstr "Grafisch stuurprogramma"
+
+#: src/flhw/flhw.c:459
+msgid "Basic: the firmware's screen, no 3D, for a graphics driver that hangs"
+msgstr "Basis: het scherm van de firmware, zonder 3D, voor een grafisch stuurprogramma dat blijft hangen"
+
+#: src/flhw/flhw.c:460
+msgid "Normal"
+msgstr "Normaal"
+
+#: src/flhw/flhw.c:460
+msgid "Basic"
+msgstr "Basis"
+
+#: src/flhw/flhw.c:461
+msgid "CPU security mitigations"
+msgstr "CPU-beveiligingsmaatregelen"
+
+#: src/flhw/flhw.c:461
+msgid "Off is faster on old processors and LESS SAFE: only on a computer nobody else uses"
+msgstr "Uit is sneller op oude processors en MINDER VEILIG: alleen op een computer die niemand anders gebruikt"
+
+#: src/flhw/flhw.c:462
+msgid "On"
+msgstr "Aan"
+
+#: src/flhw/flhw.c:463
+msgid "IOMMU"
+msgstr "IOMMU"
+
+#: src/flhw/flhw.c:463
+msgid "Passthrough can help with some USB or network devices"
+msgstr "Passthrough kan helpen bij sommige usb- of netwerkapparaten"
+
+#: src/flhw/flhw.c:464
+msgid "Passthrough"
+msgstr "Passthrough"
+
+#: src/flhw/flhw.c:483
+#: src/flhw/flhw.c:704
+msgid "Advanced"
+msgstr "Geavanceerd"
+
+#: src/flhw/flhw.c:487
+msgid "For people who know what they are doing. These settings change how the computer starts: a wrong one can stop a device, or the whole desktop, from working. Every change asks for your password and applies after a restart. The boot menu always offers \"FreeLFS (without the extra options)\" as the way back."
+msgstr "Voor wie weet wat hij doet. Deze instellingen veranderen hoe de computer opstart: een verkeerde kan een apparaat of het hele bureaublad onbruikbaar maken. Elke wijziging vraagt om je wachtwoord en geldt na een herstart. Het opstartmenu biedt altijd «FreeLFS (zonder de extra opties)» als terugweg aan."
+
+#: src/flhw/flhw.c:502
+msgid "ADVANCED"
+msgstr "GEAVANCEERD"
+
+#: src/flhw/flhw.c:506
+msgid "Show technical details"
+msgstr "Technische details tonen"
+
+#: src/flhw/flhw.c:506
+msgid "IDs, bus addresses, modules and firmware requests in Devices"
+msgstr "ID's, busadressen, modules en firmwareverzoeken in Apparaten"
+
+#: src/flhw/flhw.c:511
+msgid "The helper flhw-set did not answer: the settings below cannot be read or changed."
+msgstr "Het hulpprogramma flhw-set heeft niet geantwoord: de instellingen hieronder kunnen niet worden gelezen of gewijzigd."
+
+#: src/flhw/flhw.c:514
+msgid "This is the live system: nothing here would be kept after a restart, so these settings can only be changed on an installed FreeLFS."
+msgstr "Dit is het live-systeem: niets hier wordt na een herstart bewaard, dus deze instellingen kunnen alleen op een geïnstalleerd FreeLFS worden gewijzigd."
+
+#: src/flhw/flhw.c:519
+msgid "Kernel options"
+msgstr "Kernelopties"
+
+#: src/flhw/flhw.c:539
+msgid "All extra options (the choices above write into this line):"
+msgstr "Alle extra opties (de keuzes hierboven schrijven naar deze regel):"
+
+#: src/flhw/flhw.c:541
+msgid "none, e.g. pcie_aspm=off"
+msgstr "geen, bijv. pcie_aspm=off"
+
+#: src/flhw/flhw.c:544
+#: src/flhw/flhw.c:545
+msgid "Apply after restart"
+msgstr "Toepassen na herstart"
+
+#: src/flhw/flhw.c:549
+msgid "Saved. The new options apply after a restart."
+msgstr "Opgeslagen. De nieuwe opties gelden na een herstart."
+
+#: src/flhw/flhw.c:549
+msgid "The extra options are removed."
+msgstr "De extra opties zijn verwijderd."
+
+#: src/flhw/flhw.c:551
+msgid "Revert"
+msgstr "Terugzetten"
+
+#: src/flhw/flhw.c:554
+msgid "Now in use: %s"
+msgstr "Nu in gebruik: %s"
+
+#: src/flhw/flhw.c:554
+msgid "none"
+msgstr "geen"
+
+#: src/flhw/flhw.c:559
+msgid "Drivers"
+msgstr "Stuurprogramma's"
+
+#: src/flhw/flhw.c:561
+msgid "The drivers in use (click one to fill it in):"
+msgstr "De stuurprogramma's in gebruik (klik op één om het in te vullen):"
+
+#: src/flhw/flhw.c:589
+msgid "driver (module)"
+msgstr "stuurprogramma (module)"
+
+#: src/flhw/flhw.c:590
+msgid "Do not load it"
+msgstr "Niet laden"
+
+#: src/flhw/flhw.c:593
+msgid "%s will not load after a restart."
+msgstr "%s wordt na een herstart niet geladen."
+
+#: src/flhw/flhw.c:597
+#: src/flhw/flhw.c:598
+msgid "Set the options"
+msgstr "De opties instellen"
+
+#: src/flhw/flhw.c:597
+msgid "options, e.g. disable_aspm_l1=Y"
+msgstr "opties, bijv. disable_aspm_l1=Y"
+
+#: src/flhw/flhw.c:601
+msgid "The options of %s apply after a restart."
+msgstr "De opties van %s gelden na een herstart."
+
+#: src/flhw/flhw.c:608
+msgid "Not loaded: %s"
+msgstr "Niet geladen: %s"
+
+#: src/flhw/flhw.c:610
+msgid "Load it again"
+msgstr "Opnieuw laden"
+
+#: src/flhw/flhw.c:614
+msgid "Done. It loads again after a restart."
+msgstr "Klaar. Het wordt na een herstart weer geladen."
+
+#: src/flhw/flhw.c:621
+msgid "Options of %s: %s"
+msgstr "Opties van %s: %s"
+
+#: src/flhw/flhw.c:623
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: src/flhw/flhw.c:627
+msgid "Removed. The driver's defaults apply after a restart."
+msgstr "Verwijderd. De standaardinstellingen van het stuurprogramma gelden na een herstart."
+
+#: src/flhw/flhw.c:637
+msgid "Firmware the kernel asked for and did not find"
+msgstr "Firmware die de kernel vroeg en niet vond"
+
+#: src/flhw/flhw.c:644
+msgid "Often harmless: many drivers try several versions and use the one they find. A device that does not work and is listed here needs that file (the package linux-firmware)."
+msgstr "Vaak onschuldig: veel stuurprogramma's proberen meerdere versies en gebruiken de eerste die ze vinden. Een apparaat dat niet werkt en hier staat, heeft dat bestand nodig (het pakket linux-firmware)."
+
+#: src/flhw/flhw.c:648
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: src/flhw/flhw.c:651
+msgid "Undo all advanced changes"
+msgstr "Alle geavanceerde wijzigingen ongedaan maken"
+
+#: src/flhw/flhw.c:654
+msgid "Remove every extra option and driver setting?"
+msgstr "Alle extra opties en stuurprogramma-instellingen verwijderen?"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:661
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:656
+msgid "Undo all"
+msgstr "Alles ongedaan maken"
+
+#: src/flhw/flhw.c:658
+msgid "Everything is back to normal after a restart."
+msgstr "Alles is na een herstart weer normaal."
+
+#: src/flhw/flhw.c:704
+msgid "Overview"
+msgstr "Overzicht"
+
+#: src/flhw/flhw.c:805
+msgid "Hardware"
+msgstr "Hardware"
+
+#: src/flhw/hw.c:170
+msgid "device"
+msgstr "apparaat"
+
+#: src/flhw/hw.c:187
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flhw/hw.c:187
+msgid "Network"
+msgstr "Netwerk"
+
+#: src/flhw/hw.c:187
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flhw/hw.c:187
+msgid "Sound"
+msgstr "Geluid"
+
+#: src/flhw/hw.c:188
+msgid "Camera"
+msgstr "Camera"
+
+#: src/flhw/hw.c:188
+msgid "Disks and card readers"
+msgstr "Schijven en kaartlezers"
+
+#: src/flhw/hw.c:188
+msgid "Keyboard, mouse and touchpad"
+msgstr "Toetsenbord, muis en touchpad"
+
+#: src/flhw/hw.c:189
+msgid "USB"
+msgstr "USB"
+
+#: src/flhw/hw.c:189
+msgid "Other devices"
+msgstr "Overige apparaten"
+
+#: src/flhw/hw.c:309
+msgid "PCI device"
+msgstr "PCI-apparaat"
+
+#: src/flhw/hw.c:319
+msgid "shows the start screen"
+msgstr "toont het startscherm"
+
+#: src/flhw/hw.c:414
+msgid "USB device"
+msgstr "USB-apparaat"
+
+#: src/flhw/hw.c:480
+msgid "optical drive"
+msgstr "optisch station"
+
+#: src/flhw/hw.c:487
+msgid "no medium"
+msgstr "geen medium"
+
+#: src/flhw/hw.c:660
+msgid "Unknown computer"
+msgstr "Onbekende computer"
+
+#: src/flhw/hw.c:730
+msgid "BIOS (legacy)"
+msgstr "BIOS (legacy)"
+
+#: src/flhw/hw.c:870
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Niet gewijzigd: het wachtwoord was onjuist, of de wijziging is mislukt."
+
+#: src/flhw/hw.c:871
+msgid "Canceled. Nothing was changed."
+msgstr "Geannuleerd. Er is niets veranderd."
+
+#: src/flhw/hw.c:872
+msgid "That was not accepted: check the spelling. Options that the installer sets, or that would open a root shell, and the drivers the computer needs to start cannot be changed here."
+msgstr "Niet geaccepteerd: controleer de spelling. Opties die het installatieprogramma instelt, of die een root-shell zouden openen, en de stuurprogramma's die de computer nodig heeft om op te starten, kunnen hier niet worden gewijzigd."
+
+#: src/flhw/hw.c:874
+msgid "Only on an installed system: the live system keeps nothing after a restart."
+msgstr "Alleen op een geïnstalleerd systeem: het live-systeem bewaart niets na een herstart."
+
+#: src/flhw/hw.c:875
+msgid "This driver is built into the kernel; it cannot be kept from loading. A kernel option may turn it off instead."
+msgstr "Dit stuurprogramma zit in de kernel ingebouwd; het kan niet worden tegengehouden om te laden. Een kernelopcie kan het in plaats daarvan uitschakelen."
+
+#: src/flhw/hw.c:877
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Je wachtwoord is nodig, maar het wachtwoordvenster (flauth) kon niet worden gestart. Er is niets veranderd."
+
+#: src/flhw/hw.c:878
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Beheerdersrechten nodig: het account moet in de groep seat zitten."
+
+#: src/flhw/hw.c:879
+msgid "The helper flhw-set is not installed."
+msgstr "Het hulpprogramma flhw-set is niet geïnstalleerd."
+
+#: src/flhw/hw.c:881
+msgid "It did not work (the helper says no)."
+msgstr "Het werkte niet (het hulpprogramma weigert)."

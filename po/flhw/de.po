@@ -1,0 +1,551 @@
+# FreeLFS translation catalog: flhw, de
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flhw/de.po
+
+#: src/flhw/flhw.c:167
+msgid "Working"
+msgstr "Funktioniert"
+
+#: src/flhw/flhw.c:170
+msgid "No driver"
+msgstr "Kein Treiber"
+
+#: src/flhw/flhw.c:173
+msgid "Firmware missing"
+msgstr "Firmware fehlt"
+
+#: src/flhw/flhw.c:189
+msgid "This computer"
+msgstr "Dieser Computer"
+
+#: src/flhw/flhw.c:192
+msgid "%d core, %d threads"
+msgid_plural "%d cores, %d threads"
+msgstr[0] "%d Kern, %d Threads"
+msgstr[1] "%d Kerne, %d Threads"
+
+#: src/flhw/flhw.c:193
+msgid "Processor"
+msgstr "Prozessor"
+
+#: src/flhw/flhw.c:196
+msgid "Memory"
+msgstr "Arbeitsspeicher"
+
+#: src/flhw/flhw.c:196
+msgid "RAM"
+msgstr "RAM"
+
+#: src/flhw/flhw.c:200
+#: src/flhw/hw.c:187
+msgid "Graphics"
+msgstr "Grafik"
+
+#: src/flhw/flhw.c:201
+msgid "none found"
+msgstr "keine gefunden"
+
+#: src/flhw/flhw.c:205
+msgid "Disk"
+msgstr "Festplatte"
+
+#: src/flhw/flhw.c:210
+msgid "Start"
+msgstr "Start"
+
+#: src/flhw/flhw.c:210
+msgid "How the firmware starts FreeLFS"
+msgstr "Wie die Firmware FreeLFS startet"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot on"
+msgstr ", Secure Boot an"
+
+#: src/flhw/flhw.c:212
+msgid ", Secure Boot off"
+msgstr ", Secure Boot aus"
+
+#: src/flhw/flhw.c:215
+msgid "Kernel"
+msgstr "Kernel"
+
+#: src/flhw/flhw.c:215
+msgid "Linux"
+msgstr "Linux"
+
+#: src/flhw/flhw.c:219
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: src/flhw/flhw.c:219
+msgid "Processor, now"
+msgstr "Prozessor, jetzt"
+
+#: src/flhw/flhw.c:226
+msgid "Problems"
+msgstr "Probleme"
+
+#: src/flhw/flhw.c:238
+msgid "%s: the driver needs %s, which is not installed"
+msgstr "%s: Der Treiber braucht %s, das nicht installiert ist"
+
+#: src/flhw/flhw.c:240
+msgid "%s: no driver took this device"
+msgstr "%s: Kein Treiber hat dieses Gerät übernommen"
+
+#: src/flhw/flhw.c:247
+msgid "Every device that needs a driver has one."
+msgstr "Jedes Gerät, das einen Treiber braucht, hat einen."
+
+#: src/flhw/flhw.c:251
+msgid "A device without a driver does not work yet. Save a report and attach it to a bug report: it names the device exactly, so the driver or firmware can be added."
+msgstr "Ein Gerät ohne Treiber funktioniert noch nicht. Speichern Sie einen Bericht und hängen Sie ihn an eine Fehlermeldung an: Er nennt das Gerät genau, damit Treiber oder Firmware ergänzt werden können."
+
+#: src/flhw/flhw.c:256
+msgid "Save a hardware report"
+msgstr "Hardware-Bericht speichern"
+
+#: src/flhw/flhw.c:258
+msgid "Saved as %s"
+msgstr "Gespeichert als %s"
+
+#: src/flhw/flhw.c:260
+msgid "Could not save the report: %s"
+msgstr "Bericht konnte nicht gespeichert werden: %s"
+
+#: src/flhw/flhw.c:262
+msgid "Copy the report"
+msgstr "Bericht kopieren"
+
+#: src/flhw/flhw.c:271
+msgid "The report is in the clipboard: paste it into a bug report or a forum post."
+msgstr "Der Bericht ist in der Zwischenablage: Fügen Sie ihn in eine Fehlermeldung oder einen Forenbeitrag ein."
+
+#: src/flhw/flhw.c:274
+msgid "Look again"
+msgstr "Neu einlesen"
+
+#: src/flhw/flhw.c:276
+msgid "Looked at the hardware again."
+msgstr "Die Hardware wurde neu eingelesen."
+
+#: src/flhw/flhw.c:280
+msgid "The report lists the parts, their drivers and the missing firmware. It holds no personal files and no network names."
+msgstr "Der Bericht nennt die Teile, ihre Treiber und die fehlende Firmware. Er enthält keine persönlichen Dateien und keine Netzwerknamen."
+
+#: src/flhw/flhw.c:291
+#: src/flhw/flhw.c:704
+msgid "Devices"
+msgstr "Geräte"
+
+#: src/flhw/flhw.c:308
+msgid "%s, driver %s%s%s"
+msgstr "%s, Treiber %s%s%s"
+
+#: src/flhw/flhw.c:341
+msgid "Technical details are on (Advanced). The module is the name to use there."
+msgstr "Technische Details sind an (Erweitert). Das Modul ist der Name, den Sie dort verwenden."
+
+#: src/flhw/flhw.c:342
+msgid "Technical details (IDs, modules, firmware requests) can be shown on the Advanced page."
+msgstr "Technische Details (IDs, Module, Firmware-Anfragen) lassen sich auf der Seite Erweitert einblenden."
+
+#: src/flhw/flhw.c:351
+msgid "Charging"
+msgstr "Wird geladen"
+
+#: src/flhw/flhw.c:351
+msgid "On battery"
+msgstr "Akkubetrieb"
+
+#: src/flhw/flhw.c:352
+msgid "Full"
+msgstr "Voll"
+
+#: src/flhw/flhw.c:352
+msgid "Plugged in, not charging"
+msgstr "Angeschlossen, lädt nicht"
+
+#: src/flhw/flhw.c:359
+#: src/flhw/flhw.c:368
+#: src/flhw/flhw.c:704
+msgid "Battery"
+msgstr "Akku"
+
+#: src/flhw/flhw.c:362
+msgid "This computer has no battery."
+msgstr "Dieser Computer hat keinen Akku."
+
+#: src/flhw/flhw.c:370
+msgid "Charge"
+msgstr "Ladung"
+
+#: src/flhw/flhw.c:374
+msgid "Health"
+msgstr "Zustand"
+
+#: src/flhw/flhw.c:374
+msgid "What it holds now, compared with when it was new"
+msgstr "Was er jetzt fasst, verglichen mit neu"
+
+#: src/flhw/flhw.c:383
+#: src/flhw/flhw.c:396
+msgid "not reported"
+msgstr "nicht gemeldet"
+
+#: src/flhw/flhw.c:387
+msgid "Capacity"
+msgstr "Kapazität"
+
+#: src/flhw/flhw.c:387
+msgid "Full now / when new"
+msgstr "Voll jetzt / neu"
+
+#: src/flhw/flhw.c:392
+msgid "Charge cycles"
+msgstr "Ladezyklen"
+
+#: src/flhw/flhw.c:399
+msgid "Type"
+msgstr "Typ"
+
+#: src/flhw/flhw.c:405
+msgid "A battery loses capacity as it ages. Above 80 % it is in good shape; below 60 % it holds clearly less than when it was new. Settings > Power has sleep and the battery warnings."
+msgstr "Ein Akku verliert mit dem Alter an Kapazität. Über 80 % ist er in gutem Zustand; unter 60 % fasst er deutlich weniger als neu. Bereitschaft und Akkuwarnungen finden Sie unter Einstellungen > Energie."
+
+#: src/flhw/flhw.c:455
+msgid "Sleep mode"
+msgstr "Bereitschaftsmodus"
+
+#: src/flhw/flhw.c:455
+msgid "deep (S3) saves more power on some laptops; s2idle is what most new ones support"
+msgstr "deep (S3) spart auf manchen Laptops mehr Strom; s2idle unterstützen die meisten neuen"
+
+#: src/flhw/flhw.c:456
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:464
+msgid "Default"
+msgstr "Standard"
+
+#: src/flhw/flhw.c:457
+msgid "PCIe power saving (ASPM)"
+msgstr "PCIe-Stromsparen (ASPM)"
+
+#: src/flhw/flhw.c:457
+msgid "Off can fix Wi-Fi or disk dropouts; it costs battery time"
+msgstr "Aus kann WLAN- oder Festplattenaussetzer beheben; es kostet Akkulaufzeit"
+
+#: src/flhw/flhw.c:458
+#: src/flhw/flhw.c:462
+msgid "Off"
+msgstr "Aus"
+
+#: src/flhw/flhw.c:459
+msgid "Graphics driver"
+msgstr "Grafiktreiber"
+
+#: src/flhw/flhw.c:459
+msgid "Basic: the firmware's screen, no 3D, for a graphics driver that hangs"
+msgstr "Einfach: das Bild der Firmware, kein 3D, für einen Grafiktreiber, der hängt"
+
+#: src/flhw/flhw.c:460
+msgid "Normal"
+msgstr "Normal"
+
+#: src/flhw/flhw.c:460
+msgid "Basic"
+msgstr "Einfach"
+
+#: src/flhw/flhw.c:461
+msgid "CPU security mitigations"
+msgstr "CPU-Sicherheitsmaßnahmen"
+
+#: src/flhw/flhw.c:461
+msgid "Off is faster on old processors and LESS SAFE: only on a computer nobody else uses"
+msgstr "Aus ist auf alten Prozessoren schneller und WENIGER SICHER: nur auf einem Computer, den sonst niemand nutzt"
+
+#: src/flhw/flhw.c:462
+msgid "On"
+msgstr "An"
+
+#: src/flhw/flhw.c:463
+msgid "IOMMU"
+msgstr "IOMMU"
+
+#: src/flhw/flhw.c:463
+msgid "Passthrough can help with some USB or network devices"
+msgstr "Passthrough kann bei manchen USB- oder Netzwerkgeräten helfen"
+
+#: src/flhw/flhw.c:464
+msgid "Passthrough"
+msgstr "Passthrough"
+
+#: src/flhw/flhw.c:483
+#: src/flhw/flhw.c:704
+msgid "Advanced"
+msgstr "Erweitert"
+
+#: src/flhw/flhw.c:487
+msgid "For people who know what they are doing. These settings change how the computer starts: a wrong one can stop a device, or the whole desktop, from working. Every change asks for your password and applies after a restart. The boot menu always offers \"FreeLFS (without the extra options)\" as the way back."
+msgstr "Für Leute, die wissen, was sie tun. Diese Einstellungen ändern, wie der Computer startet: Eine falsche kann ein Gerät oder die ganze Oberfläche lahmlegen. Jede Änderung fragt nach Ihrem Passwort und gilt nach einem Neustart. Das Startmenü bietet immer \"FreeLFS (without the extra options)\" als Weg zurück."
+
+#: src/flhw/flhw.c:502
+msgid "ADVANCED"
+msgstr "ERWEITERT"
+
+#: src/flhw/flhw.c:506
+msgid "Show technical details"
+msgstr "Technische Details zeigen"
+
+#: src/flhw/flhw.c:506
+msgid "IDs, bus addresses, modules and firmware requests in Devices"
+msgstr "IDs, Busadressen, Module und Firmware-Anfragen unter Geräte"
+
+#: src/flhw/flhw.c:511
+msgid "The helper flhw-set did not answer: the settings below cannot be read or changed."
+msgstr "Das Hilfsprogramm flhw-set hat nicht geantwortet: Die Einstellungen unten lassen sich weder lesen noch ändern."
+
+#: src/flhw/flhw.c:514
+msgid "This is the live system: nothing here would be kept after a restart, so these settings can only be changed on an installed FreeLFS."
+msgstr "Dies ist das Live-System: Nach einem Neustart bliebe nichts erhalten, daher lassen sich diese Einstellungen nur in einem installierten FreeLFS ändern."
+
+#: src/flhw/flhw.c:519
+msgid "Kernel options"
+msgstr "Kernel-Optionen"
+
+#: src/flhw/flhw.c:539
+msgid "All extra options (the choices above write into this line):"
+msgstr "Alle zusätzlichen Optionen (die Auswahl oben schreibt in diese Zeile):"
+
+#: src/flhw/flhw.c:541
+msgid "none, e.g. pcie_aspm=off"
+msgstr "keine, z. B. pcie_aspm=off"
+
+#: src/flhw/flhw.c:544
+#: src/flhw/flhw.c:545
+msgid "Apply after restart"
+msgstr "Nach Neustart anwenden"
+
+#: src/flhw/flhw.c:549
+msgid "Saved. The new options apply after a restart."
+msgstr "Gespeichert. Die neuen Optionen gelten nach einem Neustart."
+
+#: src/flhw/flhw.c:549
+msgid "The extra options are removed."
+msgstr "Die zusätzlichen Optionen sind entfernt."
+
+#: src/flhw/flhw.c:551
+msgid "Revert"
+msgstr "Zurücksetzen"
+
+#: src/flhw/flhw.c:554
+msgid "Now in use: %s"
+msgstr "Jetzt aktiv: %s"
+
+#: src/flhw/flhw.c:554
+msgid "none"
+msgstr "keine"
+
+#: src/flhw/flhw.c:559
+msgid "Drivers"
+msgstr "Treiber"
+
+#: src/flhw/flhw.c:561
+msgid "The drivers in use (click one to fill it in):"
+msgstr "Die aktiven Treiber (zum Übernehmen anklicken):"
+
+#: src/flhw/flhw.c:589
+msgid "driver (module)"
+msgstr "Treiber (Modul)"
+
+#: src/flhw/flhw.c:590
+msgid "Do not load it"
+msgstr "Nicht laden"
+
+#: src/flhw/flhw.c:593
+msgid "%s will not load after a restart."
+msgstr "%s wird nach einem Neustart nicht geladen."
+
+#: src/flhw/flhw.c:597
+#: src/flhw/flhw.c:598
+msgid "Set the options"
+msgstr "Optionen setzen"
+
+#: src/flhw/flhw.c:597
+msgid "options, e.g. disable_aspm_l1=Y"
+msgstr "Optionen, z. B. disable_aspm_l1=Y"
+
+#: src/flhw/flhw.c:601
+msgid "The options of %s apply after a restart."
+msgstr "Die Optionen von %s gelten nach einem Neustart."
+
+#: src/flhw/flhw.c:608
+msgid "Not loaded: %s"
+msgstr "Nicht geladen: %s"
+
+#: src/flhw/flhw.c:610
+msgid "Load it again"
+msgstr "Wieder laden"
+
+#: src/flhw/flhw.c:614
+msgid "Done. It loads again after a restart."
+msgstr "Erledigt. Er wird nach einem Neustart wieder geladen."
+
+#: src/flhw/flhw.c:621
+msgid "Options of %s: %s"
+msgstr "Optionen von %s: %s"
+
+#: src/flhw/flhw.c:623
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/flhw/flhw.c:627
+msgid "Removed. The driver's defaults apply after a restart."
+msgstr "Entfernt. Nach einem Neustart gelten die Standardwerte des Treibers."
+
+#: src/flhw/flhw.c:637
+msgid "Firmware the kernel asked for and did not find"
+msgstr "Firmware, die der Kernel suchte und nicht fand"
+
+#: src/flhw/flhw.c:644
+msgid "Often harmless: many drivers try several versions and use the one they find. A device that does not work and is listed here needs that file (the package linux-firmware)."
+msgstr "Oft harmlos: Viele Treiber probieren mehrere Versionen und nehmen die, die sie finden. Ein Gerät, das nicht funktioniert und hier steht, braucht diese Datei (Paket linux-firmware)."
+
+#: src/flhw/flhw.c:648
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: src/flhw/flhw.c:651
+msgid "Undo all advanced changes"
+msgstr "Alle erweiterten Änderungen zurücknehmen"
+
+#: src/flhw/flhw.c:654
+msgid "Remove every extra option and driver setting?"
+msgstr "Alle zusätzlichen Optionen und Treibereinstellungen entfernen?"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:661
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/flhw/flhw.c:655
+#: src/flhw/flhw.c:656
+msgid "Undo all"
+msgstr "Alles zurücknehmen"
+
+#: src/flhw/flhw.c:658
+msgid "Everything is back to normal after a restart."
+msgstr "Nach einem Neustart ist alles wieder normal."
+
+#: src/flhw/flhw.c:704
+msgid "Overview"
+msgstr "Übersicht"
+
+#: src/flhw/flhw.c:805
+msgid "Hardware"
+msgstr "Hardware"
+
+#: src/flhw/hw.c:170
+msgid "device"
+msgstr "Gerät"
+
+#: src/flhw/hw.c:187
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: src/flhw/hw.c:187
+msgid "Network"
+msgstr "Netzwerk"
+
+#: src/flhw/hw.c:187
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flhw/hw.c:187
+msgid "Sound"
+msgstr "Ton"
+
+#: src/flhw/hw.c:188
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/flhw/hw.c:188
+msgid "Disks and card readers"
+msgstr "Laufwerke und Kartenleser"
+
+#: src/flhw/hw.c:188
+msgid "Keyboard, mouse and touchpad"
+msgstr "Tastatur, Maus und Touchpad"
+
+#: src/flhw/hw.c:189
+msgid "USB"
+msgstr "USB"
+
+#: src/flhw/hw.c:189
+msgid "Other devices"
+msgstr "Weitere Geräte"
+
+#: src/flhw/hw.c:309
+msgid "PCI device"
+msgstr "PCI-Gerät"
+
+#: src/flhw/hw.c:319
+msgid "shows the start screen"
+msgstr "zeigt den Startbildschirm"
+
+#: src/flhw/hw.c:414
+msgid "USB device"
+msgstr "USB-Gerät"
+
+#: src/flhw/hw.c:480
+msgid "optical drive"
+msgstr "optisches Laufwerk"
+
+#: src/flhw/hw.c:487
+msgid "no medium"
+msgstr "kein Medium"
+
+#: src/flhw/hw.c:660
+msgid "Unknown computer"
+msgstr "Unbekannter Computer"
+
+#: src/flhw/hw.c:730
+msgid "BIOS (legacy)"
+msgstr "BIOS (Legacy)"
+
+#: src/flhw/hw.c:870
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Nicht geändert: Das Passwort war falsch, oder die Änderung schlug fehl."
+
+#: src/flhw/hw.c:871
+msgid "Canceled. Nothing was changed."
+msgstr "Abgebrochen. Nichts wurde geändert."
+
+#: src/flhw/hw.c:872
+msgid "That was not accepted: check the spelling. Options that the installer sets, or that would open a root shell, and the drivers the computer needs to start cannot be changed here."
+msgstr "Das wurde nicht angenommen: Prüfen Sie die Schreibweise. Optionen, die das Installationsprogramm setzt oder die eine Root-Shell öffnen würden, und die Treiber, die der Computer zum Starten braucht, lassen sich hier nicht ändern."
+
+#: src/flhw/hw.c:874
+msgid "Only on an installed system: the live system keeps nothing after a restart."
+msgstr "Nur in einem installierten System: Das Live-System behält nach einem Neustart nichts."
+
+#: src/flhw/hw.c:875
+msgid "This driver is built into the kernel; it cannot be kept from loading. A kernel option may turn it off instead."
+msgstr "Dieser Treiber ist fest im Kernel; er lässt sich nicht vom Laden abhalten. Eine Kernel-Option kann ihn stattdessen abschalten."
+
+#: src/flhw/hw.c:877
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Ihr Passwort wird gebraucht, aber der Passwortdialog (flauth) konnte nicht starten. Nichts wurde geändert."
+
+#: src/flhw/hw.c:878
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Braucht Administratorrechte: Das Konto muss in der Gruppe seat sein."
+
+#: src/flhw/hw.c:879
+msgid "The helper flhw-set is not installed."
+msgstr "Das Hilfsprogramm flhw-set ist nicht installiert."
+
+#: src/flhw/hw.c:881
+msgid "It did not work (the helper says no)."
+msgstr "Es hat nicht geklappt (das Hilfsprogramm lehnt ab)."

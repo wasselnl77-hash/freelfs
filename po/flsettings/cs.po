@@ -1,0 +1,1674 @@
+# FreeLFS translation catalog: flsettings, cs
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flsettings/cs.po
+
+#: src/flsettings/about.c:107
+msgid "System"
+msgstr "Systém"
+
+#: src/flsettings/about.c:107
+msgid " (live, nothing is kept after shutdown)"
+msgstr " (živý systém, po vypnutí se nic neuchovává)"
+
+#: src/flsettings/about.c:110
+msgid "Kernel"
+msgstr "Jádro"
+
+#: src/flsettings/about.c:132
+msgid "Processor"
+msgstr "Procesor"
+
+#: src/flsettings/about.c:132
+msgid "%s (%d threads)"
+msgstr "%s (%d vláken)"
+
+#: src/flsettings/about.c:141
+msgid "Memory"
+msgstr "Paměť"
+
+#: src/flsettings/about.c:141
+msgid "%.1f GB"
+msgstr "%.1f GB"
+
+#: src/flsettings/about.c:146
+msgid "Computer"
+msgstr "Počítač"
+
+#: src/flsettings/about.c:164
+msgid "Graphics"
+msgstr "Grafika"
+
+#: src/flsettings/about.c:164
+msgid "no driver"
+msgstr "bez ovladače"
+
+#: src/flsettings/about.c:248
+msgid "Done. Your files and settings stay on this stick after a restart."
+msgstr "Hotovo. Vaše soubory a nastavení zůstanou po restartu na tomto flash disku."
+
+#: src/flsettings/about.c:251
+msgid "Could not keep your files%s%s"
+msgstr "Soubory se nepodařilo zachovat%s%s"
+
+#: src/flsettings/about.c:251
+msgid "flpersist did not finish."
+msgstr "flpersist neskončil."
+
+#: src/flsettings/about.c:259
+msgid "Saved %s"
+msgstr "Uloženo: %s"
+
+#: src/flsettings/about.c:262
+msgid "The report could not be made%s%s"
+msgstr "Hlášení nelze vytvořit%s%s"
+
+#: src/flsettings/about.c:274
+#: src/flsettings/about.c:282
+msgid "Cannot start: %s"
+msgstr "Nelze spustit: %s"
+
+#: src/flsettings/about.c:336
+msgid "This computer"
+msgstr "Tento počítač"
+
+#: src/flsettings/about.c:347
+msgid "Something does not work?"
+msgstr "Něco nefunguje?"
+
+#: src/flsettings/about.c:349
+#: src/flsettings/about.c:355
+msgid "Save a report"
+msgstr "Uložit hlášení"
+
+#: src/flsettings/about.c:350
+msgid "Logs and device info in one file in your home folder."
+msgstr "Protokoly a informace o zařízení v jednom souboru ve vaší domovské složce."
+
+#: src/flsettings/about.c:354
+msgid "Collecting..."
+msgstr "Shromažďování..."
+
+#: src/flsettings/about.c:365
+msgid "The home folder of the live system is in memory: copy the file to a USB stick with Files before you shut down."
+msgstr "Domovská složka živého systému je v paměti: před vypnutím zkopírujte soubor na USB flash disk pomocí Souborů."
+
+#: src/flsettings/about.c:366
+msgid "Copy it to a USB stick with Files, or send it with the problem."
+msgstr "Zkopírujte ho na USB flash disk pomocí Souborů, nebo ho pošlete spolu s problémem."
+
+#: src/flsettings/about.c:372
+msgid "This takes about ten seconds."
+msgstr "Trvá to asi deset sekund."
+
+#: src/flsettings/about.c:377
+msgid "Live system"
+msgstr "Živý systém"
+
+#: src/flsettings/about.c:379
+#: src/flsettings/about.c:385
+msgid "Keep my files on this USB stick"
+msgstr "Uchovat moje soubory na tomto USB flash disku"
+
+#: src/flsettings/about.c:380
+msgid "Files and settings you save stay on the stick after a restart."
+msgstr "Soubory a nastavení, které uložíte, zůstanou na flash disku i po restartu."
+
+#: src/flsettings/about.c:384
+msgid "Working..."
+msgstr "Pracuji..."
+
+#: src/flsettings/about.c:384
+msgid "Busy"
+msgstr "Zaneprázdněno"
+
+#: src/flsettings/about.c:391
+msgid "Creates a 4 GB file on the boot stick. It takes a few minutes and needs 4 GB free on the stick."
+msgstr "Vytvoří soubor o velikosti 4 GB na spouštěcím flash disku. Trvá to několik minut a potřebuje 4 GB volného místa na flash disku."
+
+#: src/flsettings/about.c:395
+msgid "Nothing else on the stick is changed. Cancel leaves everything as it is."
+msgstr "Nic jiného na flash disku se nemění. Zrušit ponechá vše beze změny."
+
+#: src/flsettings/about.c:398
+msgid "Create file"
+msgstr "Vytvořit soubor"
+
+#: src/flsettings/about.c:402
+#: src/flsettings/bluetooth.c:354
+#: src/flsettings/printers.c:350
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/flsettings/bluetooth.c:100
+msgid "Cannot start bluetoothctl."
+msgstr "Nelze spustit bluetoothctl."
+
+#: src/flsettings/bluetooth.c:114
+msgid "Looking at the Bluetooth adapter..."
+msgstr "Kontrola adaptéru Bluetooth..."
+
+#: src/flsettings/bluetooth.c:122
+msgid "Reading %s..."
+msgstr "Čtení %s..."
+
+#: src/flsettings/bluetooth.c:228
+msgid "Looking for known devices..."
+msgstr "Hledání známých zařízení..."
+
+#: src/flsettings/bluetooth.c:266
+msgid "The search did not work: %s"
+msgstr "Hledání se nezdařilo: %s"
+
+#: src/flsettings/bluetooth.c:292
+msgid "%s, battery %d%%"
+msgstr "%s, baterie %d%%"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/wifi.c:1038
+msgid "Connected"
+msgstr "Připojeno"
+
+#: src/flsettings/bluetooth.c:292
+#: src/flsettings/bluetooth.c:294
+#: src/flsettings/display.c:598
+msgid "Not connected"
+msgstr "Nepřipojeno"
+
+#: src/flsettings/bluetooth.c:304
+msgid "No Bluetooth adapter found"
+msgstr "Adaptér Bluetooth nenalezen"
+
+#: src/flsettings/bluetooth.c:310
+msgid "Looking for the Bluetooth adapter..."
+msgstr "Hledání adaptéru Bluetooth..."
+
+#: src/flsettings/bluetooth.c:314
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/flsettings.c:388
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/flsettings/bluetooth.c:316
+msgid "On: other devices can find this computer"
+msgstr "Zapnuto: ostatní zařízení mohou tento počítač najít"
+
+#: src/flsettings/bluetooth.c:316
+#: src/flsettings/display.c:736
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth on..."
+msgstr "Zapínání Bluetooth..."
+
+#: src/flsettings/bluetooth.c:321
+msgid "Turning Bluetooth off..."
+msgstr "Vypínání Bluetooth..."
+
+#: src/flsettings/bluetooth.c:326
+msgid "Turn Bluetooth on to pair and connect devices."
+msgstr "Zapněte Bluetooth, abyste mohli párovat a připojovat zařízení."
+
+#: src/flsettings/bluetooth.c:331
+msgid "Paired devices"
+msgstr "Spárovaná zařízení"
+
+#: src/flsettings/bluetooth.c:341
+msgid "Remove the pairing with this computer?"
+msgstr "Odebrat párování s tímto počítačem?"
+
+#: src/flsettings/bluetooth.c:347
+#: src/flsettings/bluetooth.c:364
+#: src/flsettings/wifi.c:1023
+msgid "Forget"
+msgstr "Zapomenout"
+
+#: src/flsettings/bluetooth.c:349
+msgid "Forgetting %s..."
+msgstr "Zapomínání %s..."
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:1015
+msgid "Disconnect"
+msgstr "Odpojit"
+
+#: src/flsettings/bluetooth.c:358
+#: src/flsettings/wifi.c:974
+#: src/flsettings/wifi.c:1020
+msgid "Connect"
+msgstr "Připojit"
+
+#: src/flsettings/bluetooth.c:360
+msgid "Disconnecting from %s..."
+msgstr "Odpojování od %s..."
+
+#: src/flsettings/bluetooth.c:360
+#: src/flsettings/wifi.c:838
+msgid "Connecting to %s..."
+msgstr "Připojování k %s..."
+
+#: src/flsettings/bluetooth.c:370
+msgid "No paired devices yet."
+msgstr "Zatím nejsou spárována žádná zařízení."
+
+#: src/flsettings/bluetooth.c:375
+msgid "Nearby devices"
+msgstr "Zařízení v okolí"
+
+#: src/flsettings/bluetooth.c:377
+#: src/flsettings/bluetooth.c:381
+#: src/flsettings/printers.c:386
+msgid "Search"
+msgstr "Hledat"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Devices that are not paired yet"
+msgstr "Zařízení, která ještě nejsou spárována"
+
+#: src/flsettings/bluetooth.c:378
+msgid "Look for devices for 10 seconds"
+msgstr "Hledat zařízení po dobu 10 sekund"
+
+#: src/flsettings/bluetooth.c:384
+msgid "Searching for 10 seconds..."
+msgstr "Hledání po dobu 10 sekund..."
+
+#: src/flsettings/bluetooth.c:396
+msgid "Pair"
+msgstr "Spárovat"
+
+#: src/flsettings/bluetooth.c:398
+msgid "Pairing with %s..."
+msgstr "Párování s %s..."
+
+#: src/flsettings/bluetooth.c:408
+msgid "No devices found. Put the device in pairing mode and search again."
+msgstr "Nebyla nalezena žádná zařízení. Uveďte zařízení do režimu párování a hledejte znovu."
+
+#: src/flsettings/cmd.c:319
+msgid "it took too long"
+msgstr "trvalo to příliš dlouho"
+
+#: src/flsettings/datetime.c:85
+msgid "Off: set the date and time yourself below"
+msgstr "Vypnuto: nastavte datum a čas níže ručně"
+
+#: src/flsettings/datetime.c:106
+msgid "just now"
+msgstr "právě teď"
+
+#: src/flsettings/datetime.c:108
+msgid "%ld minute ago"
+msgid_plural "%ld minutes ago"
+msgstr[0] "před %ld minutou"
+msgstr[1] "před %ld minutami"
+msgstr[2] "před %ld minutami"
+
+#: src/flsettings/datetime.c:110
+msgid "%ld hour ago"
+msgid_plural "%ld hours ago"
+msgstr[0] "před %ld hodinou"
+msgstr[1] "před %ld hodinami"
+msgstr[2] "před %ld hodinami"
+
+#: src/flsettings/datetime.c:112
+msgid "%ld day ago"
+msgid_plural "%ld days ago"
+msgstr[0] "před %ld dnem"
+msgstr[1] "před %ld dny"
+msgstr[2] "před %ld dny"
+
+#: src/flsettings/datetime.c:113
+msgid "Synchronized %s with %s"
+msgstr "Synchronizováno: %s se serverem %s"
+
+#: src/flsettings/datetime.c:115
+msgid "Waiting for the network to ask a time server"
+msgstr "Čekání, až síť dotáže časový server"
+
+#: src/flsettings/datetime.c:117
+msgid "On, but the time service is not running (yet)"
+msgstr "Zapnuto, ale časová služba zatím neběží"
+
+#: src/flsettings/datetime.c:129
+msgid "Cannot start the helper: %s"
+msgstr "Pomocníka nelze spustit: %s"
+
+#: src/flsettings/datetime.c:144
+msgid "The helper did not finish."
+msgstr "Pomocník neskončil."
+
+#: src/flsettings/datetime.c:149
+#: src/flsettings/snapshots.c:116
+#: src/flsettings/snapshots.c:201
+msgid "Needs administrator rights: the account has to be in the group seat."
+msgstr "Vyžaduje práva správce: účet musí být ve skupině seat."
+
+#: src/flsettings/datetime.c:150
+msgid "The helper fltime-set is not installed."
+msgstr "Pomocník fltime-set není nainstalován."
+
+#: src/flsettings/datetime.c:151
+msgid "Not changed: the password was wrong, or the change failed."
+msgstr "Nezměněno: heslo bylo špatné, nebo změna selhala."
+
+#: src/flsettings/datetime.c:152
+#: src/flsettings/snapshots.c:206
+msgid "Canceled. Nothing was changed."
+msgstr "Zrušeno. Nic se nezměnilo."
+
+#: src/flsettings/datetime.c:153
+msgid "Turn off automatic time first. (If it is already off: this account has no password, so nothing can be confirmed.)"
+msgstr "Nejprve vypněte automatický čas. (Pokud je už vypnutý: tento účet nemá heslo, takže nelze nic potvrdit.)"
+
+#: src/flsettings/datetime.c:154
+msgid "That was not accepted, or the password prompt is locked for a minute after wrong tries."
+msgstr "Nebylo přijato, nebo je dotaz na heslo po špatných pokusech na minutu zamčen."
+
+#: src/flsettings/datetime.c:155
+msgid "Your password is needed, but the password dialog (flauth) could not be started. Nothing was changed."
+msgstr "Je potřeba vaše heslo, ale dialog pro heslo (flauth) nelze spustit. Nic se nezměnilo."
+
+#: src/flsettings/datetime.c:156
+msgid "It did not work (the helper says no)."
+msgstr "Nefungovalo to (pomocník odmítl)."
+
+#: src/flsettings/datetime.c:178
+msgid "Time zone set to %s. Every program follows it."
+msgstr "Časové pásmo nastaveno na %s. Všechny programy se podle něj řídí."
+
+#: src/flsettings/datetime.c:269
+msgid "The time zone of this system is not one of the listed places."
+msgstr "Časové pásmo tohoto systému není mezi uvedenými místy."
+
+#. a date format for strftime: keep the % codes (%a weekday, %-d day, %b month, %Y year, %H:%M time); reorder or add punctuation as your language writes dates
+#: src/flsettings/datetime.c:290
+msgctxt "date format"
+msgid "%A %-d %B"
+msgstr "%A %-d. %B"
+
+#: src/flsettings/datetime.c:324
+msgid "Write the date like 2026-11-10 and the time like 14:32."
+msgstr "Datum zapište například 2026-11-10 a čas 14:32."
+
+#: src/flsettings/datetime.c:331
+msgid "That day does not exist."
+msgstr "Tento den neexistuje."
+
+#: src/flsettings/datetime.c:338
+msgid "The clock is set."
+msgstr "Hodiny jsou nastaveny."
+
+#: src/flsettings/datetime.c:369
+msgid "Time zone"
+msgstr "Časové pásmo"
+
+#: src/flsettings/datetime.c:402
+msgid "Click to use this place's time zone."
+msgstr "Kliknutím použijete časové pásmo tohoto místa."
+
+#: src/flsettings/datetime.c:402
+msgid "Click the map or search for a city."
+msgstr "Klikněte na mapu nebo vyhledejte město."
+
+#: src/flsettings/datetime.c:405
+msgid "Clock"
+msgstr "Hodiny"
+
+#: src/flsettings/datetime.c:407
+msgid "Clock format"
+msgstr "Formát hodin"
+
+#: src/flsettings/datetime.c:407
+msgid "How the time is written in the panel"
+msgstr "Jak se čas zobrazuje na panelu"
+
+#: src/flsettings/datetime.c:408
+msgid "24-hour"
+msgstr "24hodinový"
+
+#: src/flsettings/datetime.c:410
+msgid "12-hour"
+msgstr "12hodinový"
+
+#: src/flsettings/datetime.c:414
+#: src/flsettings/datetime.c:443
+msgid "Date and time"
+msgstr "Datum a čas"
+
+#: src/flsettings/datetime.c:416
+msgid "Set time automatically"
+msgstr "Nastavit čas automaticky"
+
+#: src/flsettings/datetime.c:418
+msgid "Sync now"
+msgstr "Synchronizovat hned"
+
+#: src/flsettings/datetime.c:421
+msgid "Asking a time server ..."
+msgstr "Dotazuji se časového serveru ..."
+
+#: src/flsettings/datetime.c:443
+msgid "In the time zone chosen above"
+msgstr "V časovém pásmu zvoleném výše"
+
+#: src/flsettings/datetime.c:444
+msgid "YYYY-MM-DD"
+msgstr "RRRR-MM-DD"
+
+#: src/flsettings/datetime.c:445
+msgid "HH:MM"
+msgstr "HH:MM"
+
+#: src/flsettings/datetime.c:446
+msgid "Set"
+msgstr "Nastavit"
+
+#: src/flsettings/display.c:129
+msgid "no mode"
+msgstr "bez režimu"
+
+#: src/flsettings/display.c:381
+msgid "Cannot start fldisplay."
+msgstr "fldisplay nelze spustit."
+
+#: src/flsettings/display.c:404
+msgid "fldisplay is not installed."
+msgstr "fldisplay není nainstalován."
+
+#: src/flsettings/display.c:415
+msgid "The display did not accept that: %s. Going back."
+msgstr "Displej to nepřijal: %s. Vracím se zpět."
+
+#: src/flsettings/display.c:429
+msgid "Revert failed: %s"
+msgstr "Vrácení selhalo: %s"
+
+#: src/flsettings/display.c:447
+#: src/flsettings/display.c:685
+msgid "Back to the previous settings."
+msgstr "Návrat k předchozímu nastavení."
+
+#: src/flsettings/display.c:503
+msgid "Nothing to apply."
+msgstr "Není co použít."
+
+#: src/flsettings/display.c:587
+msgid "Drag a screen to move it. Screens snap edge to edge."
+msgstr "Obrazovku přetáhněte pro přesun. Obrazovky se přichytávají hranami."
+
+#: src/flsettings/display.c:603
+msgid "Connected, %s"
+msgstr "Připojeno, %s"
+
+#: src/flsettings/display.c:605
+msgid "Connected, switched off"
+msgstr "Připojeno, vypnuto"
+
+#: src/flsettings/display.c:608
+msgid "Enabled"
+msgstr "Zapnuto"
+
+#: src/flsettings/display.c:617
+msgid "Resolution and refresh"
+msgstr "Rozlišení a obnovovací frekvence"
+
+#: src/flsettings/display.c:617
+msgid "Screen size and how often it updates"
+msgstr "Velikost obrazovky a jak často se obnovuje"
+
+#: src/flsettings/display.c:640
+msgid "Scale"
+msgstr "Měřítko"
+
+#: src/flsettings/display.c:640
+msgid "Size of text and windows"
+msgstr "Velikost textu a oken"
+
+#: src/flsettings/display.c:653
+msgid "Primary"
+msgstr "Hlavní"
+
+#: src/flsettings/display.c:653
+msgid "The main screen, where the panel and the start menu go"
+msgstr "Hlavní obrazovka, kde jsou panel a nabídka Start"
+
+#: src/flsettings/display.c:676
+msgid "Going back to the old settings in %ld s"
+msgstr "Návrat ke starému nastavení za %ld s"
+
+#: src/flsettings/display.c:677
+msgid "Keep these settings?"
+msgstr "Ponechat tato nastavení?"
+
+#: src/flsettings/display.c:678
+msgid "Keep"
+msgstr "Ponechat"
+
+#: src/flsettings/display.c:680
+msgid "Kept. The screens stay as set."
+msgstr "Ponecháno. Obrazovky zůstávají nastaveny."
+
+#: src/flsettings/display.c:683
+msgid "Revert"
+msgstr "Vrátit"
+
+#: src/flsettings/display.c:699
+msgid "You get 15 seconds to keep the change."
+msgstr "Na potvrzení změny máte 15 sekund."
+
+#: src/flsettings/display.c:700
+msgid "Apply"
+msgstr "Použít"
+
+#: src/flsettings/display.c:704
+msgid "Reset"
+msgstr "Obnovit"
+
+#: src/flsettings/display.c:736
+msgid "On"
+msgstr "Zapnuto"
+
+#: src/flsettings/display.c:736
+msgid "Auto"
+msgstr "Auto"
+
+#: src/flsettings/display.c:748
+#: src/flsettings/display.c:750
+msgid "Night light"
+msgstr "Noční světlo"
+
+#: src/flsettings/display.c:750
+msgid "Warmer colors in the evening, easier on the eyes"
+msgstr "Teplejší barvy večer, příjemnější pro oči"
+
+#: src/flsettings/display.c:758
+msgid "Warmth"
+msgstr "Teplota"
+
+#: src/flsettings/display.c:758
+msgid "How orange the screen gets: drag right for warmer"
+msgstr "Jak moc oranžová obrazovka bude: tažením doprava bude teplejší"
+
+#: src/flsettings/display.c:766
+msgid "From"
+msgstr "Od"
+
+#: src/flsettings/display.c:766
+msgid "Warm from this time, HH:MM"
+msgstr "Teplé od tohoto času, HH:MM"
+
+#: src/flsettings/display.c:772
+msgid "To"
+msgstr "Do"
+
+#: src/flsettings/display.c:772
+msgid "Back to normal at this time, HH:MM"
+msgstr "Zpět na normál v tento čas, HH:MM"
+
+#: src/flsettings/display.c:790
+msgid "Screens"
+msgstr "Obrazovky"
+
+#: src/flsettings/display.c:798
+msgid "Looking at the screens..."
+msgstr "Zjišťuji obrazovky..."
+
+#: src/flsettings/flsettings.c:96
+#: src/flsettings/flsettings.c:527
+msgid "Settings"
+msgstr "Nastavení"
+
+#: src/flsettings/flsettings.c:131
+msgid "Buttons, selections and highlights: %s"
+msgstr "Tlačítka, výběry a zvýraznění: %s"
+
+#: src/flsettings/flsettings.c:132
+msgid "custom"
+msgstr "vlastní"
+
+#: src/flsettings/flsettings.c:133
+msgid "Accent color"
+msgstr "Barva zvýraznění"
+
+#: src/flsettings/flsettings.c:204
+msgid "Language"
+msgstr "Jazyk"
+
+#: src/flsettings/flsettings.c:207
+msgid "Language of the desktop"
+msgstr "Jazyk plochy"
+
+#: src/flsettings/flsettings.c:207
+msgid "Menus, windows and messages"
+msgstr "Nabídky, okna a zprávy"
+
+#: src/flsettings/flsettings.c:224
+msgid "Open programs follow at once; a new login makes sure everything does."
+msgstr "Otevřené programy se řídí okamžitě; nové přihlášení zajistí, že se vše nastaví."
+
+#: src/flsettings/flsettings.c:238
+msgid "Appearance"
+msgstr "Vzhled"
+
+#: src/flsettings/flsettings.c:240
+msgid "Theme"
+msgstr "Motiv"
+
+#: src/flsettings/flsettings.c:240
+msgid "Colors of the panel, windows and menus"
+msgstr "Barvy panelu, oken a nabídek"
+
+#: src/flsettings/flsettings.c:243
+msgid "Dark"
+msgstr "Tmavý"
+
+#: src/flsettings/flsettings.c:247
+msgid "Light"
+msgstr "Světlý"
+
+#: src/flsettings/flsettings.c:254
+msgid "More in Themes"
+msgstr "Více v Motivech"
+
+#: src/flsettings/flsettings.c:254
+msgid "Fonts, window buttons, panel, animations and presets"
+msgstr "Písma, tlačítka oken, panel, animace a předvolby"
+
+#: src/flsettings/flsettings.c:255
+msgid "Open Themes"
+msgstr "Otevřít Motivy"
+
+#: src/flsettings/flsettings.c:259
+msgid "Panel"
+msgstr "Panel"
+
+#: src/flsettings/flsettings.c:261
+msgid "Show names"
+msgstr "Zobrazovat názvy"
+
+#: src/flsettings/flsettings.c:261
+msgid "Put the window's name next to its icon in the panel"
+msgstr "Zobrazit název okna vedle jeho ikony na panelu"
+
+#: src/flsettings/flsettings.c:267
+msgid "Sounds"
+msgstr "Zvuky"
+
+#: src/flsettings/flsettings.c:269
+msgid "System sounds"
+msgstr "Systémové zvuky"
+
+#: src/flsettings/flsettings.c:269
+msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
+msgstr "Tiché zvuky pro přihlášení, upozornění, hlasitost a snímky obrazovky"
+
+#: src/flsettings/flsettings.c:273
+msgid "Test"
+msgstr "Zkusit"
+
+#: src/flsettings/flsettings.c:380
+msgid "General"
+msgstr "Obecné"
+
+#: src/flsettings/flsettings.c:381
+msgid "Display"
+msgstr "Displej"
+
+#: src/flsettings/flsettings.c:382
+msgid "Power"
+msgstr "Napájení"
+
+#: src/flsettings/flsettings.c:383
+msgid "Mouse & touchpad"
+msgstr "Myš a touchpad"
+
+#: src/flsettings/flsettings.c:384
+msgid "Keyboard"
+msgstr "Klávesnice"
+
+#: src/flsettings/flsettings.c:385
+#: src/flsettings/workspaces.c:159
+msgid "Workspaces"
+msgstr "Plochy"
+
+#: src/flsettings/flsettings.c:386
+msgid "Date & time"
+msgstr "Datum a čas"
+
+#: src/flsettings/flsettings.c:387
+#: src/flsettings/wifi.c:1049
+#: src/flsettings/wifi.c:1060
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/flsettings/flsettings.c:389
+#: src/flsettings/printers.c:326
+msgid "Printers"
+msgstr "Tiskárny"
+
+#: src/flsettings/flsettings.c:390
+#: src/flsettings/snapshots.c:225
+msgid "Snapshots"
+msgstr "Snímky"
+
+#: src/flsettings/flsettings.c:391
+msgid "About"
+msgstr "O systému"
+
+#: src/flsettings/pages.c:281
+msgid "Cannot change it: %s (the account needs to be in the group seat)."
+msgstr "Nelze změnit: %s (účet musí být ve skupině seat)."
+
+#: src/flsettings/pages.c:316
+#: src/flsettings/pages.c:322
+#: src/flsettings/pages.c:331
+msgid "Brightness"
+msgstr "Jas"
+
+#: src/flsettings/pages.c:322
+msgid "Backlight of this screen"
+msgstr "Podsvícení tohoto displeje"
+
+#: src/flsettings/pages.c:331
+msgid "This screen has no backlight to adjust"
+msgstr "Tato obrazovka nemá podsvícení, které by šlo nastavit"
+
+#: src/flsettings/pages.c:372
+msgid "Pointer"
+msgstr "Ukazatel"
+
+#: src/flsettings/pages.c:375
+msgid "Pointer speed"
+msgstr "Rychlost ukazatele"
+
+#: src/flsettings/pages.c:375
+msgid "How far the pointer moves"
+msgstr "Jak daleko se ukazatel pohne"
+
+#: src/flsettings/pages.c:379
+msgid "Acceleration"
+msgstr "Zrychlení"
+
+#: src/flsettings/pages.c:379
+msgid "Adaptive speeds up with quick movements"
+msgstr "Adaptivní: při rychlých pohybech zrychlí"
+
+#: src/flsettings/pages.c:381
+msgid "Adaptive"
+msgstr "Adaptivní"
+
+#: src/flsettings/pages.c:383
+msgid "Flat"
+msgstr "Ploché"
+
+#: src/flsettings/pages.c:386
+msgid "Left-handed"
+msgstr "Pro leváky"
+
+#: src/flsettings/pages.c:386
+msgid "Swap the left and right buttons"
+msgstr "Prohodit levé a pravé tlačítko"
+
+#: src/flsettings/pages.c:389
+msgid "Mouse"
+msgstr "Myš"
+
+#: src/flsettings/pages.c:391
+#: src/flsettings/pages.c:398
+msgid "none detected"
+msgstr "nic nenalezeno"
+
+#: src/flsettings/pages.c:393
+#: src/flsettings/pages.c:400
+msgid "Natural scrolling"
+msgstr "Přirozené posouvání"
+
+#: src/flsettings/pages.c:393
+msgid "Content follows the wheel, like on a phone"
+msgstr "Obsah se pohybuje spolu s kolečkem, jako v telefonu"
+
+#: src/flsettings/pages.c:396
+msgid "Touchpad"
+msgstr "Touchpad"
+
+#: src/flsettings/pages.c:400
+msgid "Two fingers move the content, not the scrollbar"
+msgstr "Dva prsty posouvají obsah, ne posuvník"
+
+#: src/flsettings/pages.c:403
+msgid "Tap to click"
+msgstr "Klepnutí pro kliknutí"
+
+#: src/flsettings/pages.c:403
+msgid "A light tap on the pad is a click"
+msgstr "Lehké klepnutí na plochu je kliknutí"
+
+#: src/flsettings/pages.c:405
+msgid "Disable while typing"
+msgstr "Vypnout při psaní"
+
+#: src/flsettings/pages.c:405
+msgid "Ignore the pad while keys are pressed"
+msgstr "Při stisknutých klávesách ignorovat touchpad"
+
+#: src/flsettings/pages.c:426
+msgid "Saved for every user, from the next start."
+msgstr "Ukládá se pro všechny uživatele od dalšího spuštění."
+
+#: src/flsettings/pages.c:428
+msgid "Saved for you. For all users it needs administrator rights (%s)."
+msgstr "Uloženo pro vás. Pro všechny uživatele jsou potřeba práva správce (%s)."
+
+#: src/flsettings/pages.c:435
+msgid "Start menu"
+msgstr "Nabídka Start"
+
+#: src/flsettings/pages.c:436
+msgid "Files"
+msgstr "Soubory"
+
+#: src/flsettings/pages.c:437
+msgid "Terminal"
+msgstr "Terminál"
+
+#: src/flsettings/pages.c:438
+msgid "Switch windows (hold Alt)"
+msgstr "Přepínání oken (držte Alt)"
+
+#: src/flsettings/pages.c:439
+msgid "General Manager (task manager)"
+msgstr "General Manager (správce úloh)"
+
+#: src/flsettings/pages.c:440
+msgid "Snap to the left or right half"
+msgstr "Přichycení k levé nebo pravé polovině"
+
+#: src/flsettings/pages.c:441
+msgid "Maximize"
+msgstr "Maximalizovat"
+
+#: src/flsettings/pages.c:442
+msgid "Restore, or minimize"
+msgstr "Obnovit, nebo minimalizovat"
+
+#: src/flsettings/pages.c:443
+msgid "Switch workspace"
+msgstr "Přepnout plochu"
+
+#: src/flsettings/pages.c:444
+msgid "Move the window to another workspace"
+msgstr "Přesunout okno na jinou plochu"
+
+#: src/flsettings/pages.c:445
+msgid "Overview of the workspaces"
+msgstr "Přehled ploch"
+
+#: src/flsettings/pages.c:446
+msgid "Screenshot to the pictures folder"
+msgstr "Snímek obrazovky do složky Obrázky"
+
+#: src/flsettings/pages.c:447
+msgid "Volume, brightness, microphone"
+msgstr "Hlasitost, jas, mikrofon"
+
+#: src/flsettings/pages.c:448
+msgid "Log out at once"
+msgstr "Okamžité odhlášení"
+
+#: src/flsettings/pages.c:449
+msgid "Text consoles"
+msgstr "Textové konzole"
+
+#: src/flsettings/pages.c:492
+#: src/flsettings/workspaces.c:195
+msgid "Shortcuts"
+msgstr "Zkratky"
+
+#: src/flsettings/pages.c:515
+msgid "Layout"
+msgstr "Rozložení"
+
+#: src/flsettings/pages.c:521
+msgid "Applies at once in every program."
+msgstr "Platí okamžitě ve všech programech."
+
+#: src/flsettings/pages.c:524
+msgid "Typing"
+msgstr "Psaní"
+
+#: src/flsettings/pages.c:528
+msgid "Repeat delay"
+msgstr "Zpoždění opakování"
+
+#: src/flsettings/pages.c:528
+msgid "How long a key is held before it repeats"
+msgstr "Jak dlouho se musí klávesa držet, než se začne opakovat"
+
+#: src/flsettings/pages.c:535
+msgid "Repeat rate"
+msgstr "Rychlost opakování"
+
+#: src/flsettings/pages.c:535
+msgid "How fast it repeats, keys per second"
+msgstr "Jak rychle se opakuje, kláves za sekundu"
+
+#: src/flsettings/pages.c:540
+msgid "Num Lock at start"
+msgstr "Num Lock při spuštění"
+
+#: src/flsettings/pages.c:540
+msgid "Number pad types digits when the desktop starts"
+msgstr "Numerická klávesnice píše čísla po spuštění plochy"
+
+#: src/flsettings/pages.c:544
+msgid "Try it"
+msgstr "Zkusit"
+
+#: src/flsettings/pages.c:547
+msgid "Click here and type to try the layout and the repeat"
+msgstr "Klikněte sem a pište, zkuste rozložení a opakování"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Sleep"
+msgstr "Spánek"
+
+#: src/flsettings/pages.c:598
+msgid "Lock"
+msgstr "Zamknout"
+
+#: src/flsettings/pages.c:598
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Nothing"
+msgstr "Nic"
+
+#: src/flsettings/pages.c:599
+msgid "Ask"
+msgstr "Zeptat se"
+
+#: src/flsettings/pages.c:599
+#: src/flsettings/pages.c:600
+msgid "Shut down"
+msgstr "Vypnout"
+
+#: src/flsettings/pages.c:601
+msgid "Never"
+msgstr "Nikdy"
+
+#: src/flsettings/pages.c:601
+msgid "5 min"
+msgstr "5 min"
+
+#: src/flsettings/pages.c:601
+msgid "10 min"
+msgstr "10 min"
+
+#: src/flsettings/pages.c:601
+msgid "15 min"
+msgstr "15 min"
+
+#: src/flsettings/pages.c:601
+msgid "30 min"
+msgstr "30 min"
+
+#: src/flsettings/pages.c:603
+msgid "Closing the lid and the power button"
+msgstr "Zavření víka a tlačítko napájení"
+
+#: src/flsettings/pages.c:605
+msgid "this computer cannot sleep"
+msgstr "tento počítač neumí spát"
+
+#: src/flsettings/pages.c:607
+msgid "When the lid is closed"
+msgstr "Při zavřeném víku"
+
+#: src/flsettings/pages.c:607
+msgid "The screen locks before the computer sleeps"
+msgstr "Obrazovka se zamkne dřív, než počítač usne"
+
+#: src/flsettings/pages.c:610
+msgid "Power button"
+msgstr "Tlačítko napájení"
+
+#: src/flsettings/pages.c:610
+msgid "What one press does"
+msgstr "Co dělá jedno stisknutí"
+
+#: src/flsettings/pages.c:614
+msgid "Battery"
+msgstr "Baterie"
+
+#: src/flsettings/pages.c:616
+msgid "Battery critically low"
+msgstr "Baterie je kriticky nízko"
+
+#: src/flsettings/pages.c:616
+msgid "After 60 seconds, unless the charger is plugged in"
+msgstr "Po 60 sekundách, pokud není připojena nabíječka"
+
+#: src/flsettings/pages.c:619
+msgid "Sleep when idle on battery"
+msgstr "Usnout při nečinnosti na baterii"
+
+#: src/flsettings/pages.c:619
+#: src/flsettings/pages.c:622
+msgid "Nothing touched for this long"
+msgstr "Nic se nedotýkalo tak dlouho"
+
+#: src/flsettings/pages.c:622
+msgid "Sleep when idle on mains"
+msgstr "Usnout při nečinnosti na síti"
+
+#: src/flsettings/pages.c:625
+msgid "Say when the charger is plugged in or out"
+msgstr "Oznámit připojení nebo odpojení nabíječky"
+
+#: src/flsettings/pages.c:625
+msgid "A notice with the charge and the time left"
+msgstr "Oznámení s nabitím a zbývajícím časem"
+
+#: src/flsettings/pages.c:629
+msgid "Power saving"
+msgstr "Úsporný režim"
+
+#: src/flsettings/pages.c:631
+msgid "Power saving mode"
+msgstr "Režim úspory"
+
+#: src/flsettings/pages.c:631
+msgid "Slower CPU, dimmer screen, 30 frames a second"
+msgstr "Pomalejší procesor, ztlumená obrazovka, 30 snímků za sekundu"
+
+#: src/flsettings/pages.c:637
+msgid "Idle sleep waits for videos, music and fullscreen windows."
+msgstr "Usnutí při nečinnosti čeká na videa, hudbu a okna na celou obrazovku."
+
+#: src/flsettings/pages.c:640
+msgid "With a monitor connected the lid only locks. Log: /var/log/flpower.log"
+msgstr "Při připojeném monitoru víko jen zamkne obrazovku. Log: /var/log/flpower.log"
+
+#: src/flsettings/printers.c:88
+msgid "Cannot start the printing tools."
+msgstr "Nelze spustit nástroje pro tisk."
+
+#: src/flsettings/printers.c:103
+#: src/flsettings/printers.c:322
+msgid "Looking at the printers..."
+msgstr "Hledání tiskáren..."
+
+#: src/flsettings/printers.c:124
+msgid "Disabled"
+msgstr "Vypnuto"
+
+#: src/flsettings/printers.c:124
+msgid "Printing"
+msgstr "Tisk"
+
+#: src/flsettings/printers.c:124
+msgid "Idle"
+msgstr "Nečinná"
+
+#: src/flsettings/printers.c:177
+msgid "Printer"
+msgstr "Tiskárna"
+
+#: src/flsettings/printers.c:219
+msgid "Cannot make the test page: %s"
+msgstr "Zkušební stránku nelze vytvořit: %s"
+
+#: src/flsettings/printers.c:233
+msgid "Sending the test page..."
+msgstr "Odesílání zkušební stránky..."
+
+#: src/flsettings/printers.c:264
+msgid "Looking for printers failed: %s"
+msgstr "Hledání tiskáren se nezdařilo: %s"
+
+#: src/flsettings/printers.c:316
+msgid "Printing is not installed"
+msgstr "Tisk není nainstalován"
+
+#: src/flsettings/printers.c:330
+msgid "No printers are set up yet. Add one below."
+msgstr "Zatím nejsou nastaveny žádné tiskárny. Přidejte nějakou níže."
+
+#: src/flsettings/printers.c:341
+msgid "Remove this printer? Its queue and settings go."
+msgstr "Odebrat tuto tiskárnu? Její fronta a nastavení se smažou."
+
+#: src/flsettings/printers.c:342
+#: src/flsettings/printers.c:373
+#: src/flsettings/wallpaper.c:722
+msgid "Remove"
+msgstr "Odebrat"
+
+#: src/flsettings/printers.c:347
+msgid "Removing %s..."
+msgstr "Odebírání %s..."
+
+#: src/flsettings/printers.c:355
+msgid "Default"
+msgstr "Výchozí"
+
+#: src/flsettings/printers.c:359
+msgid "Setting the default printer..."
+msgstr "Nastavování výchozí tiskárny..."
+
+#: src/flsettings/printers.c:363
+msgid "Test page"
+msgstr "Zkušební stránka"
+
+#: src/flsettings/printers.c:366
+msgid "Cancel jobs"
+msgstr "Zrušit úlohy"
+
+#: src/flsettings/printers.c:370
+msgid "Canceling the jobs..."
+msgstr "Rušení úloh..."
+
+#: src/flsettings/printers.c:380
+msgid "Add a printer"
+msgstr "Přidat tiskárnu"
+
+#: src/flsettings/printers.c:382
+msgid "Find printers"
+msgstr "Hledat tiskárny"
+
+#: src/flsettings/printers.c:383
+msgid "On the network and on USB"
+msgstr "V síti a přes USB"
+
+#: src/flsettings/printers.c:383
+msgid "Looks on the network and on USB, about 10 seconds"
+msgstr "Hledá v síti a na USB, asi 10 sekund"
+
+#: src/flsettings/printers.c:390
+msgid "Looking for printers, about 10 seconds..."
+msgstr "Hledání tiskáren, asi 10 sekund..."
+
+#: src/flsettings/printers.c:397
+msgid "Add"
+msgstr "Přidat"
+
+#: src/flsettings/printers.c:406
+msgid "Adding %s..."
+msgstr "Přidávání %s..."
+
+#: src/flsettings/printers.c:413
+msgid "No printers found. Check that it is on and connected."
+msgstr "Nebyla nalezena žádná tiskárna. Zkontrolujte, zda je zapnutá a připojená."
+
+#: src/flsettings/snapshots.c:111
+#: src/flsettings/snapshots.c:203
+msgid "The snapshot tool flsnap is not installed."
+msgstr "Nástroj pro snímky flsnap není nainstalován."
+
+#: src/flsettings/snapshots.c:206
+msgid "Not changed: the password was wrong."
+msgstr "Nezměněno: heslo bylo špatné."
+
+#: src/flsettings/snapshots.c:206
+msgid "It did not work."
+msgstr "Nefungovalo to."
+
+#: src/flsettings/snapshots.c:228
+msgid "Snapshots are not available"
+msgstr "Snímky nejsou k dispozici"
+
+#: src/flsettings/snapshots.c:237
+msgid "You are in an earlier state (snapshot #%ld)"
+msgstr "Jste v dřívějším stavu (snímek č. %ld)"
+
+#: src/flsettings/snapshots.c:240
+msgid "It is read-only: nothing you change here is kept. Restart to go back to normal,"
+msgstr "Je jen pro čtení: cokoli zde změníte, se neuchová. Restartem se vrátíte do normálu,"
+
+#: src/flsettings/snapshots.c:241
+msgid "or make this state the current one."
+msgstr "nebo tento stav nastavte jako aktuální."
+
+#: src/flsettings/snapshots.c:242
+msgid "Make this the current state"
+msgstr "Nastavit jako aktuální stav"
+
+#: src/flsettings/snapshots.c:245
+msgid "Done."
+msgstr "Hotovo."
+
+#: src/flsettings/snapshots.c:250
+msgid "Not while an earlier state is running."
+msgstr "Ne, dokud běží dřívější stav."
+
+#: src/flsettings/snapshots.c:251
+msgid "Also taken before every update. Keeps the last %d."
+msgstr "Také se pořizuje před každou aktualizací. Uchovává posledních %d."
+
+#: src/flsettings/snapshots.c:252
+msgid "Take a snapshot now"
+msgstr "Pořídit snímek nyní"
+
+#: src/flsettings/snapshots.c:255
+msgid "Take a snapshot"
+msgstr "Pořídit snímek"
+
+#: src/flsettings/snapshots.c:256
+msgid "taken in Settings"
+msgstr "pořízeno v Nastavení"
+
+#: src/flsettings/snapshots.c:257
+msgid "Snapshot taken."
+msgstr "Snímek pořízen."
+
+#: src/flsettings/snapshots.c:266
+msgid "Saved states"
+msgstr "Uložené stavy"
+
+#: src/flsettings/snapshots.c:269
+msgid "No snapshots yet"
+msgstr "Zatím žádné snímky"
+
+#: src/flsettings/snapshots.c:269
+msgid "The first one is taken before the next software change."
+msgstr "První se pořídí před další změnou softwaru."
+
+#: src/flsettings/snapshots.c:275
+msgid "   (running now)"
+msgstr "   (právě běží)"
+
+#: src/flsettings/snapshots.c:278
+msgid "%d package"
+msgid_plural "%d packages"
+msgstr[0] "%d balíček"
+msgstr[1] "%d balíčky"
+msgstr[2] "%d balíčků"
+
+#: src/flsettings/snapshots.c:284
+msgid "Go back to this state?"
+msgstr "Vrátit se do tohoto stavu?"
+
+#: src/flsettings/snapshots.c:284
+msgid "Delete this snapshot?"
+msgstr "Smazat tento snímek?"
+
+#: src/flsettings/snapshots.c:286
+msgid "The current system is kept as a snapshot. Restart to start it."
+msgstr "Aktuální systém se uchová jako snímek. Restartujte pro jeho spuštění."
+
+#: src/flsettings/snapshots.c:287
+msgid "It cannot be brought back."
+msgstr "Nelze to vrátit zpět."
+
+#: src/flsettings/snapshots.c:289
+msgid "Go back"
+msgstr "Vrátit se"
+
+#: src/flsettings/snapshots.c:289
+#: src/flsettings/snapshots.c:311
+msgid "Delete"
+msgstr "Smazat"
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld is the current state after a restart."
+msgstr "Snímek č. %ld bude po restartu aktuálním stavem."
+
+#: src/flsettings/snapshots.c:295
+msgid "Snapshot #%ld deleted."
+msgstr "Snímek č. %ld smazán."
+
+#: src/flsettings/snapshots.c:306
+msgid "Go back to this"
+msgstr "Vrátit se do tohoto"
+
+#: src/flsettings/wallpaper.c:285
+msgid "That PNG file cannot be read (%s)."
+msgstr "Tento soubor PNG nelze přečíst (%s)."
+
+#: src/flsettings/wallpaper.c:313
+#: src/flsettings/wallpaper.c:346
+#: src/flsettings/wallpaper.c:361
+msgid "Out of memory."
+msgstr "Nedostatek paměti."
+
+#: src/flsettings/wallpaper.c:324
+#: src/flsettings/wallpaper.c:418
+msgid "That picture is too big (over 64 megapixels)."
+msgstr "Tento obrázek je příliš velký (přes 64 megapixelů)."
+
+#: src/flsettings/wallpaper.c:328
+msgid "That interlaced PNG is too big to convert; save it without interlacing."
+msgstr "Tento prokládaný PNG je příliš velký na převod; uložte ho bez prokládání."
+
+#: src/flsettings/wallpaper.c:354
+msgid "That PNG file cannot be read (unexpected format)."
+msgstr "Tento soubor PNG nelze přečíst (neočekávaný formát)."
+
+#: src/flsettings/wallpaper.c:409
+msgid "That JPEG file cannot be read."
+msgstr "Tento soubor JPEG nelze přečíst."
+
+#: src/flsettings/wallpaper.c:423
+msgid "CMYK JPEG files are not supported."
+msgstr "Soubory JPEG ve formátu CMYK nejsou podporovány."
+
+#: src/flsettings/wallpaper.c:479
+msgid "Cannot open the file: %s."
+msgstr "Soubor nelze otevřít: %s."
+
+#: src/flsettings/wallpaper.c:485
+msgid "That is not a picture file."
+msgstr "Toto není obrazový soubor."
+
+#: src/flsettings/wallpaper.c:500
+msgid "Only PNG and JPEG pictures can be used."
+msgstr "Lze použít jen obrázky PNG a JPEG."
+
+#: src/flsettings/wallpaper.c:506
+msgid "That picture cannot be read."
+msgstr "Tento obrázek nelze přečíst."
+
+#: src/flsettings/wallpaper.c:529
+msgid "Cannot save the wallpaper in %s: %s."
+msgstr "Tapetu nelze uložit do %s: %s."
+
+#: src/flsettings/wallpaper.c:542
+msgid "Cannot write desktop.conf."
+msgstr "Nelze zapsat desktop.conf."
+
+#: src/flsettings/wallpaper.c:662
+msgid "Wallpaper"
+msgstr "Tapeta"
+
+#: src/flsettings/wallpaper.c:672
+msgid "Match the accent color"
+msgstr "Sladit s barvou zvýraznění"
+
+#: src/flsettings/wallpaper.c:673
+msgid "The wallpaper's F changes color with the accent"
+msgstr "Písmeno F na tapetě mění barvu podle zvýraznění"
+
+#: src/flsettings/wallpaper.c:716
+msgid "Use your own picture (PNG or JPEG): type or paste its path"
+msgstr "Použít vlastní obrázek (PNG nebo JPEG): napište nebo vložte jeho cestu"
+
+#: src/flsettings/wallpaper.c:720
+msgid "Use picture"
+msgstr "Použít obrázek"
+
+#: src/flsettings/wallpaper.c:725
+msgid "Removed."
+msgstr "Odstraněno."
+
+#: src/flsettings/wallpaper.c:739
+msgid "Type the path of a picture first."
+msgstr "Nejprve napište cestu k obrázku."
+
+#: src/flsettings/wallpaper.c:750
+msgid "The wallpaper is set."
+msgstr "Tapeta je nastavena."
+
+#: src/flsettings/wifi.c:181
+msgid "You are not allowed to change Wi-Fi settings."
+msgstr "Nemáte oprávnění měnit nastavení Wi-Fi."
+
+#: src/flsettings/wifi.c:183
+msgid "That did not work (%s)."
+msgstr "To nefungovalo (%s)."
+
+#: src/flsettings/wifi.c:570
+msgid "This network needs sign-in details that Settings cannot ask for yet."
+msgstr "Tato síť vyžaduje přihlašovací údaje, na které se Nastavení zatím nemůže zeptat."
+
+#: src/flsettings/wifi.c:628
+msgid "Could not connect to %s. The password may be wrong."
+msgstr "Nelze se připojit k %s. Heslo možná není správné."
+
+#: src/flsettings/wifi.c:630
+msgid "Wi-Fi is busy. Try again in a moment."
+msgstr "Wi-Fi je zaneprázdněna. Zkuste to za chvíli znovu."
+
+#: src/flsettings/wifi.c:632
+msgid "Could not ask for the password: no password agent."
+msgstr "Heslo nelze vyžádat: chybí agent pro hesla."
+
+#: src/flsettings/wifi.c:634
+msgid "%s uses a kind of security that is not supported."
+msgstr "%s používá typ zabezpečení, který není podporován."
+
+#: src/flsettings/wifi.c:638
+msgid "You are not allowed to use Wi-Fi."
+msgstr "Nemáte oprávnění používat Wi-Fi."
+
+#: src/flsettings/wifi.c:640
+msgid "Could not connect to %s."
+msgstr "Nelze se připojit k %s."
+
+#: src/flsettings/wifi.c:658
+msgid "Cannot reach the Wi-Fi service."
+msgstr "Službu Wi-Fi nelze kontaktovat."
+
+#: src/flsettings/wifi.c:833
+msgid "Turned off"
+msgstr "Vypnuto"
+
+#: src/flsettings/wifi.c:835
+msgid "Connected to %s"
+msgstr "Připojeno k %s"
+
+#: src/flsettings/wifi.c:835
+msgid "a network"
+msgstr "síti"
+
+#: src/flsettings/wifi.c:840
+msgid "Connecting..."
+msgstr "Připojování..."
+
+#: src/flsettings/wifi.c:842
+msgid "Disconnecting..."
+msgstr "Odpojování..."
+
+#: src/flsettings/wifi.c:846
+msgid " (scanning)"
+msgstr " (hledání)"
+
+#: src/flsettings/wifi.c:865
+msgid "Password for %s"
+msgstr "Heslo pro %s"
+
+#: src/flsettings/wifi.c:869
+msgid "%d to %d characters"
+msgstr "%d až %d znaků"
+
+#: src/flsettings/wifi.c:967
+msgid "Hide"
+msgstr "Skrýt"
+
+#: src/flsettings/wifi.c:967
+msgid "Show"
+msgstr "Zobrazit"
+
+#: src/flsettings/wifi.c:1007
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/flsettings/wifi.c:1007
+msgid "Enterprise"
+msgstr "Podnikové"
+
+#: src/flsettings/wifi.c:1010
+msgid "Connected, "
+msgstr "Připojeno, "
+
+#: src/flsettings/wifi.c:1010
+msgid "Connecting..., "
+msgstr "Připojování..., "
+
+#: src/flsettings/wifi.c:1010
+msgid "Saved, "
+msgstr "Uloženo, "
+
+#: src/flsettings/wifi.c:1012
+msgid "(hidden)"
+msgstr "(skryté)"
+
+#: src/flsettings/wifi.c:1025
+msgid "Forgot %s."
+msgstr "Zapomenuto: %s."
+
+#: src/flsettings/wifi.c:1036
+msgid "Connection"
+msgstr "Připojení"
+
+#: src/flsettings/wifi.c:1038
+msgid "No cable plugged in"
+msgstr "Není zapojen kabel"
+
+#: src/flsettings/wifi.c:1038
+msgid "No wired adapter"
+msgstr "Žádný kabelový adaptér"
+
+#: src/flsettings/wifi.c:1042
+msgid "Wired"
+msgstr "Kabelové"
+
+#: src/flsettings/wifi.c:1056
+#: src/flsettings/wifi.c:1095
+msgid "Looking for the Wi-Fi service..."
+msgstr "Hledání služby Wi-Fi..."
+
+#: src/flsettings/wifi.c:1057
+#: src/flsettings/wifi.c:1100
+msgid "No Wi-Fi hardware found"
+msgstr "Nebyl nalezen hardware Wi-Fi"
+
+#: src/flsettings/wifi.c:1058
+msgid "Not allowed to use Wi-Fi"
+msgstr "Používání Wi-Fi není povoleno"
+
+#: src/flsettings/wifi.c:1059
+msgid "System message bus not available"
+msgstr "Systémová sběrnice zpráv není dostupná"
+
+#: src/flsettings/wifi.c:1059
+msgid "Wi-Fi service not running"
+msgstr "Služba Wi-Fi neběží"
+
+#: src/flsettings/wifi.c:1065
+msgid "Networks"
+msgstr "Sítě"
+
+#: src/flsettings/wifi.c:1068
+msgid "Scanning..."
+msgstr "Hledání..."
+
+#: src/flsettings/wifi.c:1068
+msgid "Scan"
+msgstr "Hledat"
+
+#: src/flsettings/wifi.c:1083
+msgid "The system message bus is not running"
+msgstr "Systémová sběrnice zpráv neběží"
+
+#: src/flsettings/wifi.c:1084
+msgid "Wi-Fi needs D-Bus. An administrator can start it: /etc/rc.d/init.d/dbus start"
+msgstr "Wi-Fi potřebuje D-Bus. Správce ho může spustit: /etc/rc.d/init.d/dbus start"
+
+#: src/flsettings/wifi.c:1087
+msgid "The Wi-Fi service (iwd) is not running"
+msgstr "Služba Wi-Fi (iwd) neběží"
+
+#: src/flsettings/wifi.c:1088
+msgid "An administrator can start it: /etc/rc.d/init.d/iwd start"
+msgstr "Správce ji může spustit: /etc/rc.d/init.d/iwd start"
+
+#: src/flsettings/wifi.c:1091
+msgid "You are not allowed to use Wi-Fi"
+msgstr "Nemáte oprávnění používat Wi-Fi"
+
+#: src/flsettings/wifi.c:1092
+msgid "Your account needs to be in the group seat (or netdev)."
+msgstr "Váš účet musí být ve skupině seat (nebo netdev)."
+
+#: src/flsettings/wifi.c:1101
+msgid "This computer has no Wi-Fi adapter, or its driver or firmware did not load."
+msgstr "Tento počítač nemá adaptér Wi-Fi, nebo se nenačetl jeho ovladač či firmware."
+
+#: src/flsettings/wifi.c:1103
+msgid "Wi-Fi is turned off"
+msgstr "Wi-Fi je vypnuté"
+
+#: src/flsettings/wifi.c:1103
+msgid "Use the switch above to turn it on."
+msgstr "Zapněte přepínačem výše."
+
+#: src/flsettings/wifi.c:1114
+msgid "Looking for networks..."
+msgstr "Hledání sítí..."
+
+#: src/flsettings/wifi.c:1114
+msgid "No networks found"
+msgstr "Žádné sítě nenalezeny"
+
+#: src/flsettings/wifi.c:1115
+msgid "Press Scan to look again."
+msgstr "Pro nové hledání stiskněte Hledat."
+
+#: src/flsettings/workspaces.c:162
+msgid "Across"
+msgstr "Vodorovně"
+
+#: src/flsettings/workspaces.c:162
+msgid "How many workspaces side by side, 1 to 8"
+msgstr "Kolik ploch vedle sebe, 1 až 8"
+
+#: src/flsettings/workspaces.c:165
+msgid "Down"
+msgstr "Svisle"
+
+#: src/flsettings/workspaces.c:165
+msgid "How many rows of workspaces, 1 to 8"
+msgstr "Kolik řad ploch, 1 až 8"
+
+#: src/flsettings/workspaces.c:170
+msgid "%d workspace"
+msgid_plural "%d workspaces"
+msgstr[0] "%d plocha"
+msgstr[1] "%d plochy"
+msgstr[2] "%d ploch"
+
+#: src/flsettings/workspaces.c:171
+msgid "%d across, %d down"
+msgstr "%d vodorovně, %d svisle"
+
+#: src/flsettings/workspaces.c:176
+msgid "Quick choice"
+msgstr "Rychlý výběr"
+
+#: src/flsettings/workspaces.c:176
+msgid "Total number of workspaces"
+msgstr "Celkový počet ploch"
+
+#: src/flsettings/workspaces.c:192
+msgid "Windows on workspaces that are taken away move to the last workspace that is left."
+msgstr "Okna na odebíraných plochách se přesunou na poslední zbývající plochu."
+
+#: src/flsettings/workspaces.c:198
+msgid "Switch to the workspace next to this one"
+msgstr "Přepnout na sousední plochu"
+
+#: src/flsettings/workspaces.c:199
+msgid "Move the window to the workspace next to this one"
+msgstr "Přesunout okno na sousední plochu"
+
+#: src/flsettings/workspaces.c:200
+msgid "Overview of all workspaces"
+msgstr "Přehled všech ploch"
+
+#: src/flsettings/workspaces.c:217
+msgid "In the panel, click a square of the workspace picture to go there, scroll over it to step through them, or right-click it to add or remove a workspace."
+msgstr "Na panelu klikněte na čtvereček obrázku plochy a přejdete tam, rolováním v něm procházíte plochy, nebo pravým tlačítkem přidáte či odeberete plochu."

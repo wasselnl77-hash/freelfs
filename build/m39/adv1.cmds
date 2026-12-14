@@ -1,13 +1,14 @@
 # Round A5b, installed system, first start: the Hardware app's helper writes the kernel option and the driver block.
 @waitok 240 desktop up :: pgrep -u anna -x flpanel
-@ok before: the SMBus driver i2c_i801 is loaded (the driver the test blocks) :: grep -q '^i2c_i801 ' /proc/modules
+@ok before: the joystick driver joydev is loaded (QEMU i440fx has no SMBus driver) (the driver the test blocks) :: grep -q '^joydev ' /proc/modules
 @ok before: no extra options, no driver file :: ! grep -q '^extra' /boot/flboot/flboot.conf && [ ! -e /etc/modprobe.d/flhw.conf ]
 @ok as anna, without a password, a change is refused and nothing is written :: ! su -s /bin/sh anna -c '/usr/libexec/flhw-set extra pcie_aspm=off' </dev/null >/dev/null 2>&1; ! grep -q '^extra' /boot/flboot/flboot.conf
 @ok as anna: show reads the installed state (installed 1) :: su -s /bin/sh anna -c '/usr/libexec/flhw-set show' | grep -qx 'installed 1'
 @ok root sets an extra kernel option :: /usr/libexec/flhw-set extra 'pcie_aspm=off' && grep -qx 'extra pcie_aspm=off' /boot/flboot/flboot.conf
-@ok the installer's flboot.conf is kept beside it :: [ -s /boot/flboot/flboot.conf.before-flhw ] && ! grep -q '^extra' /boot/flboot/flboot.conf.before-flhw && grep -q '^cmdline root=PARTUUID=' /boot/flboot/flboot.conf
-@ok root keeps i2c_i801 from loading :: /usr/libexec/flhw-set block i2c-i801 on && grep -qx 'blacklist i2c_i801' /etc/modprobe.d/flhw.conf
+@ok the installer's flboot.conf is kept beside it :: [ -s /boot/flboot/flboot.conf.before-flhw ] && ! grep -q '^extra' /boot/flboot/flboot.conf.before-flhw && grep -q '^cmdline .*root=PARTUUID=' /boot/flboot/flboot.conf
+@ok root keeps joydev from loading :: /usr/libexec/flhw-set block joydev on && grep -qx 'blacklist joydev' /etc/modprobe.d/flhw.conf
 @ok a driver the computer needs is refused (btrfs, exit 3) :: /usr/libexec/flhw-set block btrfs on 2>/dev/null; [ $? = 3 ]
 @ok flhw --report lists the advanced settings :: su -s /bin/sh anna -c 'flhw --report' | grep -q 'extra kernel options: pcie_aspm=off'
 @ok poweroff :: (sleep 2; poweroff) >/dev/null 2>&1 &
-@poweroffwait 60
+# the installed system has console=tty0 only: rc.shutdown never reaches the serial port (as in installed.cmds)
+@wait 20

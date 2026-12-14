@@ -53,8 +53,8 @@ int main(void)
 	/* live switch, and a language with a country, and a language without a catalog */
 	fl_lang_set("de_DE.UTF-8");
 	CHECK(!strcmp(fl_lang(), "de") && !strcmp(_("Settings"), "Einstellungen"), "fl_lang_set(de_DE.UTF-8) -> de");
-	fl_lang_set("fr");
-	CHECK(!strcmp(fl_lang(), "fr") && !strcmp(_("Settings"), "Settings"), "fr has no catalog yet: English, no crash");
+	fl_lang_set("ja");
+	CHECK(!strcmp(fl_lang(), "ja") && !strcmp(_("Settings"), "Settings"), "ja has no catalog (A5b: fr and 9 more have one): English, no crash");
 	fl_lang_set("en_GB");
 	CHECK(!strcmp(fl_lang(), "en_GB") && !strcmp(_("Accent color"), "Accent colour"), "en_GB: only the differing wording (%s)", _("Accent color"));
 	CHECK(!strcmp(_("Settings"), "Settings"), "en_GB: the rest is the source");

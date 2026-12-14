@@ -1,0 +1,234 @@
+# FreeLFS translation catalog: flui, fr
+# Fill in every msgstr "" (empty means: not translated yet, the English shows).
+# Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
+# Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flui/fr.po
+
+#: src/flui/flpalette.h:45
+msgid "Green"
+msgstr "Vert"
+
+#: src/flui/flpalette.h:46
+msgid "Teal"
+msgstr "Sarcelle"
+
+#: src/flui/flpalette.h:47
+msgid "Blue"
+msgstr "Bleu"
+
+#: src/flui/flpalette.h:48
+msgid "Amber"
+msgstr "Ambre"
+
+#: src/flui/flpalette.h:49
+msgid "Orange"
+msgstr "Orange"
+
+#: src/flui/flpalette.h:50
+msgid "Rose"
+msgstr "Rose"
+
+#: src/flui/i18n.c:304
+msgctxt "weekday"
+msgid "Sunday"
+msgstr "dimanche"
+
+#: src/flui/i18n.c:304
+msgctxt "weekday"
+msgid "Monday"
+msgstr "lundi"
+
+#: src/flui/i18n.c:305
+msgctxt "weekday"
+msgid "Tuesday"
+msgstr "mardi"
+
+#: src/flui/i18n.c:305
+msgctxt "weekday"
+msgid "Wednesday"
+msgstr "mercredi"
+
+#: src/flui/i18n.c:305
+msgctxt "weekday"
+msgid "Thursday"
+msgstr "jeudi"
+
+#: src/flui/i18n.c:306
+msgctxt "weekday"
+msgid "Friday"
+msgstr "vendredi"
+
+#: src/flui/i18n.c:306
+msgctxt "weekday"
+msgid "Saturday"
+msgstr "samedi"
+
+#: src/flui/i18n.c:307
+msgctxt "weekday short"
+msgid "Sun"
+msgstr "dim."
+
+#: src/flui/i18n.c:307
+msgctxt "weekday short"
+msgid "Mon"
+msgstr "lun."
+
+#: src/flui/i18n.c:308
+msgctxt "weekday short"
+msgid "Tue"
+msgstr "mar."
+
+#: src/flui/i18n.c:308
+msgctxt "weekday short"
+msgid "Wed"
+msgstr "mer."
+
+#: src/flui/i18n.c:308
+msgctxt "weekday short"
+msgid "Thu"
+msgstr "jeu."
+
+#: src/flui/i18n.c:309
+msgctxt "weekday short"
+msgid "Fri"
+msgstr "ven."
+
+#: src/flui/i18n.c:309
+msgctxt "weekday short"
+msgid "Sat"
+msgstr "sam."
+
+#: src/flui/i18n.c:310
+msgctxt "month"
+msgid "January"
+msgstr "janvier"
+
+#: src/flui/i18n.c:310
+msgctxt "month"
+msgid "February"
+msgstr "février"
+
+#: src/flui/i18n.c:311
+msgctxt "month"
+msgid "March"
+msgstr "mars"
+
+#: src/flui/i18n.c:311
+msgctxt "month"
+msgid "April"
+msgstr "avril"
+
+#: src/flui/i18n.c:311
+msgctxt "month"
+msgid "May"
+msgstr "mai"
+
+#: src/flui/i18n.c:311
+msgctxt "month"
+msgid "June"
+msgstr "juin"
+
+#: src/flui/i18n.c:312
+msgctxt "month"
+msgid "July"
+msgstr "juillet"
+
+#: src/flui/i18n.c:312
+msgctxt "month"
+msgid "August"
+msgstr "août"
+
+#: src/flui/i18n.c:312
+msgctxt "month"
+msgid "September"
+msgstr "septembre"
+
+#: src/flui/i18n.c:312
+msgctxt "month"
+msgid "October"
+msgstr "octobre"
+
+#: src/flui/i18n.c:313
+msgctxt "month"
+msgid "November"
+msgstr "novembre"
+
+#: src/flui/i18n.c:313
+msgctxt "month"
+msgid "December"
+msgstr "décembre"
+
+#: src/flui/i18n.c:314
+msgctxt "month short"
+msgid "Jan"
+msgstr "janv."
+
+#: src/flui/i18n.c:314
+msgctxt "month short"
+msgid "Feb"
+msgstr "févr."
+
+#: src/flui/i18n.c:315
+msgctxt "month short"
+msgid "Mar"
+msgstr "mars"
+
+#: src/flui/i18n.c:315
+msgctxt "month short"
+msgid "Apr"
+msgstr "avr."
+
+#: src/flui/i18n.c:315
+msgctxt "month short"
+msgid "May"
+msgstr "mai"
+
+#: src/flui/i18n.c:316
+msgctxt "month short"
+msgid "Jun"
+msgstr "juin"
+
+#: src/flui/i18n.c:316
+msgctxt "month short"
+msgid "Jul"
+msgstr "juil."
+
+#: src/flui/i18n.c:316
+msgctxt "month short"
+msgid "Aug"
+msgstr "août"
+
+#: src/flui/i18n.c:317
+msgctxt "month short"
+msgid "Sep"
+msgstr "sept."
+
+#: src/flui/i18n.c:317
+msgctxt "month short"
+msgid "Oct"
+msgstr "oct."
+
+#: src/flui/i18n.c:317
+msgctxt "month short"
+msgid "Nov"
+msgstr "nov."
+
+#: src/flui/i18n.c:318
+msgctxt "month short"
+msgid "Dec"
+msgstr "déc."
+
+#: src/flui/kbd.c:539
+msgid "Search: type a language, country or layout"
+msgstr "Rechercher : tapez une langue, un pays ou une disposition"
+
+#: src/flui/kbd.c:559
+msgid "No layout with that name"
+msgstr "Aucune disposition de ce nom"
+
+#: src/flui/worldmap.c:978
+msgid "Search for a city or country"
+msgstr "Rechercher une ville ou un pays"
+
+#: src/flui/worldmap.c:1035
+msgid "No place with that name"
+msgstr "Aucun lieu de ce nom"
