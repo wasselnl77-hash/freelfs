@@ -1,66 +1,77 @@
-# 16. Networking: Wi-Fi, wired, DNS and the Settings Wi-Fi page
+# 16. Networking: Wi-Fi, wired, DNS and time
 
-This chapter describes how FreeLFS connects to networks: iwd for Wi-Fi, dhcpcd for wired connections, the DNS file, the time service, and the Wi-Fi page in Settings that talks to iwd.
+> This chapter explains how FreeLFS gets online: iwd for Wi-Fi, dhcpcd for wired interfaces, how the two share
+> `/etc/resolv.conf`, the time service, and the Wi-Fi and Date & time pages in Settings. It is for administrators and
+> for anyone who needs to know why a network problem happens.
 
-Status: written from `config/iwd`, `config/etc`, `recipes/iwd`, `recipes/dhcpcd`, and `src/flsettings` at round 17 (2026-11-14). Nothing here has been run on a real Wi-Fi card in this round. The laptop's Wi-Fi (Realtek rtw89) was tested in earlier rounds only (see [17](17-hardware-drivers.md)).
+## In this chapter
 
-## Contents
+- [The stack](#the-stack)
+- [Wi-Fi with iwd](#wi-fi-with-iwd)
+- [Wired networks with dhcpcd](#wired-networks-with-dhcpcd)
+- [DNS](#dns)
+- [Time](#time)
+- [The Wi-Fi page in Settings](#the-wi-fi-page-in-settings)
+- [Command-line tools](#command-line-tools)
+- [Troubleshooting](#troubleshooting)
+- [Known limits](#known-limits)
 
-1. [The stack at a glance](#161-the-stack-at-a-glance)
-2. [Wi-Fi: iwd](#162-wi-fi-iwd)
-3. [Wired: dhcpcd and the network service](#163-wired-dhcpcd-and-the-network-service)
-4. [DNS](#164-dns)
-5. [Time](#165-time)
-6. [The Wi-Fi page in Settings](#166-the-wi-fi-page-in-settings)
-7. [Command-line tools](#167-command-line-tools)
-8. [Troubleshooting and logs](#168-troubleshooting-and-logs)
-9. [What is not there](#169-what-is-not-there)
-10. [Known issues](#1610-known-issues)
+## The stack
 
-## 16.1 The stack at a glance
+| Job | Program | Started by |
+|---|---|---|
+| Wi-Fi: scanning, connecting, keys, DHCP on Wi-Fi interfaces | iwd (`/usr/libexec/iwd`), client `iwctl` (iwd 3.12) | rc service `iwd` |
+| Wired DHCP | dhcpcd 10.5.2 | rc service `network` |
+| DNS for Wi-Fi | a `resolvconf` stand-in in `/usr/lib/iwd/bin` | called by iwd |
+| Time | `fl-sntp`, from `src/fltime` | rc service `ntp` |
+| Addresses and sockets | `ip`, `ss` (iproute2 7.1.0) | by hand |
+| Printer discovery | avahi-daemon | started on demand by `flcupsd` (see [17](17-hardware-drivers.md)) |
 
-| Job | Program | Version (recipe) | Started by |
-|---|---|---|---|
-| Wi-Fi: scan, connect, keys, its own DHCP client on Wi-Fi interfaces | **iwd** (`/usr/libexec/iwd`), with `iwctl` | 3.12 r2 | rc service `iwd` |
-| Wired DHCP | **dhcpcd** 10.5.2 r2 | 10.5.2 r2 | rc service `network` |
-| Name resolution from Wi-Fi DHCP | a small `resolvconf` stand-in in `/usr/lib/iwd/bin` | in iwd's package | iwd, through its PATH |
-| Wi-Fi regulatory rules | `wireless-regdb` | recipe `wireless-regdb` | installed as the regulatory database; read by the kernel (not verified here) |
-| Clock | `fl-sntp` (fltime) | in `src/fltime` | rc service `ntp` |
-| Interface and address tools | `ip`, `ss` from iproute2 | 7.1.0 | by hand |
-| Printer discovery | avahi-daemon (only with printing on) | in `recipes/avahi` | flsocketd (see [14](14-services-init.md)) |
+Wi-Fi and wired interfaces are kept apart on purpose. Two DHCP clients on one interface fight over its address and
+routes. So `recipes/dhcpcd` appends `denyinterfaces wl*` to `/etc/dhcpcd.conf`, and iwd runs its own DHCP client on
+Wi-Fi interfaces (`EnableNetworkConfiguration=true`, see below).
 
-Wi-Fi and wired interfaces are kept apart on purpose. `/etc/dhcpcd.conf` denies `wl*` to dhcpcd (`recipes/dhcpcd`: "two DHCP clients on one interface fight over its address and routes"), and iwd's own DHCP client takes the Wi-Fi interfaces (`EnableNetworkConfiguration=true` in `/etc/iwd/main.conf`).
+The services start in the order of `SERVICES` in `/etc/rc.conf` (see [14](14-services-init.md)). `dbus` comes before
+`network` and `iwd`, because iwd talks to D-Bus.
 
-## 16.2 Wi-Fi: iwd
+## Wi-Fi with iwd
 
 ### Configuration
 
-`/etc/iwd/main.conf` (`config/iwd/main.conf`):
+The iwd package installs `/etc/iwd/main.conf` from `config/iwd/main.conf`:
 
 ```ini
 [General]
 EnableNetworkConfiguration=true   # iwd's own DHCP client on Wi-Fi interfaces
 
 [Network]
-NameResolvingService=resolvconf   # no systemd-resolved: iwd calls resolvconf (see 16.4)
+NameResolvingService=resolvconf   # no systemd-resolved: iwd calls resolvconf (see DNS below)
 ```
 
-Other iwd settings are the defaults of iwd 3.12. The file is replaced by the package on upgrade, so keep own changes in a separate file or track them after each upgrade (`flpkg` replaces `/etc` files, see [13](13-packages-flpkg.md)).
+The other iwd settings are iwd's defaults. The package owns this file, so a local change is replaced by the next
+upgrade of iwd.
 
 ### Start and state
 
-- rc service `iwd` (`config/etc/rc.d/init.d/iwd`) starts `/usr/libexec/iwd` with `/usr/lib/iwd/bin` first in the PATH. Its output goes to `/var/log/iwd.log`. Its pid is `/run/iwd.pid`. It needs the D-Bus system bus, so `dbus` must come before it in `SERVICES` (see [14](14-services-init.md)).
-- Known networks are saved in `/var/lib/iwd` as `NAME.psk` (WPA passphrase), `NAME.open` or `NAME.8021x`. The installer copies them to the new system when the Wi-Fi step is used (`src/flinstall/README`).
-- The D-Bus policy for iwd (`config/iwd/seat-dbus.conf`, installed to `/usr/share/dbus-1/system.d/iwd-seat.conf`) lets **every person in group `seat`** send messages to `net.connman.iwd`. That is how the Settings Wi-Fi page works without a password. Root and `wheel` are allowed too, by iwd's default policy (the comment in the file).
+- The rc service `iwd` (`config/etc/rc.d/init.d/iwd`) starts `/usr/libexec/iwd` with `/usr/lib/iwd/bin` first in
+  `PATH`. Its output goes to `/var/log/iwd.log`, and its process id to `/run/iwd.pid`.
+- Known networks are saved in `/var/lib/iwd`, one file per network, for example `NAME.psk` (WPA passphrase) and
+  `NAME.open` (open network). The installer copies these files to the new system when it is asked to keep the Wi-Fi
+  networks (`src/flinstall/helper.c`).
+- `config/iwd/seat-dbus.conf`, installed as `/usr/share/dbus-1/system.d/iwd-seat.conf`, lets **every member of group
+  `seat`** send messages to `net.connman.iwd`. That is how the Settings Wi-Fi page works without a password. iwd's
+  stock policy also allows root and the `wheel` group.
 
 ### Commands
 
-`iwctl` (in the iwd package) is the command-line client. Its commands are iwd's own and are not described here (see `iwctl --help`; not verified against this build in this round). The Settings Wi-Fi page is the supported way.
+`iwctl` is iwd's own command-line client. Its commands are not repeated here; run `iwctl --help`. The Settings Wi-Fi
+page is the normal way to use Wi-Fi.
 
-## 16.3 Wired: dhcpcd and the network service
+## Wired networks with dhcpcd
 
-- rc service `network` (`config/etc/rc.d/init.d/network`) runs `dhcpcd -q -b`. With `NETWORK` empty in `/etc/rc.conf` it does this on **every** interface except the denied `wl*` ones.
-- To configure interfaces by hand, list them in `NETWORK` in `/etc/rc.conf`, one entry per interface:
+- The rc service `network` (`config/etc/rc.d/init.d/network`) runs `dhcpcd -q -b`. With `NETWORK` empty in
+  `/etc/rc.conf`, it does this on every interface that dhcpcd is allowed to use (not `wl*`).
+- To configure interfaces by hand, list them in `NETWORK`, one entry per interface:
 
 ```sh
 NETWORK=(
@@ -69,95 +80,142 @@ NETWORK=(
 )
 ```
 
-  `dhcp` runs DHCP for the interface. `static ADDRESS/PREFIX GATEWAY` sets the address with `ip addr add` and the default route with `ip route add default via GATEWAY`. The gateway may be left empty.
-- `/etc/rc.d/init.d/network stop` releases the DHCP leases (`dhcpcd -x`, 8 s timeout) and takes the addresses down. `status` shows `ip -brief addr`.
-- dhcpcd runs with privilege separation under its own user `dhcpcd` (uid 52), and its state is in `/var/lib/dhcpcd` (`config/ownership.list`). The privilege-separation processes account for the extra `dhcpcd` lines in the process list (see [18](18-performance-ram.md)).
-- The kernel's built-in Ethernet drivers are listed in [17](17-hardware-drivers.md) (e1000e, igb, igc, r8169, r8152, CDC tethering).
+  `dhcp` runs DHCP for the interface. `static ADDRESS/PREFIX GATEWAY` runs `ip addr add` and `ip route add default via
+  GATEWAY`. The gateway may be left empty.
+- `network stop` releases the DHCP leases (`dhcpcd -x`, with an 8-second timeout), flushes the addresses and takes the
+  links down. `network status` shows `ip -brief addr`.
+- dhcpcd runs with privilege separation under its own user `dhcpcd` (uid 52). Its state is in `/var/lib/dhcpcd`.
+- The Ethernet drivers in the kernel (e1000e, igb, igc, r8169, r8152 for USB adapters) are listed in
+  [17](17-hardware-drivers.md).
 
-## 16.4 DNS
+## DNS
 
-Two sources write `/etc/resolv.conf`:
+Two programs write `/etc/resolv.conf`, and both write the same file:
 
-- **dhcpcd** (wired) writes the servers from its DHCP lease, its default behaviour.
-- **iwd** (Wi-Fi) calls `resolvconf -a IFACE.dns` and `-d`. FreeLFS has no `resolvconf` package. Its stand-in (`config/iwd/resolvconf`, installed to `/usr/lib/iwd/bin/resolvconf`) keeps one file per interface in `/run/iwd-resolv/` and writes `/etc/resolv.conf` from all of them. The first line is `# generated by iwd (FreeLFS resolvconf helper)`.
-- The stand-in removes `/etc/resolv.conf` when no interface has servers left, **but only if the file was written by iwd** (it checks that first line). A file that dhcpcd wrote is not touched.
+- **dhcpcd** (wired) writes the name servers from its DHCP lease. This is dhcpcd's own behaviour; FreeLFS does not
+  change it.
+- **iwd** (Wi-Fi) calls `resolvconf -a IFACE.dns` and `resolvconf -d IFACE`. FreeLFS has no `resolvconf` package.
+  Its stand-in (`config/iwd/resolvconf`, installed as `/usr/lib/iwd/bin/resolvconf`) keeps one file per interface in
+  `/run/iwd-resolv/` and writes `/etc/resolv.conf` from all of them. The first line of that file is
+  `# generated by iwd (FreeLFS resolvconf helper)`.
 
-The stand-in is found only through iwd's PATH, so dhcpcd never uses it.
+When no interface has servers left, the stand-in removes `/etc/resolv.conf`, **but only if its first line is that
+marker**. A file written by dhcpcd is left alone. The stand-in is found only through iwd's `PATH`, so dhcpcd never
+calls it.
 
-## 16.5 Time
+## Time
 
-The `ntp` service (`config/etc/rc.d/init.d/ntp`) runs `fl-sntp`, which keeps asking the time servers until the network is up. Its settings are in `/etc/fltime.conf`:
+The `ntp` service (`config/etc/rc.d/init.d/ntp`) is on by default. It runs `fl-sntp`, which keeps asking time servers
+until the network answers. Its settings are in `/etc/fltime.conf`:
 
 | Setting | Meaning |
 |---|---|
-| `NTP=0` | off; the service does nothing |
-| `SERVERS="a b"` | the servers to ask; the default is `pool.ntp.org` |
+| `NTP=0` | service off; the script starts nothing |
+| `SERVERS="a b"` | servers to ask, in order; the default is `pool.ntp.org` |
 
-Settings > Date & time sets these through `fltime-set ntp on|off` and `fltime-set sync` (setuid, group `seat`; see [15](15-users-security.md)). With NTP off, the time can be set by hand (`fltime-set time EPOCH`). The clock is saved to the hardware clock at shutdown (see [11](11-boot-process.md)).
+How `fl-sntp` works (`src/fltime/README`):
 
-Verified in QEMU on 2026-11-10 (`build/m9-features.sh`, feature A10 in `docs/ROADMAP-NEXT.md`): `fl-sntp` reached pool.ntp.org through QEMU's user networking; a clock set 2 hours off was corrected within seconds after `ntp on`.
+- It steps the clock when it is 0.2 s or more off, and slews it with `adjtime(3)` when it is closer.
+- It accepts a reply only when it echoes its own transmit time, has mode 4 and stratum 1 to 15. Of three tries, the
+  quickest is used.
+- Until the network answers it retries after 10, 20, 40 ... 300 seconds. Once synchronised it asks again after an hour.
+- Its state goes to `/run/fltime.status` (`state=synced` or `waiting`, `last=`, `offset_ms=`, `server=`).
 
-## 16.6 The Wi-Fi page in Settings
+The clock is saved to the hardware clock at shutdown by `rc.shutdown` (`hwclock --systohc`). `HARDWARECLOCK=UTC` in
+`/etc/rc.conf` sets the hardware clock to UTC.
 
-The page (`src/flsettings/wifi.c`, opened by `flsettings --page wifi`) is a client of iwd's D-Bus API. Its design, from its header:
+### Settings > Date & time
 
-- One private connection to the **system** bus, polled by the toolkit's event loop, so an idle page costs nothing.
-- It keeps a snapshot of iwd's objects (`GetManagedObjects`, then `GetOrderedNetworks` for the signal strengths). Every signal from iwd schedules a new snapshot.
-- Passwords: iwd asks for them through `net.connman.iwd.Agent`, which the page exports at `/org/freelfs/flsettings/agent`. The typed password is kept in one buffer, wiped after it is sent, cancelled, or the prompt goes away. It is never logged or written to disk. (libdbus makes its own copy while sending, and does not wipe that copy.)
+The **Date & time** page (`src/flsettings/datetime.c`) shows a world map. Clicking a place sets the time zone. It has:
 
-What the page shows and does:
+- **Time zone**: the map and a search for a city.
+- **Clock format**: how the time is written in the panel.
+- **Set time automatically**: switches the ntp service on or off. **Sync now** asks it to synchronise again.
+- **Date and time**: a date and a time to set by hand, only while automatic time is off.
 
-| Item | Behaviour |
+### fltime-set
+
+Changes made on that page go through `fltime-set`, the one privileged part of the time tools. It is installed setuid
+root for group `seat` (`/usr/bin/fltime-set`, mode 4750). It asks for the person's password through flauth (class
+`time`; see [15](15-users-security.md)), except for the tester of the live session. It does exactly four things:
+
+| Command | Effect |
 |---|---|
-| Network list | names with signal bars, a lock for secured networks |
-| Scan | asks iwd to scan |
-| Connect | connects; asks for the passphrase through the agent when there is none saved |
-| Disconnect | disconnects the current network |
-| Forget | removes the saved network |
-| Wi-Fi switch | turns the Wi-Fi device on or off |
-| Wired status | one line about the wired interfaces |
-| Errors | "Without D-Bus, iwd, permission or hardware the page says so" (`src/flsettings/README`) |
+| `fltime-set zone NAME` | `/etc/localtime` and `/etc/timezone` for a zone file under `/usr/share/zoneinfo` |
+| `fltime-set ntp on` or `off` | `NTP=` in `/etc/fltime.conf`, then starts or stops the ntp service |
+| `fltime-set sync` | restarts the ntp service (only while it is on) |
+| `fltime-set time EPOCH` | sets the clock, only while automatic time is off, then `hwclock --systohc` |
 
-The person needs access to iwd on the bus. Group `seat` has it through `iwd-seat.conf` (see 16.2).
+Exit status: 0 done, 2 usage, 3 argument refused, 4 refused because of the ntp state, 1 failed, 77 the password dialog
+could not start.
 
-## 16.7 Command-line tools
+## The Wi-Fi page in Settings
 
-| Tool | Use | Source |
-|---|---|---|
-| `iwctl` | iwd's client: devices, scanning, connecting from a console | iwd package |
-| `ip` | addresses, routes, links (`ip -brief addr`, `ip route`) | iproute2 |
-| `ss` | sockets | iproute2 |
-| `dhcpcd` | manual DHCP; `dhcpcd -q -b IFACE` starts it, `dhcpcd -q -x IFACE` stops it (the way the network script does it) | dhcpcd |
-| `/etc/rc.d/init.d/network status` | the addresses, short form | FreeLFS script |
-| `fl-sntp -1 -q SERVER` | one-off time query (`-q` checks a server) | `src/fltime` |
-| `flreport` | a report with the Wi-Fi log, the network names, addresses and the configuration | [19](19-admin-reference.md) |
+Open it from Settings in the sidebar item **Wi-Fi**, or with `flsettings --page wifi`. The page (`src/flsettings/wifi.c`)
+is a client of iwd's D-Bus API:
 
-The `iwctl` and `dhcpcd` options listed above are the upstream ones and were not re-checked against these builds in this round.
+- It has its own connection to the **system** bus, read by the toolkit's event loop. A page that is not visible
+  does not poll or scan.
+- It keeps a snapshot of iwd's objects (`GetManagedObjects`, then `GetOrderedNetworks` for signal strength). Each
+  signal from iwd triggers a new snapshot.
+- iwd asks for passwords through `net.connman.iwd.Agent`. The page exports that agent at
+  `/org/freelfs/flsettings/agent`. The typed password is kept in one buffer, which is wiped after it is sent, after
+  the prompt is cancelled, or when the prompt goes away. It is not logged or written to disk. The D-Bus library makes
+  its own copy while sending, and that copy is not wiped.
 
-## 16.8 Troubleshooting and logs
+| Item | What it does |
+|---|---|
+| Network list | names, signal bars, and a mark for secured networks |
+| **Scan** | asks iwd to scan |
+| **Connect** | connects; asks for the passphrase when none is saved |
+| **Disconnect** | disconnects the current network |
+| **Forget** | removes the saved network |
+| Wi-Fi switch | turns the Wi-Fi device on or off (the `Powered` property) |
+| **Wired** and **Connection** | one line about the wired interfaces |
+
+When something is missing, the page says what: "The system message bus is not running", "The Wi-Fi service (iwd) is not
+running", or "Your account needs to be in the group seat (or netdev)."
+
+## Command-line tools
+
+| Tool | Use |
+|---|---|
+| `iwctl` | iwd's client: devices, scanning, connecting from a console |
+| `ip -brief addr`, `ip route` | addresses and routes |
+| `ss` | sockets |
+| `dhcpcd -q -b IFACE` and `dhcpcd -q -x IFACE` | start and stop DHCP on an interface, as the network script does |
+| `/etc/rc.d/init.d/network status` | the addresses, short form |
+| `fl-sntp -1` | ask once and set the clock |
+| `fl-sntp -q SERVER[:PORT]` | ask one server and print the offset and delay; changes nothing and needs no privilege |
+| `fltime-set` | the time zone, the automatic time switch and a manual clock (see above) |
+| `flreport` | a report with the Wi-Fi log, the network state and the resolver files ([19](19-admin-reference.md)) |
+
+## Troubleshooting
 
 | Symptom | Where to look |
 |---|---|
-| Wi-Fi does not appear | `dmesg` (driver and firmware: see [17](17-hardware-drivers.md)); `ls /sys/class/net` for a `wl*` interface |
-| Wi-Fi connects but no address | `/var/log/iwd.log` (the DHCP lines); the iwd service status |
-| Address but no DNS | `/etc/resolv.conf` (whose first line says who wrote it); `/run/iwd-resolv/` |
-| Wired gets no address | `/etc/rc.conf` `NETWORK`; `/etc/rc.d/init.d/network status`; the dhcpcd output in the terminal |
-| Settings Wi-Fi page says "no D-Bus" or "no permission" | `dbus` service running; the user is in group `seat` |
-| Clock is wrong | `/etc/fltime.conf`; `/etc/rc.d/init.d/ntp status`; `fltime-set sync` |
+| No Wi-Fi network is listed | `dmesg` for the driver and firmware messages ([17](17-hardware-drivers.md)); `ls /sys/class/net` for a `wl*` interface |
+| Connected to Wi-Fi, but no address | `/var/log/iwd.log` (the DHCP lines) and the state of the `iwd` service |
+| An address, but no DNS | the first line of `/etc/resolv.conf` (who wrote it), and the files in `/run/iwd-resolv/` |
+| Wired connection gets no address | `NETWORK` in `/etc/rc.conf`, `network status`, and the output of `dhcpcd` on the console |
+| Settings Wi-Fi page says it has no bus, no service or no permission | the `dbus` service is running; the account is in group `seat` |
+| The clock is wrong | `/etc/fltime.conf`, `/etc/rc.d/init.d/ntp status`, `/run/fltime.status`, then `fltime-set sync` |
 
-`flreport` (in the Settings > About page too) collects `/var/log/iwd.log`, the network status and the kernel messages in one file that can be copied to a stick (`src/flreport/README`).
+`flreport` copies `/var/log/iwd.log`, `/etc/iwd/main.conf`, `/etc/fltime.conf`, the routes, `/etc/resolv.conf` and the
+contents of `/run/iwd-resolv/` into its report (`src/flreport/flreport`).
 
-## 16.9 What is not there
+## Known limits
 
-No NetworkManager, no connman, no systemd-networkd or systemd-resolved, no wpa_supplicant, no VPN client (no WireGuard or OpenVPN recipe). The only regulatory data is `wireless-regdb`. A VPN is not supported by the tree yet. An IPv6 setting was not checked in this round.
+- **Tested:** Wi-Fi on two real laptops, one with an AMD processor and a Realtek rtw89 card, one with an Intel
+  processor and an Atheros ath10k card. Wired networking and the time service were tested in QEMU.
+- **Not in the system:** NetworkManager, connman, systemd-networkd, systemd-resolved, wpa_supplicant and a VPN client
+  (no WireGuard or OpenVPN package). A VPN does not work out of the box.
+- **Wired static addresses** are set in `/etc/rc.conf` by hand. There is no settings page for them.
+- **IPv6** is not covered in this chapter and was not checked.
 
-## 16.10 Known issues
+## See also
 
-| Issue | Status |
-|---|---|
-| Wi-Fi on the real laptop (Realtek rtw89) | tested in earlier rounds; not re-run after the round 15 kernel change (`docs/HARDWARE.md`) |
-| Intel Wi-Fi (iwlwifi) and MediaTek (mt79xx) on real hardware | not yet verified (`docs/HARDWARE.md`) |
-| The Settings Wi-Fi page on real hardware | not yet verified |
-| Known networks copied by the installer | not yet verified on a real disk |
-| No VPN, no GUI for wired static addresses (the `NETWORK` entries are edited by hand) | open |
-| iwd and dhcpcd both handle DHCP for their own interfaces | by design (16.1) |
+- [14. Services and init](14-services-init.md): the `SERVICES` order and the rc scripts.
+- [15. Users, login and security](15-users-security.md): group `seat`, and flauth for the time helper.
+- [17. Hardware and drivers](17-hardware-drivers.md): Wi-Fi and Ethernet drivers, and firmware.
+- [19. Command reference](19-admin-reference.md): every tool in one place.

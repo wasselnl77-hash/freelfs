@@ -70,6 +70,10 @@ tests/icons_test: tests/icons_test.c icons.c icons.h
 	$(CC) $(CFLAGS) --sysroot=$(ICON_SYSROOT) -o $@ tests/icons_test.c icons.c -lflui -lpng16
 
 icons-test: tests/icons_test
-	mkdir -p $(ICON_SCRATCH) && $(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 --library-path $(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 ./tests/icons_test $(ICON_SCRATCH)
+	rm -rf $(ICON_SCRATCH) && mkdir -p $(ICON_SCRATCH) && \
+	printf '#!/bin/sh\nexec %s --library-path %s %s "$$@"\n' $(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 \
+		$(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 $(ICON_SYSROOT)/usr/bin/mutool > $(ICON_SCRATCH)/mutool && \
+	chmod +x $(ICON_SCRATCH)/mutool && FLPANEL_MUTOOL=$(ICON_SCRATCH)/mutool \
+	$(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 --library-path $(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 ./tests/icons_test $(ICON_SCRATCH)
 
 .PHONY: all install check clean icons-test

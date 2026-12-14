@@ -111,7 +111,7 @@ mkdir "$work/bin"; printf '#!/bin/sh\nexit 1\n' > "$work/bin/cp"; chmod +x "$wor
 echo "keep me" > "$cur/etc/version"
 before=$(ls "$snaps" | grep -c '^[0-9]*$')
 sed 's#"/usr/bin/cp"#"'"$work"'/bin/cp"#g' flsnap.c > "$work/flsnap-nocp.c"
-cc -std=c17 -D_GNU_SOURCE -o "$work/flsnap-nocp" "$work/flsnap-nocp.c" 2> /dev/null
+cc -std=c17 -D_GNU_SOURCE -I"$PWD" -o "$work/flsnap-nocp" "$work/flsnap-nocp.c" 2> /dev/null
 "$work/flsnap-nocp" rollback 7 > "$work/out" 2>&1
 rc=$?
 check "failed rollback reports it" '[ $rc -ne 0 ] && grep -q "cannot make the new @" "$work/out"'

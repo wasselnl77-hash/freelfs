@@ -2,7 +2,7 @@
 # the installer creates them with pwconv and grpconv.
 pkgname=shadow
 version=4.20.2
-release=4
+release=5
 summary="Password and account management (login, passwd, useradd, ...)"
 url=https://github.com/shadow-maint/shadow
 license=(BSD-3-Clause)
@@ -27,6 +27,7 @@ prepare() {
 		-e '/PATH=/{s@/sbin:@@;s@/bin:@@}' \
 		-e 's:^SU_WHEEL_ONLY.*:SU_WHEEL_ONLY\tyes:' \
 		-e 's:^LOGIN_RETRIES.*:LOGIN_RETRIES\t\t3:' \
+		-e 's:^PASS_MIN_LEN.*:PASS_MIN_LEN\t8:' \
 		-i etc/login.defs
 }
 

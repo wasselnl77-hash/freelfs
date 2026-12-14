@@ -1814,8 +1814,69 @@ static int summary_ok(void)
 
 /* ---- install ------------------------------------------------------------------------------------------------------ */
 
+/* "Restart now": runs flpower restart (FLINSTALL_RESTART replaces it, tests) and reads what it says. flpower exits 0
+ * once init has been told; anything else is shown under the button with flpower's own message. If the computer is
+ * still up 20 s after a successful request, say so: the install is done, a restart by hand is safe. */
+static struct {
+	pid_t pid;
+	int fd, running;
+	char out[160];
+	size_t n;
+	fl_timer *late;
+} R = {.fd = -1};
+
+static void restart_late(void *ud)
+{
+	(void)ud;
+	fl_timer_arm(R.late, 0, 0);
+	if (!S.restart_err[0])
+		snprintf(S.restart_err, sizeof S.restart_err, "%s",
+			 _("The computer did not restart. Remove the stick and restart it with the power button: FreeLFS is installed."));
+	redraw();
+}
+
+static void restart_output(void *ud, int fd, short rev)
+{
+	(void)ud;
+	(void)rev;
+	char tmp[256];
+	ssize_t k = read(fd, tmp, sizeof tmp);
+	if (k > 0) {
+		size_t room = sizeof R.out - 1 - R.n;
+		if ((size_t)k > room)
+			k = (ssize_t)room;
+		memcpy(R.out + R.n, tmp, (size_t)k);
+		R.n += (size_t)k;
+		R.out[R.n] = 0;
+		return;
+	}
+	fl_fd_remove(S.app, fd);
+	close(fd);
+	R.fd = -1;
+	int st = 0;
+	pid_t w = waitpid(R.pid, &st, 0);
+	R.running = 0;
+	char *nl = strchr(R.out, '\n');
+	if (nl)
+		*nl = 0; /* the first line is the reason */
+	if (w == R.pid && WIFEXITED(st) && WEXITSTATUS(st) == 0) {
+		fl_timer_arm(R.late, 20000, 0);
+	} else if (R.out[0]) {
+		snprintf(S.restart_err, sizeof S.restart_err, _("Could not restart: %s"), R.out);
+	} else {
+		char why[40];
+		snprintf(why, sizeof why, w == R.pid && WIFEXITED(st) ? "exit status %d" : "stopped by signal %d",
+			 w == R.pid && WIFEXITED(st) ? WEXITSTATUS(st) : WIFSIGNALED(st) ? WTERMSIG(st) : 0);
+		snprintf(S.restart_err, sizeof S.restart_err, _("Could not restart: %s"), why);
+	}
+	redraw();
+}
+
 static void restart_machine(void)
 {
+	if (R.running)
+		return;
+	S.restart_err[0] = 0;
 	const char *cmd = getenv("FLINSTALL_RESTART");
 	char buf[256];
 	snprintf(buf, sizeof buf, "%s", cmd && *cmd ? cmd : RESTART_DEFAULT);
@@ -1824,13 +1885,33 @@ static void restart_machine(void)
 	for (char *t = strtok(buf, " "); t && n < 7; t = strtok(NULL, " "))
 		argv[n++] = t;
 	argv[n] = NULL;
+	int pfd[2];
+	if (!n || pipe2(pfd, O_CLOEXEC) != 0) {
+		snprintf(S.restart_err, sizeof S.restart_err, _("Could not restart: %s"), strerror(errno));
+		return;
+	}
+	if (!R.late)
+		R.late = fl_timer_new(S.app, restart_late, NULL);
 	pid_t pid = fork();
 	if (pid == 0) {
+		dup2(pfd[1], 1);
+		dup2(pfd[1], 2);
 		execvp(argv[0], argv);
+		dprintf(2, "%s: %s\n", argv[0], strerror(errno));
 		_exit(127);
 	}
-	if (pid < 0)
+	close(pfd[1]);
+	if (pid < 0) {
+		close(pfd[0]);
 		snprintf(S.restart_err, sizeof S.restart_err, _("Could not restart: %s"), strerror(errno));
+		return;
+	}
+	R.pid = pid;
+	R.fd = pfd[0];
+	R.running = 1;
+	R.n = 0;
+	R.out[0] = 0;
+	fl_fd_add(S.app, R.fd, POLLIN, restart_output, NULL);
 }
 
 static void step_install(fl_ui *ui, fl_rect b)

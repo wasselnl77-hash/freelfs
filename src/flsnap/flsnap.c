@@ -843,6 +843,14 @@ static int cmd_rollback(int argc, char **argv)
 
 	int rc = 1;
 	bool moved = false, copied = false;
+	/* the information file first: if a step below fails and the undo fails too, the state that was moved aside
+	 * still has its date, reason and packages (it used to be listed as "unknown date, 0 packages") */
+	if (write_info(sdir, m, reason, pk) < 0) {
+		warn("cannot write the information file of snapshot #%ld", m);
+		free(pk);
+		top_close();
+		return 1;
+	}
 	if (rename(cur, keepdir) < 0) {
 		warn("cannot move @ aside: %s", strerror(errno));
 		goto out;
@@ -860,12 +868,15 @@ static int cmd_rollback(int argc, char **argv)
 	rc = 0;
 out:
 	if (rc) { /* undo, so that the next boot is what it was */
-		if (copied)
-			bt_delete(cur);
+		if (copied && bt_delete(cur) < 0)
+			warn("could not delete the new @");
 		if (moved && rename(keepdir, cur) < 0)
-			warn("could not put @ back; it is %s", keepdir);
-	} else if (write_info(sdir, m, reason, pk) < 0) {
-		warn("cannot write the information file of snapshot #%ld", m);
+			warn("could not put @ back; it is %s (snapshot #%ld)", keepdir, m);
+		else { /* nothing was kept aside: its information file goes too */
+			char info[PATH_MAX];
+			pathf(info, "%s/%ld.info", sdir, m);
+			unlink(info);
+		}
 	}
 	free(pk);
 	top_close();

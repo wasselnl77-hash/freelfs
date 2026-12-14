@@ -139,9 +139,39 @@ first_boot() {
 if [ ! -e /etc/keyboard.conf ] && command -v flcomp > /dev/null; then
 	step "First boot: choose the keyboard" first_boot
 fi
+# /etc/keyboard.conf names an xkb layout (what the desktop uses); the console's loadkeys has its own names, which
+# differ for many layouts (xkb gb is kbd uk, au has no kbd map at all). Map the known ones, and fall back to us for
+# a layout the console has no map for, instead of failing the step.
+console_keymap() { # LAYOUT VARIANT
+	case "$1:$2" in
+	gb:*) echo uk ;;
+	de:nodeadkeys) echo de-latin1-nodeadkeys ;;
+	at:*) echo de ;;
+	ch:fr*) echo fr_CH ;;
+	ch:*) echo sg ;;
+	be:*) echo be-latin1 ;;
+	br:*) echo br-abnt2 ;;
+	ee:*) echo et ;;
+	jp:*) echo jp106 ;;
+	latam:*) echo la-latin1 ;;
+	pt:*) echo pt-latin1 ;;
+	se:*) echo sv-latin1 ;;
+	tr:f) echo trf ;;
+	tr:*) echo trq ;;
+	si:*) echo slovene ;;
+	hr:*) echo croat ;;
+	au:* | za:* | in:* | ng:* | ph:* | id:* | my:* | cn:* | kr:* | tw:* | nz:*) echo us ;;
+	*) echo "$1" ;;
+	esac
+}
 if [ -z "$KEYMAP" ] && [ -r /etc/keyboard.conf ]; then
+	LAYOUT= VARIANT=
 	. /etc/keyboard.conf
-	KEYMAP=$LAYOUT
+	KEYMAP=$(console_keymap "$LAYOUT" "$VARIANT")
+	if [ -n "$KEYMAP" ] && [ -z "$(find /usr/share/keymaps -name "$KEYMAP.map*" 2> /dev/null | head -n 1)" ]; then
+		echo "console: no keymap for the layout '$LAYOUT', using us (the desktop still uses '$LAYOUT')"
+		KEYMAP=us
+	fi
 fi
 
 console_setup() {

@@ -122,6 +122,7 @@ int main(int argc, char **argv)
 	snprintf(conf, sizeof conf, "%s/no-such-desktop.conf", base);
 	setenv("HOME", home, 1);
 	unsetenv("XDG_DATA_HOME");
+	unsetenv("XDG_CACHE_HOME"); /* the SVG cache goes under the fake HOME, never the real one */
 	setenv("FLPANEL_ROOT", root, 1);
 	setenv("FLUI_CONF", conf, 1);
 
@@ -144,6 +145,14 @@ int main(int argc, char **argv)
 	snprintf(line, sizeof line, "[Desktop Entry]\nIcon=%s\n", abs);
 	put("root/usr/share/applications/ftest-abs.desktop", line);
 	put("root/usr/share/applications/ftest-noicon.desktop", "[Desktop Entry]\nName=None\n");
+	/* only a 256 px PNG (the size list used to stop at 64 px) */
+	put("root/usr/share/applications/ftest-256.desktop", "[Desktop Entry]\nIcon=ftest-256\n");
+	put_png("root/usr/share/icons/hicolor/256x256/apps/ftest-256.png", 256, 256, 0, 255, 255, 0);
+	/* a Flatpak app that exports only an SVG (like org.vinegarhq.Sober): rendered with mutool */
+	put("root/var/lib/flatpak/exports/share/applications/org.test.Svg.desktop", "[Desktop Entry]\nIcon=org.test.Svg\n");
+	put("root/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/org.test.Svg.svg",
+	    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\">"
+	    "<rect width=\"64\" height=\"64\" fill=\"#ff00ff\"/></svg>\n");
 
 	static uint32_t pix[64 * 64];
 	memset(pix, 0, sizeof pix);
@@ -166,6 +175,19 @@ int main(int argc, char **argv)
 	CHECK(icon_draw_app(&cv, "no-such-app", 48, 32, 16) == 0, "an unknown app_id gives 0 (glyph)");
 	CHECK(icon_draw_app(&cv, "../ftest-app", 48, 32, 16) == 0, "an app_id with a slash is refused");
 	CHECK(icon_draw_app(&cv, "ftest-app", 0, 0, 64) == 0, "sizes outside 16..48 are refused");
+
+	CHECK(icon_draw_app(&cv, "ftest-256", 16, 32, 16) == 1, "a 256 px only icon is found for 16 px");
+	CHECK(at(pix, 64, 24, 40) == 0xffffff00u, "256 px icon: yellow at the centre");
+
+	if (getenv("FLPANEL_MUTOOL")) {
+		CHECK(icon_draw_app(&cv, "org.test.Svg", 0, 48, 16) == 1, "an SVG-only Flatpak icon is rendered");
+		CHECK(at(pix, 64, 8, 56) == 0xffff00ffu, "SVG icon: magenta at the centre");
+		char cached[700];
+		snprintf(cached, sizeof cached, "%s/.cache/flpanel/icons/org.test.Svg-64.png", home);
+		struct stat st;
+		CHECK(stat(cached, &st) == 0 && st.st_size > 0, "the rendered SVG is cached as a PNG");
+	} else
+		printf("skip SVG icons (FLPANEL_MUTOOL not set)\n");
 
 	fl_canvas dry = {.px = NULL, .w = 64, .h = 64, .stride = 64, .clip = {0, 0, 64, 64}};
 	CHECK(icon_draw_app(&dry, "ftest-app", 0, 0, 16) == 0, "a dry pass (no pixels) draws nothing");

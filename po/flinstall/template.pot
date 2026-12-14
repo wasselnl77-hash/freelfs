@@ -151,7 +151,7 @@ msgid ", used at %s"
 msgstr ""
 
 #: src/flinstall/flinstall.c:415
-#: src/flinstall/flinstall.c:1888
+#: src/flinstall/flinstall.c:1969
 msgid "The installer helper is not running any more."
 msgstr ""
 
@@ -213,7 +213,7 @@ msgid "The boot partition must be FAT32: format it."
 msgstr ""
 
 #: src/flinstall/flinstall.c:921
-#: src/flinstall/flinstall.c:2268
+#: src/flinstall/flinstall.c:2349
 msgid "FreeLFS install"
 msgstr ""
 
@@ -515,7 +515,7 @@ msgid "Reset"
 msgstr ""
 
 #: src/flinstall/flinstall.c:1513
-#: src/flinstall/flinstall.c:2031
+#: src/flinstall/flinstall.c:2112
 msgid "Done"
 msgstr ""
 
@@ -660,7 +660,7 @@ msgid "What will happen"
 msgstr ""
 
 #: src/flinstall/flinstall.c:1779
-#: src/flinstall/flinstall.c:1964
+#: src/flinstall/flinstall.c:2045
 msgid "Checking..."
 msgstr ""
 
@@ -680,185 +680,191 @@ msgstr ""
 msgid "I understand that the changes above cannot be undone."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1833
+#: src/flinstall/flinstall.c:1834
+msgid "The computer did not restart. Remove the stick and restart it with the power button: FreeLFS is installed."
+msgstr ""
+
+#: src/flinstall/flinstall.c:1865
+#: src/flinstall/flinstall.c:1870
+#: src/flinstall/flinstall.c:1890
 msgid "Could not restart: %s"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1840
+#: src/flinstall/flinstall.c:1921
 #: src/flinstall/helper.c:2946
 msgid "Preparing the disk"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1840
+#: src/flinstall/flinstall.c:1921
 #: src/flinstall/helper.c:2954
 msgid "Formatting"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1840
+#: src/flinstall/flinstall.c:1921
 #: src/flinstall/helper.c:2965
 msgid "Copying the system"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1840
+#: src/flinstall/flinstall.c:1921
 #: src/flinstall/helper.c:2975
 msgid "Installing the boot loader"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1840
+#: src/flinstall/flinstall.c:1921
 #: src/flinstall/helper.c:2984
 msgid "Writing to the disk"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1869
+#: src/flinstall/flinstall.c:1950
 msgid "Dry run finished. Nothing was written."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1869
+#: src/flinstall/flinstall.c:1950
 msgid "FreeLFS is installed."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1872
+#: src/flinstall/flinstall.c:1953
 msgid "Remove the installation medium, then restart. Your account is ready to log in."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1874
+#: src/flinstall/flinstall.c:1955
 msgid "Restart now"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1880
+#: src/flinstall/flinstall.c:1961
 msgid "The installation did not finish."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1883
+#: src/flinstall/flinstall.c:1964
 msgid "The disk may be partly changed. Start the installer again to retry."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1885
+#: src/flinstall/flinstall.c:1966
 msgid "Save report"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1895
+#: src/flinstall/flinstall.c:1976
 msgid "Writes a file with the install log, the hardware check and the kernel messages, to send to the developers."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1900
+#: src/flinstall/flinstall.c:1981
 msgid "Writing the report..."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1904
+#: src/flinstall/flinstall.c:1985
 msgid "Report saved: %s"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1907
+#: src/flinstall/flinstall.c:1988
 msgid "A copy is on the stick: %s"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1910
+#: src/flinstall/flinstall.c:1991
 msgid "No stick was found to copy it to: the file in /var/log only lasts until you restart."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1914
+#: src/flinstall/flinstall.c:1995
 msgid "This takes a few minutes. Please do not turn the computer off."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1945
+#: src/flinstall/flinstall.c:2026
 msgid "Choose a disk."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1949
+#: src/flinstall/flinstall.c:2030
 msgid "Press Done first."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1953
+#: src/flinstall/flinstall.c:2034
 msgid "Set up the partitions first."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1957
+#: src/flinstall/flinstall.c:2038
 msgid "There is not enough free space on this disk."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1968
+#: src/flinstall/flinstall.c:2049
 msgid "Fix the red items first."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1974
+#: src/flinstall/flinstall.c:2055
 msgid "Pick a valid computer name."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1974
+#: src/flinstall/flinstall.c:2055
 msgid "Fill in a user name and the same password twice (at least 8 characters)."
 msgstr ""
 
-#: src/flinstall/flinstall.c:1991
+#: src/flinstall/flinstall.c:2072
 msgid "FreeLFS"
 msgstr ""
 
-#: src/flinstall/flinstall.c:1992
+#: src/flinstall/flinstall.c:2073
 msgid "install (dry run)"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2017
+#: src/flinstall/flinstall.c:2098
 msgid "Which language do you speak?"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2017
+#: src/flinstall/flinstall.c:2098
 msgid "Which keyboard do you have?"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2017
+#: src/flinstall/flinstall.c:2098
 msgid "Connect to a network (you can skip this)"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2018
+#: src/flinstall/flinstall.c:2099
 msgid "Can this computer run FreeLFS?"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2018
+#: src/flinstall/flinstall.c:2099
 msgid "Where should FreeLFS go?"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2018
+#: src/flinstall/flinstall.c:2099
 msgid "Who will use this computer?"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2018
+#: src/flinstall/flinstall.c:2099
 msgid "Where are you?"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2019
+#: src/flinstall/flinstall.c:2100
 msgid "Check it before anything is written"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2019
-#: src/flinstall/flinstall.c:2034
+#: src/flinstall/flinstall.c:2100
+#: src/flinstall/flinstall.c:2115
 msgid "Installing"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2034
+#: src/flinstall/flinstall.c:2115
 msgid "All set"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2034
+#: src/flinstall/flinstall.c:2115
 msgid "Something went wrong"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2058
+#: src/flinstall/flinstall.c:2139
 msgid "Back"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2064
+#: src/flinstall/flinstall.c:2145
 msgid "Erase and install"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2064
+#: src/flinstall/flinstall.c:2145
 msgid "Install"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2064
+#: src/flinstall/flinstall.c:2145
 msgid "Continue"
 msgstr ""
 
-#: src/flinstall/flinstall.c:2278
+#: src/flinstall/flinstall.c:2359
 msgid "Could not start the installer helper."
 msgstr ""
 

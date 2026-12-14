@@ -9,22 +9,29 @@
  * size at or above the wanted one is taken first, the nearest smaller one otherwise. An absolute
  * Icon= is used as it is.
  *
- * Only PNG is decoded (libpng, which the panel links anyway). SVG is not rendered: there is no
- * SVG renderer in the system, so an SVG-only icon falls back to the glyph. Icon themes should ship
- * PNG at 16, 22, 24, 32 and 48 px (the recipe makes them).
+ * Only PNG is decoded (libpng, which the panel links anyway). An icon that exists only as SVG (common
+ * for Flatpak apps: they export hicolor/scalable/apps/NAME.svg) is rendered once by MuPDF's mutool
+ * into ~/.cache/flpanel/icons/NAME-SIZE.png and used from there; it is rendered again when the SVG is
+ * newer. Without mutool such an icon falls back to the glyph. Icon themes should ship PNG.
  *
  * Memory: 48 decoded icons at most (size x size x 4 bytes, 9 KB at 48 px), 64 app_id -> Icon=
  * entries, misses cached too (a lookup is never repeated per frame). The menu calls icons_flush
  * when it reloads. FLPANEL_ROOT replaces "/" in the system directories (tests only).
  */
 #include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <png.h>
 #include <stdarg.h>
 #include <setjmp.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <flui.h>
@@ -40,6 +47,7 @@
 #define SRC_MAX 256 /* a source PNG larger than this is skipped (memory) */
 
 static const int theme_sizes[] = {16, 22, 24, 28, 32, 40, 48, 64, 128, 256};
+#define N_SIZES ((int)(sizeof theme_sizes / sizeof theme_sizes[0]))
 static const char *const contexts[] = {"apps", "categories", "places", "mimetypes", "devices"};
 static const char *const default_theme = "Papirus";
 
@@ -177,9 +185,86 @@ static const char *app_icon(const char *app)
 }
 
 /* The PNG file for an Icon= value: the best size of the theme for want px. 1 when found. */
+/* Renders svg to ~/.cache/flpanel/icons/NAME-SIZE.png with mutool (once; again when the SVG is newer) and puts that
+ * path in out. 64 px for the panel's sizes, 128 px for larger ones: the PNG decoder scales down smoothly. The panel
+ * ignores SIGCHLD, so the exit status is lost: the result is judged by the file (a PNG signature), and a renderer
+ * that hangs is killed after 3 s. */
+static int svg_render(const char *svg, const char *name, int want, char *out, size_t n)
+{
+	const char *mutool = getenv("FLPANEL_MUTOOL");
+	if (!mutool || !*mutool)
+		mutool = "/usr/bin/mutool";
+	if (access(mutool, X_OK) != 0)
+		return 0;
+	const char *home = getenv("HOME"), *xc = getenv("XDG_CACHE_HOME");
+	char dir[400], tmp[700];
+	if (xc && *xc) {
+		if (!PATH(dir, "%s/flpanel/icons", xc))
+			return 0;
+	} else if (!home || !*home || !PATH(dir, "%s/.cache/flpanel/icons", home))
+		return 0;
+	for (char *p = dir + 1; *p; p++) /* mkdir -p */
+		if (*p == '/') {
+			*p = 0;
+			mkdir(dir, 0755);
+			*p = '/';
+		}
+	mkdir(dir, 0755);
+	int size = want <= 64 ? 64 : 128;
+	if (!path_fmt(out, n, "%s/%s-%d.png", dir, name, size) || !PATH(tmp, "%s.%d.tmp", out, (int)getpid()))
+		return 0;
+	struct stat ss, so;
+	if (stat(svg, &ss) != 0)
+		return 0;
+	if (stat(out, &so) == 0 && so.st_size > 0 && so.st_mtime >= ss.st_mtime)
+		return 1;
+	char px[8];
+	snprintf(px, sizeof px, "%d", size);
+	pid_t pid = fork();
+	if (pid < 0)
+		return 0;
+	if (pid == 0) {
+		int nul = open("/dev/null", O_RDWR);
+		if (nul >= 0) {
+			dup2(nul, 0);
+			dup2(nul, 1);
+			dup2(nul, 2);
+		}
+		execl(mutool, "mutool", "draw", "-q", "-F", "png", "-c", "rgba", "-w", px, "-h", px, "-o", tmp, svg,
+		      (char *)NULL);
+		_exit(127);
+	}
+	for (int i = 0; i < 300; i++) { /* 3 s */
+		pid_t r = waitpid(pid, NULL, WNOHANG);
+		if (r == pid || (r < 0 && errno == ECHILD))
+			break;
+		if (i == 299) {
+			kill(pid, SIGKILL);
+			waitpid(pid, NULL, 0);
+		}
+		nanosleep(&(struct timespec){0, 10 * 1000 * 1000}, NULL);
+	}
+	unsigned char sig[8] = {0};
+	FILE *f = fopen(tmp, "rb");
+	int ok = f && fread(sig, 1, 8, f) == 8 && !memcmp(sig, "\x89PNG\r\n\x1a\n", 8);
+	if (f)
+		fclose(f);
+	if (ok && rename(tmp, out) == 0)
+		return 1;
+	unlink(tmp);
+	return 0;
+}
+
 static int icon_file(const char *name, int want, char *out, size_t n)
 {
 	if (name[0] == '/') {
+		size_t l = strlen(name);
+		if (l > 4 && !strcmp(name + l - 4, ".svg")) {
+			const char *base = strrchr(name, '/') + 1;
+			char stem[NAME_LEN];
+			snprintf(stem, sizeof stem, "%.*s", (int)(strlen(base) - 4), base);
+			return access(name, R_OK) == 0 && svg_render(name, stem, want, out, n);
+		}
 		if (!path_fmt(out, n, "%s", name))
 			return 0;
 		return access(out, R_OK) == 0;
@@ -189,11 +274,11 @@ static int icon_file(const char *name, int want, char *out, size_t n)
 	struct where w;
 	where_init(&w);
 	/* sizes: at or above want, ascending; then the smaller ones, largest first */
-	int ord[8], no = 0;
-	for (int i = 0; i < 8; i++)
+	int ord[N_SIZES], no = 0; /* every size (128 and 256 px were left out before) */
+	for (int i = 0; i < N_SIZES; i++)
 		if (theme_sizes[i] >= want)
 			ord[no++] = theme_sizes[i];
-	for (int i = 7; i >= 0; i--)
+	for (int i = N_SIZES - 1; i >= 0; i--)
 		if (theme_sizes[i] < want)
 			ord[no++] = theme_sizes[i];
 
@@ -218,6 +303,18 @@ static int icon_file(const char *name, int want, char *out, size_t n)
 	}
 	if (path_fmt(out, n, "%s/%s.png", w.pixmaps, name) && access(out, R_OK) == 0)
 		return 1;
+	/* no PNG anywhere: an SVG in the same themes (scalable/CONTEXT/NAME.svg) */
+	for (int t = 0; t < 2; t++) {
+		if (!themes[t][0] || strchr(themes[t], '/'))
+			continue;
+		for (int b = 0; b < 4; b++)
+			for (size_t c = 0; c < sizeof contexts / sizeof contexts[0]; c++) {
+				char p[600];
+				if (PATH(p, "%s/%s/scalable/%s/%s.svg", w.icons[b], themes[t], contexts[c], name) &&
+				    access(p, R_OK) == 0)
+					return svg_render(p, name, want, out, n);
+			}
+	}
 	return 0;
 }
 

@@ -176,11 +176,12 @@ static int icon_file(const char *name, int want, char *out, size_t n)
 	struct where w;
 	where_init(&w);
 	/* sizes: at or above want, ascending; then the smaller ones, largest first */
-	int ord[8], no = 0;
-	for (int i = 0; i < 8; i++)
+	enum { N_SIZES = sizeof theme_sizes / sizeof theme_sizes[0] };
+	int ord[N_SIZES], no = 0; /* every size (128 and 256 px were left out before) */
+	for (int i = 0; i < N_SIZES; i++)
 		if (theme_sizes[i] >= want)
 			ord[no++] = theme_sizes[i];
-	for (int i = 7; i >= 0; i--)
+	for (int i = N_SIZES - 1; i >= 0; i--)
 		if (theme_sizes[i] < want)
 			ord[no++] = theme_sizes[i];
 

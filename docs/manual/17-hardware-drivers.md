@@ -1,202 +1,269 @@
-# 17. Hardware support: GPUs, firmware, sound, Bluetooth, printing, displays, power
+# 17. Hardware and drivers: GPUs, firmware, sound, Bluetooth, printing, displays and power
 
-This chapter says which hardware FreeLFS supports, which drivers and firmware are built in, and what is tested and what is not. It is the admin's view of `docs/HARDWARE.md`, extended with the round 17 features.
+> This chapter lists the drivers and firmware that FreeLFS builds in, how graphics, sound, Bluetooth, printing,
+> displays and power are wired, and what has been tested on real hardware. It is for administrators and for testers
+> who want to know what to report.
 
-Status: round 17 (2026-11-14). **Nothing has been run on an Intel or a newer AMD machine yet.** The one laptop that ran the desktop (AMD Ryzen 5 7520U, Radeon 610M, Realtek rtw89 Wi-Fi) was tested in earlier rounds. The round 15 kernel and firmware changes and all round 17 features are built and run in QEMU only. Please report results with `flreport` (see 17.12).
+## In this chapter
 
-## Contents
+- [Support at a glance](#support-at-a-glance)
+- [Graphics](#graphics)
+- [Kernel drivers by vendor](#kernel-drivers-by-vendor)
+- [Firmware and microcode](#firmware-and-microcode)
+- [Sound](#sound)
+- [Bluetooth](#bluetooth)
+- [Printing](#printing)
+- [Displays and night light](#displays-and-night-light)
+- [Power](#power)
+- [Backlight and keys](#backlight-and-keys)
+- [Safe graphics and failure reports](#safe-graphics-and-failure-reports)
+- [Known limits](#known-limits)
 
-1. [Support at a glance](#171-support-at-a-glance)
-2. [Graphics: drivers and userspace](#172-graphics-drivers-and-userspace)
-3. [Kernel drivers by vendor](#173-kernel-drivers-by-vendor)
-4. [Firmware and microcode](#174-firmware-and-microcode)
-5. [Video decoding](#175-video-decoding)
-6. [Sound](#176-sound)
-7. [Bluetooth](#177-bluetooth)
-8. [Printing](#178-printing)
-9. [Displays: outputs, scaling, multi-monitor, night light](#179-displays-outputs-scaling-multi-monitor-night-light)
-10. [Power: battery, power saving, performance mode](#1710-power-battery-power-saving-performance-mode)
-11. [Backlight and keys](#1711-backlight-and-keys)
-12. [Diagnostics and reports](#1712-diagnostics-and-reports)
-13. [Known gaps and testers wanted](#1713-known-gaps-and-testers-wanted)
+## Support at a glance
 
-## 17.1 Support at a glance
+FreeLFS targets x86_64 laptops and desktops with UEFI, from about 2015 on, with 1 GB of RAM or more.
 
-FreeLFS targets laptops and desktops from about 2015 on, x86_64, UEFI, 1 GB of RAM and more.
+| Area | Status |
+|---|---|
+| AMD laptop (Ryzen 5 7520U, Radeon 610M, Realtek rtw89 Wi-Fi) | **tested on a real laptop**: desktop, Wi-Fi, Bluetooth and sound; suspend, lid and power key |
+| Intel laptop (Intel Ice Lake, i915, Atheros ath10k Wi-Fi) | **tested on a real laptop**: the desktop and Wi-Fi worked. The 3D renderer was not checked |
+| NVIDIA | phase 1 only: the nouveau driver and the Safe graphics entry are built. **Not run on a real NVIDIA card** |
+| Old Intel (HD 2500, Ivy Bridge) | Safe graphics and failure reports are in place; not tried on the real machine |
+| VMware, VirtualBox, Hyper-V | kernel drivers built in. Desktop tested on QEMU's VMware-compatible device; VirtualBox and Hyper-V not tested |
+| QEMU/KVM | tested in QEMU (virtio-gpu, `-vga std`, `-vga vmware`) |
 
-| Area | AMD | Intel | NVIDIA |
-|---|---|---|---|
-| Kernel modesetting | amdgpu (GCN and newer), radeon (TeraScale) | i915 (Gen 4 to Alder Lake, DG1), xe (Xe2, Lunar Lake, Battlemage; Tiger Lake and newer with `xe.force_probe`) | not enabled (nouveau is not built) |
-| 3D (OpenGL) | radeonsi | llvmpipe (software) until the 16 GB build machine | none; the firmware framebuffer (simpledrm) is used |
-| Vulkan | radv (AMD), lavapipe (software) | lavapipe only; anv and hasvk are deferred | none |
-| Video decode (VA-API) | Mesa radeonsi video driver | intel-media-driver (Broadwell and newer) | none |
-| Wi-Fi | rtw88, rtw89, mt7921 family | iwlwifi family | none |
-| Status | Ryzen 5 7520U laptop tested in earlier rounds; the rest untested | prepared, **untested on real hardware** | not supported yet |
+Intel 3D is built (see below), but no real Intel GPU has confirmed it yet. Drivers that the kernel has but no test
+has run are listed as "built" in this chapter, not as "working".
 
-Other areas (all vendors): the kernel has the common storage, Ethernet, Bluetooth and sensor drivers; see 17.3.
+## Graphics
 
-## 17.2 Graphics: drivers and userspace
+### Kernel modesetting
 
-Mesa 26.1.7 release 3 (`recipes/mesa`) is built with:
+| Vendor | Drivers (kernel modules unless noted) |
+|---|---|
+| AMD | `amdgpu` with the display core (GCN and newer, and also GCN 1 and 2); `radeon` (TeraScale, modesetting only) |
+| Intel | `i915` (Gen 4 to Alder Lake, DG1); `xe` (Xe2, Lunar Lake, Battlemage; Tiger Lake and newer only with `xe.force_probe`) |
+| NVIDIA | `nouveau` with KMS (module); firmware for Turing and newer is in `linux-firmware` (the GSP files) |
+| Virtual machines | `vmwgfx` (VMware and VirtualBox VMSVGA), `vboxvideo` (VirtualBox VBoxVGA), `hyperv_drm` (Hyper-V generation 2), `virtio_gpu`, `bochs`, `qxl`, `cirrus-qemu`, and `simpledrm` (built in, the firmware framebuffer) |
+
+### Userspace (Mesa 26.1.7, recipe `mesa`)
 
 | Driver | Built | Notes |
 |---|---|---|
-| `radeonsi` | yes | AMD GCN and RDNA GPUs, OpenGL |
-| `llvmpipe`, `softpipe` | yes | software OpenGL: used for Intel GPUs and for machines with no 3D driver |
-| `virgl`, `zink` | yes | QEMU's 3D (virgl) and OpenGL on Vulkan (zink) |
-| `radv`, `lavapipe`, `amd` Vulkan | yes | AMD Vulkan (radv) and software Vulkan (lavapipe, from `vulkan-drivers=amd,swrast`) |
-| `iris`, `crocus` (Intel OpenGL) | **no, deferred** | need clang; see below |
-| `anv`, `hasvk` (Intel Vulkan) | **no, deferred** | same |
-| `r600` (TeraScale 3D) | **no** | the kernel's `radeon` driver does modesetting only; these GPUs draw through llvmpipe |
+| `radeonsi` | yes | AMD OpenGL |
+| `nouveau` | yes | NVIDIA OpenGL with the classic driver; limited on Turing and newer |
+| `iris` and `crocus` | yes | Intel OpenGL (iris: Gen 8 and newer; crocus: Gen 4 to Haswell) |
+| `llvmpipe`, `softpipe` | yes | software OpenGL, the fallback for any GPU without a driver |
+| `virgl`, `zink` | yes | QEMU's 3D, and OpenGL on Vulkan |
+| `svga` | **not yet** | VMware and VirtualBox 3D; in the recipe but the package does not contain it yet (the next build bumps the release) |
+| Vulkan: `radv`, `amd` | yes | AMD Vulkan |
+| Vulkan: `anv`, `hasvk` | yes | Intel Vulkan (anv: Gen 9 and newer; hasvk: Ivy Bridge to Broadwell) |
+| Vulkan: `lavapipe` (`swrast`) | yes | software Vulkan |
+| `r600` | no | TeraScale draws through llvmpipe |
 
-Why Intel 3D is deferred: Mesa 26.1 compiles the Intel drivers' built-in OpenCL C kernels with `mesa_clc` at build time. That needs clang, spirv-llvm-translator and libclc, and linking clang needs about 8 GB of RAM, while the build host has 7 GB. The recipes `llvm` (release 2, with the clang steps written in its header), `spirv-llvm-translator` and `libclc` (group `deferred`) are ready and wait for the 16 GB build machine (a Ryzen 7 5700X PC, expected in a few months) (`docs/HARDWARE.md`). Until then an Intel GPU draws with llvmpipe, which works but costs CPU.
+The Intel drivers need the clang toolchain at build time (`llvm`, `spirv-llvm-translator`, `libclc`, group `deferred`).
+They were built on a rented cloud machine with enough RAM for clang's link step; the build host (7 GB RAM) was too small
+for it. Until an Intel GPU reports a working 3D renderer, treat Intel 3D as built but unconfirmed.
 
-## 17.3 Kernel drivers by vendor
+## Kernel drivers by vendor
 
-The kernel is `linux` 7.3.4 (`config/kernel/freelfs.config`). Built in: the root device's drivers (btrfs, NVMe, SATA/AHCI, Intel VMD), so an installed system needs no initramfs. Modules: the rest, loaded by udev.
+The kernel is `linux` 7.3 (`config/kernel/freelfs.config`); `linux-lts` 6.18 is the fallback. Built in: the drivers
+the root device needs (btrfs, NVMe, SATA/AHCI, Intel VMD), so an installed system needs no initramfs. Everything else
+is a module that udev loads.
 
 | Area | Intel | AMD |
 |---|---|---|
-| CPU frequency | intel_pstate (built in); acpi-cpufreq for old CPUs | amd-pstate (mode "active", the energy preference that flpower writes); acpi-cpufreq |
-| Idle and suspend | intel_idle, pmc_core (S0ix) | amd_pmc (s2idle) |
-| Graphics | i915, xe, backlight `intel_backlight` | amdgpu with the display core (also GCN 1 and 2), radeon (TeraScale, modesetting only), `amdgpu_bl*` |
-| Audio | HDA codecs (Realtek, Conexant, Cirrus, Sigmatel, Analog, VIA, CA0132), HDMI audio, SOF for Apollo Lake to Lunar Lake, SoundWire | HDA, HDMI audio, ACP6x (Ryzen 6000 and 7020), ACP 6.3 (7040, 8040, 7640HS), SOF Renoir and ACP63 |
-| Wi-Fi | iwlwifi with iwlmvm (7260 and newer), iwldvm (5000 and 6000), iwlmld (Wi-Fi 7) | Realtek rtw88 (8821, 8822, 8723) and rtw89 (8851B, 8852A/B/C, 8922A), MediaTek mt7921, mt7922, mt7925 |
-| Bluetooth | btusb with btintel, btrtl, btmtk, btbcm; Intel PCIe Bluetooth | btusb (Realtek and MediaTek chips) |
-| Ethernet | e1000e, igb, igc | r8169, r8152 (USB), CDC USB tethering |
-| Storage | NVMe, SATA/AHCI, Intel VMD (built in), SD readers (Realtek, SDHCI) | NVMe, SATA/AHCI |
-| Touchpad and sensors | Intel LPSS and pin controllers, I2C-HID, SMBus touchpads (Synaptics RMI4, Elan), Intel ISH | I2C-HID, SMBus touchpads, AMD sensor hub (`amd_sfh`) |
-| Temperatures | coretemp, package thermal, powerclamp, RAPL, int340x (DPTF) | k10temp |
-| Laptop extras | ThinkPad, IdeaPad, Dell, HP, ASUS, Acer extras (hotkeys, platform profile), Intel HID/VBTN | the same drivers by maker |
-| USB-C and Thunderbolt | Thunderbolt and USB4, UCSI | UCSI |
+| CPU frequency | `intel_pstate`; `acpi-cpufreq` for old CPUs | `amd-pstate` (mode active; flpower writes the energy preference); `acpi-cpufreq` |
+| Idle and suspend | `intel_idle`, `pmc_core` | `amd_pmc` |
+| Graphics | see above | see above |
+| Audio | HDA codecs (Realtek, Conexant, Cirrus, Sigmatel, Analog, VIA, CA0132), HDMI audio, SOF for Apollo Lake to Lunar Lake, SoundWire | HDA, HDMI audio, ACP6x (Ryzen 6000 and 7020), ACP 6.3 (7040, 8040), SOF for Renoir and ACP63 |
+| Wi-Fi | `iwlwifi` (iwlmvm, iwldvm, iwlmld for Wi-Fi 7) | Realtek `rtw88` and `rtw89`; MediaTek `mt7921`, `mt7922`, `mt7925`; these chips are on both vendors' laptops |
+| Wi-Fi (other) | Atheros `ath9k`, `ath10k`, `ath11k`, `ath12k`; Broadcom `brcmfmac`; Realtek `rtl8xxxu` and the older `rtlwifi`; MediaTek `mt76x2e`, `mt7915e` | the same list |
+| Bluetooth | `btusb` with `btintel`, `btrtl`, `btmtk`, `btbcm`; Intel PCIe Bluetooth | `btusb` (Realtek and MediaTek chips) |
+| Ethernet | `e1000e`, `igb`, `igc` | `r8169`, `r8152` (USB), CDC USB tethering |
+| Storage | NVMe, SATA/AHCI, Intel VMD (built in), SD readers | NVMe, SATA/AHCI |
+| Touchpad and sensors | Intel LPSS and pin controllers, I2C-HID, SMBus touchpads, Intel ISH | I2C-HID, SMBus touchpads, `amd_sfh` |
+| Temperatures | `coretemp`, `int340x`, `powerclamp`, `RAPL` | `k10temp` |
+| Laptop extras | ThinkPad, IdeaPad, Dell, HP, ASUS and Acer extras (hotkeys, platform profile) | the same drivers by maker |
 
-Not enabled: AMD PMF (needs the AMD TEE driver), AMD PSP and ccp, Intel MEI, Atheros ath10k, ath11k and ath12k, Broadcom Wi-Fi, webcams (there is no camera app), NVIDIA nouveau.
+Not enabled: AMD PMF, AMD PSP and `ccp`, Intel MEI, webcams (there is no camera app), and the Thunderbolt or USB4
+drivers are present but not tested.
 
-## 17.4 Firmware and microcode
+## Firmware and microcode
 
-| Package | Version | Content |
-|---|---|---|
-| `linux-firmware` | 20261019 release 2 | amdgpu, radeon, i915 (GuC, HuC, DMC), xe, Intel Bluetooth (`intel/ibt`), `intel/ish`, iwlwifi, rtw88, rtw89, rtl_nic, rtl_bt, MediaTek (MT79xx Wi-Fi and Bluetooth), Cirrus amplifiers, AMD microcode |
-| `sof-firmware` | 2026.09.2 release 1 | Sound Open Firmware for Intel SOF audio and SoundWire codecs (about 57 MB unpacked) |
-| `microcode` | 20261110 release 1 | Intel (client CPUs from 2013) and AMD microcode in `/boot/ucode.img` |
+| Package | Content |
+|---|---|
+| `linux-firmware` (20261019) | amdgpu, radeon, i915 (GuC, HuC, DMC), xe, NVIDIA (`nvidia/`: GSP and booter files for Turing to Blackwell), Intel Bluetooth (`intel/ibt`), Intel ISH, iwlwifi, rtw88, rtw89, rtl_nic, rtl_bt, MediaTek, Cirrus amplifiers, Atheros (`ath9k_htc`, `ath10k`, `ath11k`, `ath12k` with their Bluetooth files), Broadcom `brcm`, Realtek `rtlwifi` |
+| `sof-firmware` (2026.09.2) | Sound Open Firmware for Intel SOF audio and SoundWire codecs |
+| `microcode` (20261110) | Intel and AMD CPU microcode in `/boot/ucode.img` |
 
-linux-firmware was pruned to about 420 MB unpacked: iwlwifi keeps the newest three files of each family, and the Intel camera, NPU, server and audio-DSP firmware, and the MediaTek router firmware, are left out.
+The package is pruned to keep the image small. Only the newest files of each Wi-Fi family are kept, and the Intel camera,
+NPU, server and audio-DSP firmware, the Tegra SoC firmware and the MediaTek router firmware are left out.
 
-**Early microcode loading:** the installer copies `/boot/ucode.img` to the ESP and writes `initrd=\ucode.img` before the root line in `flboot.conf`. The kernel's EFI stub loads it first. The live ISO's boot image is too small for it (El Torito images are limited), so the live system runs without early microcode. An **existing** install keeps its `flboot.conf` without the line until someone adds `initrd=\ucode.img` and copies the file (see [11](11-boot-process.md)). Check with `dmesg | grep -i microcode`.
+**Early microcode:** the installer copies `/boot/ucode.img` to the EFI partition and writes `initrd=\ucode.img` before
+the root line in `flboot.conf`. The kernel loads it first. The live ISO's boot image is too small for it, so the live
+system runs without early microcode. An **existing** install keeps its `flboot.conf` until that line and the file are
+added by hand (see [11](11-boot-process.md)). Check with `dmesg | grep -i microcode`.
 
-## 17.5 Video decoding
+## Graphics userspace: video decoding
 
-- VA-API: libva 2.24 (DRM and Wayland backends).
-- AMD: Mesa's `radeonsi_drv_video.so` with all the codecs Mesa has (H.264, HEVC, AV1, VP9 decode).
-- Intel: `intel-media-driver` (iHD) with gmmlib, for Broadwell and newer. Older Intel GPUs have no VA-API driver.
-- flvideo and mpv use `hwdec=auto-copy-safe`: the hardware path when a driver works, software otherwise.
-- FreeBWS (WebKit with GStreamer) decodes in software: GStreamer's `va` plugin is not built.
-- VA-API was compiled in but not run on a real GPU (`docs/INTEGRATION-TODO.md`).
+- VA-API: `libva` 2.24.1 with the DRM and Wayland backends.
+- AMD: Mesa's `radeonsi` video driver, with all the codecs Mesa has.
+- Intel: `intel-media-driver` 26.4.2 with `gmmlib`, for Broadwell and newer. Older Intel GPUs have no VA-API driver.
+- flvideo and mpv use `hwdec=auto-copy-safe`: the hardware path when a driver works, software decoding otherwise.
+- FreeBWS decodes in software. GStreamer's `va` plugin is not built.
 
-## 17.6 Sound
+## Sound
 
-The stack: **PipeWire** 1.6.8 (`recipes/pipewire`, release 2) as the sound server, **WirePlumber** 0.5.15 as the session policy, **pipewire-pulse** for PulseAudio programs. They are started by the session script (see [14](14-services-init.md)). The ALSA drivers are in the kernel (17.3).
+The sound stack is **PipeWire** 1.6.8 as the sound server, **WirePlumber** 0.5.15 as the session policy, and
+**pipewire-pulse** for programs that speak PulseAudio. The session script starts them (see [14](14-services-init.md)).
+The ALSA drivers come from the kernel.
 
-- PipeWire is built with ALSA, D-Bus, udev and readline, and the Bluetooth plugin (see 17.7).
-- **flsound** (`src/flsound`) plays the five system sounds (login, notification, error, volume tick, screenshot). They are synthesised in the program, not stored as files. `flsound --list` lists them. Settings > General > System sounds switches them off (`sounds=0` in `desktop.conf`).
-- Volume and microphone keys are read by flcomp: XF86AudioRaiseVolume, LowerVolume, Mute, MicMute; each shows the on-screen indicator. Media keys (Play, Stop, Next, Prev) run `flmusic --ctl`.
-- Status: the sounds were played once through the host's PipeWire in the build. Audible output on a real machine is **not yet verified**, and so are the levels.
+- **flsound** (`src/flsound`) plays the five system sounds: login, notification, error, volume tick and screenshot.
+  They are computed in the program at start, not stored as files. `flsound --list` shows the names.
+- **Settings > General > System sounds** writes `sounds=0` to `~/.config/freelfs/desktop.conf` to turn them off.
+- The volume and microphone keys (XF86AudioRaiseVolume, XF86AudioLowerVolume, XF86AudioMute, XF86AudioMicMute) change
+  the volume and show the on-screen indicator. Play, Stop, Next and Previous go to the music player over MPRIS
+  (`flmusic --ctl`).
 
-## 17.7 Bluetooth
+## Bluetooth
 
-- **BlueZ** 5.88 release 1 (`recipes/bluez`): `bluetoothd` with the SBC codec (`libsbc`), for A2DP headphones and speakers.
-- PipeWire's bluez5 plugin takes the audio (SBC for A2DP; native HSP and HFP for headset microphones). AAC, LDAC, aptX, LC3 and Opus are off (`recipes/pipewire`).
-- The rc service `bluetooth` starts `bluetoothd` **only while an adapter exists** (`/sys/class/bluetooth/hci*`). A udev rule (`90-flbluetooth.rules`) starts it when the adapter appears and calls `maybe-stop` when it goes away. Without an adapter nothing runs and nothing is allocated (see [14](14-services-init.md)).
-- A default pairing agent (NoInputNoOutput, "just works": headphones, speakers, mice) runs with `bluetoothd`, so that a pairing from Settings does not fail with "No agent is registered" (`config/etc/rc.d/init.d/bluetooth`).
-- D-Bus policy `bluetooth-seat.conf`: members of group `seat` may use `org.bluez`.
-- **Settings > Bluetooth** (`src/flsettings/bluetooth.c`) runs `bluetoothctl` only: show and power, devices, info, a 10-second scan, pair, trust, connect, disconnect, remove. Paired devices show a battery level when the device reports one. Pair runs pair, trust and connect in one go. "No Bluetooth adapter found" when there is none.
-- Status: built and checked headless (`build/m17/bluetooth.cmds`). Not yet tested with real hardware.
+- **BlueZ** 5.88 (`bluetoothd`) with the SBC codec, for headphones and speakers. PipeWire's bluez5 plugin takes the
+  audio. The other audio codecs are switched off in the PipeWire recipe.
+- The rc service `bluetooth` runs `bluetoothd` **only while an adapter is present** (`/sys/class/bluetooth/hci*`).
+  The udev rule `90-flbluetooth.rules` starts the service when an adapter appears. Without an adapter nothing runs.
+- A default pairing agent (NoInputNoOutput) runs with `bluetoothd`, so that a pairing from Settings does not fail with
+  "No agent is registered". Pairing is the "just works" kind: headphones, speakers and mice.
+- The D-Bus policy `seat-dbus.conf` lets members of group `seat` use `org.bluez`.
+- **Settings > Bluetooth** (`src/flsettings/bluetooth.c`) runs `bluetoothctl` only. It lists paired devices with their
+  battery level where the device reports one, and it can connect, disconnect, forget a device, scan for 10 seconds,
+  and pair (pair, trust and connect in one go). "No Bluetooth adapter found" appears when there is none.
+- Tested: the Bluetooth adapter came back by itself after suspend on the AMD laptop. Pairing with a device has not been
+  described in the test notes.
 
-## 17.8 Printing
+## Printing
 
-- **CUPS** 2.4.20 release 3 (`recipes/cups`) with avahi (printer discovery), libusb (USB printers), openssl (`ipps://`) and mupdf.
-- It is **driverless**: printers that support IPP Everywhere need no driver. `lpadmin -E -m everywhere` writes a PPD from the printer's own attributes.
-- Two small scripts (`config/cups/pdftopdf`, `config/cups/pdftopwg`) stand in for cups-filters, which needs qpdf (C++). They convert PDF to what the printer takes.
-- **On demand**: the rc service `cups` starts only `flsocketd` (about 0.2 MB). It listens on `/run/cups/cups.sock`, and starts `cupsd` (and avahi) when someone connects: `lp`, `lpstat`, `lpadmin`, or Settings > Printers. `cupsd` and avahi stop after 60 seconds without a job or a connection (`config/cups/flcupsd`).
-- **Settings > Printers** (`src/flsettings/printers.c`) uses only the CUPS tools: `lpstat -p -d`, `lpinfo --include-schemes dnssd,ipp,ipps,usb -v` (the search), `lpadmin -E -m everywhere` (add), `lpadmin -x` (remove, asked first), `lpoptions -d` (default), `lp` (test page), `cancel -a` (cancel jobs). Without `lpstat` the page says "Printing is not installed".
-- Status: built and checked headless (`build/m17/printing.cmds`). **Not tested with a real printer.**
+- **CUPS** 2.4.20 (`recipes/cups`) with avahi for printer discovery and libusb for USB printers. It is **driverless**:
+  printers that support IPP Everywhere need no driver. `lpadmin -E -m everywhere` builds the queue.
+- Two small filters, `pdftopdf` and `pdftopwg`, stand in for cups-filters, which would need qpdf (a C++ program).
+- **On demand:** the rc service `cups` starts only `flsocketd`, which listens on `/run/cups/cups.sock`. It starts
+  `cupsd` and avahi when a client connects (`lp`, `lpstat`, `lpadmin`, or Settings > Printers). `flcupsd` stops them
+  again after 60 seconds without a job.
+- **Settings > Printers** (`src/flsettings/printers.c`) uses only the CUPS tools: search for printers, add one with
+  `lpadmin -E -m everywhere`, remove one (asked first), set the default, print a test page, cancel jobs. Without `lpstat`
+  the page says "Printing is not installed".
+- Not tested with a real printer.
 
-## 17.9 Displays: outputs, scaling, multi-monitor, night light
+## Displays and night light
 
-**flcomp** (fl_shell version 9) handles every connector as an **output** (names such as `eDP-1` or `HDMI-A-1`).
+**flcomp** (the compositor) treats every connector as an **output**, named for example `eDP-1` or `HDMI-A-1`.
 
-- Enabled outputs form one desktop. The **primary** output carries the panel, the start menu, notifications, and maximize and snap. The other outputs are extra space for windows and the pointer.
-- Each output has its own mode and scale. The scale is 100 to 200 percent. A client draws at scale 1 and flcomp enlarges the picture for each output (bilinear, a little soft at non-integer scales). `fldisplay` offers 1, 1.25, 1.5, 1.75 and 2.
-- Hot-plugging: flcomp re-reads the outputs when the kernel reports a change (a udev `drm` event, with a 300 ms settle).
-- Limits (`src/flcomp/README`): the panel, the overview and the desktop icons assume the primary is at the top left. The pointer can enter empty corners between outputs of different sizes.
-- Settings are saved in `~/.config/freelfs/desktop.conf` as `output.NAME=mode=1920x1080@60 scale=1.25 pos=0,0 enabled=1 primary=1`.
-- **Settings > Display** and the command line:
+- Enabled outputs form one desktop. The **primary** output carries the panel, the start menu and notifications.
+- Each output has its own mode and scale. The Settings choices are 100, 125, 150, 175 and 200 percent. `fldisplay` takes
+  the same values as 1, 1.25, 1.5, 1.75 and 2. Clients draw at scale 1, and flcomp enlarges the picture, so fractional
+  scales look a little soft.
+- flcomp re-reads the outputs when the kernel reports a change (a `drm` udev event). The panel, the overview and the
+  desktop icons assume that the primary output is at the top left.
 
 ```text
-fldisplay list                                   one line per output
+fldisplay list                                       one line per output
 fldisplay set NAME [mode=WxH@HZ] [scale=S] [pos=X,Y] [enabled=0|1] [primary=1]
-fldisplay revert                                 go back to the settings before the last change
+fldisplay revert                                     return to the settings before the last change
 fldisplay nightlight on|off|auto [temp=2700..6500] [from=HH:MM] [to=HH:MM]
 ```
 
-- `fldisplay set` applies at once and saves. There is **no automatic revert**: the caller asks "keep these settings?" and calls `fldisplay revert` if the answer is no.
-- **Night light**: a colour fade towards warmer light, over 2 seconds. Default temperature 4000 K, default times 20:00 to 07:00 for `auto`, checked every 30 seconds. The gamma table of the CRTC is used. Outputs without one (virtio-gpu) get a per-pixel table in the copy to the screen. The keys are `nightlight=`, `nightlight_temp=`, `nightlight_from=`, `nightlight_to=` (and the older `night_light=` family).
-- Status: `src/fldisplay/tests/check.sh` runs list, set, revert, refusals and night light against a headless flcomp with two fake outputs (`FLCOMP_HEADLESS_OUTPUTS=2`). **Real multi-monitor hardware is not yet verified.**
+- **Settings > Display** applies a change at once and then shows "Keep these settings?" with a countdown of 15 seconds.
+  If nobody keeps the change, `fldisplay revert` runs. The same happens if Settings closes during the countdown.
+- **Night light** fades the colours to warmer light over 2 seconds. The default is 4000 K. In `auto` mode the default
+  times are 20:00 to 07:00, checked every 30 seconds (`src/flcomp/nightlight.c`). The keys are `nightlight=`,
+  `nightlight_temp=`, `nightlight_from=` and `nightlight_to=` in `desktop.conf`.
+- Multi-monitor and night light were checked in QEMU and headless only. Real multi-monitor hardware is not yet tested.
 
-## 17.10 Power: battery, power saving, performance mode
+## Power
 
-| Feature | How | Where |
+| Feature | How it works |
+|---|---|
+| Power menu | the panel runs `flpower off`, `flpower restart` or `flpower logout` |
+| Sleep | `flpower suspend` asks flcomp to lock the screen first, then sleeps. Without a desktop it sleeps at once |
+| Sleep itself | `flpower sleep-now` runs the programs in `/etc/flpower/sleep.d/` with `pre`, writes `mem` to `/sys/power/state` (or `freeze` when `mem` is not offered), then runs them with `post`. The hook programs are `10-wifi`, `20-audio` and `30-bluetooth` |
+| Log | `/var/log/flpower.log` records each step, the kernel's suspend statistics and any hook that failed |
+| Power saving | `flpower saver on` or `off` sets the `powersave` governor and the power-saving energy preference on every CPU. In the desktop, `power_saver=1` caps the frame rate at 30 per second and dims the backlight to 70 percent |
+| Performance mode | `performance=auto`, `on` or `off` in `desktop.conf`. Performance mode removes the frame cap; `auto` turns it on while a fullscreen window is on top |
+| Battery | the panel's battery flyout reads `/sys/class/power_supply` |
+
+**Settings > Power** holds the choices, with these keys:
+
+| Setting | Key | Choices |
 |---|---|---|
-| Power menu (off, restart, log out) | `flpower off`, `flpower restart`, `flpower logout` | flpanel's power menu; setuid, group `seat` (see [15](15-users-security.md)) |
-| Battery | percentage and time left in the panel flyout (when `/sys` has a battery). Built; not tested in QEMU, which has no battery (`docs/ROADMAP-NEXT.md`, A6) | flpanel |
-| Power saving | `flpower saver on\|off`: every CPU gets the `powersave` governor and the power-saving energy preference (`/run/flpower-saver` remembers the old values). flcomp also draws at most 30 frames per second and dims the backlight to 70 percent | flpower, flcomp (`desktop.conf` `power_saver=1`) |
-| Performance mode | `performance=auto\|on\|off`: auto turns it on while the window on top is fullscreen; while on, there is no frame cap and only the fullscreen window is drawn | flcomp (`perf.c`); the battery flyout has the switch |
-| Lid | `lid_action=suspend` (default): locks, then sleeps; with an external monitor only locks; `lock` and `nothing` are the other choices | flcomp |
-| Sleep | `flpower suspend` asks flcomp to lock, then `flpower sleep-now` runs the hooks of `/etc/flpower/sleep.d/` ("pre"), writes `mem` (else `freeze`) into `/sys/power/state` and runs the hooks again ("post"); the log is `/var/log/flpower.log` | flpower, flcomp |
-| Frequency and idle drivers | see 17.3 | kernel |
-| Thermal daemons | none: no thermald (it needs upower and dbus-glib), no power-profiles-daemon; the kernel's drivers and the firmware throttle | `docs/HARDWARE.md` |
+| When the lid is closed | `lid_action` | suspend, lock or nothing |
+| What one press of the power button does | `power_key_action` | the Settings page offers ask, suspend, shut down and nothing |
+| Battery critically low | `battery_critical_action` | the page's choice; the notice says it acts after 60 seconds unless the charger is plugged in |
+| Sleep when idle on battery | `idle_suspend_battery_min` | minutes, from Never to 30 minutes (the default is 15) |
+| Sleep when idle on mains | `idle_suspend_ac_min` | minutes, the same list |
+| Say when the charger is plugged in or out | `notify_power_source` | a notice with the charge and the time left |
 
-There is **no suspend path yet**: flpower knows only off and restart. Whatever later suspends the machine should run `fllock` first (`src/flcomp/README`).
+The kernel decides the sleep mode. `/sys/power/mem_sleep` shows which one is used (on the AMD laptop: `s2idle`). Sleep from
+the menu, the lid, the power key and idle suspend were tested on the AMD laptop, and Wi-Fi, Bluetooth and audio came back
+by themselves after resume. Battery-triggered suspend and the battery flyout have not been tested on a real battery.
 
-## 17.11 Backlight and keys
+FreeLFS installs no thermal daemon and no power-profiles daemon. The kernel drivers and the firmware throttle the CPU,
+and flpower writes the governor and the energy preference directly.
 
-- `/sys/class/backlight/*` is used by flsettings and flcomp. When a laptop has several (for example `acpi_video0` next to `intel_backlight` or `amdgpu_bl1`), the order of preference is "firmware", then "platform", then "raw".
-- `90-flsettings-backlight.rules` gives group `seat` write access to every backlight's `brightness` file.
-- XF86MonBrightnessUp and Down change the backlight in 5 percent steps (at least 5 percent). The `brightness=` key in `desktop.conf` sets it at start.
-- XF86AudioMicMute toggles the microphone.
-- Every key press shows the on-screen indicator.
+## Backlight and keys
 
-## 17.12 Diagnostics and reports
+- `/sys/class/backlight/*` is used by flsettings and flcomp. When a laptop has more than one backlight, the preference
+  is `firmware`, then `platform`, then `raw`.
+- The udev rule `90-flsettings-backlight.rules` gives group `seat` write access to each backlight, so Settings can change
+  the brightness without a password.
+- XF86MonBrightnessUp and XF86MonBrightnessDown change the brightness. The `brightness=` key in `desktop.conf` sets it at
+  start.
+
+## Safe graphics and failure reports
+
+- The boot menu always offers **FreeLFS (Safe graphics, kernel ...)** (`src/flboot/conf.c`). It starts the newest kernel
+  with `nomodeset nouveau.modeset=0`. No GPU driver takes the screen; the firmware framebuffer stays the display, and
+  flcomp drives it as a plain KMS device with one dumb buffer. Use it when a GPU driver hangs or the screen stays black.
+- When the desktop does not start, `flmount fail-report` saves dmesg, the graphics devices and their drivers, and the
+  start log in `/var/log/flfail-*.txt`. A copy goes to the folder `freelfs-reports` on the live stick, if the stick is
+  writable.
+- Settings > About > **Save a report** and `flreport` collect the device lists and logs for a report ([19](19-admin-reference.md)).
+
+## Diagnostics
 
 | Tool or file | Shows |
 |---|---|
-| `dmesg` (filter for `firmware` or `microcode`) | driver and firmware messages |
-| `/var/log/dmesg.log` | the kernel messages of this boot |
+| `dmesg` | kernel messages, including driver and firmware lines (filter for `firmware` or `microcode`) |
 | `lsmod` | loaded modules |
-| `lspci -nnk` | PCI devices with their drivers (if `pciutils` is present; not verified in the image) |
-| `/sys/class/backlight` | backlight devices |
-| `vainfo` | the VA-API drivers (if `libva-utils` is present; not verified) |
-| `flreport` | a tarball with logs, kernel messages, `/sys` device lists, settings, mounts, the network, and `memory.txt`. Run it from a terminal or the desktop; it writes `~/freelfs-report-DATE.tar.gz` ([19](19-admin-reference.md)) |
-| Settings > About > Save a report | the same report from the desktop |
+| `lspci -nnk` | PCI devices and the driver bound to each (pciutils is in the image) |
+| `lsusb` | USB devices (usbutils is in the image) |
+| `ls /sys/class/backlight` | backlight devices |
+| `vainfo` | VA-API drivers (libva-utils is not in the image; `libva` is) |
+| `flreport` | a tarball with logs, kernel messages, `/sys` device lists, settings and the network ([19](19-admin-reference.md)) |
 
-`vulkaninfo --summary` is named in `docs/HARDWARE.md` as wanted from testers, but it is not packaged yet.
+`vulkaninfo --summary` and `glxinfo` are not packaged yet, so the 3D status of a machine cannot be read from the image.
 
-## 17.13 Known gaps and testers wanted
+## Known limits
 
-| Gap | Status |
+| Item | Status |
 |---|---|
-| Intel 3D (iris, crocus, anv, hasvk) | deferred to the 16 GB build PC (in a few months) |
+| Intel 3D (iris, crocus, anv, hasvk) | built with the clang toolchain; no real Intel GPU has confirmed it |
+| VMware and VirtualBox 3D (`svga`) | in the recipe, not in the package yet |
 | r600 (TeraScale 3D) | not built; modesetting only |
-| NVIDIA | not supported: the firmware framebuffer or the integrated GPU |
-| Anything on an Intel or a new AMD machine | untested |
-| Round 15 kernel and firmware on real hardware | untested |
-| Sound on real hardware, levels and taste of the system sounds | untested |
-| Bluetooth with a real adapter and device | untested |
-| Printing with a real printer | untested |
-| Multi-monitor and night light on real hardware | untested (QEMU and headless only) |
-| Battery panel item and the power-saving switch on a real battery | untested (no battery in QEMU) |
-| Suspend | not implemented |
-| Secure Boot | not implemented ([15](15-users-security.md)) |
-| Webcam and camera | not enabled in the kernel |
+| NVIDIA | phase 1 (nouveau, firmware, Safe graphics) is built; no real NVIDIA card has run it |
+| Secure Boot | not supported. flboot and the kernels are not signed, so Secure Boot must be off ([15](15-users-security.md)) |
+| Webcams | not enabled in the kernel |
+| Multi-monitor, real printers, Bluetooth audio on other hardware | not tested on real hardware |
+| VirtualBox and Hyper-V guests | drivers built; not tested |
+| Battery flyout and battery-triggered suspend | not tested on a real battery (the image has no battery in QEMU) |
 
-**Testers wanted** (from `docs/HARDWARE.md`): an Intel laptop with VMD or RST NVMe, one with SOF audio, one with Wi-Fi 7 (BE200), an AMD laptop with MT7922 or MT7925, and a Ryzen 7040 or 8040 (Phoenix) machine. Send the `flreport` tarball and the output of `dmesg`, `lsmod`, `lspci -nnk`, `/sys/class/backlight`, `vainfo` and `vulkaninfo --summary`.
+**Testers wanted:** an Intel laptop with VMD or RST NVMe, one with SOF audio, one with Wi-Fi 7, an AMD laptop with
+MT7922 or MT7925, and a Ryzen 7040 or 8040 machine. Please send the `flreport` tarball, and the output of `dmesg`,
+`lsmod`, `lspci -nnk` and `/sys/class/backlight`.
+
+## See also
+
+- [16. Networking](16-networking.md): the Wi-Fi and wired stack that uses these drivers.
+- [14. Services and init](14-services-init.md): the Bluetooth, CUPS and power services.
+- [15. Users, login and security](15-users-security.md): group `seat`, and the password for root actions.
+- [18. Performance and RAM](18-performance-ram.md): the memory cost of these services.
+- [19. Command reference](19-admin-reference.md): `flpower`, `fldisplay`, `flsound` and the other tools.
