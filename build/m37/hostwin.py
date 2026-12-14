@@ -103,10 +103,10 @@ u2 = shoot("account-noauto", 5, "full=Anna Berger,user=anna,host=anna-freelfs,pw
 n = count(u2, (655, 228, 685, 252), accent)
 (ok if n == 0 else bad)("account: the auto-login box is empty by default (%d)" % n)
 s1 = shoot("summary", 7, "disk=0,mode=0,user=anna,full=Anna Berger,pw=secret123,host=anna-freelfs,autologin,kbd=fr:azerty,zone=Asia/Tokyo,nodry", "ok")
-n = count(s1, (245, 335, 275, 365), accent)
+n = count(s1, (245, 360, 275, 390), accent)  # below the Administrator row
 (ok if n > 50 else bad)("summary: the zram box is ticked (%d)" % n)
 s2 = shoot("summary-nozram", 7, "disk=0,mode=0,user=anna,full=Anna Berger,pw=secret123,host=anna-freelfs,nozram,nodry", "ok")
-n = count(s2, (245, 335, 275, 365), accent)
+n = count(s2, (245, 360, 275, 390), accent)
 (ok if n == 0 else bad)("summary: the zram box can be unticked (%d)" % n)
 f = shoot("failed", 8, "failed,nodry", "ok")
 n = count(f, (249, 394, 400, 432), accent)

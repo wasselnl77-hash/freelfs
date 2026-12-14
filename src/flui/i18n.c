@@ -19,6 +19,7 @@
 #endif
 #include "internal.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -354,4 +355,30 @@ size_t fl_strftime(char *out, size_t cap, const char *fmt, const struct tm *tm)
 	if (!n)
 		out[0] = 0;
 	return n;
+}
+
+/* A language with a translation installed: its catalog folder holds at least one .cat. US English (the source) always
+ * is; "de_DE.UTF-8" and "de" are the same. The language pickers list only these, so nobody picks a language and then
+ * sees English everywhere. */
+int fl_lang_available(const char *code)
+{
+	char c[16];
+	norm(code, c, sizeof c);
+	if (!c[0])
+		return 1;
+	const char *dir = getenv("FL_LOCALE_DIR");
+	if (!dir || !*dir)
+		dir = "/usr/share/locale-fl";
+	char p[600];
+	snprintf(p, sizeof p, "%s/%s", dir, c);
+	DIR *d = opendir(p);
+	if (!d)
+		return 0;
+	int found = 0;
+	for (struct dirent *e; !found && (e = readdir(d));) {
+		size_t l = strlen(e->d_name);
+		found = l > 4 && !strcmp(e->d_name + l - 4, ".cat");
+	}
+	closedir(d);
+	return found;
 }

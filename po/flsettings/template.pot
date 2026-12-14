@@ -186,7 +186,7 @@ msgstr ""
 
 #: src/flsettings/bluetooth.c:314
 #: src/flsettings/bluetooth.c:316
-#: src/flsettings/flsettings.c:385
+#: src/flsettings/flsettings.c:388
 msgid "Bluetooth"
 msgstr ""
 
@@ -614,7 +614,7 @@ msgid "Looking at the screens..."
 msgstr ""
 
 #: src/flsettings/flsettings.c:96
-#: src/flsettings/flsettings.c:524
+#: src/flsettings/flsettings.c:527
 msgid "Settings"
 msgstr ""
 
@@ -642,116 +642,116 @@ msgstr ""
 msgid "Menus, windows and messages"
 msgstr ""
 
-#: src/flsettings/flsettings.c:221
+#: src/flsettings/flsettings.c:224
 msgid "Open programs follow at once; a new login makes sure everything does."
 msgstr ""
 
-#: src/flsettings/flsettings.c:235
+#: src/flsettings/flsettings.c:238
 msgid "Appearance"
 msgstr ""
 
-#: src/flsettings/flsettings.c:237
+#: src/flsettings/flsettings.c:240
 msgid "Theme"
 msgstr ""
 
-#: src/flsettings/flsettings.c:237
+#: src/flsettings/flsettings.c:240
 msgid "Colors of the panel, windows and menus"
 msgstr ""
 
-#: src/flsettings/flsettings.c:240
+#: src/flsettings/flsettings.c:243
 msgid "Dark"
 msgstr ""
 
-#: src/flsettings/flsettings.c:244
+#: src/flsettings/flsettings.c:247
 msgid "Light"
 msgstr ""
 
-#: src/flsettings/flsettings.c:251
+#: src/flsettings/flsettings.c:254
 msgid "More in Themes"
 msgstr ""
 
-#: src/flsettings/flsettings.c:251
+#: src/flsettings/flsettings.c:254
 msgid "Fonts, window buttons, panel, animations and presets"
 msgstr ""
 
-#: src/flsettings/flsettings.c:252
+#: src/flsettings/flsettings.c:255
 msgid "Open Themes"
 msgstr ""
 
-#: src/flsettings/flsettings.c:256
+#: src/flsettings/flsettings.c:259
 msgid "Panel"
 msgstr ""
 
-#: src/flsettings/flsettings.c:258
+#: src/flsettings/flsettings.c:261
 msgid "Show names"
 msgstr ""
 
-#: src/flsettings/flsettings.c:258
+#: src/flsettings/flsettings.c:261
 msgid "Put the window's name next to its icon in the panel"
 msgstr ""
 
-#: src/flsettings/flsettings.c:264
+#: src/flsettings/flsettings.c:267
 msgid "Sounds"
 msgstr ""
 
-#: src/flsettings/flsettings.c:266
+#: src/flsettings/flsettings.c:269
 msgid "System sounds"
 msgstr ""
 
-#: src/flsettings/flsettings.c:266
+#: src/flsettings/flsettings.c:269
 msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
 msgstr ""
 
-#: src/flsettings/flsettings.c:270
+#: src/flsettings/flsettings.c:273
 msgid "Test"
 msgstr ""
 
-#: src/flsettings/flsettings.c:377
+#: src/flsettings/flsettings.c:380
 msgid "General"
 msgstr ""
 
-#: src/flsettings/flsettings.c:378
+#: src/flsettings/flsettings.c:381
 msgid "Display"
 msgstr ""
 
-#: src/flsettings/flsettings.c:379
+#: src/flsettings/flsettings.c:382
 msgid "Power"
 msgstr ""
 
-#: src/flsettings/flsettings.c:380
+#: src/flsettings/flsettings.c:383
 msgid "Mouse & touchpad"
 msgstr ""
 
-#: src/flsettings/flsettings.c:381
+#: src/flsettings/flsettings.c:384
 msgid "Keyboard"
 msgstr ""
 
-#: src/flsettings/flsettings.c:382
+#: src/flsettings/flsettings.c:385
 #: src/flsettings/workspaces.c:159
 msgid "Workspaces"
 msgstr ""
 
-#: src/flsettings/flsettings.c:383
+#: src/flsettings/flsettings.c:386
 msgid "Date & time"
 msgstr ""
 
-#: src/flsettings/flsettings.c:384
+#: src/flsettings/flsettings.c:387
 #: src/flsettings/wifi.c:1049
 #: src/flsettings/wifi.c:1060
 msgid "Wi-Fi"
 msgstr ""
 
-#: src/flsettings/flsettings.c:386
+#: src/flsettings/flsettings.c:389
 #: src/flsettings/printers.c:326
 msgid "Printers"
 msgstr ""
 
-#: src/flsettings/flsettings.c:387
+#: src/flsettings/flsettings.c:390
 #: src/flsettings/snapshots.c:225
 msgid "Snapshots"
 msgstr ""
 
-#: src/flsettings/flsettings.c:388
+#: src/flsettings/flsettings.c:391
 msgid "About"
 msgstr ""
 

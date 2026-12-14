@@ -107,6 +107,7 @@ static struct {
 	char disk[256];
 	char user[40], fullname[80], password[FI_PW_MAX + 4];
 	int root_own;        /* 1: root gets rootpw, 0: root gets the user's password */
+	int root_locked;     /* 1: root gets no password at all ("!"): nobody logs in as root; flauth asks for the user's own */
 	char rootpw[FI_PW_MAX + 4];
 	char lang[40], keyboard[48], tz[56];
 	char hostname[68];   /* "" keeps the live system's "freelfs" */
@@ -1875,7 +1876,7 @@ static int customise(void)
 	const char *shell = "/usr/bin/flsh";
 	cmdf("# edit /etc/passwd /etc/shadow /etc/group /etc/gshadow: remove the live user, add %s (uid %u), "
 	     "%s",
-	     cfg.user, (unsigned)new_uid, cfg.root_own ? "root gets its own password" : "root gets the same password");
+	     cfg.user, (unsigned)new_uid, cfg.root_locked ? "root is locked" : cfg.root_own ? "root gets its own password" : "root gets the same password");
 	if (!dry) {
 		char hp[PATH_MAX];
 		if (rpath(stage_at, "/usr/bin/flsh", hp, sizeof hp) || access(hp, X_OK))
@@ -1890,7 +1891,7 @@ static int customise(void)
 		if (edit_accounts("/etc/passwd", line, NULL, 0) < 0)
 			return err("cannot edit /etc/passwd"), -1;
 		snprintf(line, sizeof line, "%s:%s:%ld:0:99999:7:::\n", cfg.user, hash, (long)(time(NULL) / 86400));
-		if (edit_accounts("/etc/shadow", line, cfg.root_own ? rhash : hash, 0) < 0)
+		if (edit_accounts("/etc/shadow", line, cfg.root_locked ? "!" : cfg.root_own ? rhash : hash, 0) < 0)
 			return err("cannot edit /etc/shadow"), -1;
 		if (edit_accounts("/etc/group", NULL, NULL, 1) < 0)
 			return err("cannot edit /etc/group"), -1;
@@ -2848,7 +2849,7 @@ static void open_log(void)
 	flog("FreeLFS installer log, %s (helper %s)", ts, real_mode ? "real" : image_path[0] ? "image" : "fake");
 	/* what was asked for: never the passwords */
 	flog("settings: mode=%s disk=%s user=%s (%s) root=%s lang=%s keyboard=%s tz=%s hostname=%s autologin=%d zram=%d", cfg.mode,
-	     cfg.disk, cfg.user, cfg.fullname, cfg.root_own ? "own password" : "same password", cfg.lang, cfg.keyboard, cfg.tz,
+	     cfg.disk, cfg.user, cfg.fullname, cfg.root_locked ? "locked" : cfg.root_own ? "own password" : "same password", cfg.lang, cfg.keyboard, cfg.tz,
 	     cfg.hostname[0] ? cfg.hostname : "(unchanged)", cfg.autologin, cfg.zram);
 	if (hw_text[0]) {
 		flog("hardware check:");
@@ -3058,8 +3059,10 @@ static void setcfg(char *key, char *val)
 		snprintf(cfg.fullname, sizeof cfg.fullname, "%s", val);
 	else if (!strcmp(key, "password"))
 		snprintf(cfg.password, sizeof cfg.password, "%s", val);
-	else if (!strcmp(key, "rootmode"))
+	else if (!strcmp(key, "rootmode")) {
 		cfg.root_own = !strcmp(val, "own");
+		cfg.root_locked = !strcmp(val, "locked");
+	}
 	else if (!strcmp(key, "rootpassword"))
 		snprintf(cfg.rootpw, sizeof cfg.rootpw, "%s", val);
 	else if (!strcmp(key, "lang")) {

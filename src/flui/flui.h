@@ -83,6 +83,7 @@ FL_API const char *fl_trc(const char *ctx, const char *msgid); /* _C(): the same
 FL_API const char *fl_lang(void);            /* "de", "pt_BR", "en_GB"; "" for the English source */
 FL_API void fl_lang_set(const char *code);   /* a program's own choice (the installer); NULL: back to desktop.conf */
 FL_API void fl_lang_reload(void);
+FL_API int fl_lang_available(const char *code); /* a translation is installed (US English always is) */
 struct tm;
 /* strftime with the day and month names (%a %A %b %B) in the desktop language. Pass the format through
  * _C("date format", ...) so a language can reorder it. */

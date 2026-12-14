@@ -198,7 +198,7 @@ static int lang_index(void)
 	return 0;
 }
 
-/* the Language section: one row with the current language; it unfolds into a grid of twelve */
+/* the Language section: one row with the current language; it unfolds into a grid of the translated ones */
 static int draw_language(fl_ui *ui, struct settings *s, int x, int y, int w)
 {
 	section(ui, s, x, y, w, _("Language"));
@@ -209,15 +209,18 @@ static int draw_language(fl_ui *ui, struct settings *s, int x, int y, int w)
 		s->lang_open = !s->lang_open;
 	y += 56;
 	if (s->lang_open) {
-		int cols = 3, gap = 6, cw = (w - (cols - 1) * gap) / cols;
+		int cols = 3, gap = 6, cw = (w - (cols - 1) * gap) / cols, k = 0;
 		for (int i = 0; i < NLANGS; i++) {
-			fl_rect r = fl_r(x + (i % cols) * (cw + gap), y + (i / cols) * 38, cw, 32);
+			if (!fl_lang_available(LANGS[i].code) && i != cur) /* only translated languages (and the one in use) */
+				continue;
+			fl_rect r = fl_r(x + (k % cols) * (cw + gap), y + (k / cols) * 38, cw, 32);
+			k++;
 			if (choice(ui, ID_LANGS + (uint32_t)i, r, LANGS[i].name, i == cur) && i != cur) {
 				fl_conf_set("language", LANGS[i].code);
 				s->lang_open = 0;
 			}
 		}
-		y += ((NLANGS + cols - 1) / cols) * 38 + 8;
+		y += ((k + cols - 1) / cols) * 38 + 8;
 		fl_text_in(&ui->cv, s->small, fl_r(x, y, w, 36), FL_LEFT, 0, fl_th.dim, _("Open programs follow at once; a new login makes sure everything does."));
 		y += 40;
 	} else {

@@ -45,7 +45,7 @@ static const char *step_title(int i)
 enum {
 	ID_LANG = 100, ID_KBD = 140 /* 140, 141: the layout search and list */, ID_TRY = 150, ID_RECHECK = 151, ID_BACK = 160, ID_NEXT = 161, ID_STEP = 170,
 	ID_DISK = 200, ID_MODE = 230, ID_EDIT = 240, ID_RESCAN = 241,
-	ID_NAME = 300, ID_FULL = 301, ID_PW = 302, ID_PW2 = 303, ID_ROOTSAME = 304, ID_RPW = 305, ID_RPW2 = 306,
+	ID_NAME = 300, ID_FULL = 301, ID_PW = 302, ID_PW2 = 303, ID_ROOTSAME = 304, ID_RPW = 305, ID_RPW2 = 306, ID_ROOTOWN = 309, ID_ROOTLOCK = 310,
 	ID_SEARCH = 400, ID_MAP = 401, ID_POP = 410,
 	ID_CONFIRM = 500, ID_RESTART = 501, ID_REPORT = 502, ID_ZRAM = 503, ID_HOST = 307, ID_AUTO = 308,
 	ID_ROW = 600, ID_ED = 800, ID_EDSIZE = 900, ID_EDNAME = 901
@@ -157,7 +157,7 @@ struct S {
 	char user[40], full[80], pw[FI_PW_MAX + 4], pw2[FI_PW_MAX + 4];
 	char host[72];
 	int host_edited, autologin, zram;
-	int root_same;            /* 1: root gets the same password (default) */
+	int root_mode;            /* the administrator (root): 0 the same password (default), 1 its own, 2 locked */
 	char rpw[FI_PW_MAX + 4], rpw2[FI_PW_MAX + 4];
 	int user_edited;
 	struct fi_reserved res;
@@ -832,8 +832,8 @@ static void send_config(void)
 	hsend("set user %s", S.user);
 	hsend("set fullname %s", S.full[0] ? S.full : S.user);
 	hsend("set password %s", S.pw);
-	hsend("set rootmode %s", S.root_same ? "same" : "own");
-	hsend("set rootpassword %s", S.root_same ? "" : S.rpw);
+	hsend("set rootmode %s", S.root_mode == 2 ? "locked" : S.root_mode == 1 ? "own" : "same");
+	hsend("set rootpassword %s", S.root_mode == 1 ? S.rpw : "");
 	hsend("set lang %s", LANGS[S.lang].id);
 	{
 		char kn[80];
@@ -1071,18 +1071,21 @@ static void label_above(fl_ui *ui, int x, int y, const char *s)
 
 static void step_language(fl_ui *ui, fl_rect b)
 {
-	int gap = 10, cols = 3, tw = (b.w - gap * (cols - 1)) / cols, th = 58;
+	int gap = 10, cols = 3, tw = (b.w - gap * (cols - 1)) / cols, th = 58, k = 0;
 	for (int i = 0; i < NLANG; i++) {
-		fl_rect t = fl_r(b.x + (i % cols) * (tw + gap), b.y + (i / cols) * (th + gap), tw, th);
+		if (!fl_lang_available(LANGS[i].id) && i != S.lang) /* only languages with a translation */
+			continue;
+		fl_rect t = fl_r(b.x + (k % cols) * (tw + gap), b.y + (k / cols) * (th + gap), tw, th);
+		k++;
 		char sub[80];
 		snprintf(sub, sizeof sub, "%s", fl_tr(LANGS[i].english));
 		if (choice_row(ui, ID_LANG + (uint32_t)i, t, LANGS[i].native, sub, i == S.lang, 1, 0))
 			pick_language(i);
 	}
-	int y = b.y + ((NLANG + cols - 1) / cols) * (th + gap) + 14;
+	int y = b.y + ((k + cols - 1) / cols) * (th + gap) + 14;
 	paragraph(ui, S.small, b.x, y, b.w, fl_th.dim,
 	          _("This sets the language of the installer, the desktop and the installed system, and of dates and numbers. "
-	          "A program without a translation yet stays in English."));
+	          "More languages follow; a program without a translation yet stays in English."));
 }
 
 static void step_keyboard(fl_ui *ui, fl_rect b)
@@ -1547,6 +1550,23 @@ static int checkbox(fl_ui *ui, uint32_t id, int x, int y, int w, int *on, const 
 	return 0;
 }
 
+/* one of a group: a filled mark when chosen, the text; 1 when it was picked this frame */
+static int radio(fl_ui *ui, uint32_t id, int x, int y, int w, int on, const char *text)
+{
+	int res = fl_widget(ui, id, fl_r(x, y, w, 26), FL_FOCUSABLE);
+	fl_stroke_rect(&ui->cv, fl_r(x, y + 4, 18, 18), 1, on ? fl_th.accent : fl_th.dim);
+	if (on)
+		fl_fill_rect(&ui->cv, fl_r(x + 5, y + 9, 8, 8), fl_th.accent);
+	text_at(ui, ui->f_reg, x + 30, y + 4, fl_th.text, text);
+	if (!on && ((res & FL_CLICK) || ((res & FL_FOCUS) && ui->key == XKB_KEY_space))) {
+		if (res & FL_FOCUS)
+			ui->key = 0;
+		redraw();
+		return 1;
+	}
+	return 0;
+}
+
 /* two columns: you (name, user name, password) on the left, the computer (name, automatic login, administrator) on
  * the right */
 static void step_user(fl_ui *ui, fl_rect b)
@@ -1603,10 +1623,21 @@ static void step_user(fl_ui *ui, fl_rect b)
 	y2 += paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim,
 	                S.autologin ? _("The desktop starts after power-on without the password question. The lock screen still asks.")
 	                            : _("Off: the login screen asks for your password at every start.")) + 14;
-	checkbox(ui, ID_ROOTSAME, x2, y2, w, &S.root_same, _("Same password for the administrator (root)"));
-	y2 += 34;
-	if (S.root_same) {
+	label_above(ui, x2, y2, _("Administrator (root)"));
+	y2 += 22;
+	static const char *const root_opt[3] = {N_("Same password as yours"), N_("Its own password"), N_("Locked")};
+	static const uint32_t root_id[3] = {ID_ROOTSAME, ID_ROOTOWN, ID_ROOTLOCK};
+	for (int i = 0; i < 3; i++) {
+		if (radio(ui, root_id[i], x2, y2, w, S.root_mode == i, fl_tr(root_opt[i])))
+			S.root_mode = i;
+		y2 += 28;
+	}
+	y2 += 4;
+	if (S.root_mode == 0) {
 		paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim, _("The administrator account (root) logs in with your password."));
+	} else if (S.root_mode == 2) {
+		paragraph(ui, S.small, x2 + 30, y2, w - 30, fl_th.dim,
+		          _("Nobody can log in as root. Programs that need administrator rights ask for your own password."));
 	} else {
 		label_above(ui, x2, y2, _("Administrator (root) password"));
 		pw_field(ui, ID_RPW, fl_r(x2, y2 + 20, w, 34), S.rpw, sizeof S.rpw);
@@ -1649,7 +1680,7 @@ static void step_user(fl_ui *ui, fl_rect b)
 
 static int user_ok(void)
 {
-	if (!S.root_same && (fi_password_error(S.rpw) || strcmp(S.rpw, S.rpw2)))
+	if (S.root_mode == 1 && (fi_password_error(S.rpw) || strcmp(S.rpw, S.rpw2)))
 		return 0;
 	return S.user[0] && !user_problem() && !fi_password_error(S.pw) && !strcmp(S.pw, S.pw2) && !fi_hostname_error(S.host);
 }
@@ -1743,6 +1774,8 @@ static void step_summary(fl_ui *ui, fl_rect b)
 	snprintf(rows[n++].v, 260, "%s", S.host);
 	rows[n].k = _("Login");
 	snprintf(rows[n++].v, 260, "%s", S.autologin ? _("Automatic: the desktop starts without the password question") : _("The login screen asks for the password"));
+	rows[n].k = _("Administrator");
+	snprintf(rows[n++].v, 260, "%s", S.root_mode == 2 ? _("Locked: nobody logs in as root") : S.root_mode == 1 ? _("Its own password") : _("The same password as yours"));
 	rows[n].k = _("Time zone");
 	snprintf(rows[n++].v, 260, "%s", tz_name());
 	rows[n].k = _("Memory");
@@ -2227,7 +2260,7 @@ static void apply_test(const char *spec)
 		} else if (!strncmp(t, "pw2=", 4))
 			snprintf(S.pw2, sizeof S.pw2, "%s", t + 4);
 		else if (!strncmp(t, "rootpw=", 7)) { /* test option: a separate root password */
-			S.root_same = 0;
+			S.root_mode = 1;
 			snprintf(S.rpw, sizeof S.rpw, "%s", t + 7);
 			snprintf(S.rpw2, sizeof S.rpw2, "%s", t + 7);
 		}
@@ -2318,7 +2351,7 @@ int main(int argc, char **argv)
 	S.small = fl_font_ui(400, 12);
 	S.mono = fl_font_mono(400, 13);
 	S.zone = -1;
-	S.root_same = 1;
+	S.root_mode = 0;
 	S.sel_disk = 0;
 	S.ed_for = -1;
 	S.lang = 0;

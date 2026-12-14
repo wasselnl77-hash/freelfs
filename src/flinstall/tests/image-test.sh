@@ -107,7 +107,7 @@ request() { # image, helper args; MODE, OPS, USERNAME, NOINSTALL from the enviro
 	local image=$1; shift
 	{
 		printf '%s\n' "set mode ${MODE:-whole}" "set disk $image" "set user ${USERNAME-anna}" "set fullname Anna Test" \
-			"set password ${PASSWORD-secret123}" "set rootmode $([ -n "${ROOTPW:-}" ] && echo own || echo same)" "set rootpassword ${ROOTPW-}" "set lang de_DE.UTF-8" "set keyboard ${KB:-de}" "set tz Europe/Berlin" \
+			"set password ${PASSWORD-secret123}" "set rootmode ${ROOTMODE:-$([ -n "${ROOTPW:-}" ] && echo own || echo same)}" "set rootpassword ${ROOTPW-}" "set lang de_DE.UTF-8" "set keyboard ${KB:-de}" "set tz Europe/Berlin" \
 			"set hostname ${HOSTN-anna-freelfs}" "set autologin ${AUTOLOGIN:-0}" "set zram ${ZRAM:-1}"
 		[ -z "${OPS:-}" ] || printf '%s\n' "$OPS"
 		echo check
@@ -197,6 +197,14 @@ S=$scratch/out-root2/etc
 check "root has its own sha512 hash"         bash -c "grep '^root:' '$S/shadow' | grep -q '^root:[$]6[$]' && ! grep -q rootpass99 '$S/shadow'"
 check "root hash differs from anna's"        bash -c "[ \"\$(grep ^root: '$S/shadow' | cut -d: -f2)\" != \"\$(grep ^anna: '$S/shadow' | cut -d: -f2)\" ]"
 check "keyboard fr:azerty: LAYOUT=fr and VARIANT=azerty" bash -c "[ \"\$(cat '$S/keyboard.conf')\" = \"\$(printf 'LAYOUT=fr\\nVARIANT=azerty')\" ]"
+img3=$scratch/disk3.img
+rm -f "$img3"; truncate -s 8G "$img3"
+ROOTMODE=locked MODE=whole request "$img3" > "$scratch/run3.txt" 2>&1 || true
+grep -q '^DONE' "$scratch/run3.txt" && ok "install with a locked root reported DONE" || bad "install with a locked root did not finish"
+extract_subvol "$img3" 513 7679 "$scratch/out-root3" 258
+check "a locked root has the hash ! (nobody logs in as root)" bash -c "[ \"\$(grep ^root: '$scratch/out-root3/etc/shadow' | cut -d: -f2)\" = '!' ]"
+check "with a locked root, anna still has her password" bash -c "grep '^anna:' '$scratch/out-root3/etc/shadow' | grep -q '^anna:[$]'"
+rm -f "$img3"
 check "auto-login: flgreet.conf has autologin=anna"      grep -qx 'autologin=anna' "$S/flgreet.conf"
 check "zram off: zram.conf has ZRAM=0"                   grep -qx 'ZRAM=0' "$S/zram.conf"
 check "hostname pc-1, hosts 127.0.1.1 pc-1"              bash -c "[ \"\$(cat '$S/hostname')\" = pc-1 ] && grep -qx '127.0.1.1  pc-1' '$S/hosts'"
