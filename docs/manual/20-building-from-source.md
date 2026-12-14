@@ -1,51 +1,50 @@
 # 20. Building FreeLFS from source
 
-Summary: how to build the whole system, the package repository, the disk image and the live ISO from the
-FreeLFS tree on a Linux host, as a normal user, without sudo, and what each script in `build/` does.
+> This chapter explains how the source tree becomes the root file system, the package repository, the disk image and the
+> live ISO. Everything runs as a normal user, without root, on a Linux host. It is for contributors, for administrators who
+> rebuild parts of the system, and for testers who need a test image.
 
-## Contents
+## In this chapter
 
-1. What you get at the end
-2. Host requirements (what `build/00-host-check.sh` checks)
-3. Settings you can change (`build/config.sh`)
-4. The build stages in order
-5. The package stage in detail (`build/60-packages.sh`)
-6. Images and the ISO (`50-image.sh`, `51-qemu.sh`, `52-usb.sh`, `53-iso.sh`)
-7. Locks: pinned sources, pinned packages, the ownership list, stamps
-8. Rootless builds: how the chroot works without root
-9. Build times
-10. Reproducibility
-11. Helper scripts
-12. Troubleshooting and resuming
+- [What the build produces](#what-the-build-produces)
+- [Host requirements](#host-requirements)
+- [Settings in build/config.sh](#settings-in-buildconfigsh)
+- [The stages](#the-stages)
+- [Building the packages](#building-the-packages)
+- [Images and the live ISO](#images-and-the-live-iso)
+- [Release and test images](#release-and-test-images)
+- [Locks, stamps and pinned sources](#locks-stamps-and-pinned-sources)
+- [Rootless builds](#rootless-builds)
+- [Heavy packages and Google Colab](#heavy-packages-and-google-colab)
+- [Repository signing and publishing](#repository-signing-and-publishing)
+- [Translations](#translations)
+- [Helper scripts](#helper-scripts)
+- [Resuming and troubleshooting](#resuming-and-troubleshooting)
 
----
+## What the build produces
 
-## 1. What you get at the end
-
-The build produces these files, all under your work directory (default `~/freelfs-work`):
+All outputs go under the work directory, `~/freelfs-work` by default (`FLFS_WORK`).
 
 | Output | Made by | What it is |
 |---|---|---|
-| `rootfs-x86_64/` | stages 01 to 41 | the target root, a plain directory your user owns |
+| `rootfs-x86_64/` | stages 01 to 41 | the target root, a plain directory owned by your user |
 | `rootfs-x86_64/.bootstrap/pkg/out/*.flpkg` | `60-packages.sh` | one package file per recipe |
-| `rootfs-x86_64/.bootstrap/pkg/root/` | `60-packages.sh` | the system installed from the packages (group `base` and `desktop`) |
-| `freelfs-x86_64.img` | `50-image.sh` | the GPT disk image (EFI system partition and btrfs), 80 GB sparse by default |
-| `freelfs-usb.img` | `52-usb.sh` | the same image for a USB stick, 8 GB by default |
-| `freelfs-live.iso` | `53-iso.sh` | the live ISO (a CD image that is also a GPT disk) |
+| `rootfs-x86_64/.bootstrap/pkg/root/` | `60-packages.sh` | the system installed from the packages; this is the root the images are made from |
+| `freelfs-x86_64.img` | `50-image.sh` | a GPT disk image (EFI system partition and btrfs), 80 GB sparse by default |
+| `freelfs-usb.img` | `52-usb.sh` | the same layout for a USB stick, 8 GB by default |
+| `freelfs-live.iso` | `53-iso.sh` | the live ISO, a CD image that is also a GPT disk |
 | `repo/x86_64/` | `70-repo.sh` | a static, signed package repository |
 
-The default `FLFS_WORK` is `$HOME/freelfs-work`. Every output above lives under it.
+## Host requirements
 
-## 2. Host requirements
-
-`build/00-host-check.sh` prints an OK, WARN or FAIL line for each check and exits 1 when a required tool
-fails. The required tools follow the LFS 13.1 host requirements. The minimum versions in the script are:
+`build/00-host-check.sh` prints `OK`, `WARN` or `FAIL` for each check. It exits 1 when a required tool fails. The required
+tools follow the LFS host requirements, with these minimum versions:
 
 | Tool | Minimum | Tool | Minimum |
 |---|---|---|---|
 | Bash | 3.2 | Make | 4.0 |
 | Binutils (`ld`) | 2.13.1 | Patch | 2.5.4 |
-| Bison | 2.7 | Perl | 5.8.8 |
+| Bison (`yacc`) | 2.7 | Perl | 5.8.8 |
 | Coreutils (`sort`) | 8.1 | Python 3 | 3.4 |
 | Diffutils | 2.8.1 | Sed | 4.1.5 |
 | Findutils | 4.2.31 | Tar | 1.22 |
@@ -54,326 +53,356 @@ fails. The required tools follow the LFS 13.1 host requirements. The minimum ver
 | Grep | 2.5.1 | Gzip | 1.3.12 |
 | M4 | 1.4.10 | | |
 
-Other requirements the script checks:
+The script also requires Linux 5.4 or newer, a working `devpts` (`/dev/pts` mounted and `/dev/ptmx` present), and a
+`g++` that can compile and link a test program.
 
-- Linux kernel 5.4 or newer.
-- UNIX 98 pseudo terminals (`devpts` mounted on `/dev/pts`, `/dev/ptmx` present).
-- `sh` is bash, `awk` is GNU awk, `yacc` is Bison.
-- `g++` can compile and link a test program.
+Optional tools give a `WARN` when missing: `qemu-system-x86_64`, `qemu-system-aarch64`, `zstd`, `mkfs.btrfs`, `mkfs.fat`,
+`losetup`, `git`, `curl` and `sqlite3`. OVMF (the UEFI firmware for QEMU) is looked for in the usual distribution paths. QEMU tests need QEMU and OVMF.
 
-Optional tools (a WARN, not a failure, when missing): `qemu-system-x86_64`, `qemu-system-aarch64`, `zstd`,
-`mkfs.btrfs`, `mkfs.fat`, `losetup`, `git`, `curl`, `sqlite3`, and OVMF firmware (UEFI for QEMU, looked
-for in `/usr/share/OVMF`, `/usr/share/edk2`, `/usr/share/ovmf` and `/usr/share/qemu`).
+The scripts also enforce these rules, which the host check does not test:
 
-The script also prints the CPU thread count and the RAM. It notes when there are less than 16 GB of RAM,
-because large builds (LLVM, Firefox) then need extra swap.
+- Run as your normal user. Every stage refuses to run as root ("do not build as root").
+- User namespaces must work. The chroot stages use `unshare --map-root-user` (section "Rootless builds").
+- Plan for disk space. The sparse 80 GB image is cheap, but the build tree is large.
+- Put `TMPDIR` on a disk with room if `/tmp` is a small tmpfs. The repository's notes recommend `~/freelfs-work/scratch/tmp`.
 
-Rules that the scripts enforce, not the script above:
+The host check prints a note when the machine has less than 16 GB of RAM, because large builds need extra swap then.
 
-- Run as your normal user. `lib.sh` refuses to run as root (`clean_env` and `chroot_env` both die with
-  "do not build as root").
-- User namespaces must work, because the chroot stages run through `unshare --map-root-user` (see section 8).
-- Disk space: plan for the sparse 80 GB image plus the build tree. The build tree is the large part.
+## Settings in build/config.sh
 
-Known host limit recorded in the repo: `/tmp` on the development host was a 3.6 GB tmpfs, so build scratch
-space should go elsewhere (`TMPDIR=~/freelfs-work/scratch/tmp`, from `docs/INTEGRATION-TODO.md`).
-
-## 3. Settings you can change
-
-`build/config.sh` is sourced by every stage and never run by itself. Override any value from the environment,
-for example `FLFS_ARCH=aarch64 ./build/...`. An aarch64 build is not expected to work: the aarch64 port has not started (chapter 28).
+`build/config.sh` is sourced by every stage and never run by itself. Override any value from the environment, for example
+`FLFS_ARCH=x86_64 ./build/50-image.sh`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `FLFS_ARCH` | `x86_64` | target architecture; `FLFS_TGT` becomes `ARCH-freelfs-linux-gnu` |
+| `FLFS_VERSION` | `0.1-dev` | version string in `/etc/os-release` |
+| `FLFS_ROUND` | set in the file | build label written into `/etc/os-release` and shown in Settings > About, the welcome window and the crash screen |
+| `FLFS_STAGE` | `pre-alpha` | release stage name, same places |
+| `FLFS_ARCH` | `x86_64` | target architecture. The target triple becomes `ARCH-freelfs-linux-gnu`. Only x86_64 is built. |
 | `FLFS_WORK` | `~/freelfs-work` | work area on the host |
 | `FLFS_CACHE` | `$FLFS_WORK/cache/sources` | downloaded upstream sources |
-| `FLFS` | `$FLFS_WORK/rootfs-$FLFS_ARCH` | the target root (empty inside the chroot) |
-| `FLFS_JOBS` | the heavy count (see below) | general job count for the stage scripts; also sets `MAKEFLAGS`, `NINJAJOBS` and `TESTSUITEFLAGS`. Setting it forces every package to that count |
-| `FLFS_JOBS_HEAVY` | RAM in GB minus 4, at least 1, at most the CPU count | jobs for packages whose recipe says `jobs=heavy` (LLVM, GCC, Mesa, WebKit, ICU) |
-| `FLFS_JOBS_LIGHT` | (RAM in MB minus 2048, plus half of zram, divided by 400), at least 1, at most the CPU count | jobs for all other packages, the kernel included |
-| `FLFS_CHECK` | `core` | package test suites: `none`, `core` (glibc, binutils, gmp, mpfr, mpc) or `all` |
+| `FLFS` | `$FLFS_WORK/rootfs-$FLFS_ARCH` | the target root |
+| `FLFS_JOBS` | see below | general job count; sets `MAKEFLAGS`, `NINJAJOBS` and `TESTSUITEFLAGS`. Setting it forces one count for every package. |
+| `FLFS_JOBS_HEAVY` | RAM in GB minus 4, at least 1, at most the CPU count | jobs for recipes marked `jobs=heavy` |
+| `FLFS_JOBS_LIGHT` | (RAM in MB, plus half the zram size, minus 2048) divided by 400, at least 1, at most the CPU count; at most 6 below 12 GB RAM | jobs for all other packages, the kernel included |
+| `FLFS_CHECK` | `core` | package test suites in the base stages: `none`, `core` (glibc, binutils, gmp, mpfr, mpc) or `all` |
 | `FLFS_IMAGE_ROOT` | `$FLFS/.bootstrap/pkg/root` | the root that `50-image.sh` turns into an image |
-| `FLFS_IMG` | `$FLFS_WORK/freelfs-$FLFS_ARCH.img` | the image file |
+| `FLFS_IMG` | `$FLFS_WORK/freelfs-$FLFS_ARCH.img` | the disk image file |
 | `FLFS_IMG_SIZE` | `80G` | image size (sparse file) |
 | `SOURCE_DATE_EPOCH` | `1767225600` (2026-01-01) | fixed build time for reproducible output |
 
-`config.sh` also sets `LC_ALL=POSIX`, and exports `FLFS`, `FLFS_TGT` and `FLFS_ARCH`.
+The job formulas assume about 1 GB of memory per heavy job and about 400 MB per light job. Check the numbers for your host with
+`./build/jobs-test.sh [PACKAGE...]`, which prints the counts without building anything. Set `FLFS_JOBS_HEAVY` or
+`FLFS_JOBS_LIGHT` when the host changes. Lower them when a link step runs out of memory.
 
-Job counts are per package. A recipe with `jobs=heavy` gets `FLFS_JOBS_HEAVY`, about 1 GB of RAM per job; any other
-package gets `FLFS_JOBS_LIGHT`, about 400 MB per job, with zram swap counted at half its size. The variables override
-the formulas; `FLFS_JOBS` forces every package to one count. `./build/jobs-test.sh [PACKAGE...]` prints the counts
-without building. The formulas are written for the current 7 GB build host. A 16 GB build machine is planned for
-in a few months (a Ryzen 7 5700X PC, chapter 28); the limits will then be raised.
+`config.sh` also sets `LC_ALL=POSIX` and exports `FLFS`, `FLFS_TGT` and `FLFS_ARCH`.
 
-## 4. The build stages in order
+## The stages
 
-`build/all.sh` runs these stages in this order: `00-host-check`, `01-prepare`, `02-fetch`, `11-cross-toolchain`,
-`12-temp-tools`, `20-chroot-tools`, `30-base-toolchain`, `31-base-system`, `32-base-extra`, `40-system-config`,
-`41-kernel`, `60-packages`, and finally `50-image`. Run the others by hand as needed.
+`build/all.sh` runs these stages in order: `00-host-check`, `01-prepare`, `02-fetch`, `11-cross-toolchain`, `12-temp-tools`,
+`20-chroot-tools`, `30-base-toolchain`, `31-base-system`, `32-base-extra`, `40-system-config`, `41-kernel`, `60-packages`, and
+then `50-image`. Run the other stages by hand as needed.
 
-Each stage is resumable. A finished step writes a stamp file, and the next run skips it (see section 7).
-
-| Stage | Book chapter | What it does |
+| Stage | Runs in | What it does |
 |---|---|---|
-| `00-host-check.sh` | (FreeLFS) | Checks the host (section 2). Writes nothing. |
-| `01-prepare.sh` | LFS 4.2 | Creates the target root directories: `etc`, `var`, `usr/{bin,lib,sbin}`, the `bin`/`lib`/`sbin` links into `usr`, `lib64`, the stamp and source directories, and `tools` until LFS chapter 7 removes it. |
-| `02-fetch.sh` | (FreeLFS) | Downloads every URL in `sources.lock` into the cache, checks the SHA256 of each file and refuses a mismatch. Then hard-links each file into `$FLFS/sources`. |
-| `11-cross-toolchain.sh` | LFS ch. 5 | Cross binutils and GCC pass 1 into `$FLFS/tools`; Linux API headers, glibc and libstdc++ into the target root. Runs on the host, in a clean environment (`env -i`). |
-| `12-temp-tools.sh` | LFS ch. 6 | Cross-compiles the temporary tools (m4, ncurses, bash, coreutils and the rest) into the target root, then builds binutils and GCC that run on the target. The last of these steps is stamped `6.18-gcc-pass2`, which `20-chroot-tools.sh` checks for. |
-| `20-chroot-tools.sh` | LFS ch. 7 | Inside the chroot: creates the directory tree and the essential files (`/etc/passwd`, `group`, `hosts`, logs), then builds gettext, bison, perl, zlib, mpdecimal, Python, texinfo and util-linux. Drops the cross toolchain (stamp `7.15-cleanup`). |
-| `30-base-toolchain.sh` | LFS ch. 8, sec. 3 to 32 | Inside the chroot: the final glibc, compression libraries and toolchain, ending with the final GCC and its sanity check (stamp `8.32-toolchain-check`). Test suites follow `FLFS_CHECK`. |
-| `31-base-system.sh` | LFS ch. 8, sec. 33 to 85 | The rest of the base system. No systemd: udev is built from the systemd source on its own, plus sysklogd and sysvinit (the LFS 12.4 sysv way). No GRUB: FreeLFS uses its own boot loader, flboot. Stamp `8.84-sysvinit`. |
-| `32-base-extra.sh` | (BLFS) | btrfs-progs (with lzo, for the root file system) and dhcpcd (networking). Stamp `x.3-dhcpcd`. |
-| `40-system-config.sh` | LFS ch. 8.84 to 9 | Strips the base system (debug symbols of the loader and libc go to separate `.dbg` files). Installs FreeLFS's own configuration from `config/etc`: inittab, `rc.conf`, the `rc` boot scripts, `fstab`, the profile. Stamp `9.3-etc`. |
-| `41-kernel.sh` | LFS ch. 10 | Builds the kernel that `sources.lock` pins (the `linux` source), from the architecture's defconfig merged with `config/kernel/freelfs.config`, then checks that every setting of the fragment survived `olddefconfig`. Installs the kernel to `/boot` and modules to `/usr/lib/modules`. Stamp `10.3-kernel`. (The script's header still says "LTS"; the package recipe `linux` now builds the newest stable 7.x, see chapter 21.) |
-| `60-packages.sh` | (FreeLFS) | Builds every recipe in `recipes/` into a package, signs them into a local repository and installs groups `base` and `desktop` into an empty root. Section 5. |
-| `50-image.sh` | (FreeLFS) | Turns the root from `60-packages.sh` into the GPT disk image. Section 6. |
-| `51-qemu.sh` | (FreeLFS) | Boots the image in QEMU with UEFI firmware. Section 6. |
-| `52-usb.sh` | (FreeLFS) | Makes the USB-stick image file. Never writes to a device. Section 6. |
-| `53-iso.sh` | (FreeLFS) | Makes the live ISO. Section 6. |
-| `61-repro-check.sh` | (FreeLFS) | Builds every recipe a second time and compares the packages. Section 10. |
-| `70-repo.sh` | (FreeLFS) | Turns the packages into a signed, static repository (section 7 below and chapter 13 for the format). |
+| `00-host-check.sh` | host | checks the host (section "Host requirements"). Writes nothing. |
+| `01-prepare.sh` | host | creates the directory layout of the target root and the `bin`, `lib` and `sbin` links into `usr`. |
+| `02-fetch.sh` | host | downloads every source in `sources.lock` into the cache and checks its SHA256. Refuses a mismatch. |
+| `11-cross-toolchain.sh` | host, clean environment | the cross binutils and GCC, then the Linux headers, glibc and libstdc++ in the target root. |
+| `12-temp-tools.sh` | host, then the target | the temporary tools, cross-compiled, and binutils and GCC that run on the target. |
+| `20-chroot-tools.sh` | chroot | the essential files and directories, then the last temporary tools (gettext, bison, perl, zlib, Python, texinfo, util-linux). Drops the cross toolchain. |
+| `30-base-toolchain.sh` | chroot | the final glibc, compression libraries and toolchain, with the test suites set by `FLFS_CHECK`. |
+| `31-base-system.sh` | chroot | the rest of the base system. There is no systemd: udev is built from the systemd source on its own, with sysklogd and sysvinit. There is no GRUB: the boot loader is flboot. |
+| `32-base-extra.sh` | chroot | btrfs-progs (with lzo, for the root file system) and dhcpcd. |
+| `40-system-config.sh` | chroot | strips the base system and installs FreeLFS's own configuration from `config/etc`: inittab, `rc.conf`, the `rc` boot scripts, `fstab` and the profile. |
+| `41-kernel.sh` | chroot | builds the `linux` kernel from its source in `sources.lock`, from the architecture's defconfig merged with `config/kernel/freelfs.config`. It checks that every setting of the fragment survived `olddefconfig`, then installs the kernel to `/boot` and the modules to `/usr/lib/modules`. |
+| `60-packages.sh` | chroot | builds every recipe into a package and installs the `base` and `desktop` groups into a root. See below. |
+| `50-image.sh` | host | makes the disk image from that root. |
+| `51-qemu.sh` | host | boots an image or an ISO in QEMU with UEFI firmware. |
+| `52-usb.sh` | host | makes the USB-stick image file. It never writes to a device. |
+| `53-iso.sh` | chroot, through the host | makes the live ISO. |
+| `61-repro-check.sh` | chroot | builds every recipe a second time and compares the packages (section "Building the packages"). |
+| `70-repo.sh` | host | turns the packages into a signed, static repository. |
 
-The chroot stages (`20` to `41`, `60`, `61`) run through `build/chroot.sh` in a user namespace (section 8).
-Stages `00`, `01`, `02`, `11`, `12`, `50`, `51`, `52`, `53` and `70` run on the host.
+The chroot stages run through `build/chroot.sh`. The host stages run as your user, some of them in a clean environment
+(`env -i`, see "Rootless builds").
 
-Typical first run, on a host that has the tools:
+A typical first run on a host that has the tools:
 
 ```sh
-cd ~/Dokumente/FreeLFS            # the tree (any path works)
 ./build/00-host-check.sh          # must end with "Host check passed."
-./build/all.sh                    # long: hours (section 9)
+./build/all.sh                    # long: hours on the first run
 ./build/51-qemu.sh                # boot the image in QEMU
 ```
 
-Use `./build/gentle.sh` in front of a long stage to keep the desktop usable (section 12).
+Every stage is resumable. Section "Locks, stamps and pinned sources" explains how.
 
-## 5. The package stage in detail (`build/60-packages.sh`)
+## Building the packages
 
-This is the stage that makes FreeLFS a distribution: every recipe in `recipes/` becomes a `.flpkg`.
+`build/60-packages.sh` is the stage that makes FreeLFS a distribution. Its steps are stamped, so each one runs once:
 
-What it does, in order (each is a stamped step):
-
-1. `p.0-flpkg` (`tool_step`): copies `src/flpkg` into `$WORK/flpkg-src` and builds `flpkg` there. It is stamped:
-   after you change `src/flpkg`, delete the stamp `p.0-flpkg` so that the new tool is built.
-2. `p.1-setup` (`setup_step`): makes a bootstrap signing key `$WORK/keys/bootstrap` (once, with
-   `flpkg key generate`) and writes `$WORK/flpkg.conf` (build directory, cache, keys, job count and a `repo base`
-   line pointing at `$WORK/repo`).
-3. `pkg-NAME` for each recipe (`build_one`): runs `flpkg build --nocheck --sources /sources -o $OUT recipes/NAME`.
-   If the recipe is in group `desktop` or `live`, the new package is installed into the build root at once
-   (`flpkg install -y --nodeps --unsigned`), so that later desktop packages can build against it.
-4. `p.9-repo` (`repo_step`): `flpkg repo add --key ... $REPO $OUT/*.flpkg` makes the local signed repository.
-5. `p.9-root` (`root_step`): `flpkg --root $ROOT sync`, then `flpkg --root $ROOT install -y base desktop`.
-6. `p.9-firstboot` (`firstboot_step`): what the installer will do later, done here for the development image:
-   shadow files (`pwconv`, `grpconv`), no password for root, a note in `/etc/issue`, time zone UTC, empty
-   `subuid`/`subgid` files, the public repository key copied to `/etc/flpkg/keys`, and the package cache removed.
+1. `p.0-flpkg` builds `src/flpkg` from a copy in `$WORK/flpkg-src`. After a change to `src/flpkg`, delete the stamp `p.0-flpkg`.
+2. `p.1-setup` makes the bootstrap signing key (`flpkg key generate`) and writes `flpkg.conf` in the build root: the build
+   directory, the cache, the job counts and the local repository.
+3. `pkg-NAME` runs `flpkg build --nocheck` for each recipe. Recipes in group `desktop`, `live` or `buildtool`, and named
+   `deferred` recipes, are installed into the build root at once, so later packages can build against them.
+4. `p.9-repo` adds the packages to a local signed repository.
+5. `p.9-root` syncs and installs the groups `base` and `desktop`, and the package `nix` (it has no group; it is on demand).
+6. `p.9-firstboot` does what the installer will do later, for the development image: shadow files, a UTC time zone, empty
+   `subuid` and `subgid` files, and the repository key. The root account is locked unless `FLFS_DEV_ROOT=1` (section "Release and
+   test images").
 
 Which recipes are built:
 
-- With no arguments, every directory in `recipes/` whose group list does not contain `deferred`.
-- With names (`./build/60-packages.sh flui flcomp`), only those, plus the repository and root steps. The
-  stamps of the named packages are removed first, so they are rebuilt. Dependencies are ordered with `tsort`
-  (`order_recipes`), but only among the names given.
+- With no arguments: every directory in `recipes/` except those in group `deferred`.
+- With names (`./build/60-packages.sh flui flcomp`): only those, then the repository and root steps. Their stamps are removed
+  first, and the names are ordered by `depends` and `makedepends` with `tsort`.
+- `FLFS_PKG_ONLY=1` builds the named recipes and stops before the repository, root and firstboot steps.
 
-Important: `60-packages.sh` always passes `--nocheck`. The `check()` function of a recipe is not run during
-this stage. Run the test suites yourself (chapter 25), or use `FLFS_CHECK` in the base stages.
+Two rules to know:
 
-Groups (from the recipes): `base` (94 recipes), `desktop` (171), `live` (5: `flinitrd`, `libburn`, `libisofs`,
-`libisoburn`, `squashfs-tools`), `lts` (1: `linux-lts`), `deferred` (2: `libclc`, `spirv-llvm-translator`,
-built only when named), and `flpackages`, which has no group. The root step installs `base` and `desktop`
-only; `lts` and `live` are not in the image.
+- `60-packages.sh` always passes `--nocheck`. The `check()` function of a recipe does not run in this stage. Run the test
+  suites yourself (chapter 25).
+- A recipe that changed on disk is not rebuilt by a run with no arguments while its stamp exists. Name it on the command line
+  (this removes its stamp), or delete `pkg-NAME` from the stamps folder. A release bump alone does not rebuild a package.
 
-Output: `$WORK/out/*.flpkg`, the repository in `$WORK/repo`, the installed root in `$WORK/root`.
-The image is then made from that root:
+Group sizes in the tree, counted from the recipes: `base` 100 recipes, `desktop` 188, `live` 5 (the live ISO tools),
+`buildtool` 7, `lts` 1 (`linux-lts`), `deferred` 2 (`libclc`, `spirv-llvm-translator`), and 3 recipes with no group
+(`flpackages`, `nix`, `plouk`). See chapter 21 for what a group means.
+
+The output goes to `$WORK/out/*.flpkg`, the repository to `$WORK/repo` and the installed root to `$WORK/root`. The image is made
+from that root:
 
 ```sh
 FLFS_IMAGE_ROOT=$FLFS/.bootstrap/pkg/root ./build/50-image.sh
 ```
 
-The last line `60-packages.sh` prints says the same thing. (`$FLFS` there is the target root, for example
-`~/freelfs-work/rootfs-x86_64`.)
+`build/61-repro-check.sh` builds every recipe a second time into another directory and compares the packages. It lists the
+files whose contents differ. The repository does not record a full result for all recipes.
 
-## 6. Images and the ISO
+## Images and the live ISO
 
-### 6.1 `50-image.sh`: the disk image
+### The disk image: `50-image.sh`
 
 Makes `FLFS_IMG` (default `~/freelfs-work/freelfs-x86_64.img`), a GPT disk:
 
-- Partition 1: EFI system partition, FAT32, label `ESP`, 512 MB. It holds flboot as `EFI/BOOT/BOOTX64.EFI`,
-  the kernels from `/boot`, and `flboot/flboot.conf`. It is mounted at `/boot` on the running system.
-- Partition 2: btrfs, label `freelfs`, with subvolumes `@` (the default one, mounted at `/`), `@home`
-  (mounted at `/home`) and `@snapshots`.
+- Partition 1: EFI system partition, FAT32, label `ESP`. It holds flboot as `EFI/BOOT/BOOTX64.EFI`, the kernels from `/boot`
+  and `flboot/flboot.conf`. It is mounted at `/boot`.
+- Partition 2: btrfs, label `freelfs`, with the subvolumes `@` (the default, mounted at `/`), `@home` (mounted at `/home`) and
+  `@snapshots`.
 
-The partition and file system IDs are fixed (`DISK_ID`, `ESP_PARTUUID`, `ROOT_PARTUUID`, `BTRFS_UUID`), so the
-same root gives the same image and `flboot.conf` can name the root by PARTUUID. The image is a development
-image, not an installed system: the installer makes fresh IDs.
+The partition and file system IDs are fixed, so the same root always gives the same image, and `flboot.conf` can name the root
+by PARTUUID. The image is a development image, not an installed system: the installer makes new IDs.
 
-No root is needed. Every tool (`sfdisk`, `mkfs.fat`, `mtools`, `mkfs.btrfs`) is run from the FreeLFS root
-itself through its own dynamic loader (`tool()` in the script). The btrfs file system is filled from the root
-laid out as bind mounts in a throwaway mount namespace, so files are stored as owned by root.
+No root is needed. The tools (`sfdisk`, `mkfs.fat`, `mtools`, `mkfs.btrfs`) run from the FreeLFS root through its own dynamic
+loader. The btrfs file system is filled from bind mounts in a throwaway mount namespace, so the files are stored as owned by
+root. The stage refuses to run on a host whose `uname -m` differs from `FLFS_ARCH`.
 
-The image step refuses to run on a host of another architecture (`uname -m` must equal `FLFS_ARCH`).
+### Booting an image: `51-qemu.sh`
 
-### 6.2 `51-qemu.sh`: boot the image
-
-Boots the image the way a PC does: OVMF (UEFI) starts flboot from the ESP, flboot starts the kernel. Uses KVM
-when `/dev/kvm` is usable.
+Boots the image the way a PC does: OVMF starts flboot from the ESP, and flboot starts the kernel. KVM is used when `/dev/kvm`
+is usable.
 
 ```sh
 ./build/51-qemu.sh                 # graphical window and serial console in this terminal
 ./build/51-qemu.sh --serial        # serial console only
-./build/51-qemu.sh --iso FILE      # boot the live ISO as a CD, no disk
+./build/51-qemu.sh --iso FILE      # boot a live ISO as a CD, with no disk
+./build/51-qemu.sh --stick FILE    # boot a USB stick image from an xHCI controller
 ./build/51-qemu.sh -- QEMU-ARGS    # extra arguments for QEMU
 ```
 
-Settings: `FLFS_VM_MEM` (default `2G`), `FLFS_VM_CPUS` (default 2), `FLFS_VM_SERIAL` (default `mon:stdio`),
-`FLFS_VM_VGA` (default `-vga std`; `virtio-vga-gl` for a virgl GPU), `FLFS_VM_NIC`, and `FLFS_VM_VARS` (the
-firmware variable file; default `$FLFS_WORK/ovmf-vars.fd`). In serial mode Ctrl-A X quits QEMU.
+The settings are `FLFS_VM_MEM` (default `2G`), `FLFS_VM_CPUS` (default 2), `FLFS_VM_SERIAL` (default `mon:stdio`),
+`FLFS_VM_VGA` (default `-vga std`), `FLFS_VM_NIC` and `FLFS_VM_VARS` (the firmware variable file). In serial mode, Ctrl-A X quits.
 
-### 6.3 `52-usb.sh`: the USB-stick image
+### The USB-stick image: `52-usb.sh`
 
-The same image as `50-image.sh`, with two differences: it is 8 GB by default, and it has a user `tester`
-with an empty password. The keyboard is not preset, so the first boot asks for it. The script writes only
-`$FLFS_WORK/freelfs-usb.img`. It prints a `dd` command with a placeholder device name for you to run yourself.
-It never writes to a block device.
+The same layout as `50-image.sh`, 8 GB by default, with a user `tester` and an empty password. The keyboard is not preset, so
+the first boot asks for it. The script writes only `$FLFS_WORK/freelfs-usb.img` and prints a `dd` command with a placeholder
+device for you to run yourself. It never writes to a block device.
 
-### 6.4 `53-iso.sh`: the live ISO
+### The live ISO: `53-iso.sh`
 
-Makes `~/freelfs-work/freelfs-live.iso`, rootless:
+Makes `$FLFS_WORK/freelfs-live.iso`, rootless:
 
-- `live/root.sfs`: a squashfs (zstd, level 15 by default, `--level N`) of the installed root with the user
-  `tester` (empty password, home `/home/tester`) and a live `fstab` with no `@home`, `@snapshots` or ESP. Nothing
-  in the live session mounts or writes the host's disks.
-- `EFI/BOOT/BOOTX64.EFI` (flboot), El Torito UEFI boot image, and an appended FAT ESP image (flboot, kernel,
-  `initrd.img`, `flboot.conf`) that is also GPT partition 2. So the same file boots as a CD, can be written to a
-  stick with `dd`, or can be a file on a Ventoy stick. `src/flinitrd` finds the ISO again on the stick.
-- `--cmdline "EXTRA OPTIONS"` adds kernel options. A test can add `console=ttyS0,115200` last, to read the boot
-  on the serial port (the "serial twin" in chapter 25).
+- `live/root.sfs`: a squashfs of the installed root, compressed with zstd at level 15 (`--level N` changes it), with the user
+  `tester`, an empty password and a live `fstab` that mounts no `@home`, `@snapshots` or ESP. A live session never mounts or
+  writes the host's disks.
+- `EFI/BOOT/BOOTX64.EFI` (flboot), an El Torito UEFI boot image, and a FAT ESP image (flboot, kernel, `initrd.img`,
+  `flboot.conf`) that is also GPT partition 2. The same file boots as a CD, can be written to a stick with `dd`, or can be a
+  file on a Ventoy stick. `src/flinitrd` finds the ISO again on the stick.
+- `--cmdline "OPTIONS"` adds kernel options to the end of the command line.
 
-It needs the `live` packages in the build root: `./build/gentle.sh ./build/60-packages.sh linux squashfs-tools libburn libisofs libisoburn flinitrd`.
-The squashfs and the ISO are made inside the chroot, with the root overlaid by overlayfs in the namespace, so
-the real root is never changed. Run it as `./build/gentle.sh ./build/53-iso.sh`.
+The ISO needs the `live` packages in the build root:
 
-The M9 ISO was 843 MB at that time, and the round 20 ISO was 995 520 512 bytes (949 MiB). The size of the alpha ISO is not checked in this chapter.
+```sh
+./build/gentle.sh ./build/60-packages.sh linux squashfs-tools libburn libisofs libisoburn flinitrd
+./build/gentle.sh ./build/53-iso.sh
+```
 
-## 7. Locks: pinned sources, pinned packages, the ownership list, stamps
+## Release and test images
 
-"Lock" in this tree means four different things. Keep them apart.
+There are two kinds of ISO, and they must not be mixed up:
 
-**`sources.lock`: pinned upstream sources.** One line per source: `SHA256  FILE  URL`. It is generated by
-`build/update-lock.sh` from `sources.list` (one URL per line, `#` for comments), and says "do not edit" in its header.
-`update-lock.sh` downloads every URL into the cache (it reuses files already there), hashes them and writes the
-new lock through a temporary file that is renamed into place. Optional `-m` (md5sums) and `-s` (sha256sums)
-options cross-check each hash against upstream reference lists (for example the LFS md5sums or kernel.org's
-`sha256sums.asc`); a mismatch stops the update. `02-fetch.sh` downloads and verifies against this lock.
+- **The release ISO** has the root account locked (the shadow hash is `!`). Nobody logs in as root. A release build refuses a
+  root with an empty hash: `check_root_locked` in `build/lib.sh` stops with "a release image must have root locked".
+- **The test (twin) ISO** has an empty root password and a serial console. The serial test drivers (chapter 25) need both.
+  Build it only with `FLFS_DEV_ROOT=1` and the console option:
 
-To add a source: add its URL to `sources.list`, run `./build/update-lock.sh`, review the diff of `sources.lock`.
+```sh
+FLFS_DEV_ROOT=1 ./build/60-packages.sh        # or: build/root-lock.sh --dev
+./build/50-image.sh                           # (only when the image is needed)
+FLFS_DEV_ROOT=1 ./build/53-iso.sh --cmdline "console=ttyS0,115200"
+```
 
-**Recipe checksums.** Each recipe lists `sha256=()` for its own sources, one entry per `source=()` entry. `flpkg`
-refuses a recipe whose checksum is not 64 lowercase hex characters, or whose `sha256` count differs from the
-`source` count. `SKIP` is not allowed (chapter 21).
+`build/root-lock.sh --dev` needs `FLFS_DEV_ROOT=1` as well, and it also keeps the test build repository key in the image. A twin
+build leaves the root unlocked in the image root. Run `build/root-lock.sh` (without options) before the next release build, or
+the release build stops. The build also writes its ISO to a fixed name (`freelfs-live.iso`), so copy a twin away before the next
+build overwrites it.
 
-**`config/ownership.list`: owners the rootless build cannot set.** The chroot maps one user ID, so `chown` to any
-other user or group fails there. A build step that needs such an owner calls `need_owner PATH UID GID MODE`,
-which fails unless the line is listed. Current entries: `/var/log/lastlog` (group 13, `utmp`), `/usr/bin/wall`
-and `/usr/bin/write` (group 5, `tty`, setgid), and `/var/lib/dhcpcd` (uid and gid 52). The image step applies
-these owners. Package recipes do not use this file; they use `owner=()` (chapter 21).
+Test images also say so in `/etc/issue`. A release image has no such line.
 
-**Stamps: resumable steps.** Each finished step writes an empty file in `$FLFS_BOOTSTRAP/stamps` (inside the target
-root, `.bootstrap/stamps`). The next run prints "already done" and skips it. Examples: `7.15-cleanup`,
-`8.32-toolchain-check`, `8.84-sysvinit`, `x.3-dhcpcd`, `9.3-etc`, `10.3-kernel`, `p.0-flpkg`, `p.1-setup`,
-`pkg-NAME` (one per recipe), `p.9-repo`, `p.9-root`, `p.9-firstboot`. To redo a step, delete its stamp. Deleting
-a stamp does not undo the work; the step runs again on top of what is there.
+## Locks, stamps and pinned sources
 
-Each step writes a log to `$FLFS_WORK/logs/STEP.log`, and a failure prints the last 25 lines and the log path.
-A successful step prints its duration (`step: ok (3m12s)`), which is the only timing the build records.
+The word "lock" means four different things in the tree:
 
-**Repository signing key.** `70-repo.sh` makes an Ed25519 signing key (minisign format) outside the source tree,
-by default `~/freelfs-work/repo-key/freelfs.key` (mode 0600, directory 0700). Only the public half goes into the
-tree (`config/flpkg/keys/freelfs-repo.pub`). Losing the private key means installed systems refuse the repository
-until they receive a new public key. `build/backup.sh` does not back up the key, on purpose.
+**`sources.lock`: pinned upstream sources.** One line per source: `SHA256  FILE  URL`. It is generated from `sources.list` by
+`build/update-lock.sh`, which downloads each URL into the cache, hashes it and writes the lock through a temporary file. The
+options `-m` (md5sums) and `-s` (sha256sums) cross-check each hash against upstream lists; a mismatch stops the update. To add a
+source, add its URL to `sources.list`, run `./build/update-lock.sh`, and review the diff.
 
-## 8. Rootless builds: how the chroot works without root
+**Recipe checksums.** Each recipe lists one `sha256` per `source`. `flpkg` refuses a recipe whose checksums are not 64 lowercase
+hex characters or whose count differs from the `source` count. `SKIP` is not allowed (chapter 21).
+
+**`config/ownership.list`: owners the rootless build cannot set.** The chroot maps only one user ID, so `chown` to another user
+fails there. A build step that needs such an owner calls `need_owner PATH UID GID MODE`, which fails unless the line is in the
+list. The image step applies the listed owners. Package recipes do not use this file; they use `owner=()` (chapter 21).
+
+**Stamps: resumable steps.** Each finished step writes an empty file to `$FLFS/.bootstrap/stamps`. The next run prints "already
+done" and skips the step. Examples are `9.3-etc`, `10.3-kernel`, `p.9-repo`, and one stamp per package, `pkg-NAME`. To run a step
+again, delete its stamp. Deleting a stamp does not undo the work: the step runs again on top of what is already there. Each step
+writes a log to `$FLFS_WORK/logs/STEP.log`. A failed step prints the last 25 lines and the log path.
+
+**The rootfs lock: one writer at a time.** Two runs that change the same target root at once corrupt it. The build stages do not
+take a lock by themselves. The convention in this tree is that every run that changes the root or uses QEMU takes the lock:
+
+```sh
+flock ~/freelfs-work/.rootfs.lock ./build/gentle.sh ./build/60-packages.sh flui
+```
+
+The test suites and the Colab import script take this lock the same way. Do not wrap `build/colab/import-from-colab.sh` in
+`flock` yourself: the script takes the lock itself, so the wrapper would wait for itself.
+
+## Rootless builds
 
 Nothing in the build needs sudo or root.
 
-- Stages `01`, `02`, `11` and `12` run as your user. They run through `clean_env`, which re-executes the stage in
-  `env -i` with a minimal environment (`PATH` is set to the cross tools first, `CONFIG_SITE` to the target's
-  `config.site`). This is how LFS's `lfs` build user works, and it keeps host settings out of the build.
-- Stages `20` to `41`, `60` and `61` run through `chroot_env`, which calls `build/chroot.sh`. `chroot.sh` starts
-  `unshare --map-root-user --mount --pid --fork --kill-child`. Inside, your user appears as root, and the mounts
-  (`/dev`, `/proc`, `/sys`, a tmpfs on `/run`, the project tree at `/.bootstrap/freelfs`, the logs at
-  `/.bootstrap/logs`) exist only in that namespace. They disappear when it ends, so the host is never touched.
-- Inside the namespace `TAR_OPTIONS=--no-same-owner` is set, because tar cannot restore owners it cannot give.
-- The limit: only one user ID exists in the namespace. Files cannot get other owners. That is what
-  `config/ownership.list` is for (section 7).
+- Stages `01`, `02`, `11` and `12` run as your user. They re-execute themselves through `clean_env`, in `env -i` with a minimal
+  `PATH` and `CONFIG_SITE` set to the target's `config.site`. Host settings cannot leak into the build.
+- The chroot stages (`20` to `41`, `60`, `61`) run through `chroot_env`, which calls `build/chroot.sh`. That starts
+  `unshare --map-root-user --mount --pid --fork --kill-child`. Inside, your user appears as root. The mounts (`/dev`, `/proc`,
+  `/sys`, a tmpfs on `/run`, the project tree and the logs) exist only in that namespace and disappear with it.
+- Inside the namespace, `TAR_OPTIONS=--no-same-owner` is set, because tar cannot restore owners it cannot give.
+- The limit is the single user ID. Files cannot get other owners, which is what `config/ownership.list` records.
 
-The disk image and the ISO use the same idea: bind mounts in a throwaway namespace, and the FreeLFS tools
-(`mkfs.btrfs --rootdir`, `mkfs.fat`, `mtools`, `squashfs`) run through their own loader.
+The image and the ISO use the same idea: bind mounts in a throwaway namespace, and the FreeLFS tools (`mkfs.btrfs --rootdir`,
+`mkfs.fat`, `mtools`, the squashfs tools) run through their own loader.
 
-## 9. Build times
+Packages are built the same way. `flpkg build` runs each recipe in a clean environment with `PATH=/usr/bin:/usr/sbin`,
+`LC_ALL=POSIX`, the job counts, `SOURCE_DATE_EPOCH` and `TAR_OPTIONS` set (chapter 21, section "The build environment").
 
-The repository does not record a full build time. What is written down:
+## Heavy packages and Google Colab
 
-- gcc, LLVM, Mesa and Firefox "each take hours" (`docs/PLAN.md`, section 5, Risks).
-- The FreeBWS WebKit rebuild (`wpewebkit`, 1252 ninja steps) was planned as "4 to 8 hours at 3 jobs" plus RAM for
-  the final link (`docs/INTEGRATION-TODO.md`). The earlier build's log covered about three days of wall clock, because
-  the build was resumed several times.
-- Each stage prints its own duration when it succeeds (section 7), so your own run gives the real numbers.
+Some packages need more memory to link than the 7 GB host has. LLVM with clang, and the Intel drivers of Mesa, are the main
+examples. Recipes that are C++ giants are marked `jobs=heavy`, and the job count for them is set by memory (section "Settings").
 
-Plan on hours for the first full build. Later builds reuse the stamps and the cache.
+Never run two heavy builds at once (`docs/AGENT-RULES.md`).
 
-## 10. Reproducibility
+For these packages the tree has a Colab kit in `build/colab/`. `build/colab/README.md` describes the steps: `make-bundle.sh` packs the build
+system and a repository snapshot into a bundle, a notebook runs the build on a Google Colab runtime and saves each result, and
+`import-from-colab.sh` takes the downloaded output into the local build system.
 
-Packages must come out the same bytes every time, so that anyone can check that a published package matches its
-recipe. The mechanisms:
+`build/60-packages.sh` has `FLFS_PKG_ONLY=1` for this work. It builds the named recipes and stops before the repository, root and
+firstboot steps. With no names, it only builds `flpkg` and writes its configuration.
 
-- `SOURCE_DATE_EPOCH=1767225600` is exported for every build. `flpkg` passes it to each recipe, and `pack.c` uses it
-  as the mtime of every archive entry, sorts the entries bytewise, uses fixed compression parameters, and takes owners
-  from `owner=()` (default 0:0).
-- The kernel recipes pin `KBUILD_BUILD_TIMESTAMP`, `KBUILD_BUILD_USER=freelfs`, `KBUILD_BUILD_HOST=freelfs` and
-  `KBUILD_BUILD_VERSION=1`.
-- Other recipes pin their own timestamps and options where needed (for example a configure date for perl, and
-  Python without profile-guided optimisation or its test suite; `docs/PLAN.md`, M3).
-- `61-repro-check.sh` builds every recipe a second time, from scratch, into `out2`, and compares each package with
-  the first one. It lists the files whose contents differ.
+## Repository signing and publishing
 
-The M3 result is recorded in `docs/PLAN.md`: all 90 packages of that time were byte-identical across two
-independent builds, after fixing one real bug that the check found (`flpkg` exported `$srcdir`, so `man-pages`
-installed nothing). The repository now has about 270 recipes. A full re-check of all of them is not recorded
-in the repository ("not yet verified").
+`build/70-repo.sh` turns the packages in `$FLFS/.bootstrap/pkg/out` into a static repository in `$FLFS_WORK/repo/x86_64`:
 
-## 11. Helper scripts
+- Every package gets a signature (`NAME.flpkg.sig`, minisign format). The index `index.zst` is rebuilt with the newest version of
+  every package and signed too.
+- The signing key lives outside the source tree: `~/freelfs-work/repo-key/freelfs.key` (mode 0600 in a 0700 directory). The
+  script refuses a key path inside the tree. Only the public key goes into the tree, as `config/flpkg/keys/freelfs-repo.pub`.
+  The recipe `flpkg` installs every key in `config/flpkg/keys` to `/etc/flpkg/keys`, so installed systems trust the repository.
+- The signed index carries a valid-until date and a serial number. `FLFS_REPO_VALID_DAYS` sets the validity (14 days by default).
+  `flpkg` refuses an expired index and an older one than it accepted before. Run `70-repo.sh` again before the date it prints;
+  it re-signs even when no package changed.
+- Key rotation: `FLFS_REPO_INTRODUCE` names a new key. The script signs a rotation statement with the current key, and clients
+  trust both keys until `FLFS_REPO_RETIRE_DAYS` has passed (60 days by default). `docs/SECURITY.md` describes the procedure.
+
+Losing the private key means installed systems refuse the repository until they get a new public key. `build/backup.sh` does
+not back up the key, on purpose: store a copy yourself, outside the tree.
+
+`build/70-publish-repo.sh` stages the repository for GitHub Releases. It writes hard links into `$FLFS_WORK/publish/` and prints an
+upload plan. It uploads nothing. The repository is one release per architecture (tag `repo-x86_64`), with every package and the
+index as assets. The index is uploaded last, so a client never sees an index that points at missing files. The script refuses to
+continue if a secret key is in the staging folder. Clients fetch `index.zst` and the packages with `curl`, and check the signatures.
+
+## Translations
+
+The programs of the desktop read their text from catalogs in `/usr/share/locale-fl/LANG/PROGRAM.cat`. The source texts are
+marked in the code with `_()`, `N_()` and `fl_trn()` (chapter 22). The catalogs are built from `po/PROGRAM/*.po`:
+
+- `build/i18n-extract.py` updates `po/PROGRAM/template.pot` from the source, and merges new strings into the existing `.po` files.
+  `--init LANG` makes the missing `.po` files, and `--check` fails when the templates are out of date.
+- `build/i18n-compile.py OUTDIR [PODIR] [--app NAME]` writes the `.cat` files. The recipes of the programs run it inside their
+  `package()` step, so each package carries its own catalogs. Example: `recipes/flpanel/recipe` calls it with `--app flpanel`.
+- `build/i18n-check.py [LANG] [--full] [--list LANG]` checks the catalogs. It fails on a translation whose printf placeholders do
+  not match the English text, a wrong number of plural forms, or a duplicate entry. `--full` also fails when a language is not
+  fully translated.
+
+`docs/TRANSLATING.md` describes the procedure for translators.
+
+## Helper scripts
 
 | Script | Purpose |
 |---|---|
-| `build/gentle.sh CMD...` | Runs a command with the lowest CPU and disk priority, no sleep while it runs, and a memory high-water mark (`FLFS_MEM_HIGH`, default RAM minus 4 GB) through a systemd user scope. Needs no sudo. |
-| `build/chroot.sh [CMD...]` | Opens a shell (or runs CMD) inside the target root (section 8). |
-| `build/backup.sh save NAME` / `restore NAME` | Saves or restores a snapshot of the target root, without sources and scratch space, to `$FLFS_WORK/backups/NAME.tar.zst`. Runs in a user namespace so files are archived as owned by root. |
-| `build/update-lock.sh` | Regenerates `sources.lock` (section 7). |
-| `build/test-report.sh` | Lists the package test suites that failed. A failing suite does not stop the build (`run_check` in `lib.sh` logs it); this script shows them. |
-| `build/cve-check.py` | Checks the versions in `recipes/*/recipe` against public vulnerability data (OSV for PyPI, NVD for the rest, with the name map in `build/cve-names.conf`). `--md docs/CVE-REPORT.md` writes the report. |
-| `build/cve-kernel.py` | Triages the kernel CVE candidates against the kernel config. Writes `docs/CVE-KERNEL.md`. |
-| `build/m8-finish.sh`, `build/flatpak-finish.sh` | Unattended "finish" runs for two rounds (the WebKit build, and Flatpak). Read the header before running; they wait for other builds and use `gentle.sh`. |
-| `build/m10-snapshots.sh`, `build/m10-install.py`, `build/mk-mp3.py`, `build/splash-shots.py` | Test helpers. Chapter 25 describes the tests. |
-| `build/live-run.py`, `build/boot-test.py`, `build/iso-test.py`, `build/iso-test-disk.py`, `build/vm-run.py` | QEMU test drivers (chapter 25). |
+| `build/gentle.sh COMMAND...` | runs a command with the lowest CPU and disk priority, keeps the host from sleeping while it runs, and sets a memory limit (`FLFS_MEM_HIGH`, default RAM minus 4 GB). It uses `systemd-run` and `systemd-inhibit` on the host, and needs no sudo. |
+| `build/chroot.sh [CMD...]` | opens a shell, or runs CMD, inside the target root (section "Rootless builds"). |
+| `build/backup.sh save NAME` / `restore NAME` | saves or restores the target root, without sources and scratch space, to `$FLFS_WORK/backups/NAME.tar.zst`. |
+| `build/update-lock.sh` | regenerates `sources.lock` (section "Locks, stamps and pinned sources"). |
+| `build/jobs-test.sh [PACKAGE...]` | prints the job counts for this host and each recipe, without building. |
+| `build/test-report.sh` | lists the package test suites that failed. A failing suite does not stop the build. |
+| `build/root-lock.sh [--dev]` | locks the root of the build root, or with `--dev` and `FLFS_DEV_ROOT=1` unlocks it for a test image. |
+| `build/cve-check.py` | checks the versions of all recipes against public vulnerability data. `--md FILE` writes a report. |
+| `build/cve-kernel.py` | triages the kernel vulnerability candidates against the kernel config. |
+| `build/i18n-*.py` | translation tools (section "Translations"). |
 
-## 12. Troubleshooting and resuming
+The test helpers (`build/m*.sh`, `build/m*-all.sh`, `build/live-run.py` and the others) are described in chapter 25.
 
-- A failed step stops the stage and prints the last 25 lines of its log, plus the log path. Read the whole log in
-  `$FLFS_WORK/logs/`.
-- Fix the cause and run the same stage again. Finished steps are skipped (section 7).
-- To rebuild one package: `./build/60-packages.sh NAME`. The stamp for that package is removed and the repository
-  and root are rebuilt.
+## Resuming and troubleshooting
+
+- A failed step stops the stage. Read its log in `$FLFS_WORK/logs/`, fix the cause and run the same stage again. Finished steps
+  are skipped (section "Locks, stamps and pinned sources").
+- To rebuild one package, run `./build/60-packages.sh NAME`. Its stamp is removed, and the repository and root are rebuilt.
+- If the link step runs out of memory, lower `FLFS_JOBS_HEAVY` (or `FLFS_JOBS_LIGHT` for ordinary packages). If the build is slow
+  and memory is free, raise them.
+- A kernel or package that builds but fails its tests shows up in `build/test-report.sh`, not as a build failure, because
+  `FLFS_CHECK` only logs the failures.
 - Keep the desktop usable during long builds: `./build/gentle.sh ./build/60-packages.sh`.
-- The job defaults are conservative. If a link step runs out of memory, lower `FLFS_JOBS_HEAVY` (or `FLFS_JOBS_LIGHT`
-  for ordinary packages); if the build is slow and memory is free, raise them.
-- The 7 GB build host cannot link clang (about 8 GB is needed). The Intel 3D drivers of Mesa therefore wait for the
-  16 GB build machine planned for in a few months (a Ryzen 7 5700X PC, chapter 28). The recipes `llvm`, `spirv-llvm-translator` and `libclc` are kept in the repository
-  in the group `deferred` (`docs/HARDWARE.md`, chapter 28).
-- Re-running `./build/60-packages.sh` with no arguments rebuilds nothing that already has a stamp. A recipe that
-  changed on disk still needs its stamp removed, or it is named on the command line.
 
-Sources of truth in the tree: the stage scripts in `build/`, `build/lib.sh` and `build/config.sh`, `src/flpkg/build.c`
-for what `flpkg build` does, and `docs/PLAN.md` for the history of the design.
+## Known limits
+
+- Only x86_64 is built. The aarch64 port has not started, so `FLFS_ARCH=aarch64` is not expected to work.
+- The repository does not record how long a full build takes. Plan for hours on the first run. Later runs reuse stamps and the
+  source cache. Each stage prints its own duration.
+- The reproducibility check (`61-repro-check.sh`) is not recorded as passing for all recipes.
+- The header of `41-kernel.sh` still calls the kernel an LTS kernel. The `linux` recipe builds the newest stable 7.x series, and
+  the `linux-lts` recipe builds the 6.18 LTS series (chapter 21).
+
+## See also
+
+- [13. Packages and flpkg](13-packages-flpkg.md) for installing and repository use
+- [21. Recipes](21-recipes.md) for how a package is described
+- [25. Testing](25-testing.md) for the QEMU suites and what they prove
+- [10. Architecture](10-architecture.md) for how the parts fit together
+- [../AGENT-RULES.md](../AGENT-RULES.md) for the rules that apply to every tool and agent that builds or tests

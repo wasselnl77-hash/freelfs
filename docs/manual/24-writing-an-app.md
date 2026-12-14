@@ -1,57 +1,60 @@
 # 24. Writing an app: a step-by-step tutorial
 
-Summary: this chapter builds a small FreeLFS program from nothing: a source directory, a Makefile, a `.desktop` file,
-a recipe, a window that shows its errors, desktop settings, launching other programs, and a headless test.
+> This chapter walks through a new FreeLFS desktop program, called `flhello` here, from an empty directory to a
+> package in the image. Each step names the real file that does the same thing, so that you can compare. It is for
+> developers who write a program on libflui. Read [chapter 22](22-flui-toolkit.md) first for the API.
 
-## Contents
+## In this chapter
+- [The two models to read](#the-two-models-to-read)
+- [Step 1: the directory](#step-1-the-directory)
+- [Step 2: the Makefile](#step-2-the-makefile)
+- [Step 3: the program's main()](#step-3-the-programs-main)
+- [Step 4: the draw callback](#step-4-the-draw-callback)
+- [Step 5: strings and translation](#step-5-strings-and-translation)
+- [Step 6: the menu entry](#step-6-the-menu-entry)
+- [Step 7: settings](#settings)
+- [Step 8: errors](#step-8-errors)
+- [Step 9: the recipe](#step-9-the-recipe)
+- [Step 10: build and install into the image](#step-10-build-and-install-into-the-image)
+- [Step 11: a headless test](#step-11-a-headless-test)
+- [Checklist](#checklist)
 
-1. The example and what it does
-2. Step 1: the directory layout
-3. Step 2: the Makefile
-4. Step 3: the program (`flsample.c`)
-5. Step 4: the `.desktop` file (name, category, glyph)
-6. Step 5: the icon
-7. Step 6: launching the program, and launching others
-8. Step 7: settings in `desktop.conf`
-9. Step 8: errors are shown, never silent
-10. Step 9: the recipe
-11. Step 10: building and installing into the image
-12. Step 11: testing headless
-13. Checklist before you send it
+## The two models to read
 
----
+Two programs in the tree are small and complete. Read them next to this chapter:
 
-## 1. The example and what it does
+- `src/flview` is an image viewer with a headless test (`tests/run.sh`). Its Makefile has the `check` target that
+  this chapter uses.
+- `src/flwelcome` is a window with a translated catalog (`po/flwelcome/`), a `.desktop` file with German names, a
+  picture, and a recipe that compiles the catalog during packaging.
 
-The example is `flsample`: it opens a text file given on the command line, lists its lines, and has a Reload button.
-It shows errors in its own window. It is an illustration, not a program in the tree. Every function it uses is declared in
-`src/flui/flui.h` (chapter 22).
+`flhello` is an example that is not in the tree. Its excerpts use only the functions declared in `src/flui/flui.h`.
+They have not been compiled for this manual; compile them with the flags of step 2 and fix any warning before you
+rely on them.
 
-The complete code is in this chapter. It was written against the real API but **not compiled** in this pass, because builds
-were not allowed for this documentation task. Compile it as described in step 3 and fix any warning before you rely on it.
+## Step 1: the directory
 
-## 2. Step 1: the directory layout
+Each program lives in its own directory `src/NAME/`, next to the others. The binary, the directory, the recipe and
+the app id use the same name, which starts with `fl`.
 
-Every FreeLFS program lives in its own directory `src/NAME/`, next to the others (`src/flview`, `src/fltime`, ...):
-
-```
-src/flsample/
-    flsample.c          the program
-    flsample.desktop    how the menu shows it
+```text
+src/flhello/
+    flhello.c           the program
+    flhello.desktop     the menu entry
     Makefile            build, check and install
-    README              what it is, its keys and settings (installed with the program)
-    tests/run.sh        the headless test (step 11)
+    README              what it is, its keys and settings; installed with the program
+    tests/run.sh        the headless test (step 11), only when there is one
 ```
 
-There is no icon file (step 5). The name `flsample` is `fl` plus a word. Use the same prefix for the binary, the
-directory, the recipe and the `app_id`.
+Only add the files a program needs. A program with no strings has no `po/` folder; a program with no test has no
+`tests/` folder.
 
-## 3. Step 2: the Makefile
+## Step 2: the Makefile
 
-The pattern is the same in every FreeLFS program. This is `src/flview/Makefile` with the names changed:
+The Makefile of `src/flview` and `src/flwelcome` is the pattern. For `flhello`:
 
 ```make
-# flsample -- an example text viewer
+# flhello -- an example window on libflui
 # SPDX-License-Identifier: MIT
 
 CC ?= cc
@@ -61,405 +64,270 @@ PKGS = flui
 PREFIX ?= /usr
 DESTDIR ?=
 
-flsample: flsample.c
-	$(CC) $(CFLAGS) $$(pkg-config --cflags $(PKGS)) $(LDFLAGS) -o $@ $< $$(pkg-config --libs $(PKGS)) -lm
+flhello: flhello.c
+	$(CC) $(CFLAGS) $$(pkg-config --cflags $(PKGS)) $(LDFLAGS) -o $@ $< $$(pkg-config --libs $(PKGS))
 
 # headless: draws the first frame to a PPM with no compositor (tests/run.sh)
-check: flsample
+check: flhello
 	./tests/run.sh
 
-install: flsample
-	install -Dm755 flsample $(DESTDIR)$(PREFIX)/bin/flsample
-	install -Dm644 flsample.desktop $(DESTDIR)$(PREFIX)/share/applications/flsample.desktop
-	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flsample/README
+install: flhello
+	install -Dm755 flhello $(DESTDIR)$(PREFIX)/bin/flhello
+	install -Dm644 flhello.desktop $(DESTDIR)$(PREFIX)/share/applications/flhello.desktop
+	install -Dm644 README $(DESTDIR)$(PREFIX)/share/doc/flhello/README
 
 clean:
-	rm -f flsample
+	rm -f flhello
 
 .PHONY: check install clean
 ```
 
-Notes:
+- `CFLAGS +=` keeps the project's warnings on. Every program in `src/` uses `-std=c17 -D_GNU_SOURCE`.
+- `pkg-config` finds `flui.h` and `libflui`. Against an uninstalled tree, point `PKG_CONFIG_PATH` at `src/flui`,
+  where `make` writes `flui.pc`.
+- `make install` honours `DESTDIR`. The recipe passes it (step 9).
+- Add libraries the program uses to `PKGS` (for example `libpng` for `flwelcome`, or `libjpeg` and `libwebp` for
+  `flview`). They must also appear in the recipe's `makedepends` and `depends`.
 
-- `CFLAGS +=` keeps the project's warnings on. `-std=c17` and `-D_GNU_SOURCE` are what every program in `src/` uses.
-- `pkg-config --cflags --libs flui` brings the header and the library. The library must be installed or pointed at
-  with `PKG_CONFIG_PATH` (for a tree build, `src/flui/flui.pc` after `make` in that directory).
-- `make install` honours `DESTDIR`, which the recipe uses (step 9).
-- A `check` target is how the test is run (step 11). The package build does not run it (chapter 21, section 3).
+## Step 3: the program's main()
 
-## 4. Step 3: the program (`flsample.c`)
+The order in `main()` matters. The app is created first, because fonts and timers belong to it. The windows come
+next, then the loop runs until the window closes.
 
 ```c
-/* flsample -- shows a text file, one line per row, with a Reload button.
- * Example program for docs/manual/24-writing-an-app.md. SPDX-License-Identifier: MIT */
-#include <errno.h>
-#include <stdarg.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-
 #include <flui.h>
 
-#define MAX_BYTES (256 * 1024)
+enum { ID_COUNT = 1, ID_SHOW, ID_CLOSE };
 
-enum { ID_LIST = 1, ID_RELOAD };
-
-struct sample {
+/* the state of the window: passed to draw() through fl_win_opts.ud */
+struct hello {
 	fl_app *app;
-	fl_win *win;
-	fl_font *ui_font, *mono;
-	fl_timer *msg_timer;
-	fl_list_state list;
-	char path[512];
-	char *text;         /* the file, NUL terminated */
-	int *starts;        /* offset in text of each line */
-	int lines;
-	char msg[160];      /* the status line: an error or a note */
-	int msg_err;
+	fl_font *title;
+	int clicks;
+	int show_count;       /* from desktop.conf, see the Settings section */
 };
 
-/* Show a message in the status line for five seconds. */
-static void say(struct sample *s, int err, const char *fmt, ...)
+static void draw(fl_ui *ui, void *ud);
+
+int main(void)
 {
-	va_list ap;
-	va_start(ap, fmt);
-	vsnprintf(s->msg, sizeof s->msg, fmt, ap);
-	va_end(ap);
-	s->msg_err = err;
-	fl_timer_arm(s->msg_timer, 5000, 0);
-}
+	struct hello h = {0};
 
-static void msg_clear(void *ud)
-{
-	struct sample *s = ud;
-	s->msg[0] = 0;
-	fl_win_redraw(s->win);
-}
-
-static void forget(struct sample *s)
-{
-	free(s->text);
-	free(s->starts);
-	s->text = NULL;
-	s->starts = NULL;
-	s->lines = 0;
-}
-
-/* Read the file and index its lines. Returns 0, or -1 with a message in the status line. */
-static int load(struct sample *s)
-{
-	FILE *f = fopen(s->path, "rb");
-	if (!f) {
-		say(s, 1, "Cannot open %s: %s", s->path, strerror(errno));
-		return -1;
-	}
-	char *buf = malloc(MAX_BYTES + 1);
-	if (!buf) {
-		fclose(f);
-		say(s, 1, "Out of memory");
-		return -1;
-	}
-	size_t n = fread(buf, 1, MAX_BYTES, f);
-	int more = fgetc(f) != EOF;
-	int failed = ferror(f);
-	fclose(f);
-	if (failed) {
-		free(buf);
-		say(s, 1, "Cannot read %s", s->path);
-		return -1;
-	}
-	buf[n] = 0;
-
-	int count = 1;
-	for (size_t i = 0; i < n; i++)
-		if (buf[i] == '\n')
-			count++;
-	int *starts = malloc(sizeof *starts * (size_t)(count + 1));
-	if (!starts) {
-		free(buf);
-		say(s, 1, "Out of memory");
-		return -1;
-	}
-	int k = 0;
-	starts[k++] = 0;
-	for (size_t i = 0; i < n; i++)
-		if (buf[i] == '\n' && i + 1 < n)
-			starts[k++] = (int)(i + 1);
-
-	forget(s);
-	s->text = buf;
-	s->starts = starts;
-	s->lines = k;
-	s->list = (fl_list_state){0};
-	if (more)
-		say(s, 0, "Showing the first 256 KB of the file");
-	else
-		say(s, 0, "%d lines", s->lines);
-	return 0;
-}
-
-/* One row of the list: the text of line `index`, clipped to the row. */
-static void draw_row(fl_ui *ui, fl_rect r, int index, int hover, int selected, void *ud)
-{
-	struct sample *s = ud;
-	char line[512];
-	int from = s->starts[index];
-	int to = index + 1 < s->lines ? s->starts[index + 1] - 1 : (int)strlen(s->text);
-	int len = to - from;
-	if (len < 0)
-		len = 0;
-	if (len >= (int)sizeof line)
-		len = (int)sizeof line - 1;
-	memcpy(line, s->text + from, (size_t)len);
-	line[len] = 0;
-
-	if (selected)
-		fl_fill_rect(&ui->cv, r, fl_th.select);
-	else if (hover)
-		fl_fill_rect(&ui->cv, r, fl_th.raised);
-	fl_text_in(&ui->cv, s->mono, r, FL_LEFT, 8, selected ? fl_th.strong : fl_th.text, line);
-}
-
-static void draw(fl_ui *ui, void *ud)
-{
-	struct sample *s = ud;
-	fl_rect c = fl_win_content(ui->win);
-	fl_fill_rect(&ui->cv, c, fl_th.bg);
-
-	fl_rect head = fl_cut_top(&c, 40);
-	fl_label(ui, fl_inset(head, 12, 0), s->path[0] ? s->path : "No file", s->ui_font, fl_th.strong, FL_LEFT);
-	if (fl_button(ui, ID_RELOAD, fl_r(head.x + head.w - 112, head.y + 6, 100, 28), "Reload", FL_BTN_OUTLINE) &&
-	    s->path[0])
-		load(s);
-
-	fl_rect foot = fl_cut_bottom(&c, 28);
-	if (s->msg[0])
-		fl_label(ui, fl_inset(foot, 12, 0), s->msg, s->ui_font, s->msg_err ? fl_th.err : fl_th.dim, FL_LEFT);
-
-	if (s->lines > 0)
-		fl_list(ui, ID_LIST, c, s->lines, 20, &s->list, draw_row, s);
-}
-
-int main(int argc, char **argv)
-{
-	if (argc > 2) {
-		fprintf(stderr, "usage: flsample [FILE]\n");
-		return 2;
-	}
-	struct sample *s = calloc(1, sizeof *s);
-	if (!s)
-		return 1;
-	if (argc == 2)
-		snprintf(s->path, sizeof s->path, "%s", argv[1]);
-
-	s->app = fl_app_new(NULL, NULL);
-	if (!s->app) {
-		fprintf(stderr, "flsample: cannot connect to a Wayland compositor\n");
+	fl_app *app = fl_app_new(NULL, NULL);
+	if (!app) {
+		fprintf(stderr, "flhello: cannot connect to a Wayland compositor\n");
 		return 1;
 	}
-	s->ui_font = fl_font_ui(400, 13);
-	s->mono = fl_font_mono(400, 13);
-	s->msg_timer = fl_timer_new(s->app, msg_clear, s);
+	h.app = app;
+	h.title = fl_font_ui(600, 20);
+	h.show_count = fl_conf_int("flhello_show_count", 0);
 
 	fl_win_opts o = {
-		.title = "Sample", .app_id = "flsample", .w = 640, .h = 480,
-		.min_w = 320, .min_h = 240, .decorated = 1, .resizable = 1,
-		.draw = draw, .ud = s,
+		.title = _("Hello"), .app_id = "flhello",
+		.w = 420, .h = 240, .min_w = 320, .min_h = 200,
+		.decorated = 1, .resizable = 1,
+		.draw = draw, .ud = &h,
 	};
-	s->win = fl_win_new(s->app, &o);
-	if (!s->win) {
-		fprintf(stderr, "flsample: cannot open the window\n");
+	if (!fl_win_new(app, &o)) {
+		fprintf(stderr, "flhello: cannot open the window\n");
+		fl_app_free(app);
 		return 1;
 	}
+	fl_app_watch_conf(app, NULL, NULL);   /* live theme, accent and look */
+	fl_app_run(app);
 
-	if (s->path[0])
-		load(s);
-	else
-		say(s, 0, "Start with a file: flsample FILE");
-
-	fl_app_watch_conf(s->app, NULL, NULL);
-	fl_app_run(s->app);
-
-	forget(s);
-	fl_timer_free(s->msg_timer);
-	fl_font_close(s->ui_font);
-	fl_font_close(s->mono);
-	fl_app_free(s->app);
-	free(s);
+	fl_font_close(h.title);
+	fl_app_free(app);
 	return 0;
 }
 ```
 
-What the code shows, point by point:
+Points to keep:
 
-- **Order.** `fl_app_new` first, then fonts and timers (they need the app), then the window, then `fl_app_run`.
-- **Failures are reported in two places**: a message in the window (`say`) and, for a program that cannot start at all, on
-  stderr with exit status 1. A failed load never ends the program; the window stays, with the message.
-- **The draw callback is pure**: it draws from `s` and reports the button press. It runs many times, so it does no file
-  I/O itself, except that the Reload button calls `load` in the pass where it was pressed (exactly once per click).
-- **Widgets are placed inside `fl_win_content`**, and `fl_cut_top` and `fl_cut_bottom` take slices off the rectangle.
-- **The list** (`fl_list`) keeps its selection in `s->list`, handles the arrow keys, and calls `draw_row` for each visible row.
-- **Strings from the file** are copied into a bounded buffer before drawing (`draw_row`). Never pass file contents to a
-  `printf` format.
-- **Clean-up** at the end: the timer, the fonts and the app are released with their `fl_*_free`/`fl_*_close` calls, then the
-  program frees its own memory.
+- `.app_id` is what the panel uses to match the window to its menu entry and icon. Use the program's name.
+- `fl_app_watch_conf()` lets the window follow a change made in Settings. Without it, the window keeps the theme of
+  the start.
+- The font is closed after `fl_app_run()` returns, and the app is freed last.
+- `.ud` is passed to `draw()`. The struct holds the state of the window, so `draw()` does not need globals.
 
-Build it the way the Makefile does, from `src/flsample`: `make` (with `flui` installed or found by `pkg-config`).
+## Step 4: the draw callback
 
-## 5. Step 4: the `.desktop` file
+`draw()` runs many times, once per input event and per redraw. It reads the state, draws, and reports what the
+person did. It does no file or network I/O. The IDs come from the enumeration in step 3.
 
-`flsample.desktop` tells the start menu how to show and start the program. This is the format the panel reads
-(`src/flpanel/menu.c`):
+```c
+static void draw(fl_ui *ui, void *ud)
+{
+	struct hello *h = ud;
+	fl_rect c = fl_win_content(ui->win);
+	char line[64];
+
+	fl_fill_rect(&ui->cv, c, fl_th.bg);
+	fl_label(ui, fl_r(c.x + 24, c.y + 16, c.w - 48, 28), _("Hello from libflui"),
+	         h->title, fl_th.strong, FL_LEFT);
+
+	if (fl_button(ui, ID_COUNT, fl_r(c.x + 24, c.y + 64, 160, 32), _("Press me"), FL_BTN_ACCENT))
+		h->clicks++;
+	if (h->show_count) {
+		snprintf(line, sizeof line, _("Pressed %d times"), h->clicks);
+		fl_label(ui, fl_r(c.x + 200, c.y + 64, c.w - 224, 32), line, NULL, fl_th.text, FL_LEFT);
+	}
+
+	if (fl_switch(ui, ID_SHOW, fl_r(c.x + 24, c.y + 112, 40, 22), &h->show_count))
+		fl_conf_set("flhello_show_count", h->show_count ? "1" : "0");
+	fl_label(ui, fl_r(c.x + 76, c.y + 112, c.w - 100, 22), _("Show the count"), NULL, fl_th.text, FL_LEFT);
+
+	if (fl_button(ui, ID_CLOSE, fl_r(c.x + c.w - 124, c.y + c.h - 48, 100, 32), _("Close"), FL_BTN_OUTLINE))
+		fl_app_quit(h->app);
+}
+```
+
+What to notice:
+
+- **Colours and sizes come from the theme**, `fl_th` and `fl_font_ui()`. Do not use literal colours, so that the dark and
+  light schemes and the accent work.
+- **Actions happen in the pass where they were reported.** `fl_button()` returns 1 once per click, so `clicks++`
+  runs once.
+- **Layout uses `fl_win_content()`**, so the program works with and without decoration.
+- **`fl_switch()` changes the variable itself.** It returns 1 only in the pass where the state changed.
+- A real program also keeps a `fl_win *` in its state and redraws with `fl_win_redraw()` when a timer or a file
+  descriptor changes something.
+
+## Step 5: strings and translation
+
+Every visible string is marked. The English text is the key, so an untranslated program still works.
+
+```c
+_("Press me")                                   /* returns the translation, or the English */
+N_("Press me")                                  /* marks a string in a static table; translate it where shown */
+snprintf(b, sizeof b, fl_trn("%d file", "%d files", n), n);   /* plural forms */
+_C("date format", "%a, %d %b %Y")               /* the same English text, told apart by a context */
+```
+
+Use `N_()` in a static table of labels, and `fl_tr()` when the label is drawn. Use `_C()` when the same English word
+means two things (a verb and a noun). Do not put a translatable text in a `snprintf` format without `fl_trn()` or
+`_()` around it.
+
+The translation tools find the strings. A program needs nothing else to be picked up:
+
+1. Run `python3 -I build/i18n-extract.py`. It scans every `src/*/` directory that has strings and writes
+   `po/flhello/template.pot`. The template is generated; do not edit it.
+2. Create the first translation with `python3 -I build/i18n-extract.py --init de`. This writes `po/flhello/de.po` for
+   every program that has a template, with empty entries. Translate the entries.
+3. Check it with `python3 -I build/i18n-check.py de`. The checker must report zero errors.
+4. Put the `.desktop` names in the translated keys (step 6).
+5. In the recipe, compile the catalog during `package()` (step 9).
+
+Put a comment for the translator directly above the string when the English is ambiguous:
+`/* TR: "Sleep" is the verb, a button */`. The tool copies it into the template.
+
+The catalogs are read by the program's binary name, so `flhello` reads `/usr/share/locale-fl/LANG/flhello.cat`.
+[docs/TRANSLATING.md](../TRANSLATING.md) has the whole workflow and the list of languages.
+
+## Step 6: the menu entry
+
+The `.desktop` file tells the start menu how to show and start the program. This is `src/flwelcome/flwelcome.desktop`
+with the names changed:
 
 ```ini
 [Desktop Entry]
 Type=Application
-Name=Sample
-GenericName=Text viewer
-Comment=Show a text file, one line per row
-Exec=flsample %f
-Categories=Office;Viewer;
-MimeType=text/plain;
-X-FreeLFS-Glyph=S
+Name=Hello
+Name[de]=Hallo
+GenericName=Example
+GenericName[de]=Beispiel
+Comment=An example window on libflui
+Comment[de]=Ein Beispielfenster auf libflui
+Icon=flhello
+Exec=flhello
+TryExec=flhello
+Terminal=false
+Categories=Utility;
 ```
 
-What the panel reads today:
+What the panel reads (`src/flpanel/menu.c`):
 
 | Key | Use |
 |---|---|
-| `Type` | must be `Application` |
-| `Name` | the name in the menu and in search (required; an entry without it is skipped) |
-| `Comment` | the small text under the name |
-| `GenericName` | **planned**, not read by the panel yet. `docs/PLAN-installer.md` asks for it on every `.desktop` file: the real name big, the generic name ("Text viewer") small under it, and search matches both. None of the 16 `.desktop` files in the tree has it yet. Write it now so that nothing has to change later. |
-| `Exec` | the command. `%f` is the file given to the program when it is opened from Files ("Open with"). |
-| `TryExec` | a program that must exist for the entry to show (optional) |
-| `Categories` | menu groups. The panel maps: `Network`, `WebBrowser`, `Email` to Internet; `Office`, `TextEditor` to Office; `System`, `Utility`, `TerminalEmulator`, `FileManager`, `PackageManager` to System; `Settings` to Settings. Every entry is also in "All programs". Anything else is in "All programs" only. |
-| `Terminal` | `true` when the program must run in a terminal (the panel reads it; no program in the tree sets it) |
-| `NoDisplay` or `Hidden` | `true` to hide the entry |
-| `MimeType` | the types this program opens. Files uses it for "Open with" (`src/flpanel/fileinfo.c`). `src/flview/flview.desktop` has `MimeType=image/png;image/jpeg;image/webp;`. |
-| `X-FreeLFS-Glyph` | one character drawn on the program's tile in the menu. Without it, the tile shows the first letter of `Name`. The tree uses `T`, `≡`, `◫` and others. |
-| `X-FreeLFS-Desktop-Icon` | `true` to put the program on the desktop as an icon (`src/flpanel/deskicons.c`) |
+| `Type` | must be `Application`. |
+| `Name`, `Name[xx]` | the name in the menu and in search. The translated key is used for the desktop language. Without `Name`, the entry is skipped. |
+| `Comment`, `Comment[xx]` | the small text under the name. |
+| `Exec` | the command. `%f` is the file given when the program is opened from Files. |
+| `TryExec` | a program that must exist for the entry to show. |
+| `Icon` | the name of the icon: `flhello` finds `flhello.png` in the icon folders or in `/usr/share/pixmaps`. |
+| `Categories` | the menu group. `Network`, `WebBrowser` and `Email` go to Internet; `Office` and `TextEditor` to Office; `System`, `Utility`, `TerminalEmulator`, `FileManager` and `PackageManager` to System; `Settings` to Settings. |
+| `Terminal` | `true` makes the program start in a terminal. |
+| `NoDisplay`, `Hidden` | `true` hides the entry. |
+| `MimeType` | the types the program opens. Files uses them for "Open with". |
+| `X-FreeLFS-Glyph` | one character on the menu tile. Without it, the tile shows the first letter of `Name`. |
+| `X-FreeLFS-Desktop-Icon` | `true` puts the program on the desktop. |
 
-The `.desktop` file is installed to `/usr/share/applications` by the Makefile (step 3).
+The panel does not read `GenericName`. The programs in the tree still set it, and the translated keys are kept with it.
 
-## 6. Step 5: the icon
+The icon: the panel reads PNG files only. It looks in the user's icon folder, the Flatpak exports, `/usr/share/icons`
+and then `/usr/share/pixmaps`. The FreeLFS icons are in `docs/brand/icons`, packaged as `freelfs-icons`. A program
+with its own icon installs a PNG as `/usr/share/pixmaps/flhello.png`, as `flwelcome` does. A program without an icon
+shows its glyph.
 
-FreeLFS programs have no image icon files. Two things stand in for one:
+## Settings
 
-- `X-FreeLFS-Glyph`: a single character on the menu tile (step 4).
-- The built-in icons of libflui (`fl_icon_draw`, chapter 22, section 7). The toolkit maps a few Wayland app ids to them
-  with `fl_icon_for_app`: an id containing `terminal` (or `flterm`) gets the terminal icon, `settings` the settings icon,
-  `files` the folder, `edit` the document. Your app id `flsample` gets the generic window icon. A program that wants its own
-  picture draws it inside its window with `fl_path_svg` and `fl_path_fill`.
-
-Do not add a PNG icon file just for the menu: the menu does not read one.
-
-## 7. Step 6: launching the program, and launching others
-
-A program starts from the menu with `Exec=`, with the file name in place of `%f`. It may also start another program.
-`src/flfiles/flfiles.c` (function `spawn_desktop`, around line 1272) shows the full pattern, which is the safe one:
-
-- Make a pipe with `O_CLOEXEC`, so that the parent learns whether `exec` worked.
-- `fork`. In the child: `setsid()`, reset `SIGCHLD` to its default, close every descriptor from 3 up except the pipe's write
-  end (so the new program does not inherit the file manager's sockets), then `execvp`.
-- If `execvp` fails, the child writes `errno` to the pipe and exits with 127. The parent reads the pipe and shows the reason.
-
-A short version:
+The settings of all programs live in one file, `~/.config/freelfs/desktop.conf`. A program reads its own keys with the
+`fl_conf_*` functions and writes them back with `fl_conf_set()` (the window in step 4 writes `flhello_show_count`):
 
 ```c
-static int run_other(struct sample *s, char *const argv[])
+int show = fl_conf_int("flhello_show_count", 0);      /* default 0 when missing */
+const char *theme = fl_conf_get("theme", "dark");      /* a key the toolkit reads */
+fl_conf_set("flhello_show_count", show ? "1" : "0");
+```
+
+Rules that keep the file consistent:
+
+- **Name the key with the program's name** (`flhello_...`), so that no two programs use one key by accident.
+- **Document the key** in [docs/CONFIG.md](../CONFIG.md): the owner, the values, the default and the file that reads it.
+- **Take the default when the key is missing.** The file is written by several programs and may not have the key yet.
+- **Watch for changes.** `fl_app_watch_conf()` in `main()` makes the program follow a change from another program. A
+  program that reads its settings only at start should say so in its README.
+- **Write only what changed.** `fl_conf_set()` rewrites the file. For several keys at once, use `fl_conf_set_many()`.
+
+## Step 8: errors
+
+A program reports an error in two places:
+
+- **Before the window exists**, it writes a message to stderr and returns a non-zero status. Step 3 does that when
+  there is no compositor.
+- **Inside the window**, it shows the error in a status line and keeps the window open. A failed load never ends the
+  program. `flview` does this with its status line, and clears it with a timer.
+
+```c
+static char status[160];
+
+static void say(const char *msg)
 {
-	int ep[2];
-	if (pipe2(ep, O_CLOEXEC) < 0) {
-		say(s, 1, "Cannot start %s: %s", argv[0], strerror(errno));
-		return -1;
-	}
-	pid_t pid = fork();
-	if (pid == 0) {
-		close(ep[0]);
-		setsid();
-		signal(SIGCHLD, SIG_DFL);
-		for (int fd = 3; fd < 1024; fd++)
-			if (fd != ep[1])
-				close(fd);
-		execvp(argv[0], argv);
-		int e = errno;
-		ssize_t wr = write(ep[1], &e, sizeof e);
-		(void)wr;
-		_exit(127);
-	}
-	close(ep[1]);
-	if (pid < 0) {
-		close(ep[0]);
-		say(s, 1, "Cannot start %s: %s", argv[0], strerror(errno));
-		return -1;
-	}
-	int e = 0;
-	if (read(ep[0], &e, sizeof e) == sizeof e) {   /* exec failed in the child */
-		close(ep[0]);
-		say(s, 1, "Cannot start %s: %s", argv[0], strerror(e));
-		return -1;
-	}
-	close(ep[0]);
-	return 0;   /* started; the child is not waited for */
+	snprintf(status, sizeof status, "%s", msg);
+	fl_timer_arm(status_timer, 5000, 0);   /* cleared after five seconds */
 }
 ```
 
-Notes: `pipe2`, `fork`, `setsid`, `signal` and `_exit` need `<unistd.h>`, `<signal.h>`, `<fcntl.h>` and `<sys/wait.h>` as the
-real program includes. `flfiles` starts `flarchive` the same way (`execvp` after `fork`, near line 1024). A program that starts
-another and must know when it ends has to `waitpid` for it; `flsample` does not.
+Never pass file contents or user text as a `printf` format. Copy them into a buffer first, as `flview` does.
 
-Programs in the tree start one another by name (`execvp("flarchive", argv)`, `run_program("flterm")`). The name must be on the
-`PATH` of the session (`/usr/bin`). Do not hard-code `/home`.
+### Launching other programs
 
-## 8. Step 7: settings in `desktop.conf`
+A program that starts another one (for example "Open with") should use a helper like `spawn_desktop()` in
+`src/flfiles/flfiles.c`. It forks, calls `setsid()`, closes the file descriptors it does not need, and calls
+`execvp()`. A pipe with `O_CLOEXEC` reports to the parent whether `execvp()` failed, so the parent can show the reason.
+Do not run `system()` with a file name in it.
 
-`~/.config/freelfs/desktop.conf` (or `$FLUI_CONF`) is the shared settings file. It holds the look (colours, fonts, the panel,
-animations) and values that the whole desktop shares. The reading functions are in `libflui` (chapter 22, section 9):
+## Step 9: the recipe
 
-```c
-const char *accent = fl_conf_get("accent", NULL);     /* a name such as "blue", or NULL */
-int big = fl_conf_int("font_size", 13);               /* a number */
-fl_app_watch_conf(s->app, on_settings_changed, s);    /* call on_settings_changed when the file changes */
-```
-
-Rules for an app:
-
-- Take the **look** from libflui. Do not read `font` or `accent` yourself to draw: `fl_th`, `fl_lk` and the widget fonts already
-  follow the file, and `fl_app_watch_conf` redraws the window when it changes.
-- Read your **own** keys with a default, so the program works when the key is missing: `fl_conf_int("my_key", 0)`.
-- Write a key with `fl_conf_set(key, value)` only when the whole desktop should know it (for example `power_saver`, which the
-  panel writes and the compositor reads). `fl_conf_set_many` writes several at once.
-- Settings that only one program needs go in a file of its own. The tree does this: FreeBWS keeps `~/.config/freebws/config`,
-  and the desktop keeps icon positions in `~/.config/freelfs/desktop-icons.conf`. Give the file a name and a
-  README entry, so the next person can find it.
-- Document every key you read or write in the program's README (the `desktop.conf` keys are listed in chapter 23, section 16).
-
-## 9. Step 8: errors are shown, never silent
-
-The rule of the desktop: a program that fails must say so where the person can see it. A program started from the menu
-has no terminal, so stderr is invisible. The image viewer's source says so in a comment: "errors are shown in the window: the
-app is often started from Files, where nobody reads stderr". The pattern in `flsample` is:
-
-- Every failure in a normal path goes to `say(...)`, which writes the status line with the reason (`strerror(errno)` for
-  system calls, and the file name). Errors are red (`fl_th.err`), notes are dim.
-- The message clears after a timer (`fl_timer_arm`), so the status line does not stay forever.
-- A failed load does not exit. The window stays and shows the reason.
-- The only exits are before the window exists: a usage error (status 2), or no compositor and no window (status 1), each with
-  a message on stderr.
-- A function that can fail returns an error code, and its caller checks it (the code above does).
-
-Do not print a message and carry on as if it worked. Do not return 0 from `main` after an error.
-
-## 10. Step 9: the recipe
-
-`recipes/flsample/recipe` (copy of the flview recipe, step 3 of chapter 21, with the names changed):
+A recipe packages the program for the image. The recipe of `src/flwelcome` is the model:
 
 ```sh
-pkgname=flsample
+pkgname=flhello
 version=0.1
 release=1
-summary="Example text viewer: lists the lines of a file, shows its errors"
+summary="An example window on libflui"
 license=(MIT)
 arch=(x86_64)
 groups=(desktop)
@@ -469,77 +337,102 @@ source=()
 sha256=()
 
 build() {
-	cp -r "$startdir/../../src/flsample" "$srcdir/flsample"
-	cd "$srcdir/flsample"
+	cp -r "$startdir/../../src/flhello" "$srcdir/flhello"
+	cd "$srcdir/flhello"
 	make clean
 	make
 }
 
 package() {
-	cd "$srcdir/flsample"
+	cd "$srcdir/flhello"
 	make DESTDIR="$pkgdir" install
+	# the translations (po/flhello/*.po): /usr/share/locale-fl/LANG/flhello.cat
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flhello
 }
-```
-
-- `groups=(desktop)` puts it in the desktop set, so the image build installs it (chapter 20, section 5).
-- `depends` lists what the program needs when it runs; `makedepends` what it needs to build (chapter 21).
-- `release` is 1 for a new package and goes up for each change to the recipe later (chapter 21, section 10).
-
-## 11. Step 10: building and installing into the image
-
-From the top of the tree:
-
-```sh
-flpkg build -o ~/freelfs-work/out recipes/flsample     # build the package alone (no checks)
-./build/60-packages.sh flsample                          # build it in the chroot and install it into the image root
-```
-
-`60-packages.sh flsample` rebuilds the package in the build environment, updates the repository and the root, and leaves the
-rest of the build alone. Then make the image as described in chapter 20 (section 6). In the image the menu shows the program
-after login.
-
-Check the menu entry by booting the image (chapter 25) or by running the program in a session.
-
-## 12. Step 11: testing headless
-
-The headless test draws the first frame of the window to a picture, with no compositor. `FLUI_PPM` does that: `fl_app_new` does
-not connect, `fl_app_run` renders each window to the file and returns (chapter 22, section 14). The test runs the program
-on a known file and checks the picture. A minimal `tests/run.sh`:
-
-```sh
-#!/bin/sh
-# Headless test of flsample: draws the first frame of a known file to a PPM and checks that the picture is a real one.
-cd "$(dirname "$0")/.." || exit 1
-dir=$(mktemp -d)
-trap 'rm -rf "$dir"' EXIT
-printf 'first line\nsecond line\n' > "$dir/sample.txt"
-FLUI_PPM="$dir/shot.ppm" ./flsample "$dir/sample.txt" || { echo "FAIL flsample exited with an error"; exit 1; }
-head -c 2 "$dir/shot.ppm" | grep -q P6 || { echo "FAIL no picture"; exit 1; }
-# a missing file must show an error in the window and still draw a picture
-FLUI_PPM="$dir/missing.ppm" ./flsample "$dir/none.txt" || { echo "FAIL the window did not open for a missing file"; exit 1; }
-[ -s "$dir/missing.ppm" ] || { echo "FAIL no picture for the error case"; exit 1; }
-echo "ok   flsample"
 ```
 
 Notes:
 
-- Use `mktemp -d` (a scratch directory), never a fixed path in `/tmp` that another run could also use.
-- The test checks the file format, not the pixels. A real test checks pixel colours (see chapter 25, section 6, on why a
-  screendump must be checked and not just stored).
-- `FLUI_PPM_DELAY=MS` lets timers and file descriptors run before the picture is taken, when the test needs a message that
-  appears after a timer.
-- Run it with `make check` in `src/flsample`.
+- The recipe copies the source directory and builds it there, so the build never writes into the tree.
+- `groups=(desktop)` puts the package into the desktop part of the image. Chapter 21 lists the groups.
+- `depends` lists the libraries the program needs at run time, and `makedepends` those it needs to build. Both must
+  name packages that exist (see [chapter 21](21-recipes.md)).
+- `build/i18n-compile.py` writes the compiled catalogs for the program's own strings. For a program with no `po/`
+  folder, delete that line.
+- The `source=()` and `sha256=()` lines are empty because the source is in the tree.
 
-## 13. Checklist before you send it
+## Step 10: build and install into the image
 
-- The directory is `src/NAME/` with a Makefile (`all` or the default, `check`, `install DESTDIR=`, `clean`), a `.desktop` file,
-  a README, and a test.
-- The `.desktop` file has `Type`, `Name`, `Comment`, `Exec` with `%f`, `Categories`, `X-FreeLFS-Glyph`, and (planned)
-  `GenericName`.
-- The recipe is in `recipes/NAME/` with `groups=(desktop)`, `makedepends` and `depends`, and `source=()` for a tree program.
-- Errors show in the window, with the reason; nothing fails silently; no exit status 0 after an error.
-- The look comes from `fl_th` and `fl_lk`, not from literal colours; the program follows `fl_app_watch_conf`.
-- Settings keys are read with defaults and documented in the README.
-- Compiles with the project's flags (`-std=c17 -Wall -Wextra`) without warnings.
-- The headless test passes, and the screenshot was looked at (AGENT-RULES asks for screenshots in `docs/m7/` for each app).
-- The commit follows chapter 26.
+Build the program alone, with the rootfs lock (see [chapter 20](20-building-from-source.md), which explains the
+lock):
+
+```sh
+flock ~/freelfs-work/.rootfs.lock ./build/gentle.sh ./build/60-packages.sh flhello
+```
+
+With a name, `build/60-packages.sh` rebuilds that package, the repository and the root. Without a name, it builds every
+recipe in `recipes/`. A package of the group `desktop` is also installed into the build system, so that later
+packages can build on it. The repository is then signed, and the root is made from the `base` and `desktop` groups.
+The image is built after that (chapter 20).
+
+Before the package is in the image, check the program on the host:
+
+```sh
+cd src/flhello
+make
+make check
+```
+
+## Step 11: a headless test
+
+A program that draws can be tested without a compositor. With `FLUI_PPM` set, `fl_app_new()` does not connect, and
+`fl_app_run()` writes the first frame of each window to a PPM file and returns. `FLUI_PPM_DELAY` lets timers run
+first. `src/flview/tests/run.sh` does this, and checks the result:
+
+```sh
+#!/bin/sh
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+bin=${1:-$here/../flhello}
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+export HOME=$tmp/home XDG_CONFIG_HOME=$tmp/home/.config
+mkdir -p "$HOME"
+
+FLUI_PPM="$tmp/a.ppm" FLUI_PPM_DELAY=300 "$bin"
+head -c 2 "$tmp/a.ppm" | grep -q P6          # a PPM picture was written
+echo "flhello: ok"
+```
+
+- Set `HOME` and `XDG_CONFIG_HOME` to a temporary folder, so that the test does not read or write the person's
+  `desktop.conf`.
+- The test is only as good as its checks. Add one that can fail: draw a second frame with a key press (flview uses
+  `FLVIEW_KEYS`) and check the result it must leave, such as a setting written to `desktop.conf`. A test that only
+  checks for the `P6` header passes even if the program draws nothing useful.
+- To look at the picture, open it with any PPM viewer or convert it on the host. Look at it yourself before you
+  accept it.
+
+Run the test with `make check` from the program's directory.
+
+## Checklist
+
+Before you send a program for the image:
+
+1. The program builds with no warning (`-Wall -Wextra`).
+2. `make check` passes, and the test can fail.
+3. Every visible string is marked with `_()`, `N_()`, `fl_trn()` or `_C()`. The template is current
+   (`build/i18n-extract.py --check`).
+4. The `.desktop` file has `Name`, `Comment`, `Exec`, `Icon`, `Categories`, and a German `Name[de]` and
+   `Comment[de]` if the program is translated.
+5. Its settings are named with its own prefix and documented in [docs/CONFIG.md](../CONFIG.md).
+6. Colours and sizes come from `fl_th` and `fl_font_ui()`, not literal values.
+7. The recipe builds from a copy of the tree, with `depends` and `makedepends` filled in.
+8. A window that cannot be opened reports why on stderr, and an error that happens later appears in the window.
+
+## See also
+- [22. The FLUI toolkit](22-flui-toolkit.md): the API this chapter uses.
+- [21. Recipes](21-recipes.md): the recipe format and the groups.
+- [20. Building from source](20-building-from-source.md): the build scripts and the rootfs lock.
+- [23. Compositor and protocols](23-compositor-protocols.md): what the window and the menu get from the compositor.
+- [docs/TRANSLATING.md](../TRANSLATING.md): translation in full.
+- [docs/CONFIG.md](../CONFIG.md): every `desktop.conf` key.
