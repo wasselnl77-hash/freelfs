@@ -18,14 +18,14 @@ shell, Wayland compositor and desktop, all written in C. The desktop is a clean,
 
 ## Download
 
-The latest preview is [preview-20261214-a5a.1](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261214-a5a.1).
-Download `freelfs-live-a51.iso` and its `.sha256` file from that page. All releases are at
+The latest preview is [preview-20261214-a5b](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261214-a5b).
+Download `freelfs-live-a5b.iso` and its `.sha256` file from that page. All releases are at
 https://github.com/wasselnl77-hash/freelfs/releases.
 
 Check the download before you use it. The command prints a hash; it must match the hash in the `.sha256` file.
 
 ```sh
-sha256sum freelfs-live-a51.iso
+sha256sum freelfs-live-a5b.iso
 ```
 
 Then write the ISO to a USB stick, or copy it to a stick that runs Ventoy:
@@ -34,7 +34,7 @@ Then write the ISO to a USB stick, or copy it to a stick that runs Ventoy:
 - **dd (Linux):** replace `/dev/sdX` with the whole stick, not a partition. This erases the stick.
 
   ```sh
-  sudo dd if=freelfs-live-a51.iso of=/dev/sdX bs=4M status=progress conv=fsync
+  sudo dd if=freelfs-live-a5b.iso of=/dev/sdX bs=4M status=progress conv=fsync
   ```
 
 The live system runs from RAM and writes nothing to the computer's disks. Log in as `tester`; there is no password.

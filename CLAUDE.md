@@ -192,7 +192,8 @@ Keep this file current: update the "State" and "Next" sections after every round
     effect, undo) ALL PASS on the A5b twin; first run failed 3 checks (test bugs, now fixed: QEMU i440fx has no
     i2c_i801; installed systems have console=tty0 so no "Powering off." on serial). m37 host + m38 host PASS
     (m38 found the German flhw menu description cut: shortened in all languages).
-  - Release ISO ~/freelfs-work/freelfs-live-a5b.iso (sha256 01d5150b…), root locked, NOT released (needs OK).
+  - Release ISO ~/freelfs-work/freelfs-live-a5b.iso (sha256 01d5150b…), root locked, PUBLISHED 2026-12-15 as prerelease
+    preview-20261214-a5b (user OK "you can publish A5b"; hash verified after download). README + site point to it.
     Its flhw has the wrapping/button-width fix that was only checked by host renders (en/de/fr), not in a VM.
   - Repo re-signed 2026-12-14 (valid until 2026-12-28: re-sign + upload before then) and uploaded + verified (user OK "1. OK")
     with flhw + fonts-noto-world; upload script: /tmp scratch repo_sync.py (list assets, upload changed, index
