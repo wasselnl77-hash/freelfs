@@ -50,12 +50,8 @@ flsh is the interactive shell of FreeLFS, written from scratch in C. It runs POS
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
-- [[docs/manual/12-filesystem-layout|12-filesystem-layout]]
 - [[docs/manual/15-users-security|15-users-security]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
-- [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/26-contributing|26-contributing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes

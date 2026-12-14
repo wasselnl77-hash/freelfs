@@ -10,9 +10,9 @@ Two programs, C17, MIT.
 ## Source files
 
 - [[docs/graph/files/flinstall/common.h|src/flinstall/common.h]] -- 211 lines -- 10 fn
-- [[docs/graph/files/flinstall/flauth-check.h|src/flinstall/flauth-check.h]] -- 248 lines -- 12 fn
-- [[docs/graph/files/flinstall/flinstall.c|src/flinstall/flinstall.c]] -- 2307 lines -- 68 fn
-- [[docs/graph/files/flinstall/helper.c|src/flinstall/helper.c]] -- 3309 lines -- 100 fn
+- [[docs/graph/files/flinstall/flauth-check.h|src/flinstall/flauth-check.h]] -- 249 lines -- 12 fn
+- [[docs/graph/files/flinstall/flinstall.c|src/flinstall/flinstall.c]] -- 2421 lines -- 71 fn
+- [[docs/graph/files/flinstall/helper.c|src/flinstall/helper.c]] -- 3312 lines -- 100 fn
 
 ## Uses
 
@@ -36,22 +36,21 @@ Two programs, C17, MIT.
 
 - [[docs/manual/03-installing|03-installing]]
 - [[docs/manual/06-apps|06-apps]]
+- [[docs/manual/09-troubleshooting|09-troubleshooting]]
 - [[docs/manual/10-architecture|10-architecture]]
-- [[docs/manual/11-boot-process|11-boot-process]]
 - [[docs/manual/12-filesystem-layout|12-filesystem-layout]]
 - [[docs/manual/15-users-security|15-users-security]]
 - [[docs/manual/16-networking|16-networking]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
-- `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
-- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
-- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
-- `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
-- `4b7a9cc` Round 23: security hardening
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `7912239` Hardware app (flhw), flboot "extra" options, Czech plurals, fonts-noto-world
+- `08af4b2` Installer: three root choices; only translated languages are offered
+- `00cd080` Fix bugs from the outside test report; manual chapters 13-19
+- `80663f0` Alpha A5a: translation system and German
 
-See also: [src/flinstall/README](../../../src/flinstall/README) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flinstall/README](../../../src/flinstall/README) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [09-troubleshooting](../../manual/09-troubleshooting.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

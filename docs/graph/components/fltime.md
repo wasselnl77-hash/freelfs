@@ -10,7 +10,7 @@ Two small programs for Settings > Date & time. C17, MIT.
 ## Source files
 
 - [[docs/graph/files/fltime/fl-sntp.c|src/fltime/fl-sntp.c]] -- 263 lines -- 11 fn
-- [[docs/graph/files/fltime/flauth-check.h|src/fltime/flauth-check.h]] -- 248 lines -- 12 fn
+- [[docs/graph/files/fltime/flauth-check.h|src/fltime/flauth-check.h]] -- 249 lines -- 12 fn
 - [[docs/graph/files/fltime/fltime-set.c|src/fltime/fltime-set.c]] -- 303 lines -- 11 fn
 
 ## Uses
@@ -36,12 +36,11 @@ Two small programs for Settings > Date & time. C17, MIT.
 - [[docs/manual/14-services-init|14-services-init]]
 - [[docs/manual/15-users-security|15-users-security]]
 - [[docs/manual/16-networking|16-networking]]
-- [[docs/manual/21-recipes|21-recipes]]
-- [[docs/manual/24-writing-an-app|24-writing-an-app]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `7912239` Hardware app (flhw), flboot "extra" options, Czech plurals, fonts-noto-world
 - `4b7a9cc` Round 23: security hardening
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 

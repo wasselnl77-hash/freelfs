@@ -43,7 +43,6 @@ DSSL (huggingface.co/EHS-Studio/dssl, MIT) is a style language, an alternative t
 
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
-- [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/26-contributing|26-contributing]]
 - [[docs/manual/27-freebws-internals|27-freebws-internals]]
 - [[docs/manual/29-glossary|29-glossary]]
@@ -52,4 +51,4 @@ DSSL (huggingface.co/EHS-Studio/dssl, MIT) is a style language, an alternative t
 
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/libdssl/README](../../../src/libdssl/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [25-testing](../../manual/25-testing.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/libdssl/README](../../../src/libdssl/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [26-contributing](../../manual/26-contributing.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

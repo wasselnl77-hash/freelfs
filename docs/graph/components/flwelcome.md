@@ -30,11 +30,16 @@ Opens at login (XDG autostart, /etc/xdg/autostart/flwelcome.desktop, run by the 
 
 ## Docs
 
-- [[docs/manual/01-introduction|01-introduction]]
+- [[docs/manual/06-apps|06-apps]]
+- [[docs/manual/19-admin-reference|19-admin-reference]]
+- [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
+- [[docs/manual/24-writing-an-app|24-writing-an-app]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `80663f0` Alpha A5a: translation system and German
 - `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
 
-See also: [src/flwelcome/README](../../../src/flwelcome/README) · [01-introduction](../../manual/01-introduction.md) · [29-glossary](../../manual/29-glossary.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flwelcome/README](../../../src/flwelcome/README) · [06-apps](../../manual/06-apps.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [22-flui-toolkit](../../manual/22-flui-toolkit.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

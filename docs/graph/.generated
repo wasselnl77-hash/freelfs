@@ -11,6 +11,7 @@ components/fledit.md
 components/flfiles.md
 components/flgm.md
 components/flgreet.md
+components/flhw.md
 components/flinitrd.md
 components/flinstall.md
 components/fllock.md
@@ -129,6 +130,11 @@ files/flgm/startup.c.md
 files/flgm/sys.c.md
 files/flgreet/flgreet-ui.c.md
 files/flgreet/flgreet.c.md
+files/flhw/flauth-check.h.md
+files/flhw/flhw-set.c.md
+files/flhw/flhw.c.md
+files/flhw/hw.c.md
+files/flhw/hw.h.md
 files/flinitrd/flinitrd.c.md
 files/flinstall/common.h.md
 files/flinstall/flauth-check.h.md
@@ -400,6 +406,7 @@ packages/flex.md
 packages/flfiles.md
 packages/flgm.md
 packages/flgreet.md
+packages/flhw.md
 packages/flinitrd.md
 packages/flinstall.md
 packages/flit-core.md
@@ -429,6 +436,7 @@ packages/flvideo.md
 packages/flview.md
 packages/flwelcome.md
 packages/fontconfig.md
+packages/fonts-noto-world.md
 packages/freebws.md
 packages/freelfs-icons.md
 packages/freetype.md

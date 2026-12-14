@@ -35,21 +35,19 @@ One window: Explore (home with featured apps, recently updated apps, eight categ
 
 ## Docs
 
-- [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
+- [[docs/manual/18-performance-ram|18-performance-ram]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
-- [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `80663f0` Alpha A5a: translation system and German
 - `cc2624a` Repo Store icons as flat icon-NAME.png assets; m32-run.sh fills in @HERE@
 - `69b7b0a` Alpha A2b part 3: oversized windows fit the screen, Store sizes, search and icons for repo packages
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
-- `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
-- `70b0798` Round 24: apt/pacman/dnf via Podman+Distrobox, real Nix, fastfetch
 
-See also: [src/flstore/README](../../../src/flstore/README) · [04-the-desktop](../../manual/04-the-desktop.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flstore/README](../../../src/flstore/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [13-packages-flpkg](../../manual/13-packages-flpkg.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

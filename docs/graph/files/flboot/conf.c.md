@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flboot|flboot]] -- 266 lines
+Component: [[docs/graph/components/flboot|flboot]] -- 284 lines
 
 ## Includes
 

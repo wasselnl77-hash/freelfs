@@ -33,21 +33,18 @@ Shown when the desktop session ends badly: flcomp killed by a signal (crash, out
 
 ## Docs
 
-- [[docs/manual/01-introduction|01-introduction]]
-- [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/11-boot-process|11-boot-process]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
-- [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `80663f0` Alpha A5a: translation system and German
 - `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
 - `c9604b6` Round 15: folder layout (/usr real, /sysflfs alias, homes in /home); hardware build
 - `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/flcrash/README](../../../src/flcrash/README) · [01-introduction](../../manual/01-introduction.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flcrash/README](../../../src/flcrash/README) · [10-architecture](../../manual/10-architecture.md) · [11-boot-process](../../manual/11-boot-process.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

@@ -12,11 +12,11 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 - [[docs/graph/files/flui/conf.c|src/flui/conf.c]] -- 349 lines -- 20 fn
 - [[docs/graph/files/flui/flflat.h|src/flui/flflat.h]] -- 99 lines -- 2 fn
 - [[docs/graph/files/flui/flpalette.h|src/flui/flpalette.h]] -- 153 lines -- 8 fn
-- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 502 lines -- 3 fn
+- [[docs/graph/files/flui/flui.h|src/flui/flui.h]] -- 503 lines -- 3 fn
 - [[docs/graph/files/flui/fluserdir.h|src/flui/fluserdir.h]] -- 107 lines -- 3 fn
 - [[docs/graph/files/flui/gfx.c|src/flui/gfx.c]] -- 757 lines -- 32 fn
-- [[docs/graph/files/flui/i18n.c|src/flui/i18n.c]] -- 357 lines -- 16 fn
-- [[docs/graph/files/flui/icons.c|src/flui/icons.c]] -- 388 lines -- 13 fn
+- [[docs/graph/files/flui/i18n.c|src/flui/i18n.c]] -- 386 lines -- 17 fn
+- [[docs/graph/files/flui/icons.c|src/flui/icons.c]] -- 389 lines -- 13 fn
 - [[docs/graph/files/flui/internal.h|src/flui/internal.h]] -- 43 lines -- 1 fn
 - [[docs/graph/files/flui/kbd.c|src/flui/kbd.c]] -- 667 lines -- 28 fn
 - [[docs/graph/files/flui/test-scroll.c|src/flui/test-scroll.c]] -- 200 lines -- 16 fn
@@ -46,6 +46,7 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 - [[docs/graph/components/flfiles|flfiles]] (hdr, pkg)
 - [[docs/graph/components/flgm|flgm]] (hdr, pkg)
 - [[docs/graph/components/flgreet|flgreet]] (hdr, pkg)
+- [[docs/graph/components/flhw|flhw]] (hdr, pkg)
 - [[docs/graph/components/flinstall|flinstall]] (hdr, pkg)
 - [[docs/graph/components/fllock|fllock]] (hdr, pkg)
 - [[docs/graph/components/flmusic|flmusic]] (hdr, pkg)
@@ -72,11 +73,11 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 ## Docs
 
 - [[docs/manual/10-architecture|10-architecture]]
+- [[docs/manual/12-filesystem-layout|12-filesystem-layout]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/20-building-from-source|20-building-from-source]]
 - [[docs/manual/21-recipes|21-recipes]]
 - [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
-- [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
 - [[docs/manual/24-writing-an-app|24-writing-an-app]]
 - [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/26-contributing|26-contributing]]
@@ -85,10 +86,10 @@ Shared library, header (flui.h) and pkg-config file (flui.pc). C17, MIT. flpanel
 
 ## Recent changes
 
+- `7912239` Hardware app (flhw), flboot "extra" options, Czech plurals, fonts-noto-world
+- `08af4b2` Installer: three root choices; only translated languages are offered
+- `00cd080` Fix bugs from the outside test report; manual chapters 13-19
+- `80663f0` Alpha A5a: translation system and German
 - `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
-- `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
-- `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
-- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
-- `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
 
-See also: [src/flui/README](../../../src/flui/README) · [10-architecture](../../manual/10-architecture.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [20-building-from-source](../../manual/20-building-from-source.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flui/README](../../../src/flui/README) · [10-architecture](../../manual/10-architecture.md) · [12-filesystem-layout](../../manual/12-filesystem-layout.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

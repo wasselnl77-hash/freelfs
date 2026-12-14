@@ -33,24 +33,18 @@ A big clock, the date, your name and a password field on a plain screen. Super+L
 
 ## Docs
 
-- [[docs/manual/01-introduction|01-introduction]]
-- [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
-- [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/15-users-security|15-users-security]]
-- [[docs/manual/17-hardware-drivers|17-hardware-drivers]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
-- [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `80663f0` Alpha A5a: translation system and German
 - `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `4b7a9cc` Round 23: security hardening
 - `6a1e3de` Round 12: RAM trim, live store, desktop icons, small fixes, security ops
-- `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/fllock/README](../../../src/fllock/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/fllock/README](../../../src/fllock/README) · [10-architecture](../../manual/10-architecture.md) · [15-users-security](../../manual/15-users-security.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

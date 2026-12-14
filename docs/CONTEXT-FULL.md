@@ -92,7 +92,7 @@ vault). Short version:
 | flmount | USB drives (skips system/Nix build users when picking the owner) |
 | flterm | terminal (A1b: 24-bit colour, mouse 1000/1002/1003/1006, bracketed paste, kitty keyboard flag 1, modifyOtherKeys, synchronized output, OSC 8/52/7, tabs, search, zoom, 10k scrollback; `make check` = 172 checks) |
 | flwelcome | welcome window: "Thanks for trying FreeLFS!", Captain Captain, buttons, "Show at every login" |
-| Apps | Files (flfiles), Settings (flsettings), Store (flstore), fledit, flview, flvideo, flmusic, flpdf, flarchive, flgm (General Manager), Themes (fltheme), snappel (screenshots + recording, A2), flinstall (installer), flreport (log collector), flcrash, fllock, flsound, fltime, flupdate, flsnap, flsocketd, fldisplay, flsetup (first-boot keyboard) |
+| Apps | Files (flfiles), Settings (flsettings), Store (flstore), fledit, flview, flvideo, flmusic, flpdf, flarchive, flgm (General Manager), Themes (fltheme), snappel (screenshots + recording, A2), flinstall (installer), flhw (Hardware, A5c), flreport (log collector), flcrash, fllock, flsound, fltime, flupdate, flsnap, flsocketd, fldisplay, flsetup (first-boot keyboard) |
 | FreeBWS | own browser on WPE WebKit (sandboxed web processes via bubblewrap). Community project; Firefox (Flatpak) is the recommended full browser, FreeBWS is the light one for 1 GB PCs |
 
 No systemd: sysvinit, rc scripts, seatd, udev. Podman 5.8 rootless + Distrobox, Nix 2.35.6
@@ -232,6 +232,8 @@ No systemd: sysvinit, rc scripts, seatd, udev. Podman 5.8 rootless + Distrobox, 
 | A2 | drag and drop, taskbar previews, pinned apps, Snappel Print bar + recording, dev mode, icon set, docs refresh → `preview-20261210-a2` |
 | A2.1 | hotfix: with several freelfs-live*.iso on one Ventoy stick flinitrd took the FIRST (old) one; now a build id (sha256 prefix of root.sfs: live/build-id, initramfs /build-id, `flive.id=`), newest-mtime fallback, candidates logged, test m28 → `preview-20261210-a2.1` (A2 release marked superseded) |
 | C1 | Colab kit + the first Colab build (LLVM/clang 22.1.8, Intel Mesa 26.1.7-5), imported; ISO `freelfs-live-c1.iso` (1.12 GB) + twin; QEMU PASS (clang compiles and runs, drivers present, desktop OK). Not released; on the stick with TODO-test-c1.txt (report-8); real Intel 3D untested |
+| A2c–A5a.1 | see CLAUDE.md State: copy buttons, flterm TUIs, look polish (A2c); start-menu pins/desktop shortcuts, Plouk (A2b); sleep/lid/battery, VM graphics (A3, A3.1); installer keyboard/hostname/zram/hardware check (A4); translation system + German (A5a); outside-test fixes, root choices (A5a.1) |
+| A5b/A5c | 9 more languages (es fr pt_BR it nl pl cs sv tr, AI-drafted), the Hardware app flhw + setuid helper flhw-set (advanced kernel/driver options, password each time, undo), flboot `extra` options, fonts-noto-world; suite m39 PASS; ISO freelfs-live-a5b.iso not released |
 
 Real-hardware results so far: r20 on the Acer "everything works" (Wi-Fi, splash); r21 on the HP:
 FreeBWS works (Google login, claude.ai), USB boot stick and Load into RAM work. r24 on the HP:

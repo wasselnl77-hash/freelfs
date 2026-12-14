@@ -46,16 +46,15 @@ Takes pictures of the screen through flcomp's fl_screencopy protocol, lets you a
 - [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
-- [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/27-freebws-internals|27-freebws-internals]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `80663f0` Alpha A5a: translation system and German
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
-- `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
 See also: [src/snappel/README](../../../src/snappel/README) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

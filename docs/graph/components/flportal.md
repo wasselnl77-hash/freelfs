@@ -34,11 +34,9 @@ Flatpak apps reach the desktop through xdg-desktop-portal (the "frontend", D-Bus
 
 ## Docs
 
-- [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
-- [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/27-freebws-internals|27-freebws-internals]]
 - [[docs/manual/29-glossary|29-glossary]]
 
@@ -50,4 +48,4 @@ Flatpak apps reach the desktop through xdg-desktop-portal (the "frontend", D-Bus
 - `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
 - `ebb6a28` Round 16: laptop-test fixes, security, USB drives, persistence, desktop QoL
 
-See also: [src/flportal/README](../../../src/flportal/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [13-packages-flpkg](../../manual/13-packages-flpkg.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flportal/README](../../../src/flportal/README) · [10-architecture](../../manual/10-architecture.md) · [13-packages-flpkg](../../manual/13-packages-flpkg.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

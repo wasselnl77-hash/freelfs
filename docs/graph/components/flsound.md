@@ -31,17 +31,12 @@ flsound NAME login, notification, error, tick (volume step), screenshot flsound 
 
 ## Docs
 
-- [[docs/manual/06-apps|06-apps]]
-- [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/17-hardware-drivers|17-hardware-drivers]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
-- [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
-- [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/flsound/README](../../../src/flsound/README) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [17-hardware-drivers](../../manual/17-hardware-drivers.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flsound/README](../../../src/flsound/README) · [17-hardware-drivers](../../manual/17-hardware-drivers.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [29-glossary](../../manual/29-glossary.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

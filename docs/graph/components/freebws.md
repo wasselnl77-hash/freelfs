@@ -50,30 +50,23 @@ WPE WebKit (wpewebkit, libwpe, wpebackend-fdo) in a libflui window: a tab row, a
 
 ## Docs
 
-- [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
-- [[docs/manual/08-settings-reference|08-settings-reference]]
-- [[docs/manual/09-troubleshooting|09-troubleshooting]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/15-users-security|15-users-security]]
+- [[docs/manual/18-performance-ram|18-performance-ram]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/21-recipes|21-recipes]]
-- [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
-- [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
-- [[docs/manual/24-writing-an-app|24-writing-an-app]]
-- [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/26-contributing|26-contributing]]
 - [[docs/manual/27-freebws-internals|27-freebws-internals]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `80663f0` Alpha A5a: translation system and German
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
 - `e50d5d9` Alpha A1: clipboard, PATH, exFAT saves, Store errors, Firefox maximize
-- `e62d37c` Round 21: boot stick ownership, Load into RAM, FreeBWS GPU freeze fix, flboot entries
-- `27f10f9` Round 20: Wi-Fi drivers, NVIDIA phase 1, flat splash, FreeBWS watchdogs, fixes
 
-See also: [src/freebws/README](../../../src/freebws/README) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/freebws/README](../../../src/freebws/README) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

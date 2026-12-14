@@ -30,10 +30,8 @@ Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Every layout
 
 ## Docs
 
-- [[docs/manual/03-installing|03-installing]]
-- [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
-- [[docs/manual/11-boot-process|11-boot-process]]
+- [[docs/manual/12-filesystem-layout|12-filesystem-layout]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
@@ -44,4 +42,4 @@ Started by `flcomp --firstboot` when /etc/keyboard.conf is missing. Every layout
 - `ed7a8e8` Alpha A4: installer keyboard list, hostname, auto-login, zram, hardware check, install log
 - `071cf4c` FreeLFS: import current tree (M10 + hardware fixes + XWayland, ISO 49c5df24)
 
-See also: [src/flsetup/README](../../../src/flsetup/README) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flsetup/README](../../../src/flsetup/README) · [10-architecture](../../manual/10-architecture.md) · [12-filesystem-layout](../../manual/12-filesystem-layout.md) · [19-admin-reference](../../manual/19-admin-reference.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

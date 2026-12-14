@@ -39,24 +39,19 @@ flterm [-e COMMAND [ARGS...]] runs flsh, or the command
 
 ## Docs
 
-- [[docs/manual/01-introduction|01-introduction]]
-- [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
-- [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
-- [[docs/manual/24-writing-an-app|24-writing-an-app]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `80663f0` Alpha A5a: translation system and German
 - `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `e708042` Alpha A2c part 2: polished Files, Settings, Themes, General Manager; centred windows with title-bar icons
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
-- `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
-- `d0d0ff7` Alpha A1b: full-featured flterm, Claude Code/opencode installers, new welcome window
 
-See also: [src/flterm/README](../../../src/flterm/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flterm/README](../../../src/flterm/README) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

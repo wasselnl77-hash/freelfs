@@ -9,7 +9,7 @@ flview [--rotate N] [--zoom PERCENT] [--no-strip] [FILE|FOLDER]
 
 ## Source files
 
-- [[docs/graph/files/flview/flview.c|src/flview/flview.c]] -- 1703 lines -- 53 fn
+- [[docs/graph/files/flview/flview.c|src/flview/flview.c]] -- 1704 lines -- 53 fn
 
 ## Uses
 
@@ -30,7 +30,6 @@ flview [--rotate N] [--zoom PERCENT] [--no-strip] [FILE|FOLDER]
 
 ## Docs
 
-- [[docs/manual/01-introduction|01-introduction]]
 - [[docs/manual/05-keyboard-shortcuts|05-keyboard-shortcuts]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/10-architecture|10-architecture]]
@@ -38,17 +37,15 @@ flview [--rotate N] [--zoom PERCENT] [--no-strip] [FILE|FOLDER]
 - [[docs/manual/21-recipes|21-recipes]]
 - [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
 - [[docs/manual/24-writing-an-app|24-writing-an-app]]
-- [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/26-contributing|26-contributing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `bf75b65` Manual rewrite, chapters 1-5; Images: Ctrl+W closes again
+- `80663f0` Alpha A5a: translation system and German
 - `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 - `b922267` Alpha A2: drag and drop, taskbar previews and pins, Snappel recording, dev mode, icon set
-- `d3131d5` Round 19: eject/cwd fix, app icons, server-side decorations, stride fix
-- `1e1c899` Round 18: shutdown hardening, visible launch errors, honest tests, manual, website
-- `18b0ace` Round 17: Bluetooth, printing, display settings, night light, desktop QoL
 
-See also: [src/flview/README](../../../src/flview/README) · [01-introduction](../../manual/01-introduction.md) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [src/flview/README](../../../src/flview/README) · [05-keyboard-shortcuts](../../manual/05-keyboard-shortcuts.md) · [06-apps](../../manual/06-apps.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

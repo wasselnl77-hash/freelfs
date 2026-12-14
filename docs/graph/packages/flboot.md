@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 8. The FreeLFS UEFI boot loader
+Version 0.1, release 9. The FreeLFS UEFI boot loader
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/base|base]]

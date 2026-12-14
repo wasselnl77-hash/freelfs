@@ -56,7 +56,6 @@ the FreeLFS package manager
 ## Docs
 
 - [[docs/manual/01-introduction|01-introduction]]
-- [[docs/manual/03-installing|03-installing]]
 - [[docs/manual/06-apps|06-apps]]
 - [[docs/manual/09-troubleshooting|09-troubleshooting]]
 - [[docs/manual/10-architecture|10-architecture]]
@@ -65,12 +64,10 @@ the FreeLFS package manager
 - [[docs/manual/13-packages-flpkg|13-packages-flpkg]]
 - [[docs/manual/14-services-init|14-services-init]]
 - [[docs/manual/15-users-security|15-users-security]]
-- [[docs/manual/16-networking|16-networking]]
 - [[docs/manual/18-performance-ram|18-performance-ram]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
 - [[docs/manual/20-building-from-source|20-building-from-source]]
 - [[docs/manual/21-recipes|21-recipes]]
-- [[docs/manual/24-writing-an-app|24-writing-an-app]]
 - [[docs/manual/25-testing|25-testing]]
 - [[docs/manual/26-contributing|26-contributing]]
 - [[docs/manual/28-roadmap|28-roadmap]]
@@ -84,4 +81,4 @@ the FreeLFS package manager
 - `a38b8f5` Code/docs graph for Obsidian, per-package build jobs, release links
 - `b469866` Round 22: flpkg one command for every source, signed online repo, fixes, new docs
 
-See also: [01-introduction](../../manual/01-introduction.md) · [03-installing](../../manual/03-installing.md) · [06-apps](../../manual/06-apps.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
+See also: [01-introduction](../../manual/01-introduction.md) · [06-apps](../../manual/06-apps.md) · [09-troubleshooting](../../manual/09-troubleshooting.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)

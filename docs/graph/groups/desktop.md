@@ -5,7 +5,7 @@ tags: [package-group]
 
 #package-group
 
-188 packages:
+189 packages:
 
 - [[docs/graph/packages/alsa-lib|pkg/alsa-lib]]
 - [[docs/graph/packages/appstream|pkg/appstream]]
@@ -36,6 +36,7 @@ tags: [package-group]
 - [[docs/graph/packages/flfiles|pkg/flfiles]]
 - [[docs/graph/packages/flgm|pkg/flgm]]
 - [[docs/graph/packages/flgreet|pkg/flgreet]]
+- [[docs/graph/packages/flhw|pkg/flhw]]
 - [[docs/graph/packages/flinstall|pkg/flinstall]]
 - [[docs/graph/packages/fllock|pkg/fllock]]
 - [[docs/graph/packages/flmount|pkg/flmount]]

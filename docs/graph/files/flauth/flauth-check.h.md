@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flauth|flauth]] -- 248 lines
+Component: [[docs/graph/components/flauth|flauth]] -- 249 lines
 
 ## Includes
 

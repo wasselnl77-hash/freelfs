@@ -5,7 +5,7 @@ tags: [source]
 
 #source
 
-Component: [[docs/graph/components/flsplash|flsplash]] -- 248 lines
+Component: [[docs/graph/components/flsplash|flsplash]] -- 249 lines
 
 ## Includes
 

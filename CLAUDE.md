@@ -176,8 +176,29 @@ Keep this file current: update the "State" and "Next" sections after every round
   installer + Settings via fl_lang_available() (done); CJK/Arabic/Indic fonts = optional Store package fonts-noto-world
   (~20 MB Noto, download needs the user's OK, NOT done); gaming (direct scanout, Xwayland glamor/DRI3) = own round after
   the new PC. D1 manual rewrite DONE (ch 1-29 + README). E2E on the twin: install, restart, 24 installed checks PASS;
-  m37 host + m38 host PASS. Release ISO ~/freelfs-work/freelfs-live-a51.iso, NOT released (needs OK).
+  m37 host + m38 host PASS. Release ISO ~/freelfs-work/freelfs-live-a51.iso, PUBLISHED 2026-12-14 as preview-20261214-a5a.1.
   Seen in the log, not yet acted on: libinput "event processing lagging behind by 27-33 ms" on the touchpad.
+- **A5b + A5c DONE 2026-12-14** (7912239 + 9916bae, QEMU only; user away, "make decisions yourself"):
+  - A5b: es, fr, pt_BR, it, nl, pl, cs, sv, tr at 100 % (1377 strings each, Haiku-drafted from
+    ~/freelfs-work/i18n-a5b/BRIEF.md, spot-checked; NOT reviewed by native speakers). .desktop names merged with
+    ~/freelfs-work/i18n-a5b/merge-desktop.py. Czech plural rule R_CZECH in libflui. i18n checker: no space flag
+    ("80 % it" is text). Installer "step@@Install" = noun in every language.
+  - A5c: Hardware app src/flhw (Overview/Devices/Battery/Advanced) + setuid helper flhw-set (flauth class
+    "hardware", one-shot): kernel option presets + free field (flboot "extra" line; boot menu then offers "FreeLFS
+    (without the extra options)"), driver block/options (/etc/modprobe.d/flhw.conf), firmware requests, undo all,
+    `flhw --report`. User wish: advanced options only for people who know what they do (amber warning box).
+  - fonts-noto-world package built (repo only, not in the ISO).
+  - Suite m39 (build/m39-all.sh TWIN): host, live, install, installed + 3 restarts (option + joydev block, both in
+    effect, undo) ALL PASS on the A5b twin; first run failed 3 checks (test bugs, now fixed: QEMU i440fx has no
+    i2c_i801; installed systems have console=tty0 so no "Powering off." on serial). m37 host + m38 host PASS
+    (m38 found the German flhw menu description cut: shortened in all languages).
+  - Release ISO ~/freelfs-work/freelfs-live-a5b.iso (sha256 01d5150b…), root locked, NOT released (needs OK).
+    Its flhw has the wrapping/button-width fix that was only checked by host renders (en/de/fr), not in a VM.
+  - Repo re-signed 2026-12-14 (valid until 2026-12-28: re-sign + upload before then) and uploaded + verified (user OK "1. OK")
+    with flhw + fonts-noto-world; upload script: /tmp scratch repo_sync.py (list assets, upload changed, index
+    last, delete stale), then mv repo-x86_64.sha256.staged -> repo-x86_64.sha256.
+  - Untested on real hardware: all of flhw (except a host run on the HP: Radeon 610M, rtw89, btusb, uvcvideo,
+    NVMe, battery read correctly), flboot extra options, the translations' look in every app.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
@@ -270,7 +291,7 @@ Keep this file current: update the "State" and "Next" sections after every round
 - **A4:** installer: world map, many keyboard layouts plus a test field, hostname and auto-login,
   zram and swappiness, hardware check, install log/report, welcome app ("Hello! Your free RAM is
   calling for you!")
-- **A5:** translations (the 12 installer languages) and the new Hardware app
+- **A5:** translations (the 12 installer languages) and the new Hardware app (DONE 2026-12-14: A5a/A5b/A5c)
 - **D1 docs rewrite (user, 2026-12-12):** rewrite the WHOLE manual (docs/manual ch. 1-29) fresh, for BOTH audiences
   equally: two clearly separated parts (using FreeLFS / building and developing) with a short path for each, current
   to the latest round, no round numbers in user text, facts checked against the code. Starts after A5a (A5a edits

@@ -5,7 +5,7 @@ tags: [package]
 
 #package
 
-Version 0.1, release 9. FreeLFS video player: libmpv software rendering, VA-API, subtitles, resume
+Version 0.1, release 10. FreeLFS video player: libmpv software rendering, VA-API, subtitles, resume
 
 - License: MIT; URL: none
 - Groups: [[docs/graph/groups/desktop|desktop]]

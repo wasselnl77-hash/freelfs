@@ -20,7 +20,7 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 - [[docs/graph/files/flpanel/flpanel.h|src/flpanel/flpanel.h]] -- 265 lines -- 2 fn
 - [[docs/graph/files/flpanel/flpower.c|src/flpanel/flpower.c]] -- 629 lines -- 24 fn
 - [[docs/graph/files/flpanel/flyout.c|src/flpanel/flyout.c]] -- 100 lines -- 2 fn
-- [[docs/graph/files/flpanel/icons.c|src/flpanel/icons.c]] -- 399 lines -- 13 fn
+- [[docs/graph/files/flpanel/icons.c|src/flpanel/icons.c]] -- 496 lines -- 14 fn
 - [[docs/graph/files/flpanel/icons.h|src/flpanel/icons.h]] -- 20 lines
 - [[docs/graph/files/flpanel/menu.c|src/flpanel/menu.c]] -- 790 lines -- 23 fn
 - [[docs/graph/files/flpanel/notify.c|src/flpanel/notify.c]] -- 1506 lines -- 56 fn
@@ -65,26 +65,23 @@ The panel (44 px at the bottom by default; panel_position=top, panel_height=36..
 - [[docs/manual/04-the-desktop|04-the-desktop]]
 - [[docs/manual/10-architecture|10-architecture]]
 - [[docs/manual/11-boot-process|11-boot-process]]
-- [[docs/manual/12-filesystem-layout|12-filesystem-layout]]
-- [[docs/manual/14-services-init|14-services-init]]
 - [[docs/manual/15-users-security|15-users-security]]
-- [[docs/manual/17-hardware-drivers|17-hardware-drivers]]
 - [[docs/manual/18-performance-ram|18-performance-ram]]
 - [[docs/manual/19-admin-reference|19-admin-reference]]
+- [[docs/manual/20-building-from-source|20-building-from-source]]
 - [[docs/manual/21-recipes|21-recipes]]
 - [[docs/manual/22-flui-toolkit|22-flui-toolkit]]
 - [[docs/manual/23-compositor-protocols|23-compositor-protocols]]
 - [[docs/manual/24-writing-an-app|24-writing-an-app]]
 - [[docs/manual/25-testing|25-testing]]
-- [[docs/manual/28-roadmap|28-roadmap]]
 - [[docs/manual/29-glossary|29-glossary]]
 
 ## Recent changes
 
+- `9916bae` A5b: ten more languages; Hardware app translated and polished
+- `00cd080` Fix bugs from the outside test report; manual chapters 13-19
+- `80663f0` Alpha A5a: translation system and German
 - `56ca731` Alpha A3.1: terminal drag-scroll, blinking caret, charger notice, flsh tilde
 - `3730e99` Alpha A3 part 2: VM graphics, failed-desktop reports, Realtek Bluetooth, polish
-- `98173e1` Alpha A3 part 1: sleep, lid, power button, battery actions, menus at the pointer
-- `ec089ae` Alpha A2b part 1: desktop shortcuts, pin and add from the start menu, sharp desktop corners, matching sidebar icons
-- `b678625` Alpha A2c part 1: web copy buttons, solid box drawing in flterm, one set of capitalized home folders
 
 See also: [src/flpanel/README](../../../src/flpanel/README) · [01-introduction](../../manual/01-introduction.md) · [04-the-desktop](../../manual/04-the-desktop.md) · [10-architecture](../../manual/10-architecture.md) · [AGENT-MAP](../AGENT-MAP.md) · [INDEX](../INDEX.md)
