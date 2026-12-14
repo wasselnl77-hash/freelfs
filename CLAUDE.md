@@ -29,7 +29,10 @@ Keep this file current: update the "State" and "Next" sections after every round
 - Agent rules: `docs/AGENT-RULES.md`. Builds need `flock ~/freelfs-work/.rootfs.lock`.
   Never use `while pgrep -f`.
 - Usage is limited (Pro plan):
-  - ONE Sonnet agent at a time, for hard bugs, builds and integration.
+  - **The coordinator (Opus) writes the code itself** (user, 2026-12-14: "you write code, sonnet DOESNT";
+    Sonnet was barely cheaper but much worse). Sonnet only for a few small things.
+  - After each round also test like an outsider, end to end: install, reboot, Flatpak apps, the console, security
+    defaults. An outside tester (OpenCode/DeepSeek, ~/freelfs-test/TESTING-REPORT.md) found bugs our suites missed.
   - Haiku only with STRICT briefs: numbered steps, exact file ownership, a definition of done,
     "never hand back while a build or test is running", "stop after 3 failures with the same error",
     and a fixed PASS/FAIL/NOT RUN table. Haiku did well on small tasks (fastfetch) and poorly on
