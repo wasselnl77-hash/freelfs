@@ -1,0 +1,29 @@
+@waitok 240 auto-login: anna's desktop (flpanel) came up without anybody touching the login screen :: pgrep -u anna -x flpanel
+@wait 8
+@shot @OUT@/n-01-first-desktop-after-autologin.ppm
+@ok no login screen is running (flgreet-ui is gone) :: ! pgrep -x flgreet-ui
+@ok the login was automatic, once (marker) :: test -e /run/flgreet-autologin-done
+@ok /etc/flgreet.conf is root's and has autologin=anna :: grep -qx 'autologin=anna' /etc/flgreet.conf && [ "$(stat -c %u /etc/flgreet.conf)" = 0 ]
+@ok the session runs as anna (compositor and panel) :: pgrep -u anna -x flcomp && pgrep -u anna -x flpanel
+@ok the hostname is anna-freelfs (kernel, /etc/hostname, /etc/hosts) :: [ "$(hostname)" = anna-freelfs ] && [ "$(cat /etc/hostname)" = anna-freelfs ] && grep -qx '127.0.1.1  anna-freelfs' /etc/hosts && grep -q localhost /etc/hosts
+@ok keyboard.conf has LAYOUT=fr and VARIANT=azerty :: [ "$(cat /etc/keyboard.conf)" = "$(printf 'LAYOUT=fr\nVARIANT=azerty')" ]
+@ok the time zone is the one clicked on the map (Asia/Tokyo) :: [ "$(readlink /etc/localtime)" = /usr/share/zoneinfo/Asia/Tokyo ] && [ "$(cat /etc/timezone)" = Asia/Tokyo ]
+@ok zram is active as swap :: grep -q '^/dev/zram0' /proc/swaps
+@ok zram uses zstd :: grep -q '\[zstd\]' /sys/block/zram0/comp_algorithm
+@ok vm.swappiness is 100 with zram :: [ "$(cat /proc/sys/vm/swappiness)" = 100 ]
+@ok zram is half the RAM, at most 8 GiB :: s=$(awk '/zram0/ {print $3}' /proc/swaps); m=$(awk '/MemTotal/ {print $2}' /proc/meminfo); [ $s -gt $((m*45/100)) ] && [ $s -lt $((m*55/100)) ]
+@ok /var/log/flinstall.log exists, with the steps and the exit codes :: grep -q 'FreeLFS installer log' /var/log/flinstall.log && grep -q 'STEP' /var/log/flinstall.log && grep -q 'exit 0 (mkfs.fat)' /var/log/flinstall.log
+@ok the log has no password :: ! grep -q flfsinstall1 /var/log/flinstall.log
+@ok the account: anna, uid 1000, group users :: id anna | grep -q 'uid=1000(anna) gid=999(users)'
+@ok no live user is left :: [ "$(grep -c '^tester:' /etc/passwd)" = 0 ]
+@ok the root file system is btrfs @ with @home :: grep -q ' / btrfs' /proc/mounts && grep -q 'subvol=/@home' /proc/mounts
+@ok the console keymap step did not fail :: ! grep -q 'step failed: Setting up the console' /run/flsplash.log
+@ok an au layout maps to the us console map, which loads :: eval "$(sed -n '/^console_keymap() {/,/^}/p' /etc/rc.d/rc.sysinit)"; k=$(console_keymap au ''); [ "$k" = us ] && loadkeys -q "$k"
+@ok fr azerty maps to the fr console map :: eval "$(sed -n '/^console_keymap() {/,/^}/p' /etc/rc.d/rc.sysinit)"; [ "$(console_keymap fr azerty)" = fr ]
+@ok passwd asks for 8 characters (PASS_MIN_LEN 8) :: awk '$1=="PASS_MIN_LEN"{print $2}' /etc/login.defs | grep -qx 8
+@ok root got the same password as anna (the preselected choice) :: [ "$(grep ^root: /etc/shadow | cut -d: -f2)" = "$(grep ^anna: /etc/shadow | cut -d: -f2)" ]
+@ok the version shows the round :: grep -q "pre-alpha (A5b)" /etc/os-release
+cat /run/flsplash.log 2>/dev/null | tail -n 5; grep -c . /var/log/flpower.log 2>/dev/null
+cat /etc/hostname /etc/keyboard.conf /etc/flgreet.conf; readlink /etc/localtime; cat /proc/swaps; cat /proc/sys/vm/swappiness; head -n 4 /var/log/flinstall.log
+@ok power off :: (sleep 2; poweroff) >/dev/null 2>&1 &
+@wait 15

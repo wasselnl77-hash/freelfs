@@ -1,5 +1,5 @@
 /* flauth-check.h -- the password policy of the setuid helpers (flauth, flpkg-seat, flsplash-set, fltime-set,
- * flmount, flpersist, flsnap, flinstall-helper). Vendored: the same file is in each component that needs it
+ * flmount, flpersist, flsnap, flinstall-helper, flhw-set). Vendored: the same file is in each component that needs it
  * (keep the copies identical; flauth installs one to /usr/include).
  *
  * A root action of some CLASS is allowed to the real user UID when one of these holds:
@@ -11,7 +11,7 @@
  *     the helper, resolved through /proc/PPID/exe). A stamp of a one-shot CLASS is used up by the check that passes.
  *
  * Classes (flauth_class): pkg, time, splash, mount-internal are reusable for 120 s by the same caller;
- * disk-write, persist-create, snap-rollback and snap-delete are one-shot: each needs a new password.
+ * disk-write, persist-create, snap-rollback, snap-delete and hardware are one-shot: each needs a new password.
  *
  * Stamp: /run/flauth/ok-UID.CLASS, three lines: CLASS, EXE, TIME (epoch seconds). Owned by the effective uid
  * (root when installed), mode 0600, one link, in a directory owned by the effective uid with mode 0700.
@@ -66,6 +66,7 @@ static inline int flauth_class(const char *cls, int *oneshot)
 	} tab[] = {
 		{"pkg", 0},          {"time", 0},         {"splash", 0},       {"mount-internal", 0},
 		{"disk-write", 1},   {"persist-create", 1}, {"snap-rollback", 1}, {"snap-delete", 1},
+		{"hardware", 1},
 	};
 	for (size_t i = 0; i < sizeof tab / sizeof tab[0]; i++)
 		if (!strcmp(cls, tab[i].name)) {

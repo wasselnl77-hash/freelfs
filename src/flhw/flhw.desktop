@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Hardware
+Name[de]=Hardware
+GenericName=Hardware Information
+GenericName[de]=Hardware-Informationen
+Icon=flhw
+Comment=The parts of this computer, their drivers, the battery and a report
+Comment[de]=Die Teile dieses Computers, ihre Treiber, der Akku und ein Bericht
+Exec=flhw
+Categories=Settings;System;
+Keywords=drivers;devices;firmware;battery;lspci;kernel;

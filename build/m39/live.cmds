@@ -1,0 +1,37 @@
+# Round A5b (live, real UI as the live user): the Hardware app and its helper, the language list, the version.
+@desktop
+@ok session environment copied from the panel :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && grep -q WAYLAND_DISPLAY /tmp/sessenv && chmod 644 /tmp/sessenv
+@ok the helper is setuid root for the group seat only (4750 root:seat) :: [ "$(stat -c '%a %U %G' /usr/libexec/flhw-set)" = "4750 root seat" ]
+@ok the start menu has the Hardware app with its icon :: grep -qx 'Exec=flhw' /usr/share/applications/flhw.desktop && [ -s /usr/share/icons/hicolor/48x48/apps/flhw.png ]
+@ok as the live user: flhw-set show says this is not an installed system :: su -s /bin/sh tester -c '/usr/libexec/flhw-set show' | grep -qx 'installed 0'
+@ok as the live user: flhw-set firmware reads the kernel log (exit 0) :: su -s /bin/sh tester -c '/usr/libexec/flhw-set firmware' > /tmp/fw.txt; [ $? = 0 ]
+@ok as the live user: a change is refused on the live system (exit 4), nothing written :: su -s /bin/sh tester -c '/usr/libexec/flhw-set extra pcie_aspm=off'; [ $? = 4 ] && [ ! -e /etc/modprobe.d/flhw.conf ]
+@ok as the live user: init= is refused before anything (exit 3) :: su -s /bin/sh tester -c '/usr/libexec/flhw-set extra init=/bin/sh'; [ $? = 3 ]
+@ok another user cannot run the helper at all :: ! su -s /bin/sh nobody -c '/usr/libexec/flhw-set show' 2>/dev/null
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flhw </dev/null >/tmp/flhw.log 2>&1 &'
+@waitok 20 the Hardware app is running :: pgrep -u tester -x flhw
+@wait 3
+@shot @OUT@/a-overview.ppm
+@ok flhw --report names the virtual GPU, the disk controller's driver and the kernel :: su -s /bin/sh tester -c 'flhw --report' > /tmp/report.txt && grep -q '^== Graphics' /tmp/report.txt && grep -q 'driver' /tmp/report.txt && grep -q "^Kernel:   $(uname -r)" /tmp/report.txt
+pkill -u tester -x flhw
+@wait 1
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flhw --page devices --details </dev/null >/tmp/flhw2.log 2>&1 &'
+@wait 4
+@shot @OUT@/b-devices.ppm
+pkill -u tester -x flhw
+@wait 1
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flhw --page advanced </dev/null >/tmp/flhw3.log 2>&1 &'
+@wait 4
+@shot @OUT@/c-advanced.ppm
+pkill -u tester -x flhw
+@ok flhw did not crash (no core, exit by pkill only) :: ! grep -qi 'segmentation\|abort' /tmp/flhw.log /tmp/flhw2.log /tmp/flhw3.log
+# the language picker of Settings lists the translated languages
+su -s /bin/sh tester -c 'cd; set -a; . /tmp/sessenv; setsid flsettings </dev/null >/tmp/set.log 2>&1 &'
+@wait 4
+@shot @OUT@/d-settings.ppm
+pkill -u tester -x flsettings
+@ok French, Polish and Turkish catalogs are installed :: [ -s /usr/share/locale-fl/fr/flsettings.cat ] && [ -s /usr/share/locale-fl/pl/flpanel.cat ] && [ -s /usr/share/locale-fl/tr/flinstall.cat ]
+@ok the Hardware app's German catalog is installed :: [ -s /usr/share/locale-fl/de/flhw.cat ]
+@ok the version names the round :: grep -q 'A5b' /etc/os-release
+@ok poweroff :: (sleep 2; poweroff) >/dev/null 2>&1 &
+@poweroffwait 60

@@ -3,7 +3,9 @@
 The desktop speaks the language in `language=` of `desktop.conf` (Settings > General > Language; the installer sets it).
 The English text of a string is its key: a missing catalog or a missing entry shows the English, never an error.
 en_US is the source. The twelve languages are en_US, en_GB, de, fr, es, it, pt_BR, nl, pl, cs, sv, tr.
-German (`de`) is complete; the rest wait for translators (the next rounds fill them in).
+All twelve are filled in. German was written and checked by hand; French, Spanish, Italian, Portuguese (Brazil), Dutch, Polish,
+Czech, Swedish and Turkish were first drafted by an AI model and need a native speaker's review: corrections are very welcome.
+The installer and Settings list only the languages that have a catalog installed (`fl_lang_available()` in libflui).
 
 ## How it works
 
@@ -28,7 +30,7 @@ German (`de`) is complete; the rest wait for translators (the next rounds fill t
 | Compiled catalog (not in git) | `/usr/share/locale-fl/LANG/PROGRAM.cat`, made by `build/i18n-compile.py` in each recipe's `package()` |
 | `.desktop` names | `Name[de]=`, `GenericName[de]=`, `Comment[de]=` in `src/*/*.desktop` (the start menu and its search read them; search also matches the English name) |
 
-Programs: flui (shared), flpanel, flsettings, flfiles, flinstall, flgreet, fllock, flwelcome, flstore, flcrash.
+Programs: flui (shared), flpanel, flsettings, flfiles, flinstall, flgreet, fllock, flwelcome, flstore, flcrash, flhw.
 Not yet marked: flterm, fledit, flgm, fltheme, flview, flmusic, flvideo, flpdf, flarchive, snappel, freebws, flpackages.
 
 ## Add a language (for example French)
@@ -43,7 +45,8 @@ Not yet marked: flterm, fledit, flgm, fltheme, flview, flmusic, flvideo, flpdf, 
    msgstr "Luminosité"
    ```
 
-   Plurals: `msgstr[0]` is the singular, `msgstr[1]` the plural; Polish and Czech have three (`msgstr[0..2]`).
+   Plurals: `msgstr[0]` is the singular, `msgstr[1]` the plural; Polish and Czech have three (`msgstr[0..2]`: 1, 2-4, 5+;
+   Polish also uses [1] for 22-24, 32-34 ..., Czech does not).
    Keep every `%d`, `%s`, `%lu`, `%%` exactly and in the same order, keep a leading or trailing space or newline,
    keep the text short (a button has about the width of the English word plus 50%; German is the guide: if it fits German it fits most).
    Do not translate commands, file names or the word FreeLFS. Neutral, polite UI style (infinitive on buttons).

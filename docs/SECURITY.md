@@ -355,6 +355,8 @@ and in each helper's `flauth_gate` or `flauth_allowed` call.
 | Snapshot create, list, show, status | `flsnap` | none; an elevated create never prunes | - | - |
 | Date, time zone, automatic time | `fltime-set` | every time | `time` | 2 min, same program |
 | Boot screen style | `flsplash-set` | every time | `splash` | 2 min, same program |
+| Hardware app, advanced: kernel options, block a driver, driver options, undo | `flhw-set` | every time | `hardware` | one-shot |
+| Hardware app: read the current advanced settings and the firmware lines of the kernel log | `flhw-set show`, `flhw-set firmware` | none (read only; only the "Direct firmware load ... failed" lines) | - | - |
 
 "Every time" means: no password is asked again while a stamp of that class is fresh for the same program.
 
@@ -371,7 +373,7 @@ a root owned 0700 directory) with three lines: the class, the executable of the 
 - the file is private: owned by root, mode 0600, one link, in a private directory.
 
 Reusable classes (`pkg`, `time`, `splash`, `mount-internal`) keep the stamp for those 120 seconds. One-shot classes
-(`disk-write`, `persist-create`, `snap-rollback`, `snap-delete`) remove it as the check passes, so the next
+(`disk-write`, `persist-create`, `snap-rollback`, `snap-delete`, `hardware`) remove it as the check passes, so the next
 destructive action asks for the password again. A check that fails does not use the stamp up.
 
 ### 5.3 The live tester and empty passwords

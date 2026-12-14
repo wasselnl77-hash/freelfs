@@ -1,0 +1,30 @@
+# flhw, from src/flhw in the FreeLFS tree: the Hardware app (devices, drivers, missing firmware, battery health, a
+# report) and flhw-set, its setuid helper for the advanced page (kernel options, driver settings; password each time).
+pkgname=flhw
+version=0.1
+release=1
+summary="Hardware: the parts of this computer, their drivers, the battery, a report; advanced kernel and driver options"
+license=(MIT)
+arch=(x86_64)
+groups=(desktop)
+depends=(glibc flui flauth flboot pciutils kmod)
+makedepends=(flui)
+# the helper runs as root for the group seat, like fltime-set
+owner=("/usr/libexec/flhw-set 0 98 4750")
+source=()
+sha256=()
+
+build() {
+	cp -r "$startdir/../../src/flhw" "$srcdir/flhw"
+	cd "$srcdir/flhw"
+	make clean
+	make
+	tests/set-test.sh
+}
+
+package() {
+	cd "$srcdir/flhw"
+	make DESTDIR="$pkgdir" install
+	# the translations of flhw (po/flhw/*.po): /usr/share/locale-fl/LANG/flhw.cat, read by libflui (docs/TRANSLATING.md)
+	python3 -I "$startdir/../../build/i18n-compile.py" "$pkgdir/usr/share/locale-fl" "$startdir/../../po" --app flhw
+}

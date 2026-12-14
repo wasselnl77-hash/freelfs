@@ -1,0 +1,36 @@
+# Noto Sans for the scripts that IBM Plex and DejaVu do not cover: Chinese, Japanese and Korean (one collection),
+# Arabic, Devanagari (Hindi, Marathi, Nepali), Bengali, Hebrew and Thai. Optional (not in the ISO): the Store shows it,
+# and a web page or a file in one of these scripts then shows letters instead of boxes. Fontconfig finds them by itself.
+pkgname=fonts-noto-world
+version=2.004
+release=1
+summary="Fonts for Chinese, Japanese, Korean, Arabic, Hindi, Bengali, Hebrew and Thai (Noto Sans)"
+url=https://notofonts.github.io
+license=(OFL-1.1)
+arch=(any)
+groups=()
+depends=(fontconfig)
+# noto-cjk at its Sans2.004 tag; the other fonts at a fixed commit of notofonts.github.io
+source=(NotoSansCJK-Regular.ttc::https://github.com/notofonts/noto-cjk/raw/Sans2.004/Sans/OTC/NotoSansCJK-Regular.ttc
+        noto-cjk-LICENSE::https://github.com/notofonts/noto-cjk/raw/Sans2.004/LICENSE
+        NotoSansArabic-Regular.ttf::https://github.com/notofonts/notofonts.github.io/raw/697036293e33348e51314b5faaf0ae280b42b25d/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf
+        NotoSansDevanagari-Regular.ttf::https://github.com/notofonts/notofonts.github.io/raw/697036293e33348e51314b5faaf0ae280b42b25d/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Regular.ttf
+        NotoSansBengali-Regular.ttf::https://github.com/notofonts/notofonts.github.io/raw/697036293e33348e51314b5faaf0ae280b42b25d/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
+        NotoSansHebrew-Regular.ttf::https://github.com/notofonts/notofonts.github.io/raw/697036293e33348e51314b5faaf0ae280b42b25d/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf
+        NotoSansThai-Regular.ttf::https://github.com/notofonts/notofonts.github.io/raw/697036293e33348e51314b5faaf0ae280b42b25d/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Regular.ttf
+        noto-LICENSE::https://github.com/notofonts/notofonts.github.io/raw/697036293e33348e51314b5faaf0ae280b42b25d/fonts/LICENSE)
+sha256=(b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a
+        6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2
+        bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48
+        4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313
+        b55c62ee531e3214da6c0701daecea89a52ba42db7d8206b92e6b51f397a3193
+        cdefaf8efd47045f6820928eba84db5bed7557539328952b5f828315485e02ee
+        61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44
+        f2095b08bed08b23a6fe26112fcd679a2bee3f002eef077eb05d215ed1051bd8)
+
+package() {
+	install -d "$pkgdir/usr/share/fonts/noto-world"
+	install -m644 "$srcdir"/NotoSans*-Regular.tt[cf] "$pkgdir/usr/share/fonts/noto-world/"
+	install -Dm644 "$srcdir/noto-cjk-LICENSE" "$pkgdir/usr/share/licenses/fonts-noto-world/LICENSE-cjk"
+	install -Dm644 "$srcdir/noto-LICENSE" "$pkgdir/usr/share/licenses/fonts-noto-world/LICENSE"
+}

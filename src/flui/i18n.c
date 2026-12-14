@@ -39,7 +39,7 @@ static struct cat cats[2]; /* [0] this program, [1] flui */
 static char lang[16];
 static int inited, nforms = 2, rule, forced;
 
-enum { R_GERMANIC, R_FRENCH, R_SLAVIC3 };
+enum { R_GERMANIC, R_FRENCH, R_SLAVIC3, R_CZECH };
 
 static void cat_free(struct cat *c)
 {
@@ -187,7 +187,7 @@ static void init(const char *want)
 	if (!strcmp(lang, "fr") || !strcmp(lang, "pt_BR"))
 		rule = R_FRENCH;
 	else if (!strcmp(lang, "pl") || !strcmp(lang, "cs")) {
-		rule = R_SLAVIC3;
+		rule = strcmp(lang, "cs") ? R_SLAVIC3 : R_CZECH; /* Polish: 22 souborY; Czech: 22 souborŮ */
 		nforms = 3;
 	}
 	if (!lang[0])
@@ -256,6 +256,8 @@ const char *fl_trn(const char *singular, const char *plural, unsigned long n)
 		idx = n > 1;
 	else if (rule == R_SLAVIC3)
 		idx = n == 1 ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2;
+	else if (rule == R_CZECH)
+		idx = n == 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2;
 	else
 		idx = n != 1;
 	const struct ent *e = lang[0] ? find(singular) : NULL;

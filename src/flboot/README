@@ -25,6 +25,10 @@ flboot/flboot.conf, one setting per line, '#' starts a comment:
   cmdline OPTIONS...         kernel command line for the kernels found
   default TEXT               kernel version or entry title to preselect
   entry TITLE|PATH|OPTIONS   an extra entry; PATH on the ESP, \ separated
+  extra OPTIONS...           more kernel options for the kernels found, set by the Hardware app's
+                             advanced page (flhw-set); then the menu also lists "FreeLFS (without the
+                             extra options, ...)", and the snapshot and Safe graphics entries never
+                             get them, so a wrong option cannot lock you out
 
 flboot starts a kernel through its EFI stub (CONFIG_EFI_STUB), passing the
 command line as load options. The installed system has no initramfs, so root=

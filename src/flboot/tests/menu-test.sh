@@ -111,5 +111,24 @@ check "other: the second row is the chain entry (kind 3)" 'grep -q "kind: 3" <<<
 out=$(FLBOOT_TEXT=1 hm "$esp" 800x600 u u u e)
 check "other: Firmware setup is two rows above Other drives (earlier-state row between) (kind 1)" 'grep -q "kind: 1" <<< "$out"'
 unset FLBOOT_FAKE_OTHER
+# "extra" options (the Hardware app): on the kernels found, never on the way back
+cp "$esp/flboot/flboot.conf" "$work/conf.keep"
+echo 'extra pcie_aspm=off mem_sleep_default=deep' >> "$esp/flboot/flboot.conf"
+out=$(FLBOOT_TEXT=1 hm "$esp" 800x600 e)
+check "extra: the default kernel gets the extra options" 'grep -q "^cmdline: .*quiet pcie_aspm=off mem_sleep_default=deep$" <<< "$out"'
+check "extra: the menu offers the newest kernel without them" 'grep -q "without the extra options, kernel 6.14.0" <<< "$out"'
+for keys in "d e" "d d e" "d d d e" "d d d d e"; do
+	o=$(FLBOOT_TEXT=1 hm "$esp" 800x600 $keys)
+	grep -q "^title: FreeLFS (without the extra options" <<< "$o" && { wo=$o; break; }
+done
+check "extra: that entry boots without them" 'grep -q "^cmdline: root=PARTUUID=1234 rootwait ro rootflags=subvol=@ quiet$" <<< "${wo:-}"'
+for keys in "d e" "d d e" "d d d e" "d d d d e"; do
+	o=$(FLBOOT_TEXT=1 hm "$esp" 800x600 $keys)
+	grep -q "^title: FreeLFS (Safe graphics" <<< "$o" && { sg=$o; break; }
+done
+check "extra: Safe graphics does not get them either" 'grep -q "^cmdline: .*nomodeset" <<< "${sg:-}" && ! grep -q pcie_aspm <<< "${sg:-}"'
+cp "$work/conf.keep" "$esp/flboot/flboot.conf"
+out=$(FLBOOT_TEXT=1 hm "$esp" 800x600 e)
+check "no extra line: no without-the-extra-options entry" '! grep -q "without the extra" <<< "$out"'
 if [ "$fails" -ne 0 ]; then echo "$fails flboot menu test(s) failed"; exit 1; fi
 echo "flboot menu tests passed"

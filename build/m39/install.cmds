@@ -1,0 +1,91 @@
+@desktop
+@ok session environment copied from the panel :: tr '\0' '\n' < /proc/$(pgrep -u tester -x flpanel | head -1)/environ | grep -E '^[A-Z_]+=[A-Za-z0-9_/:.@,=+-]*$' > /tmp/sessenv && grep -q WAYLAND_DISPLAY /tmp/sessenv && chmod 644 /tmp/sessenv
+@ok the live system runs zram (compressed swap in RAM) :: grep -q '^/dev/zram0' /proc/swaps
+@ok the zram device is zstd (the kernel has ZRAM_BACKEND_ZSTD) :: grep -q '\[zstd\]' /sys/block/zram0/comp_algorithm
+@ok the target disk is /dev/vda and blank :: [ -b /dev/vda ] && ! sfdisk -d /dev/vda 2>/dev/null | grep -q start=
+su -s /bin/sh tester -c 'set -a; . /tmp/sessenv; setsid flinstall >/tmp/fi.log 2>&1 </dev/null &'
+@waitok 30 the installer runs :: pgrep -u tester -x flinstall
+@wait 5
+@shot @OUT@/i-01-language.ppm
+@mouse 1073 700
+@click
+@wait 2.0
+@mouse 740 168
+@click
+@wait 0.5
+@type french azerty
+@wait 1.5
+@shot @OUT@/i-02-keyboard-search.ppm
+@key ret
+@wait 1
+@mouse 740 568
+@click
+@wait 0.5
+@keys q w e r t y
+@wait 1
+@shot @OUT@/i-03-keyboard-chosen-and-tried.ppm
+@mouse 1073 700
+@click
+@wait 2.0
+@shot @OUT@/i-04-wifi.ppm
+@mouse 1073 700
+@click
+@wait 1.0
+@wait 6
+@shot @OUT@/i-05-check.ppm
+@mouse 1073 700
+@click
+@wait 2.0
+@wait 1
+@shot @OUT@/i-06-disk.ppm
+@mouse 1073 700
+@click
+@wait 2.0
+@mouse 538 188
+@click
+@wait 0.5
+@keys shift-q n n q spc shift-b e r g e r
+@mouse 538 359
+@click
+@wait 0.5
+@keys f l f s i n s t q l l shift-1
+@mouse 538 435
+@click
+@wait 0.5
+@keys f l f s i n s t q l l shift-1
+@wait 1
+@shot @OUT@/i-07-account.ppm
+@mouse 769 257
+@click
+@wait 0.5
+@shot @OUT@/i-08-account-autologin.ppm
+@mouse 1073 700
+@click
+@wait 2.0
+@mouse 1010 301
+@click
+@wait 1.5
+@shot @OUT@/i-09-timezone.ppm
+@mouse 1073 700
+@click
+@wait 4.0
+@shot @OUT@/i-10-summary.ppm
+@mouse 1044 700
+@click
+@wait 0.5
+@wait 25
+@shot @OUT@/i-11-progress.ppm
+@waitok 1500 the install finished (DONE in the log) :: grep -q 'DONE' /run/flinstall.log
+@wait 3
+@shot @OUT@/i-12-done.ppm
+@ok the install log exists in the live system with steps and exit codes :: grep -q 'FreeLFS installer log' /run/flinstall.log && grep -q 'STEP' /run/flinstall.log && grep -q 'exit 0 (mkfs.btrfs)' /run/flinstall.log
+@ok the log does not hold the password :: ! grep -q flfsinstall1 /run/flinstall.log
+@ok the disk got an ESP and a root partition :: sfdisk -l /dev/vda | grep -q 'EFI System' && sfdisk -l /dev/vda | grep -q 'Linux root'
+sed -n 1,12p /run/flinstall.log; tail -n 8 /run/flinstall.log
+@mouse 428 413
+@wait 0.5
+@click
+@waitok 30 flpower was asked to restart :: grep -q 'restart requested' /var/log/flpower.log
+@wait 2
+@shot @OUT@/i-13-after-restart-click.ppm
+@poweroffwait 120

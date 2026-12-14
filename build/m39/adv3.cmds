@@ -1,0 +1,6 @@
+# Round A5b, installed system, third start: back to normal after the undo.
+@waitok 240 desktop up :: pgrep -u anna -x flpanel
+@ok the extra option is gone :: ! grep -qw 'pcie_aspm=off' /proc/cmdline
+@ok i2c_i801 loads again :: grep -q '^i2c_i801 ' /proc/modules
+@ok poweroff :: (sleep 2; poweroff) >/dev/null 2>&1 &
+@poweroffwait 60

@@ -56,6 +56,7 @@ enum { K_KERNEL, K_FIRMWARE, K_BOOTNEXT, K_CHAIN };
 struct config {
 	int timeout;     /* seconds; 0 boots the default at once, -1 waits */
 	char *cmdline;   /* default kernel command line */
+	char *extra;     /* "extra" options (the Hardware app): added to the kernels found, not to the safe entries */
 	char *def;       /* title or kernel version of the default entry */
 	struct entry entries[MAX_ENTRIES];
 	int n;

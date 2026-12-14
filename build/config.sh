@@ -8,7 +8,7 @@
 FLFS_VERSION=0.1-dev
 # The alpha round this build belongs to (shown in Settings > About, the welcome window, the crash screen and
 # /etc/os-release as "FreeLFS 0.1 pre-alpha (A5a)"). The coordinator sets it at the start of each round.
-FLFS_ROUND=${FLFS_ROUND:-A5a.1}
+FLFS_ROUND=${FLFS_ROUND:-A5b}
 FLFS_STAGE=${FLFS_STAGE:-pre-alpha}
 
 # Target

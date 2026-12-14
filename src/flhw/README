@@ -1,0 +1,42 @@
+flhw -- the Hardware app
+========================
+
+Shows what is in the computer and how well FreeLFS supports it:
+
+  Overview   the model, processor, memory, graphics, disks, how it starts (UEFI, Secure Boot), the kernel, the CPU
+             temperature, and the problems: devices without a driver, drivers missing their firmware.
+             "Save a hardware report" writes ~/Documents/hardware-report-DATE.txt; "Copy the report" puts the same text
+             in the clipboard (for a bug report or a forum post; no personal files, no network names).
+  Devices    every part by kind (graphics, Wi-Fi, network, Bluetooth, sound, camera, disks, input, USB, other) with its
+             bus, its driver and whether it works.
+  Battery    the charge, the health (what it holds now compared with new), capacity, charge cycles.
+  Advanced   marked with an amber warning: for people who know what they are doing.
+               - Show technical details: IDs, bus addresses, modules, modalias and the firmware requests in Devices.
+               - Kernel options: sleep mode (mem_sleep_default), PCIe ASPM, basic graphics (nomodeset), CPU
+                 mitigations, IOMMU passthrough, and a free field for any other option.
+               - Drivers: keep a driver from loading, or give it options.
+               - The firmware files the kernel asked for and did not find.
+               - Undo all advanced changes.
+             Every change asks for the person's password (flauth, class "hardware", one-shot) and applies after a
+             restart. Nothing can be changed on the live system.
+
+`flhw --report` prints the same report as text, without a window (over SSH, or when the desktop does not start).
+
+Everything is read from /sys and /proc as the person. Two things a normal account cannot read come from the helper:
+
+  /usr/libexec/flhw-set (setuid root, group seat, 4750)
+    show                    the current advanced settings                       (no password)
+    firmware                "fw DEVICE FILE" from the kernel log, nothing else  (no password)
+    extra OPTIONS           the line "extra" of /boot/flboot/flboot.conf ("" removes it)
+    block MODULE on|off     /etc/modprobe.d/flhw.conf: blacklist + install /bin/false
+    options MODULE OPTS     /etc/modprobe.d/flhw.conf: options ("" removes them)
+    reset                   all of the above undone
+
+The extra kernel options never lock anybody out: flboot adds them only to the normal entries and always offers
+"FreeLFS (without the extra options, kernel ...)", and the Safe graphics and snapshot entries never get them.
+flhw-set refuses options the installer sets (root=, ro, rw, rootflags=) and those that would open a root shell
+(init=, rdinit=, single), live options (flive.*, rd.*), and blocking the drivers the computer needs to start
+(disk, file system, keyboard). The first change keeps the installer's file as flboot.conf.before-flhw.
+
+Tests: tests/set-test.sh (the helper, on a scratch tree), tests/hwdump (the report of this computer, or of
+$FLHW_ROOT; FLHW_SET= a test build of the helper).

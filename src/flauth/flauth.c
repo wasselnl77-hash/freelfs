@@ -5,7 +5,7 @@
  * Installed setuid root for the group seat (mode 4750), PAM-free: the password is checked against /etc/shadow with
  * crypt(). The window is flauth-dialog, run as the person (never as root); the password comes back through a pipe.
  * CLASS says which root action the stamp is for (flauth-check.h: pkg, time, splash, mount-internal are reusable
- * for 120 s by the same calling program; disk-write, persist-create, snap-rollback, snap-delete are one-shot).
+ * for 120 s by the same calling program; disk-write, persist-create, snap-rollback, snap-delete, hardware are one-shot).
  * On success flauth writes the stamp /run/flauth/ok-UID.CLASS, bound to the program that started flauth (its
  * parent, resolved through /proc), and, with a CMD, runs it as the person. The live session's tester (empty
  * password, only on the live system) needs no dialog. An empty password anywhere else is refused: set one first.
@@ -155,7 +155,7 @@ static void usage(void)
 {
 	fputs("usage: flauth --class CLASS [--reason TEXT] [-- CMD ARGS...]\n"
 	      "CLASS: pkg, time, splash, mount-internal (reusable 2 min); disk-write, persist-create,\n"
-	      "       snap-rollback, snap-delete (one-shot)\n", stderr);
+	      "       snap-rollback, snap-delete, hardware (one-shot)\n", stderr);
 }
 
 int main(int argc, char **argv)

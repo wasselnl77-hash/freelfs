@@ -4,6 +4,9 @@
  * flboot.conf (all optional):
  *   timeout SECONDS          menu countdown; 0 boots at once, -1 waits
  *   cmdline OPTIONS...       kernel command line for every kernel found
+ *   extra OPTIONS...         more options for the kernels found (written by the Hardware app, flhw-set); when
+ *                            set, the menu also offers the newest kernel without them, and the snapshot and
+ *                            safe graphics entries never get them
  *   default TEXT             a kernel version or entry title to preselect
  *   entry TITLE|PATH|OPTIONS an extra entry (PATH on the ESP, \ separated)
  * \flboot\snapshots, written by flsnap: "SUBVOLUME TITLE..." per line; each
@@ -74,6 +77,9 @@ static void conf_line(char *line, void *ctx)
 	} else if (starts(line, "cmdline")) {
 		const char *v = arg(line, "cmdline");
 		c->cmdline = ascii_dup(v, strlen(v));
+	} else if (starts(line, "extra")) {
+		const char *v = arg(line, "extra");
+		c->extra = *v ? ascii_dup(v, strlen(v)) : NULL;
 	} else if (starts(line, "default")) {
 		const char *v = arg(line, "default");
 		c->def = ascii_dup(v, strlen(v));
@@ -233,6 +239,8 @@ void conf_load(struct config *c)
 			   join("FreeLFS", i ? " (older kernel " : " (kernel ", join(k.version[i], ")", ""));
 		e->kernel = ascii_to16(join("\\vmlinuz-", k.version[i], ""));
 		e->version = k.version[i];
+		if (c->extra)
+			e->cmdline = join(c->cmdline ? c->cmdline : "", " ", c->extra);
 	}
 	/* the found kernels go before the manual entries: rotate [0, n) left by first */
 	reverse(c->entries, 0, first);
@@ -258,6 +266,16 @@ void conf_load(struct config *c)
 			e->kernel = ascii_to16(join("\\vmlinuz-", k.version[0], ""));
 			e->version = k.version[0];
 			e->cmdline = join(c->cmdline ? c->cmdline : "", " nomodeset nouveau.modeset=0", "");
+		}
+	}
+	/* the way back when an extra option stops the computer from starting */
+	if (k.n && c->extra) {
+		struct entry *e = add(c);
+		if (e) {
+			e->title = join("FreeLFS (without the extra options, kernel ", k.version[0], ")");
+			e->kernel = ascii_to16(join("\\vmlinuz-", k.version[0], ""));
+			e->version = k.version[0];
+			e->cmdline = c->cmdline ? c->cmdline : "";
 		}
 	}
 	for (int i = 0; i < c->n; i++)
