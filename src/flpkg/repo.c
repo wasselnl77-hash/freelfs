@@ -5,7 +5,7 @@
  * index.zst + index.zst.sig. The index holds each package's .PKGINFO plus
  * filename, csize and sha256, records separated by blank lines, newest
  * version of each name only.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "repo.h"
 #include "sign.h"
 #include "txn.h"

@@ -11,7 +11,7 @@
  *   fl-drawtest [-t SECONDS] [-o FILE.ppm]
  *
  * Prints the GL renderer and the frame rate; -o saves the last frame.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include <EGL/egl.h>
 #include <EGL/eglext.h>

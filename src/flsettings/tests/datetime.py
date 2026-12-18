@@ -2,7 +2,7 @@
 # Headless desktop test of Settings > Date & time: flcomp headless (as src/flcomp/tests/apps.py),
 # a click on the world map, the search field, the 12/24 h choice and the automatic time switch,
 # with a test build of the fltime-set helper that writes into a scratch directory.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   FLCOMP=path/to/flcomp FLSETTINGS=path/to/flsettings FL_ZONEINFO=/usr/share/zoneinfo \
 #   APPS_OUT=docs/m7 python3 -I datetime.py

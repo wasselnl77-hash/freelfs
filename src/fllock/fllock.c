@@ -1,5 +1,5 @@
 /* fllock -- the FreeLFS lock screen
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * A big clock, the date and a password field on a plain screen. The locking itself
  * is the compositor's (fl_shell lock): while this program holds the lock nothing else

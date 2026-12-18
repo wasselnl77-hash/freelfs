@@ -1,4 +1,4 @@
-/* lockfont.h -- made by tools/genlockfont.c, do not edit. SPDX-License-Identifier: MIT */
+/* lockfont.h -- made by tools/genlockfont.c, do not edit. SPDX-License-Identifier: Apache-2.0 */
 
 /* LF_BODY: 18 px, cell 20 x 26, baseline 20 */
 #define LF_BODY_W 20

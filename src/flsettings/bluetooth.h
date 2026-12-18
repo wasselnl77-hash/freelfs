@@ -1,5 +1,5 @@
 /* bluetooth.h -- the Bluetooth page of flsettings (bluetoothctl)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef BLUETOOTH_H
 #define BLUETOOTH_H

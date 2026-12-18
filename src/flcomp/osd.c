@@ -2,7 +2,7 @@
  * small flat box above the panel, centred. One of it, shared by all of them; a new
  * call replaces what is shown. It stays about a second, fades out in the next
  * 300 ms and is drawn by the compositor, so it is there with or without a panel.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #define OSD_W 240

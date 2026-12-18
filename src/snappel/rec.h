@@ -1,5 +1,5 @@
 /* rec.h -- screen recording: frames from fl_screencopy piped to ffmpeg, optional audio through gst-launch
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef SNAPPEL_REC_H
 #define SNAPPEL_REC_H
 

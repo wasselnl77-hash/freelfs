@@ -2,7 +2,7 @@
 # Render one page of Themes to a PNG without a compositor (FLUI_PPM), with a scratch HOME and the
 # given desktop.conf lines. usage: tests/shot.sh PAGE OUT.png [KEY=VALUE]...
 #   FLTHEME_SIZE=WxH, FLTHEME_TEST_SAVE=text (typed in the name field), FLTHEME=path to the binary
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 page=$1 out=$2
 shift 2
 here=$(cd "$(dirname "$0")/.." && pwd)

@@ -1,5 +1,5 @@
 # flboot -- the FreeLFS UEFI boot loader
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Built with the ordinary Linux toolchain: compiled as position-independent
 # freestanding code, linked as an ELF shared object at address 0 with our

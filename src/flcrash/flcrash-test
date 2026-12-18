@@ -1,6 +1,6 @@
 #!/bin/sh
 # flcrash-test -- crash the desktop on purpose, to see the real "Something went wrong" screen.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Sends a signal to your own flcomp (no root needed). /etc/profile.d/desktop.sh, which
 # started flcomp on tty1, then does exactly what it does for a real crash and runs

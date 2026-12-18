@@ -1,5 +1,5 @@
 /* flcomp -- the FreeLFS Wayland compositor: startup, output global, children.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <errno.h>

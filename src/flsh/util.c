@@ -1,5 +1,5 @@
 /* Small helpers: allocation, strings, files, UTF-8, error unwinding.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <errno.h>

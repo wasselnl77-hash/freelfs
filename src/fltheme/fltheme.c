@@ -1,5 +1,5 @@
 /* fltheme -- Themes: the one place to adjust the look of the desktop
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Every control writes desktop.conf (the keys are in README) and the running desktop follows at
  * once: libflui apps and the panel watch the file, flcomp reads it for its own colours, the X

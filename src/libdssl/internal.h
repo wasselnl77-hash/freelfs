@@ -1,4 +1,4 @@
-/* libdssl internals. SPDX-License-Identifier: MIT */
+/* libdssl internals. SPDX-License-Identifier: Apache-2.0 */
 #ifndef DSSL_INTERNAL_H
 #define DSSL_INTERNAL_H
 

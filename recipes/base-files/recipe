@@ -9,9 +9,9 @@
 # no package, so upgrades never drop users.
 pkgname=base-files
 version=0.1
-release=11
+release=12
 summary="FreeLFS file system layout, system accounts and basic /etc files"
-license=(MIT)
+license=(Apache-2.0)
 arch=(any)
 groups=(base)
 options=(!pathcheck)
@@ -31,6 +31,9 @@ sha256=()
 package() {
 	local etc=$startdir/../../config/etc d
 	cd "$pkgdir"
+	# FreeLFS's own license and the NOTICE every copy must keep (Apache-2.0, section 4)
+	install -Dm644 "$startdir/../../LICENSE" usr/share/licenses/freelfs/LICENSE
+	install -Dm644 "$startdir/../../NOTICE" usr/share/licenses/freelfs/NOTICE
 	install -d boot dev drives home proc run sys etc var opt srv \
 		usr/{bin,include,lib,libexec,sbin,src} usr/lib/{firmware,locale} \
 		usr/local/{bin,include,lib,sbin,src} \

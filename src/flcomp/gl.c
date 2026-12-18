@@ -7,7 +7,7 @@
  *
  * Started lazily by the first client that binds zwp_linux_dmabuf_v1, so a
  * session of shm clients never loads EGL.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <EGL/egl.h>

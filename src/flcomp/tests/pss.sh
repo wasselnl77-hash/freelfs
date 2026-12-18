@@ -3,7 +3,7 @@
 # and two windows: at idle, after a burst of every kind of animation, and a few seconds later. Compare two
 # binaries: FLCOMP=old tests/pss.sh; FLCOMP=new tests/pss.sh. FLPANEL names the panel (default flpanel).
 # HOME and the runtime directory are scratch; nothing outside them is touched.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 comp_bin=${FLCOMP:-./flcomp}
 dir=$(mktemp -d)

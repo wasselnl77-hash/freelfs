@@ -1,5 +1,5 @@
 /* libdssl: the resolver (spec chapters 4, 5, 7, 9, 10) and the public sheet/context API.
- * Port of resolve() of resolver.js 0.16.3, without the lint pass. SPDX-License-Identifier: MIT */
+ * Port of resolve() of resolver.js 0.16.3, without the lint pass. SPDX-License-Identifier: Apache-2.0 */
 #include "internal.h"
 #include <math.h>
 #include <stdlib.h>

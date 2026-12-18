@@ -7,7 +7,7 @@
  *
  * Reads /sys and /proc itself (hw.c). Tests: FLHW_ROOT (a copied /sys tree), FLHW_SET (a stand-in helper), and the
  * usual FLUI_PPM rendering of flui.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <errno.h>
 #include <stdarg.h>
 #include <flui.h>

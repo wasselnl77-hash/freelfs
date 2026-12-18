@@ -1,7 +1,7 @@
 #!/bin/sh
 # flupdate-notify against made-up flpkg, flatpak, flnotify and flstore.
 # `make check`. Touches only a scratch directory.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 dir=$(mktemp -d)

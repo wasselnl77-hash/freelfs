@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ppm2png.py IN.ppm OUT.png [SCALE]: the headless screenshots (P6) as PNG, optionally enlarged by an integer factor.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import struct
 import sys
 import zlib

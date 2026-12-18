@@ -1,5 +1,5 @@
 /* flsound -- the FreeLFS system sounds: synthesized here, played through PipeWire
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   flsound NAME          play login, notification, error, tick or screenshot and exit
  *   flsound --force NAME  the same even when sounds=0 (Settings' Test button)

@@ -1,4 +1,4 @@
-/* perfmode.h -- the performance mode row of the battery flyout. SPDX-License-Identifier: MIT */
+/* perfmode.h -- the performance mode row of the battery flyout. SPDX-License-Identifier: Apache-2.0 */
 #ifndef PERFMODE_H
 #define PERFMODE_H
 #include <flui.h>

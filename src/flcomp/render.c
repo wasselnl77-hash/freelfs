@@ -1,5 +1,5 @@
 /* Damage tracking and CPU compositing into the shadow buffer.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <stdio.h>

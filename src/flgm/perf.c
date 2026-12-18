@@ -1,5 +1,5 @@
 /* perf.c -- the Performance tab: resource list on the left, graph and numbers on the right
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <stdarg.h>
 #include <stdio.h>

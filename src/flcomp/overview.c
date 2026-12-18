@@ -4,7 +4,7 @@
  * work too. The compositor draws it (like switcher.c and osd.c), over the work area, under the
  * panel, so it needs no fonts (the tile numbers are a 5x7 pixel digit set) and the panel's pager
  * stays usable. Flat, panel colours: no shadow, no blur, no rounded corners.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #define PAD 28			/* around the grid */

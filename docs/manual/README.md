@@ -61,7 +61,7 @@ Building and developing:
 | [23-compositor-protocols.md](23-compositor-protocols.md) | flcomp internals: the Wayland globals, the private `fl_shell` protocol (versions 1 to 9), trusted clients, outputs, night light, snapping, X11 and the clipboard history |
 | [24-writing-an-app.md](24-writing-an-app.md) | A step-by-step tutorial for a new `fl*` program: Makefile, `.desktop` file, recipe, errors, settings and a headless test |
 | [25-testing.md](25-testing.md) | The test system: headless checks, the package suites, the QEMU drivers, the `.cmds` language, the round suites and what QEMU cannot prove |
-| [26-contributing.md](26-contributing.md) | How to report problems, apply to contribute, the code and commit style, the MIT licence, and the FreeBWS help wanted |
+| [26-contributing.md](26-contributing.md) | How to report problems, apply to contribute, the code and commit style, the Apache 2.0 licence, and the FreeBWS help wanted |
 | [27-freebws-internals.md](27-freebws-internals.md) | The FreeBWS browser on WPE WebKit: architecture, the ad blocker, the sandbox, the portal, settings, known bugs and how to help |
 | [28-roadmap.md](28-roadmap.md) | What is built, what is planned (installer, translations, the Hardware app, the tester website), and the hardware and build-machine plans |
 | [29-glossary.md](29-glossary.md) | Every `fl*` name and the project terms (flcomp, flpanel, flgm, snappel, the twin ISO, the seat group and the rest) |

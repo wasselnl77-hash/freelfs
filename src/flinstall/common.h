@@ -1,5 +1,5 @@
 /* common.h -- what the installer window and its helper agree on
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Sizes, the rules for the first account's name, and the reserved-name list
  * both sides read. The helper checks everything again; the window uses the

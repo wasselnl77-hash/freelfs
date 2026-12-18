@@ -1,6 +1,6 @@
 /* Arithmetic expansion: $(( )) with C integer operators, variables and
  * assignments, evaluated with long integers.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <ctype.h>

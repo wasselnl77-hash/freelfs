@@ -1,0 +1,17 @@
+FreeLFS
+Copyright 2026 wasselnl77-hash and the FreeLFS contributors
+https://github.com/wasselnl77-hash/freelfs
+
+This product includes software developed as part of FreeLFS, an independent
+Linux distribution built from scratch ("Scratch, from scratch."), created by
+wasselnl77-hash.
+
+FreeLFS's own code is licensed under the Apache License, Version 2.0 (see
+LICENSE). If you redistribute FreeLFS or a work based on it, you must keep this
+NOTICE file, and mark the files you changed (Apache License 2.0, section 4).
+
+Releases up to and including preview-20261214-a5b were published under the
+MIT License; those copies stay available under MIT.
+
+Third-party software that FreeLFS builds or ships keeps its own license; see
+each recipe's license= line and the upstream projects.

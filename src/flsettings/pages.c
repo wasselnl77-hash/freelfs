@@ -1,6 +1,6 @@
 /* pages.c -- the Mouse & touchpad and Keyboard pages of flsettings, and the parts of the Display page
  *   that are not screens (brightness, wallpaper); the look shared by all the pages
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Every setting is a key in desktop.conf (see README); flcomp watches the file and applies pointer,
  * key repeat and Num Lock at once. Brightness is the backlight's sysfs file (group seat may write it,

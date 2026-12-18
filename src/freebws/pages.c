@@ -1,4 +1,4 @@
-/* pages -- see pages.h. SPDX-License-Identifier: MIT
+/* pages -- see pages.h. SPDX-License-Identifier: Apache-2.0
  *
  * freebws://start, settings, bookmarks, downloads and freebws://res/<file> are files from
  * share_dir() (start.html is filled in with the search engine). The pages talk to the browser

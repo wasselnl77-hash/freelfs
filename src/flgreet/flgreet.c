@@ -1,5 +1,5 @@
 /* flgreet -- the login screen's launcher. Runs as root on tty1, from inittab.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * It takes tty1 as its controlling terminal, runs a private flcomp whose only
  * client is flgreet-ui, and waits for the user name that comes back over a

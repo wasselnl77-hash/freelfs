@@ -1,5 +1,5 @@
 /* icons.c -- app icons: app_id -> .desktop file -> Icon= -> PNG in the icon theme
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * .desktop files are looked at in ~/.local/share/applications, Flatpak's exports
  * (~/.local/share/flatpak/exports/share, /var/lib/flatpak/exports/share) and /usr/share/applications;

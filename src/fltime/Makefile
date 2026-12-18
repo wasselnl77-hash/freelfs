@@ -1,5 +1,5 @@
 # fltime -- automatic time (fl-sntp) and the privileged time helper (fltime-set)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

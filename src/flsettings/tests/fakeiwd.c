@@ -1,5 +1,5 @@
 /* fakeiwd -- a stand-in for iwd's D-Bus API, for the headless flsettings test
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Owns net.connman.iwd on whatever bus $DBUS_SYSTEM_BUS_ADDRESS names: one
  * station (wlan0), four networks, an AgentManager, and the calls flsettings

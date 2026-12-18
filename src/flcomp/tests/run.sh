@@ -2,7 +2,7 @@
 # Headless flcomp test: no display, no input hardware, no root.
 # Starts flcomp with FLCOMP_HEADLESS, connects tests/shmclient as panel and
 # windows, drives fake input through FLCOMP_TEST_FIFO and checks screenshots.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

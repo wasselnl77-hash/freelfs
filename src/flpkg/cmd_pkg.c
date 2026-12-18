@@ -1,5 +1,5 @@
 /* Package commands: install, remove, and the queries on installed packages.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "repo.h"
 #include "txn.h"
 

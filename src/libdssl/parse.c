@@ -1,4 +1,4 @@
-/* libdssl: source text to syntax tree (spec chapter 2, level 1). SPDX-License-Identifier: MIT
+/* libdssl: source text to syntax tree (spec chapter 2, level 1). SPDX-License-Identifier: Apache-2.0
  *
  * A port of the reference parser (parser.js 0.16.3), keeping its quirks where the spec leaves
  * room (see SPEC-NOTES.md). Positions: every node and error carries the spec's line and a byte

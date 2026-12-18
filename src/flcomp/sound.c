@@ -2,7 +2,7 @@
  * Off when sounds=0 in desktop.conf (theme.c reads it). "tick" is limited here too, so a held
  * volume key does not start a process per key repeat; flsound limits it again.
  * Headless runs (tests) are silent.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <signal.h>

@@ -11,7 +11,7 @@
  * (top|bottom|left|right|tl|tr|bl|br). move and resize wait for the first pointer button press and use its serial.
  * Output: "configure WxH states: N N ..." per xdg_toplevel.configure, "commit geom WxH margin M buffer WxH" per
  * drawn frame, "pointer-button serial S", "request NAME".
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include <poll.h>
 #include <stdint.h>

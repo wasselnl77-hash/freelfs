@@ -7,7 +7,7 @@
  * windows get none. Drawn and hit-tested by flcomp, outside the client's surface: pick() notes
  * the window when the pointer is on its frame (surface.c), seat.c sends presses here.
  * Flat, FreeLFS palette: panel and raised greys, accent line on the focused window.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "xwm-int.h"
 #include "lockfont.h"
 

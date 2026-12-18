@@ -1,5 +1,5 @@
 /* flstore.h -- the Software Store's state, shared by flstore.c (logic) and views.c (drawing)
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLSTORE_H
 #define FLSTORE_H
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # flpower saver on/off against a made-up /sys/devices/system/cpu (FLPOWER_CPU, FLPOWER_STATE:
 # honoured only when not running as root). `make check`.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

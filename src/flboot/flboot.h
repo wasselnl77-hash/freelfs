@@ -1,5 +1,5 @@
 /* flboot -- the FreeLFS boot loader. Shared declarations.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLBOOT_H
 #define FLBOOT_H
 

@@ -7,7 +7,7 @@
 #
 #   FLCOMP=path  FLTHEME=path  APPS_BIN=dir with flpanel  XCLIENT=path to flcomp/tests/xclient
 #   SWITCH_OUT=DIR keeps PNG screenshots (fltheme-*.png)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))

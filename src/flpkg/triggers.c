@@ -6,7 +6,7 @@
  * With --root, a trigger runs chrooted into that root in a mount namespace
  * of its own, with /proc, /sys and /dev mounted there (tools like udev-hwdb
  * fail without /proc). The mounts vanish when the trigger exits.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "txn.h"
 
 #include <errno.h>

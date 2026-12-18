@@ -112,7 +112,7 @@ The tree has a style. Read a file of the program you change and follow it.
 
   ```c
   /* flview -- the FreeLFS image viewer ("Images")
-   * SPDX-License-Identifier: MIT
+   * SPDX-License-Identifier: Apache-2.0
    *
    * What the file does, in a few lines.
    */
@@ -159,8 +159,10 @@ Keep the subject short. An optional `Co-Authored-By:` line is fine on a commit t
 
 ## Licence
 
-- FreeLFS's own code is under the **MIT licence** (the `LICENSE` file, "Copyright (c) 2026 The FreeLFS contributors"). Each source
-  file carries `SPDX-License-Identifier: MIT`. Put that line in every new file.
+- FreeLFS's own code is under the **Apache License 2.0** (the `LICENSE` file). The `NOTICE` file credits FreeLFS
+  ("Copyright 2026 wasselnl77-hash and the FreeLFS contributors"): anyone who redistributes FreeLFS or a work based on it must
+  keep it and mark the files they changed. Releases up to preview-20261214-a5b were MIT and stay available under MIT.
+  Each source file carries `SPDX-License-Identifier: Apache-2.0`. Put that line in every new file.
 - A contribution is made under the same licence. The repository has no separate contributor licence agreement.
 - Third-party software keeps its own licence. Each recipe names it in the `license=` field (for example `Zlib`, `GPL-2.0-only`
   or `BSD-3-Clause`). Keep those fields correct when you change a recipe.

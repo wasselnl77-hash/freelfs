@@ -18,7 +18,7 @@ extern "C" {
  * - @subpage page_iface_fl_screencopy_frame - 
  * @section page_copyright_fl_screencopy Copyright
  * <pre>
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * </pre>
  */
 struct fl_screencopy_frame;

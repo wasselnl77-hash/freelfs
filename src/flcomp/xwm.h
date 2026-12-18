@@ -1,5 +1,5 @@
 /* xwm.h -- Xwayland and flcomp's X11 window manager (xwm.c, xwsel.c, xwdeco.c).
- * Included at the end of comp.h. SPDX-License-Identifier: MIT */
+ * Included at the end of comp.h. SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLCOMP_XWM_H
 #define FLCOMP_XWM_H
 

@@ -4,7 +4,7 @@
 # headless (src/flcomp/tests/apps.py's Desktop), runs the real program, checks what ends up on disk
 # and writes screenshots (PNG) when APPS_OUT is set. Samples are made with the Python standard
 # library, 7z and zstd when they are installed (those tests are skipped otherwise).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   FLARCHIVE=/path/to/flarchive FLCOMP=/path/to/flcomp APPS_OUT=docs/m7 python3 -I flarchive_test.py
 #

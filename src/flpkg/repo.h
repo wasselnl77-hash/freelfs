@@ -1,5 +1,5 @@
 /* Repositories and dependency resolution.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLPKG_REPO_H
 #define FLPKG_REPO_H
 

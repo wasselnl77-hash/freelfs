@@ -1,5 +1,5 @@
 /* Transactions: install, upgrade and remove packages as one atomic step.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLPKG_TXN_H
 #define FLPKG_TXN_H
 

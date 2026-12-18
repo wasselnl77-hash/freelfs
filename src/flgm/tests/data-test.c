@@ -1,7 +1,7 @@
 /* data-test.c -- sys.c, proc.c and startup.c against the host's /proc, /sys and a scratch
  * autostart directory. XDG_CONFIG_HOME and XDG_CONFIG_DIRS must point into a scratch dir
  * (check.sh does that). No window, no libflui.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <errno.h>
 #include <stdio.h>

@@ -5,7 +5,7 @@
  * replaced nor upgraded in this transaction. Otherwise the provider is: a
  * package of that exact name that meets the version constraint (first repo
  * in config order), else the first package whose provides meet it.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "repo.h"
 
 #include <stdlib.h>

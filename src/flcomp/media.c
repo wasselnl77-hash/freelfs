@@ -12,7 +12,7 @@
  *   XF86AudioMicMute
  *   XF86AudioPlay, XF86AudioStop, XF86AudioNext, XF86AudioPrev (the music player,
  *                                   `flmusic --ctl play-pause|stop|next|previous`, MPRIS)
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <dirent.h>

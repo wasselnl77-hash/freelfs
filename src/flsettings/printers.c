@@ -1,5 +1,5 @@
 /* printers.c -- the Printers page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * CUPS through its command-line tools only, each one a helper sequence (the window keeps drawing):
  *	lpstat -p -d                                 printers, their state and the default

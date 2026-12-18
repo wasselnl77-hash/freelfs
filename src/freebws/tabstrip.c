@@ -1,4 +1,4 @@
-/* tabstrip -- see tabstrip.h. SPDX-License-Identifier: MIT */
+/* tabstrip -- see tabstrip.h. SPDX-License-Identifier: Apache-2.0 */
 #include <math.h>
 #include <string.h>
 

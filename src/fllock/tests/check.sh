@@ -3,7 +3,7 @@
 # empty accounts, an over-long line, arguments, and that wrong tries take turns (one a second).
 # Not root: the checker reads FLLOCK_SHADOW and FLLOCK_LOCKFILE only when it is not privileged.
 # Needs openssl for the test hash. `make check`.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

@@ -1,7 +1,7 @@
 /* hw.c -- reading the computer for the Hardware app: /sys, /proc, the PCI name list (/usr/share/hwdata/pci.ids),
  * and flhw-set for the two things a normal account cannot read (the firmware lines of the kernel log, the boot
  * loader's file). Every path starts with $FLHW_ROOT (tests point it at a copied tree).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "hw.h"
 
 #include <ctype.h>

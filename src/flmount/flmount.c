@@ -35,7 +35,7 @@
  *                                    it only reads the system's state and writes new files of its own.
  *
  * Errors go to stderr with a non-zero exit. Mounts are nosuid,nodev,noexec.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include <ctype.h>
 #include <dirent.h>

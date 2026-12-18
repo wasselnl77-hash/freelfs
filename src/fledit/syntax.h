@@ -1,5 +1,5 @@
 /* syntax.h -- line-by-line syntax colouring for fledit
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * One function colours one line: it gets the state the previous line ended in
  * and the line's bytes, writes one class per byte and returns the state after

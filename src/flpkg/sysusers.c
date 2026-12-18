@@ -3,7 +3,7 @@
  * They are written straight into the root's /etc files, so this works in an
  * empty root before shadow is installed, and in a user namespace. They are
  * never removed: files owned by them may outlive the package.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "txn.h"
 
 #include <errno.h>

@@ -1,5 +1,5 @@
 /* fltheme.h -- Themes, the one place to adjust the look
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLTHEME_H
 #define FLTHEME_H

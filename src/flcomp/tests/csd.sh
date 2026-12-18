@@ -3,7 +3,7 @@
 # maximize and unmaximize, fullscreen, tiling (Super+Left), move and resize with a pointer serial. Checks what the
 # client is told (configure size and states) and where the geometry ends up on the screen (the shadow margin must stay
 # outside the work area). Headless, needs python3. `make check-csd`.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

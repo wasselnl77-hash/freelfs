@@ -12,7 +12,7 @@
  * automatic revert: ask "keep these settings?" and call `fldisplay revert` if the answer is no.
  * nightlight writes nightlight= (and the older night_light=) and the other keys to desktop.conf,
  * flcomp fades to the new state within two seconds. Exit 0 on success, errors on stderr.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <errno.h>
 #include <stdbool.h>
 #include <stdio.h>

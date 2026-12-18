@@ -1,4 +1,4 @@
-/* libdssl: value resolution (spec chapter 3, plus token map). SPDX-License-Identifier: MIT
+/* libdssl: value resolution (spec chapter 3, plus token map). SPDX-License-Identifier: Apache-2.0
  * Port of resolveValue() of resolver.js 0.16.3 with its regexes written out by hand. */
 #include "internal.h"
 #include <stdlib.h>

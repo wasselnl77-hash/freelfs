@@ -7,7 +7,7 @@
  *   complete flpkg -s '' -w 'install remove ...'    first argument
  *   complete flpkg -s remove -c 'flpkg list | cut -d" " -f1'
  *   complete cd -d                                   directories only
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <dirent.h>

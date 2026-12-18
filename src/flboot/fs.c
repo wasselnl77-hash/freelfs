@@ -1,5 +1,5 @@
 /* Files on the volume flboot was loaded from: the EFI system partition.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 static EFI_FILE_PROTOCOL *root;

@@ -1,5 +1,5 @@
 /* icons.c -- app icons for window title bars: app_id -> .desktop file -> Icon= -> PNG in the icon theme
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The same lookup as flpanel's icons.c (kept apart: flui must not depend on the panel). The .desktop file
  * is the one named app_id.desktop in the data directories, its Icon= is looked up in the icon theme

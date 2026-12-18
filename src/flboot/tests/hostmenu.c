@@ -6,7 +6,7 @@
  * SCRIPT words: s:NAME screenshot NAME.ppm of what is on screen now;
  *   d u e x: Down, Up, Enter, Esc;  t: one second passes (the countdown).
  * Prints the chosen entry (number, title, kernel command line) when the menu returns.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>

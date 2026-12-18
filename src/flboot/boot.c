@@ -1,6 +1,6 @@
 /* Starting a kernel: load its EFI stub image from the ESP, hand it the
  * command line as load options, and start it.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 EFI_STATUS boot_entry(const struct entry *e)

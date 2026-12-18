@@ -3,7 +3,7 @@
 # "+" and "-" of Across and Down and on the quick choices, then what desktop.conf says and, when flcomp's
 # tests/shmclient is there, what flcomp announces (the grid really changes). Never touches the real
 # ~/.config: HOME, XDG_CONFIG_HOME and FLUI_CONF point into a scratch directory.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   FLCOMP=path/to/flcomp FLSETTINGS=path/to/flsettings [SHMCLIENT=path/to/shmclient] \
 #   [APPS_OUT=docs/m7] [APPS_THEME=light APPS_SUFFIX=-light] python3 -I workspaces.py

@@ -1,5 +1,5 @@
 /* tagenc IN.wav OUT.ogg title artist album track -- encode WAV to Ogg Vorbis with tags
- * (a test helper: gst-launch cannot set tags). SPDX-License-Identifier: MIT */
+ * (a test helper: gst-launch cannot set tags). SPDX-License-Identifier: Apache-2.0 */
 #include <gst/gst.h>
 #include <stdio.h>
 #include <stdlib.h>

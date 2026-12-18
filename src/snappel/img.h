@@ -1,5 +1,5 @@
 /* img.h -- Snappel's pictures and the annotations on them
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef SNAPPEL_IMG_H
 #define SNAPPEL_IMG_H
 

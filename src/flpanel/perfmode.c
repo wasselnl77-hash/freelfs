@@ -3,7 +3,7 @@
  * default) switches it on while a fullscreen window is on top, on keeps it on, off never. The
  * switch here sets on, or auto when turned off; "off" can only be written by hand for now, and the
  * row then shows an off switch that turns it on.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <flui.h>
 #include <string.h>
 

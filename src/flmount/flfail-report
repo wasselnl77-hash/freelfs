@@ -8,7 +8,7 @@
 #   the path of the file in /var/log, then (if copied) a space and the path on the stick.
 # Environment (set by flmount, never by the caller): FLFAIL_UID, FLFAIL_GID, FLFAIL_OUT (tests: a
 # different /var/log), FLFAIL_SYS (tests: a different /sys), FLFAIL_STICK (tests: the stick folder).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 027
 LOGD=${FLFAIL_OUT:-/var/log}

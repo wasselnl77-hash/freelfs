@@ -1,6 +1,6 @@
 /* pages.h -- the Mouse & touchpad and Keyboard pages, the non-screen parts of Display, and the look
  * shared by the Settings pages
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef PAGES_H
 #define PAGES_H

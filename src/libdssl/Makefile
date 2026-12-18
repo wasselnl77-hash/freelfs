@@ -1,5 +1,5 @@
 # libdssl -- a native DSSL front end (DSSL to CSS). C11, no dependencies beyond libc and libm.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

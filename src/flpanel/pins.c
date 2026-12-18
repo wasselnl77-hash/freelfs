@@ -5,7 +5,7 @@
  * has no second entry (panel.c). Pin and Unpin are in the right-click menus; both write the key, which flpanel
  * (and anybody else) sees through the config watcher. A pin whose program is not installed here is skipped, not
  * removed: it comes back when the program does.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <flui.h>
 #include <stdio.h>

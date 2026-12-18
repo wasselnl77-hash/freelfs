@@ -1,5 +1,5 @@
 /* Write a sample archive to stdout, for checking it with other tar tools.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "../flpkg.h"
 
 #include <string.h>

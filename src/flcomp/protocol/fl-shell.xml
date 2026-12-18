@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <protocol name="fl_shell">
-  <copyright>SPDX-License-Identifier: MIT</copyright>
+  <copyright>SPDX-License-Identifier: Apache-2.0</copyright>
 
   <interface name="fl_shell" version="11">
     <description summary="FreeLFS desktop shell protocol">

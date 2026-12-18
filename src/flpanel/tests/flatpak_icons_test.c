@@ -1,5 +1,5 @@
 /* flatpak_icons_test.c -- every real Flatpak icon on this host must decode to something visible.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Usage: flatpak_icons_test SCRATCHDIR. HOME stays the real one (the Flatpak exports are read, never
  * written); the SVG cache goes under SCRATCHDIR. Skips when there are no Flatpak exports.

@@ -7,7 +7,7 @@
 #       (the Realtek rtw89 and some Atheros cards need it). Interfaces that were not connected before
 #       the sleep are left alone. The waiting happens in the background so the desktop is back at once;
 #       its lines go to /var/log/flpower.log.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 STATE=/run/flpower-wifi
 IWCTL=$(command -v iwctl) || { echo "wifi: no iwctl, nothing to do"; exit 0; }
 

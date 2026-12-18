@@ -1,5 +1,5 @@
 /* cmd.c -- helper programs for the Settings pages, run without blocking the window
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * seq_start runs argv lists one step after another. A step is a child whose stdout and stderr are
  * pipes read by the event loop (fl_fd_add); a timer reaps it once both pipes are closed. A step that

@@ -7,7 +7,7 @@
  * (text/uri-list, image/png, ...) go across; big transfers use INCR in both directions.
  * PRIMARY (select to copy, middle click to paste) stays among the X clients: flcomp has no
  * Wayland primary selection protocol to connect it to.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "xwm-int.h"
 
 #include <errno.h>

@@ -1,6 +1,6 @@
 #!/bin/bash
 # image-test.sh -- run flinstall-helper for real, but only on a regular file in a scratch directory.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   tests/image-test.sh SCRATCH_DIR [HELPER]
 #

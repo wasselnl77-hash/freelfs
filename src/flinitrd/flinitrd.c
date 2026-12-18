@@ -28,7 +28,7 @@
  * for devices), flive.iso=PATTERN (default freelfs-live*.iso),
  * flive.toram=0|1, flive.debug (say what is tried), flive.id=ID (only an ISO whose live/build-id is ID;
  * default: the id file /build-id packed into this initramfs by build/53-iso.sh).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include <dirent.h>
 #include <errno.h>

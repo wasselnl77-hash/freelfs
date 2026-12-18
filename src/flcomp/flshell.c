@@ -1,5 +1,5 @@
 /* fl_shell: the private protocol between flcomp and flpanel/flsettings.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 #include "fl-shell-protocol.h"
 

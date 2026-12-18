@@ -1,6 +1,6 @@
 /* popup -- a small libflui window that sits above the page as a subsurface of the browser
  * window (menus and panels have to be drawn above the page, which is a subsurface itself).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_POPUP_H
 #define FB_POPUP_H
 

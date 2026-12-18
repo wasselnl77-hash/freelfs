@@ -1,5 +1,5 @@
 /* gm.h -- General Manager, shared declarations
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef GM_H
 #define GM_H

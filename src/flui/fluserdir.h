@@ -1,5 +1,5 @@
 /* fluserdir.h -- where the user's folders are (Desktop, Documents, Downloads, Music, Pictures, Videos)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Header only, libc only. The answer is, in this order:
  *   1. XDG_<KEY>_DIR in $XDG_CONFIG_HOME/user-dirs.dirs (or ~/.config/user-dirs.dirs), when that folder exists

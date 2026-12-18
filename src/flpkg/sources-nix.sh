@@ -14,7 +14,7 @@
 #
 # On a live system without persistence /nix is in RAM: the first install asks first, with the size
 # that nix itself predicts (nix build --dry-run prints the download and unpacked sizes).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 NIX_SOCKET=${FLPKG_NIX_SOCKET:-/var/nix/daemon-socket/socket}
 

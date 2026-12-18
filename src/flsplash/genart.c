@@ -1,5 +1,5 @@
 /* genart -- renders the layers of the FreeLFS boot logo for flsplash, offline.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The three bars of docs/logo.svg (tilted 6 degrees) as beveled glossy slabs
  * with an extruded side, a soft glow, a faded mirror image on a dark floor, a

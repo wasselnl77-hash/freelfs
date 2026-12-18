@@ -6,7 +6,7 @@
  *
  *     fl_flat_draw(&ui->cv, fl_flat_named("home"), x, y, 20, active, fl_th.bg);
  *
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLFLAT_H
 #define FLFLAT_H

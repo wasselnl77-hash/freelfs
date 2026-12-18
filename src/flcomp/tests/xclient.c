@@ -14,7 +14,7 @@
  *   close          destroy the main window and exit
  * Prints: "mapped", "configure X Y W H", "button X Y ROOTX ROOTY", "key SYM", "focus in|out",
  * "enter", "delete" (WM_DELETE_WINDOW), "state ..." for _NET_WM_STATE, "paste: TEXT", "clipboard lost".
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <poll.h>
 #include <stdint.h>
 #include <stdio.h>

@@ -1,5 +1,5 @@
 /* Shell variables, function-local scopes and the positional parameters.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <stdlib.h>

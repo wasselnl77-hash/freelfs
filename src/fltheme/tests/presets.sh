@@ -1,7 +1,7 @@
 #!/bin/sh
 # fltheme without a window: presets, the user's own preset files and the GTK hints, in a scratch
 # HOME (nothing outside it is written). `make check`.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT

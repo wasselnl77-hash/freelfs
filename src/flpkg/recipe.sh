@@ -9,7 +9,7 @@
 # Output records are "key<TAB>value<NUL>", one per scalar and one per array
 # element. flpkg sets srcdir, pkgdir, startdir, worksrc and the build
 # environment before calling "run".
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 scalars=(pkgbase version release summary url worksrc build_style jobs)
 arrays=(pkgname arch license groups source sha256 depends makedepends

@@ -7,7 +7,7 @@
 #
 # GM_SYSROOT: when the binaries were built against a sysroot, they run through its ld.so.
 # HOME and XDG_* point into a scratch directory; only processes this script started are signalled.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 [ -x "$FLCOMP" ] || { echo "set FLCOMP to a built flcomp"; exit 2; }

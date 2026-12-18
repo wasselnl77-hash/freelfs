@@ -9,7 +9,7 @@
  *   - on a real GPU, buffers with a tiled or compressed layout are imported as
  *     an EGLImage and drawn by the GPU into linear memory (gl.c).
  * Compositing stays on the CPU in both cases.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <drm_fourcc.h>

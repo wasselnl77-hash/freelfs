@@ -1,5 +1,5 @@
 /* flui.h -- libflui, the FreeLFS desktop toolkit
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Immediate-mode widgets drawn on the CPU into wl_shm buffers (ARGB8888).
  * A window has a draw callback; every input event runs it once, and the

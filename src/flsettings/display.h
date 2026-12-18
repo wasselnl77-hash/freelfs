@@ -1,5 +1,5 @@
 /* display.h -- the Display page of flsettings: screens (fldisplay), night light, brightness, wallpaper
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef DISPLAY_H
 #define DISPLAY_H

@@ -3,7 +3,7 @@
  * fl_screencopy capture_window on a connection of its own (like Snappel's cap.c), so it is a plain blocking
  * call; the compositor copies the window even when it is covered. The picture is scaled down at once (an
  * area average, no filter library) and the full-size copy is dropped, so a thumbnail costs 160x100x4 bytes.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <fcntl.h>
 #include <stdint.h>

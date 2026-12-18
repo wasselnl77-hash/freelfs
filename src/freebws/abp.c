@@ -1,4 +1,4 @@
-/* abp -- see abp.h. SPDX-License-Identifier: MIT
+/* abp -- see abp.h. SPDX-License-Identifier: Apache-2.0
  *
  * Site table format (abp_site_table), UTF-8 text, one fact per line, sorted by key
  * (byte order), lines of one key in the order of the lists:

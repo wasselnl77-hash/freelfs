@@ -10,7 +10,7 @@
  * The power button (power_key_action=ask) opens "Power": Sleep (Enter), Restart, Shut down, Cancel. Sleep runs at once
  * (`flpower suspend`, battery.c); Restart and Shut down go on to the countdown above.
  * Keys: Enter does the main button, Esc cancels.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <errno.h>
 #include <fcntl.h>

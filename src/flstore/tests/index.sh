@@ -1,7 +1,7 @@
 #!/bin/sh
 # flstore: the catalog indexer on a small appstream file. No network, no display, no root.
 # usage: tests/index.sh PATH-TO-FLSTORE   (a sysroot build may be run through its ld.so: FLSTORE_RUN=...)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 bin=${1:-./flstore}
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

@@ -1,5 +1,5 @@
 /* Reading .flpkg files: metadata and manifest up front, then the payload.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <errno.h>

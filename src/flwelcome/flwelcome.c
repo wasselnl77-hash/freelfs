@@ -1,5 +1,5 @@
 /* flwelcome -- the welcome window shown at login
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The mascot (Captain Captain), "Thanks for trying FreeLFS!", the version from /etc/os-release, how much
  * memory the system uses right now (live), a grid of buttons (Getting started, Settings, Store, Manual,

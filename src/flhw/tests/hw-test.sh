@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Hardware app's reading of a fake computer (tests/mkfake.sh): devices, drivers, problems, battery, report.
 # usage: tests/hw-test.sh   (from src/flhw; host gcc, no libflui needed)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -u
 cd "$(dirname "$0")/.."
 w=$(mktemp -d)

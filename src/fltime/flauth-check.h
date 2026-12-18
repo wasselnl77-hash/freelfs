@@ -18,7 +18,7 @@
  *
  * Tests (only for a process that is not setuid root, i.e. geteuid() != 0): FLAUTH_DIR, FLAUTH_SHADOW,
  * FLAUTH_LIVE (the live marker path), FLAUTH_USER (the account name). A setuid copy ignores all of them.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLAUTH_CHECK_H
 #define FLAUTH_CHECK_H
 #include <fcntl.h>

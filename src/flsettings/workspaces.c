@@ -1,5 +1,5 @@
 /* workspaces.c -- the Workspaces page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * How many workspaces the desktop has, as a grid: "Across" and "Down" steppers (1 to 8 each), the
  * total with a small picture of the grid, and quick choices (1, 2, 4, 6, 8). Everything is the one key

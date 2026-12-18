@@ -16,7 +16,7 @@
  * Tests (not as root): FLAUTH_SHADOW=FILE, FLAUTH_DIR=DIR, FLAUTH_DIALOG=PROGRAM, FLAUTH_LIVE=PATH, FLAUTH_USER=NAME
  * replace /etc/shadow, /run/flauth, /usr/libexec/flauth-dialog, /run/live and the account name; a privileged copy
  * ignores them.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include "flauth-check.h"
 

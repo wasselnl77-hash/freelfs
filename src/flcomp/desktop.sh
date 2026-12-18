@@ -1,5 +1,5 @@
 # Start the desktop on tty1 for ordinary users (installed by flcomp).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Not exec: if flcomp fails to start you land in the shell (after the crash
 # screen, flcrash) instead of a login prompt that comes straight back. Ctrl-Alt-Backspace and

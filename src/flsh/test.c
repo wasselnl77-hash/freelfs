@@ -1,5 +1,5 @@
 /* The test (and [) builtin.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <stdlib.h>

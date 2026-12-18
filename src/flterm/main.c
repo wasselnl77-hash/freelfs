@@ -1,5 +1,5 @@
 /* flterm -- the FreeLFS terminal
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * A window from libflui around the emulator in term.c, a pty and flsh (or the command after -e).
  * Tabs (Ctrl+Shift+T), search in the scrollback (Ctrl+Shift+F), zoom (Ctrl +/-/0), mouse reporting for

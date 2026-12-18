@@ -1,5 +1,5 @@
 /* flpkg command line: subcommands, with pacman-style flags as aliases.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <stdlib.h>

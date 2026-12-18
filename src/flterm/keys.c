@@ -1,5 +1,5 @@
 /* keys.c -- what a key press and a mouse event send to the program (no UI, no flui)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Keys: xterm sequences (arrows, Home/End, PageUp/Down, F1-F20 with modifiers as CSI 1;5A, Alt as an ESC
  * prefix, Ctrl+key as control codes, Backspace = DEL), application cursor and keypad modes, the kitty keyboard

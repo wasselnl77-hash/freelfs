@@ -1,5 +1,5 @@
 /* flportal -- shared declarations
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLPORTAL_H
 #define FLPORTAL_H

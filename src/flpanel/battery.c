@@ -1,5 +1,5 @@
 /* battery.c -- the battery: reading, the flyout, power saving, low battery warnings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Reading: /sys/class/power_supply/BAT* (every battery added up, so two-battery laptops show
  * one level), AC from the Mains supplies. $FLPANEL_POWER_SUPPLY names another directory (tests).

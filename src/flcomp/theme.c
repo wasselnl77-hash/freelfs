@@ -9,7 +9,7 @@
  *
  * Its own inotify watch on desktop.conf, so config.c stays as it is. A wallpaper change
  * reloads and repaints at once; an accent change shows the next time something is drawn.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <stdio.h>

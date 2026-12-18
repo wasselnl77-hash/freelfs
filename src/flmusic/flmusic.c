@@ -1,5 +1,5 @@
 /* flmusic -- the FreeLFS music player ("Music")
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * A library of ~/Music read by tags (albums, artists, songs), a queue, GStreamer
  * playback (playbin) and an MPRIS service on the session bus so media keys and

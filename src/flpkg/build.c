@@ -4,7 +4,7 @@
  * unpacks them, runs prepare/build/check and one package function per
  * package name in a clean environment, cleans up each package root (strip,
  * .la files, forbidden paths) and archives it.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <ctype.h>

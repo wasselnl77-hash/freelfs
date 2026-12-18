@@ -3,7 +3,7 @@
 # auto-indent, bracket matching, the remembered session, a big file. Starts flcomp with
 # FLCOMP_HEADLESS (like src/flcomp/tests/apps.py, whose Desktop class this uses), types and
 # clicks through FLCOMP_TEST_FIFO, checks what ended up on disk, writes screenshots (PNG).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   FLEDIT=/path/to/fledit FLCOMP=/path/to/flcomp APPS_OUT=docs/m7 python3 -I fledit_test.py
 #

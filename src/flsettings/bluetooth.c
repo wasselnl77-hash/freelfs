@@ -1,5 +1,5 @@
 /* bluetooth.c -- the Bluetooth page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Only bluetoothctl (BlueZ) is used: show, devices, info MAC, power on|off, --timeout 10 scan on,
  * pair, trust, connect, disconnect, remove. Each one is a helper sequence, so the window keeps drawing.

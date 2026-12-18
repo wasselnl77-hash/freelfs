@@ -13,7 +13,7 @@
  * written by flcomp itself after every fl_shell output_configure (fldisplay) and read again at
  * start and on hotplug. The old keys mode= and scale= still apply to the primary output while
  * it has no output.NAME entry.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 #include "fl-shell-protocol.h"
 

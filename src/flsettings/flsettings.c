@@ -1,5 +1,5 @@
 /* flsettings -- theme, panel labels, keyboard, Wi-Fi
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Pages behind a sidebar: General (below), Display (display.c: screens, night light, brightness,
  *   wallpaper), Power (pages.c: lid, power button, battery, idle sleep), Mouse & touchpad and

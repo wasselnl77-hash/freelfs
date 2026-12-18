@@ -1,5 +1,5 @@
 /* flcrash -- the "Something went wrong" screen
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Shown by /etc/profile.d/desktop.sh when flcomp ends in a way it should not
  * (killed by a signal, or a non-zero status). No compositor is left at that

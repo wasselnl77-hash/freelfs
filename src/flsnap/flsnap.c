@@ -1,5 +1,5 @@
 /* flsnap -- btrfs snapshots of the root file system (the @snapshots layout)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   flsnap create [--reason TEXT] [--packages FILE] [--auto]
  *   flsnap list [--machine]          flsnap show N      flsnap status

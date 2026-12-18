@@ -19,7 +19,7 @@
  *     again, so the picture is the same either way.
  * Not done: handing a client's dmabuf to a KMS plane (real direct scanout). That needs the
  * dmabuf kept alive until the next flip and an atomic-modeset backend: see docs/E2-GAMING.md.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <stdio.h>

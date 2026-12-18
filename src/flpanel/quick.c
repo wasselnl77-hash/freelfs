@@ -10,7 +10,7 @@
  * "Display settings..." (flsettings --page display). There is no fldisplay program: the key is
  * written directly.
  * Keys: Esc closes a flyout. Clicks outside close it (flyout_dismissed, panel_flyouts_close).
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <dirent.h>
 #include <errno.h>

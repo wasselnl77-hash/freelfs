@@ -1,5 +1,5 @@
 /* flterm.h -- the terminal emulator core (no UI in here)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLTERM_H
 #define FLTERM_H

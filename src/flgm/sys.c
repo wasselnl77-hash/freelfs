@@ -1,5 +1,5 @@
 /* sys.c -- machine-wide numbers from /proc and /sys, and number formatting
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "gm.h"
 

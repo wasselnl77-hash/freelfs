@@ -10,7 +10,7 @@
  *                   where sig signs BLAKE2b-512(file), then
  *                   "trusted comment: TEXT" and base64(global[64]) where
  *                   global signs sig[64] || TEXT.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "sign.h"
 
 #include <dirent.h>

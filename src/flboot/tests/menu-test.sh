@@ -2,7 +2,7 @@
 # Headless test of the boot menu: flboot's real menu code on a stand-in firmware
 # (tests/hostmenu.c). Writes screenshots when given a directory.
 # usage: tests/menu-test.sh [SHOTDIR]   (from src/flboot; FONT= the psfu font)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -u
 cd "$(dirname "$0")/.."
 shots=${1:-}

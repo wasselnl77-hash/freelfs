@@ -1,7 +1,7 @@
 #!/bin/sh
 # xdg-decoration: a client that asks for server-side (or does not choose) gets flcomp's title bar and frame; a client
 # that asks for client-side keeps its own; the title bar menu opens on a right click. Headless, needs python3.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

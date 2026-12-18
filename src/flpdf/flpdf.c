@@ -1,5 +1,5 @@
 /* flpdf -- the FreeLFS document viewer ("Documents")
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * PDF (and whatever else MuPDF opens: XPS, EPUB, CBZ) on libflui. Continuous
  * vertical scrolling, zoom, fit width / fit page, a table of contents,

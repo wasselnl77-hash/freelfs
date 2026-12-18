@@ -1,5 +1,5 @@
 /* internal.h -- libflui internals
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLUI_INTERNAL_H
 #define FLUI_INTERNAL_H

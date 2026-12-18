@@ -1,5 +1,5 @@
 /* notify.c -- notifications: the D-Bus service, the cards, the notification centre
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The panel owns org.freedesktop.Notifications on the session bus (spec 1.2: Notify,
  * CloseNotification, GetCapabilities, GetServerInformation, NotificationClosed,

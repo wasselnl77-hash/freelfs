@@ -1,5 +1,5 @@
 /* flpanel.h -- shared between the panel and the start menu
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLPANEL_H
 #define FLPANEL_H

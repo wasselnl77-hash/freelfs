@@ -1,5 +1,5 @@
 /* presets.c -- named looks: three built in, the user's own as small files
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * A theme is a set of desktop.conf keys (theme_keys below). Applying one writes them to
  * desktop.conf in a single write; a value of NULL removes the key, which is the default.

@@ -1,5 +1,5 @@
 /* about.c -- the About page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The system in a few lines (release, kernel, processor, memory, machine, graphics) and one button,
  * "Save a report": it runs `flreport -q` (src/flreport) in the background, which collects logs,

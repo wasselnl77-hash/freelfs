@@ -1,5 +1,5 @@
 /* flportal -- the app chooser and the Allow / Deny question
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * AppChooser: what OpenURI shows when a link or file has no single obvious program. A list of
  * the programs that have a .desktop file; the ones the frontend recommends (they handle the

@@ -2,7 +2,7 @@
  * the settings), a list the toolbar panel and freebws://downloads show, cancel, retry (the WPE
  * API cannot resume a download), open and show in folder. The list (names, addresses, state)
  * is kept in downloads.json in the data directory.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_DOWNLOADS_H
 #define FB_DOWNLOADS_H
 

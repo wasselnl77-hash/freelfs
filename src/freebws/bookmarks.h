@@ -1,7 +1,7 @@
 /* bookmarks -- FreeBWS bookmarks: a tree of folders and links, kept as JSON in the data
  * directory (bookmarks.json), imported from Netscape HTML bookmark files (what Firefox and
  * Chromium export). Items directly under the root (parent 0) are the ones on the bar.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_BOOKMARKS_H
 #define FB_BOOKMARKS_H
 

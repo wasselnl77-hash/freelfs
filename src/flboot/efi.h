@@ -1,5 +1,5 @@
 /* The parts of the UEFI specification flboot uses, written from the spec.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLBOOT_EFI_H
 #define FLBOOT_EFI_H
 

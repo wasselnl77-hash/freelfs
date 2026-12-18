@@ -1,5 +1,5 @@
 /* mpris.h -- the MPRIS (org.mpris.MediaPlayer2) service of flmusic, on libdbus
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef MPRIS_H
 #define MPRIS_H

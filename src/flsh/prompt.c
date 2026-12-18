@@ -5,7 +5,7 @@
  *
  * PS1, when set, replaces it (with \u \h \w \W \$ \n \e and $expansions),
  * and a function named flsh_prompt replaces both: its output is the prompt.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <limits.h>

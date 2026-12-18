@@ -30,7 +30,7 @@
  *
  * FLCOMP_ANIM_LOG=1 prints, after each burst of motion, how many frames it took, the interval
  * between frames and the time spent drawing (tests/anim.sh reads that).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <math.h>

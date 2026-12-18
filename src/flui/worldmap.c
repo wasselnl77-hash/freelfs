@@ -1,5 +1,5 @@
 /* worldmap.c -- time zones from tzdata, a flat world map and a city search
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The map is drawn by our own code from worldmap_data.c (Natural Earth 1:110m,
  * public domain, converted by tools/mkworldmap.py) in the Natural Earth

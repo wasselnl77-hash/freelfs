@@ -1,5 +1,5 @@
 /* ui.c -- widgets
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Immediate mode: each call draws the widget and reports what happened to it
  * in this pass. State that has to survive (focus, the text cursor, the

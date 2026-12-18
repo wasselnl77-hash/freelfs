@@ -1,5 +1,5 @@
 /* wsmenu.c -- the pager's right-click menu: overview, add or remove a workspace, workspace settings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * A small flat popup above the pager (fl_shell set_flyout, like the volume flyout). "Add workspace"
  * and "Remove workspace" change workspaces=COLSxROWS in desktop.conf through libflui's fl_conf_set,

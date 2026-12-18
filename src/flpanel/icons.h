@@ -1,5 +1,5 @@
 /* icons.h -- app icons from the freedesktop icon themes (icons.c)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef FLPANEL_ICONS_H
 #define FLPANEL_ICONS_H

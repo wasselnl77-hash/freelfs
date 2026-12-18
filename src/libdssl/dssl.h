@@ -10,7 +10,7 @@
  * bytes, truncated files); out of memory and the size limits make dssl_parse() return NULL.
  * Not thread-safe per object; distinct sheets and contexts may be used from distinct threads.
  *
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef DSSL_H
 #define DSSL_H

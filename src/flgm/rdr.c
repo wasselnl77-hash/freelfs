@@ -1,5 +1,5 @@
 /* rdr.c -- the reads of /proc that can block, done on a worker thread with a timeout
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * /proc/PID/cmdline and /proc/PID/smaps_rollup take the process's mm lock. A process stuck in a
  * hung page fault (NFS, FUSE, a USB disk gone away) holds that lock, so reading its cmdline or

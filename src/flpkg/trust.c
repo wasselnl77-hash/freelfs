@@ -20,7 +20,7 @@
  * trusted (retire-old). From the first sync that sees it, both keys are
  * trusted; after retire-old only the new one is. Retirements are kept in
  * keys/retire.list ("KEYID EPOCH").
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "db.h"
 #include "sign.h"
 

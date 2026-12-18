@@ -2,7 +2,7 @@
  * Host test, no display. desktop.conf is a variable here (the stubs stand for libflui's conf), and
  * one "frame" is what fltheme's page_colours does with the field. Run with an absolute, empty
  * scratch directory: ./tests/accent "$(mktemp -d)". Exit status 1 on a failure.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "../presets.c"
 
 static char *conf_accent; /* accent= in desktop.conf, NULL when unset */

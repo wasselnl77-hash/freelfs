@@ -1,5 +1,5 @@
 /* Ed25519 signatures in minisign's file formats.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLPKG_SIGN_H
 #define FLPKG_SIGN_H
 

@@ -6,7 +6,7 @@
 #   - the release drops: drop, the data, finished; the icon is drawn at the pointer
 #   - a receiver that refuses gets no drop; the source is cancelled
 #   - Esc cancels a drag; a receiver that only allows copy gets copy
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

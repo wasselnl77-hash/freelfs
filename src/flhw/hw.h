@@ -1,6 +1,6 @@
 /* hw.h -- what the Hardware app knows about the computer, read from /sys and /proc (no root needed), plus the
  * firmware lines and advanced settings flhw-set gives.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLHW_HW_H
 #define FLHW_HW_H
 #include <stdio.h>

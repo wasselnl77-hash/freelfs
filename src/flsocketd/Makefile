@@ -1,5 +1,5 @@
 # flsocketd -- start a daemon when someone connects to its socket
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

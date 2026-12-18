@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # mkworldmap.py -- turn Natural Earth 1:110m shapefiles into worldmap_data.c
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Source data (public domain, no attribution required; "Made with Natural
 # Earth. Free vector and raster map data @ naturalearthdata.com"):

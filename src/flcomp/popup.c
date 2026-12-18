@@ -5,7 +5,7 @@
  *   - the clipboard history: hold Ctrl+V (seat.c), pick an entry with the arrow keys and Enter or a click.
  * It also draws the outline that shows where a window dragged to a screen edge will land.
  * While a popup is open it takes the keyboard and the pointer; Escape or a click outside closes it.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <stdio.h>

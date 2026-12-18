@@ -4,7 +4,7 @@
  *   gate-probe spawn CLASS   the answer for a child of this program (its parent is this program's executable)
  *   gate-probe gate CLASS    what a helper does: allowed (prints 1), or starts flauth (-DFLAUTH_BIN=...) which
  *                            runs this program again with the same arguments; the second run prints 1
- * Prints 1 (allowed) or 0 (refused). SPDX-License-Identifier: MIT */
+ * Prints 1 (allowed) or 0 (refused). SPDX-License-Identifier: Apache-2.0 */
 #include "../flauth-check.h"
 
 #include <sys/wait.h>

@@ -9,7 +9,7 @@
  * permissions and location. A folder's size is counted in a child process (fork, no exec): the
  * window says "Counting..." until the child writes its total on a pipe. One window at a time; its
  * close button, Esc or Enter closes it, and a count still running is killed with it.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <dirent.h>
 #include <errno.h>

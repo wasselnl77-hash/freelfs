@@ -1,6 +1,6 @@
 /* Jobs: waiting for processes and, in interactive shells, job control
  * (process groups, the terminal's foreground group, stop and continue).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <errno.h>

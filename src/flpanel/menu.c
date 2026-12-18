@@ -1,5 +1,5 @@
 /* menu.c -- the start menu: search, categories, programs, session buttons
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Programs come from the .desktop files in the applications directory of
  * every data directory of the XDG spec: $XDG_DATA_HOME (default

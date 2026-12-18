@@ -1,5 +1,5 @@
 /* flnotify -- send a desktop notification from a script, like notify-send
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   flnotify [options] SUMMARY [BODY]
  *     -a, --app NAME         the sender's name shown on the card (default: flnotify)

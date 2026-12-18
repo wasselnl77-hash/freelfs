@@ -1,7 +1,7 @@
 /* Small helpers: memory, strings, version comparison, output.
  * There is no C library here; gcc may still emit calls to memcpy, memset,
  * memmove and memcmp, so those are defined too.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 void *memcpy(void *dst, const void *src, size_t n)

@@ -1,5 +1,5 @@
 /* flsplash -- the FreeLFS boot screen. Runs as root from rc.sysinit.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Two styles, chosen by /etc/freelfs/splash.conf (splash=flat or splash=legacy;
  * a missing or unreadable file means flat, the default):

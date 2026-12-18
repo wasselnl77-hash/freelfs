@@ -1,5 +1,5 @@
 /* wifi.c -- the Wi-Fi page: iwd's D-Bus API (net.connman.iwd) through libdbus
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * One private connection to the system bus, polled by flui's event loop (the
  * bus socket is an fd there, so an idle page costs nothing). The page keeps a

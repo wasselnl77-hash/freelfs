@@ -1,5 +1,5 @@
 /* printers.h -- the Printers page of flsettings (CUPS command-line tools)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef PRINTERS_H
 #define PRINTERS_H

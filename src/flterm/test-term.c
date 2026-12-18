@@ -1,6 +1,6 @@
 /* test-term.c -- feeds byte strings to the emulator and the key/mouse encoders, checks screen and replies.
  * Host-side, no window: make check. Every check can fail.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "flterm.h"
 

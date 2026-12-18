@@ -3,7 +3,7 @@
 # indexes, untrusted or tampered repos, install by name with dependencies,
 # providers, groups, --needed, upgrade with replaces, remove --recursive.
 # usage: tests/test-repo.sh   (from src/flpkg, after make)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 set -u
 cd "$(dirname "$0")/.."

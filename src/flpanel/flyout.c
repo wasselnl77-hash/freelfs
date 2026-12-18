@@ -1,5 +1,5 @@
 /* flyout.c -- the volume flyout: slider, percent and a mute button
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * A small flat popup above the volume icon (fl_shell set_flyout), drawn like
  * the start menu: panel colour, accent top edge, hairlines. Everything it

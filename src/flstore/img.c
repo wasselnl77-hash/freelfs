@@ -1,5 +1,5 @@
 /* img.c -- decode PNG, JPEG and WebP for the store, scaled down at once
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Icons and screenshots come from Flathub as PNG (some as JPEG or WebP). They are decoded, box-filtered
  * down to the size they are shown at and kept premultiplied, so a screenshot costs w*h*4 bytes of the

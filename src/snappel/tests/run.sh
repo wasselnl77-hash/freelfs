@@ -6,7 +6,7 @@
 #   - --region: the overlay, a selection, Save; Esc is exit 1 with --output; Copy puts image/png on
 #     the clipboard; --window: a click on a window gets that window alone
 #   - the Snappel window: Full screen, then Box in the editor, Save: the red box is in the file
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 ulimit -c 0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)

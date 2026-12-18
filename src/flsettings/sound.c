@@ -1,5 +1,5 @@
 /* sound.c -- the Sound page: the output list and the volume slider
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Outputs: audioout.h (`flaudio list` / `flaudio set`, see src/flaudio). Some laptops never report a plugged
  * headphone jack, so the page lists every output of the sound card, also ones that say "nothing connected",

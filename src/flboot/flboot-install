@@ -9,7 +9,7 @@
 # as root=. DIR defaults to /boot, where FreeLFS mounts the ESP. With
 # --update (as flpkg's trigger runs it), a system without an ESP is left
 # alone.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -eu
 
 # the console in the FreeLFS colours (the boot menu's palette)

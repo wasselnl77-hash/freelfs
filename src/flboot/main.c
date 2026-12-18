@@ -1,5 +1,5 @@
 /* flboot -- the FreeLFS boot loader: shows the menu, starts the kernel.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 EFI_HANDLE image_handle;

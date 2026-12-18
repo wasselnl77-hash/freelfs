@@ -1,5 +1,5 @@
 # flreport -- collects logs and hardware info into ~/freelfs-report-DATE.tar.gz
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 PREFIX ?= /usr
 DESTDIR ?=
 

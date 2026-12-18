@@ -6,7 +6,7 @@
 #
 # Motion is slowed down with animation_speed=0.1 (ten times as long) so that a screenshot can catch
 # a frame in the middle of it; the pacing run uses the real speed.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

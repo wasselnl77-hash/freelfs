@@ -1,5 +1,5 @@
 /* flinstall -- the FreeLFS installer window ("FreeLFS install")
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Steps: language, keyboard, Wi-Fi, hardware check, disk, account, time zone, summary, install.
  * The window never touches a disk. It starts flinstall-helper (setuid root for the

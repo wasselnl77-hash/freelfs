@@ -1,5 +1,5 @@
 /* flarchive -- Archives: open, browse and extract zip, tar.*, 7z, rar and more; create zip and tar.zst
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   flarchive [ARCHIVE]              browse an archive
  *   flarchive --extract-here ARCHIVE...

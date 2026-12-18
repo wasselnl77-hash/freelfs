@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Headless test of the Software Store: flcomp with FLCOMP_HEADLESS, the store against real Flathub data
 # (appstream, icons, screenshots over the network) and stand-ins for flatpak, flpkg and flpkg-seat.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   STORE_BIN=/path/to/flstore STORE_RUN=wrapper-that-runs-sysroot-binaries FLCOMP=... \
 #   STORE_APPSTREAM=appstream.xml.gz (optional: skips the 11 MB download) \

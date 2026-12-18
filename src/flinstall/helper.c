@@ -1,5 +1,5 @@
 /* flinstall-helper -- the privileged half of the FreeLFS installer
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Talks to the installer window in lines over stdin and stdout (see README).
  * It runs as root on the live system: installed setuid root for the group seat

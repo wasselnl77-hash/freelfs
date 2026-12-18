@@ -3,7 +3,7 @@
  * wipes it. Only flauth starts this program.
  *
  *   flauth-dialog [--reason TEXT] [--error TEXT] [--user NAME]
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include <flui.h>
 #include <stdio.h>

@@ -1,5 +1,5 @@
 /* store.h -- flstore's parts: images (img.c) and the Flathub catalog index (index.c)
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef STORE_H
 #define STORE_H
 

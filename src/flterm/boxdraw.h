@@ -1,5 +1,5 @@
 /* boxdraw.h -- cell-exact drawing of box drawing, block, braille and powerline characters
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef BOXDRAW_H
 #define BOXDRAW_H

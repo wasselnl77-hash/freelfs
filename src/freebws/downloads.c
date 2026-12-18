@@ -1,4 +1,4 @@
-/* downloads -- see downloads.h. SPDX-License-Identifier: MIT */
+/* downloads -- see downloads.h. SPDX-License-Identifier: Apache-2.0 */
 #include "downloads.h"
 
 #include <errno.h>

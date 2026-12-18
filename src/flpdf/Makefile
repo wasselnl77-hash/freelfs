@@ -1,5 +1,5 @@
 # flpdf -- the document viewer (PDF, XPS, EPUB, CBZ through MuPDF)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

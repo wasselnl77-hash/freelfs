@@ -1,5 +1,5 @@
 # flinstall -- the FreeLFS installer: the window (flinstall) and its privileged helper
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

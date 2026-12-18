@@ -3,7 +3,7 @@
 #   1. on the old preferred mode, nothing chosen in Settings: it switches;
 #   2. a mode chosen in Settings (output.NAME saved in desktop.conf): it stays, and the log says why;
 #   3. a second resize follows too.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 fails=0
 ok() { echo "ok   $1"; }

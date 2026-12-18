@@ -5,7 +5,7 @@
  * Every change fades over 2 s. The colour factors go to the CRTCs' gamma tables
  * (backend_tint, drm.c); an output whose CRTC has none (virtio-gpu, simpledrm) gets the same
  * factors in the copy to the screen instead. flcomp.log says which, once per fade.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <math.h>

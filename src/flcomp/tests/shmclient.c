@@ -7,7 +7,7 @@
  * -a: ARGB with that alpha (0-255), premultiplied.
  * -L: be the lock screen (fl_shell lock, version 4), full output; "unlock:1" in -C unlocks;
  * -N: be the notification cards (set_notifications): left half opaque, right half transparent.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <poll.h>
 #include <stdint.h>
 #include <stdio.h>

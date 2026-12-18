@@ -1,5 +1,5 @@
 /* audioout.h -- the sound outputs for flpanel (volume flyout) and flsettings (Sound page): asks `flaudio`
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * ONE FILE, THREE COPIES: src/flaudio/audioout.h.in is the source; src/flpanel/audioout.h and
  * src/flsettings/audioout.h are copies (each recipe only packs its own directory); `make -C src/flaudio check`

@@ -1,5 +1,5 @@
 /* flhw-set -- the privileged half of the Hardware app (flhw): its advanced options.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Installed setuid root and runnable only by the group seat (mode 4750), like fltime-set. Two commands only read and
  * need no password; the others change how the computer starts and ask for the person's password every time (flauth,

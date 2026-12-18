@@ -1,7 +1,7 @@
 /* wl_compositor, wl_surface, wl_region, wl_subcompositor.
  * Client buffers are copied into our own pixel store at commit and released
  * at once, so clients never wait for a buffer.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <stdlib.h>

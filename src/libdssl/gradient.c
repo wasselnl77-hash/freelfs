@@ -1,6 +1,6 @@
 /* libdssl: gradient: and gradient-text: (spec 6.6, PRP-23 to PRP-33). Port of buildGradientParts()
  * and friends of resolver.js 0.16.3, with the engine's regexes written out by hand.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "internal.h"
 
 static void gerr(VC *vc, sp msg, const char *hint)

@@ -21,7 +21,7 @@
  * visible to WebKit (it throttles them) and are discarded (web view destroyed,
  * session state kept, reloaded when selected) after a while or when memory runs
  * low. Memory settings: see "memory" below. DSSL: see the DSSL section.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <errno.h>
 #include <glib-unix.h>
 #include <math.h>

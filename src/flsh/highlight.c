@@ -3,7 +3,7 @@
  *
  * The colours are the 16 standard ANSI ones, so the terminal's theme
  * decides the exact shades (the FreeLFS terminal uses the flboot palette).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <dirent.h>

@@ -1,6 +1,6 @@
 /* boxdraw.c -- box drawing, block elements, braille and a few powerline shapes drawn from the cell size,
  * not from the font: a font's glyphs leave gaps between rows (the line height is bigger than the glyph) and
- * between columns, which breaks the borders of every TUI. SPDX-License-Identifier: MIT
+ * between columns, which breaks the borders of every TUI. SPDX-License-Identifier: Apache-2.0
  */
 #include "boxdraw.h"
 

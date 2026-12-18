@@ -6,7 +6,7 @@
  * '2' unquoted from an expansion. Field splitting only cuts at '2'
  * characters, globbing ignores the special meaning of '1' characters, and
  * the quotes themselves are never copied, which is the quote removal.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <dirent.h>

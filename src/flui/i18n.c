@@ -1,5 +1,5 @@
 /* i18n.c -- translation catalogs: fl_tr(), fl_trn(), the desktop language
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The source language is English (en_US): the English text of a string IS its key, so a missing catalog,
  * a missing entry or the language "en_US" costs nothing and shows the English. A catalog is the text file

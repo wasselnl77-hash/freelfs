@@ -1,6 +1,6 @@
 /* The graphical console: the firmware's framebuffer (GOP) and a bitmap
  * font, scaled up on large screens.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 extern const int font_rowbytes;

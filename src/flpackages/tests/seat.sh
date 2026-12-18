@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tests for flpkg-seat: builds it with a stand-in for flpkg that prints what
 # it got, and feeds it good and bad names. Needs no root (the build skips the
-# setuid steps). SPDX-License-Identifier: MIT
+# setuid steps). SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

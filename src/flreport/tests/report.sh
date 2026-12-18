@@ -1,6 +1,6 @@
 #!/bin/sh
 # flreport on a scratch home: the archive exists, holds the sections, and a planted log is in it.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT

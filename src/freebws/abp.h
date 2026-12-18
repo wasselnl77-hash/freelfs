@@ -9,7 +9,7 @@
  *     rules, scriptlet calls, and the per-site switches of the lists
  *     (@@...$elemhide, $generichide, $document)
  * What WebKit's matcher cannot express is skipped and counted in abp_stats.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_ABP_H
 #define FB_ABP_H
 

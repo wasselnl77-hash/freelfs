@@ -4,7 +4,7 @@
  * ./genlockfont /usr/share/fonts/ibm-plex/IBMPlexSans-Regular.otf > ../lockfont.h
  * Two sizes of one face, ASCII 32..126, 2 bits per pixel (alpha 0, 85, 170, 255), packed
  * four to a byte, row after row of one cell.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include <stdio.h>
@@ -67,7 +67,7 @@ int main(int argc, char **argv)
 		fprintf(stderr, "usage: genlockfont FONT.otf > lockfont.h\n");
 		return 1;
 	}
-	printf("/* lockfont.h -- made by tools/genlockfont.c, do not edit. SPDX-License-Identifier: MIT */\n\n");
+	printf("/* lockfont.h -- made by tools/genlockfont.c, do not edit. SPDX-License-Identifier: Apache-2.0 */\n\n");
 	emit(face, "LF_BODY", 18, 20, 26, 20, NULL);
 	emit(face, "LF_HEAD", 44, 48, 62, 48, "Screnlokd ");
 	return 0;

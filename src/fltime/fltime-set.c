@@ -1,5 +1,5 @@
 /* fltime-set -- the few privileged things Settings does about the time.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Installed setuid root and runnable only by the group seat (mode 4750), like
  * flpower, so the Settings app can do this after the person's password (flauth). It accepts

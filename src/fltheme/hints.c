@@ -1,5 +1,5 @@
 /* hints.c -- tell GTK (and so Flatpak apps) about the colour scheme and the UI font
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * GTK 3 and 4 read $XDG_CONFIG_HOME/gtk-3.0/settings.ini and gtk-4.0/settings.ini; Flatpak shows
  * both read-only to every app. Two keys are written, in [Settings], and nothing else of an

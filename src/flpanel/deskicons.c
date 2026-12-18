@@ -13,7 +13,7 @@
  * Trash, Properties (fileinfo.c). The desktop menu: wallpaper and display settings (flsettings).
  * Not done: the drop of files from Files (flui and flcomp have no drag and drop yet: the target
  * side is desk_import_uris, the source side is Files' own drag), desktop icons dragged into Files.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <dirent.h>
 #include <errno.h>

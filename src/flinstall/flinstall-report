@@ -9,7 +9,7 @@
 # Prints one line to stdout: the path in /var/log, then (if copied) a space and the path on the stick.
 # Environment (set by the helper; tests may set the others when not running setuid): FLINST_UID, FLINST_GID,
 # FLINST_LOG (the install log), FLINST_OUT (a different /var/log), FLINST_STICK (the stick folder), FLINST_SYS.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 027
 LOGD=${FLINST_OUT:-/var/log}

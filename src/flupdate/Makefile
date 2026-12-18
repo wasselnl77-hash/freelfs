@@ -1,5 +1,5 @@
 # flupdate -- the update notifier (a shell script)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 PREFIX ?= /usr
 DESTDIR ?=

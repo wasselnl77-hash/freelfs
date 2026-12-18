@@ -9,7 +9,7 @@
 #                          password with su (a package file is never installed through flpkg-seat)
 #   fldev where            the tree's path
 # FLDEV_DIR changes ~/src/freelfs; FLDEV_TOOLS the package list (empty: none); FLDEV_REPO the clone URL; FLDEV_SHALLOW=0 clones the full history.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 DEV=${FLDEV_DIR:-$HOME/src/freelfs}
 REPO=${FLDEV_REPO:-https://github.com/wasselnl77-hash/freelfs}
 TOOLS=${FLDEV_TOOLS-"git gcc binutils make pkgconf wayland-protocols flui meson ninja cmake"}

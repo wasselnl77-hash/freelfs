@@ -4,7 +4,7 @@
  * panel; text on the selection and on an accent fill) 4.5 : 1 in the light scheme. The dark scheme
  * keeps the tokens the desktop always had: text and strong 7 : 1, dim 4.4 : 1 on panel and bg,
  * err 4.3 : 1, accents 4 : 1 on panel; dim on raised (hover) is 3.5 : 1.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <flpalette.h>
 #include <math.h>
 #include <stdio.h>

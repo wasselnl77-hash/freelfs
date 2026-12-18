@@ -1,5 +1,5 @@
 /* snappel -- the FreeLFS screenshot tool
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   snappel                 the Snappel window: full screen, window, region, with an optional delay
  *   snappel --full          the whole screen, saved to ~/Pictures/screenshots, with a notification

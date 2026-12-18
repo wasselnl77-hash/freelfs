@@ -1,5 +1,5 @@
 /* flportal -- the file chooser dialog
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * org.freedesktop.impl.portal.FileChooser: OpenFile (one or several files, or folders),
  * SaveFile (a name in a folder) and SaveFiles (a folder for several files that the app named).

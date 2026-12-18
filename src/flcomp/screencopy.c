@@ -4,7 +4,7 @@
  * the rectangle out of C.shadow and puts everything back, like Print always did (shot.c).
  * A window is drawn alone into the buffer, from its own pixels, so what covers it does not matter.
  * Nothing works while the screen is locked.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 #include "fl-screencopy-protocol.h"
 

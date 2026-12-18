@@ -1,7 +1,7 @@
 /* Entries for the rest of the computer: the firmware's setup screen, the firmware's own boot options (BootNext) and
  * other drives that hold an EFI program. A laptop with "fast boot" never shows its F2/F12 keys, so the way into the
  * BIOS or onto a USB stick has to be here.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 static const EFI_GUID global_guid = EFI_GLOBAL_VARIABLE_GUID;

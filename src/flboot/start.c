@@ -1,7 +1,7 @@
 /* flboot's entry point. flboot is linked as an ELF shared object at address
  * 0 and converted to a PE image; the firmware loads it anywhere, so before
  * anything else it applies its own R_*_RELATIVE relocations.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <elf.h>
 
 #include "efi.h"

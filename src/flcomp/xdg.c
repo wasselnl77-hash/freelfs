@@ -1,6 +1,6 @@
 /* xdg_shell and window management: stacking, focus, move, resize, maximize,
  * minimize, popups, Alt-Tab, the panel and menu roles of fl_shell.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 #include "xdg-shell-protocol.h"
 #include "xdg-decoration-unstable-v1-protocol.h"

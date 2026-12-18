@@ -1,4 +1,4 @@
-/* config -- see config.h. SPDX-License-Identifier: MIT */
+/* config -- see config.h. SPDX-License-Identifier: Apache-2.0 */
 #include "config.h"
 
 #include <errno.h>

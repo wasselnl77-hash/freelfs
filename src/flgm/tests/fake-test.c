@@ -1,7 +1,7 @@
 /* fake-test.c -- sys.c and proc.c against a fake /proc and /sys (built with PROC_DIR and SYS_DIR
  * pointing into a scratch tree, see check.sh). Many processes, long and non-UTF-8 names, vanished
  * entries, reused pids, missing files, counters that go backwards. Nothing outside the tree is read.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <errno.h>
 #include <fcntl.h>

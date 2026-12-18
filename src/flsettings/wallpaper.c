@@ -1,5 +1,5 @@
 /* wallpaper.c -- Settings > Display > Wallpaper
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * wallpaper= in desktop.conf (flcomp watches it, see flcomp/theme.c):
  *   accent       the built-in 3D F in the current accent colour (the default)

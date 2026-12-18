@@ -1,5 +1,5 @@
 /* guard.c -- the easter egg: an interactive `rm -r /sysflfs` asks first
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Only interactive shells, only the external rm, only with -r, -R or --recursive. The paths are
  * handed to `flcrash --cant`, which knows the vital ones (/sysflfs, /sysflfs/bin, /boot, the

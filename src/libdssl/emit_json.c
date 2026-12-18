@@ -1,5 +1,5 @@
 /* libdssl: the resolved document and the syntax tree as canonical JSON (spec 10.2, 10.3, 2.9).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "internal.h"
 #include <math.h>
 #include <stdlib.h>

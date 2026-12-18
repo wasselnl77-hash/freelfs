@@ -1,5 +1,5 @@
 /* flvideo -- the FreeLFS video player ("Videos")
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * libmpv does the work: demuxing, decoding (VA-API where the GPU has it,
  * copied back to memory; software otherwise), audio output and subtitles

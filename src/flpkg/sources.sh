@@ -20,7 +20,7 @@
 #
 # Test hooks (environment): FLPKG_NATIVE (the real flpkg), FLPKG_SEAT, FLPKG_FLATPAK, FLPKG_NIX,
 # FLPKG_DISTROBOX, FLPKG_STATE (state directory), FLPKG_LIVE_DIR (default /run/live), FLPKG_ASSUME_TTY=1.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 NATIVE=${FLPKG_NATIVE:-/usr/bin/flpkg}
 SEAT=${FLPKG_SEAT:-/usr/bin/flpkg-seat}

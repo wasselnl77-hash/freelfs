@@ -1,5 +1,5 @@
 # flsplash -- the boot screen
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # genart renders the logo layers (flsplash.dat) once at build time; flsplash
 # has them built in. Needs FreeType and zlib to build, zlib to run.

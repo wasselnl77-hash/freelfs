@@ -3,7 +3,7 @@
 # Themes window, slowed down ten times (animation_speed=0.1) so a screenshot can catch them:
 # open, maximize, minimize, workspace slide, overview, close. PNGs go to FRAMES_OUT.
 #   FLCOMP=path FLTHEME=path APPS_BIN=dir with flpanel FRAMES_OUT=docs/m7
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util, os, signal, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))

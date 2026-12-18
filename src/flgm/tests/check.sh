@@ -3,7 +3,7 @@
 # scratch autostart directory (HOME and XDG_* point into a temp dir, nothing outside it is touched), then
 # against a fake /proc and /sys tree built in the same scratch directory (fake-test.c).
 # Needs only a C compiler; CC may carry --sysroot. For the window itself see tests/e2e.sh.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

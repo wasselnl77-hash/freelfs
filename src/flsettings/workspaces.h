@@ -1,5 +1,5 @@
 /* workspaces.h -- the Workspaces page of flsettings: how many, as a grid
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef WORKSPACES_H
 #define WORKSPACES_H

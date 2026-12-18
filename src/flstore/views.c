@@ -1,5 +1,5 @@
 /* views.c -- drawing the Software Store
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Immediate mode: draw() paints the window and reports clicks as queued actions (flstore.c runs them after
  * the pass). Pages that scroll are painted at an offset inside a clip; the height seen in the last pass

@@ -1,5 +1,5 @@
 /* cap.h -- talking to the compositor: fl_screencopy (pictures of the screen) and the clipboard
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef SNAPPEL_CAP_H
 #define SNAPPEL_CAP_H
 

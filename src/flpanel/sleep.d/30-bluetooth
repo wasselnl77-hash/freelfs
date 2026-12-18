@@ -8,7 +8,7 @@
 #       bluetooth service started if it is not running. Waiting happens in the background; its lines go
 #       to /var/log/flpower.log. An adapter that is still there is left alone.
 # Tests: FLBT_SYS (a made-up /sys), FLBT_STATE, FLBT_WAIT (seconds to look, default 3), FLBT_RC (the rc script).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 SYS=${FLBT_SYS:-/sys}
 STATE=${FLBT_STATE:-/run/flpower-bluetooth}
 WAIT=${FLBT_WAIT:-3}

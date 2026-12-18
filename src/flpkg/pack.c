@@ -4,7 +4,7 @@
  * permission bits: owners come from the overrides (default 0:0), every mtime
  * is SOURCE_DATE_EPOCH, entries are sorted bytewise, and compression uses
  * fixed parameters.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <dirent.h>

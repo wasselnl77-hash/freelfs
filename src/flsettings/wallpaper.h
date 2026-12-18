@@ -1,5 +1,5 @@
 /* wallpaper.h -- Settings > Display > Wallpaper
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef WALLPAPER_H
 #define WALLPAPER_H

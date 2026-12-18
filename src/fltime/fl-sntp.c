@@ -1,5 +1,5 @@
 /* fl-sntp -- a small SNTP client that keeps the clock right (RFC 4330).
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   fl-sntp                 daemon: ask the servers, set the clock, ask again later
  *   fl-sntp -1              ask once, set the clock, exit

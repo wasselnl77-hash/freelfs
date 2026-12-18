@@ -1,5 +1,5 @@
 /* flgreet-ui -- the login screen you see. Runs as root under flgreet's flcomp.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Shows the accounts (uid 1000-59999), a password field and Log in / Shut
  * down. The password is checked here against /etc/shadow with crypt_r; the

@@ -4,7 +4,7 @@
  * flyout and the pager's menu), so no new protocol is needed. One at a time; a click outside closes
  * it through the flyout_dismissed event (panel_flyouts_close). Keys: Up/Down, Enter or Space, Esc.
  * The labels are copied: the caller may pass strings it builds on the stack.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <flui.h>
 #include <stdio.h>

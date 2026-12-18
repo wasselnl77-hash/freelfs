@@ -2,7 +2,7 @@
 # Integration tests for flpkg build: split packages, owners, links,
 # reproducibility and the checks that must stop a build.
 # usage: tests/test-build.sh   (from src/flpkg, after make)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 set -u
 cd "$(dirname "$0")/.."

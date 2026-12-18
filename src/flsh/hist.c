@@ -3,7 +3,7 @@
  * The file is ~/.local/share/flsh/history ($XDG_DATA_HOME), one command per
  * line with newlines written as \n. Several shells can share it: each only
  * appends, and the file is rewritten (deduplicated) when it grows too big.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <errno.h>

@@ -1,7 +1,7 @@
 /* pages -- the pages FreeBWS serves itself under freebws:// (start, settings, bookmarks,
  * downloads), the bridge those pages use to talk to the browser, the search engines, and the
  * error pages (offline, no such server, TLS, blocked, crashed tab) in the crash screen's style.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_PAGES_H
 #define FB_PAGES_H
 

@@ -1,5 +1,5 @@
 /* text.c -- fonts: fontconfig finds them, FreeType rasterises, HarfBuzz shapes
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Glyph bitmaps are cached per font (8-bit coverage). Advances are rounded
  * to whole pixels so stems stay crisp; light hinting only moves things

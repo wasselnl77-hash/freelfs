@@ -1,5 +1,5 @@
 /* cmd.h -- helper programs for the Settings pages, run without blocking the window
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef CMD_H
 #define CMD_H

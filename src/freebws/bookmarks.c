@@ -1,4 +1,4 @@
-/* bookmarks -- see bookmarks.h. SPDX-License-Identifier: MIT */
+/* bookmarks -- see bookmarks.h. SPDX-License-Identifier: Apache-2.0 */
 #include "bookmarks.h"
 
 #include <ctype.h>

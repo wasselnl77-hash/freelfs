@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ppm2png.py IN.ppm OUT.png -- P6 to PNG with zlib only. SPDX-License-Identifier: MIT"""
+"""ppm2png.py IN.ppm OUT.png -- P6 to PNG with zlib only. SPDX-License-Identifier: Apache-2.0"""
 import struct
 import sys
 import zlib

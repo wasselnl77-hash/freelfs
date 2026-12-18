@@ -1,5 +1,5 @@
 /* startup.c -- apps that start at login: .desktop files in the autostart directories
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * ~/.config/autostart (XDG_CONFIG_HOME) is the user's own list; /etc/xdg/autostart
  * (XDG_CONFIG_DIRS) is the system's. Turning an app off writes Hidden=true into its user

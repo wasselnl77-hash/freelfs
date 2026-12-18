@@ -25,7 +25,7 @@
  * Tests: when not running as root, FLPOWER_CPU=DIR replaces /sys/devices/system/cpu and
  * FLPOWER_STATE=FILE replaces /run/flpower-saver, FLPOWER_SYS=DIR /sys/power, FLPOWER_SLEEPD=DIR the hook
  * directory, FLPOWER_LOG=FILE the log and FLPOWER_RUN=DIR /run; a privileged copy ignores all of them.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <ctype.h>
 #include <dirent.h>
 #include <signal.h>

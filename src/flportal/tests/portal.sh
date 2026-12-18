@@ -9,7 +9,7 @@
 #
 # Everything lives in a scratch directory; HOME, XDG_* and the bus are private. Nothing outside
 # is written. Needs gcc, pkg-config, make and python3 on the host.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 R=${ROOTFS:-$HOME/freelfs-work/rootfs-x86_64}

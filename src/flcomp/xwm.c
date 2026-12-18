@@ -13,7 +13,7 @@
  * Alt-Tab, the overview, the panel, General Manager and performance mode treat it like any other
  * window); override-redirect windows and menus/tooltips are "unmanaged": drawn above the
  * managed windows at the place the X client chose.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "xwm-int.h"
 #include "xwayland-shell-protocol.h"
 

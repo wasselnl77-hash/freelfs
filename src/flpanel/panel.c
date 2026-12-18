@@ -1,5 +1,5 @@
 /* flpanel -- the bottom panel: start button, windows, status, clock
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Layout of the mockup Panel.dc.html: 44 px, start button on the left, one
  * entry per window (icon, or icon and name with panel_labels=1), then the

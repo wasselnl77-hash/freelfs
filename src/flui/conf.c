@@ -1,5 +1,5 @@
 /* conf.c -- theme tokens and desktop.conf
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "internal.h"
 #include "flpalette.h"

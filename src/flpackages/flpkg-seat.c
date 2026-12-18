@@ -11,7 +11,7 @@
  * NAME must be a plain package name, the environment is cleared, and no
  * option or file name can reach flpkg (a name never starts with "-" or ends
  * in ".flpkg", which flpkg would take for a file).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flauth-check.h"
 
 #include <fcntl.h>

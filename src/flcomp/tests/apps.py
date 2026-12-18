@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Headless desktop tests for the apps: flfiles, fledit, flgreet-ui, flpackages.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Starts flcomp with FLCOMP_HEADLESS, starts the app under test, types and
 # clicks through FLCOMP_TEST_FIFO, checks what ended up on disk and writes

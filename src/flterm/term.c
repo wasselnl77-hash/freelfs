@@ -1,6 +1,6 @@
 /* term.c -- the xterm-compatible emulator core (no UI), enough for flsh, vim, less, top, tmux,
  * Claude Code and opencode
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Handles: UTF-8 (wide and combining characters), SGR (16, 256, 24-bit, colon forms, underline
  * styles and colour), cursor movement, scroll regions, insert/delete, tabs, DECSC/DECRC, charsets,

@@ -1,5 +1,5 @@
 /* icons_test.c -- the icon lookup (icons.c) against a fake tree, no display.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Usage: icons_test SCRATCHDIR (an empty directory). HOME and FLPANEL_ROOT point inside it, so the
  * host's own icons and .desktop files are never looked at. Build and run: make icons-test.

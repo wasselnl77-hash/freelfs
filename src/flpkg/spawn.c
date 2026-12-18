@@ -1,5 +1,5 @@
 /* Running other programs: build functions, tar, strip, triggers.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <errno.h>

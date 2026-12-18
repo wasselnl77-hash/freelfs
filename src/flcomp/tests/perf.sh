@@ -3,7 +3,7 @@
 # (unredirect), anything that needs the screen again brings the desktop back, and
 # performance=off switches it all off. Same harness as run.sh; nothing outside a scratch
 # directory is touched. `make check-perf`; PERF_OUT=DIR keeps screenshots there (PPM).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

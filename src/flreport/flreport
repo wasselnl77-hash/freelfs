@@ -1,7 +1,7 @@
 #!/bin/sh
 # flreport -- collect what is needed to see why something does not work on this
 # computer: logs, kernel messages, devices from /sys, settings, mounts, network.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   flreport [-o DIR] [-q]
 #

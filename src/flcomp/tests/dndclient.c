@@ -9,7 +9,7 @@
  * "dnd-start serial N", "src target MIME|none", "src action N", "src drop_performed", "src finished",
  * "src cancelled", "offer src_actions N", "offer action N", "enter X Y mimes ...", "motion X Y", "leave", "drop",
  * "data TEXT". The test drives the pointer through FLCOMP_TEST_FIFO.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <poll.h>
 #include <stdint.h>
 #include <stdio.h>

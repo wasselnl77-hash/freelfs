@@ -5,7 +5,7 @@
 # dialogs, undecorated windows, workspaces, Alt-Tab, the overview and the clipboard both ways.
 # Needs Xwayland (run it in the build chroot, as the other tests); skips without. `make check-x`;
 # X_OUT=DIR keeps PPM screenshots there. Everything happens in a scratch directory.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 xwl=$(command -v Xwayland)
 [ -n "$xwl" ] || { echo "skip: Xwayland is not installed"; exit 0; }

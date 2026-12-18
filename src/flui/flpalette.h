@@ -1,5 +1,5 @@
 /* flpalette.h -- the FreeLFS colour tokens, the one place they are written down
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Header only, C17, no dependencies (flcomp includes it too, it does not link libflui; the
  * flcomp recipe copies this file next to its sources). libflui's fl_theme, the compositor's

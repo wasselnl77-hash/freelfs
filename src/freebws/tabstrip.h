@@ -2,7 +2,7 @@
  * One flat row above the toolbar: the active tab is the toolbar's colour with an
  * accent strip on top, the others sit on the window background. No state of its
  * own except what the caller passes in; it reports what the user did.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_TABSTRIP_H
 #define FB_TABSTRIP_H
 

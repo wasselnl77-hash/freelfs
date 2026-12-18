@@ -2,7 +2,7 @@
 # Tests for what a signed index may claim and which keys count: expiry,
 # rollback/replay (serial), and key rotation with a transition period.
 # usage: tests/test-trust.sh   (from src/flpkg, after make)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 set -u
 cd "$(dirname "$0")/.."

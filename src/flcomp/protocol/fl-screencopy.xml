@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <protocol name="fl_screencopy">
-  <copyright>SPDX-License-Identifier: MIT</copyright>
+  <copyright>SPDX-License-Identifier: Apache-2.0</copyright>
 
   <interface name="fl_screencopy_manager" version="1">
     <description summary="screenshots for the FreeLFS desktop (Snappel)">

@@ -4,7 +4,7 @@
 # fl_screencopy capture protocol, and the Print / Shift+Print / Super+Shift+S hand-over to Snappel.
 # Same harness as keys.sh; HOME is a scratch directory. `make check-ws`; with WS_OUT=DIR it keeps
 # screenshots there (PPM).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

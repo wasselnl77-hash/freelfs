@@ -1,4 +1,4 @@
-/* adblock -- see adblock.h. SPDX-License-Identifier: MIT
+/* adblock -- see adblock.h. SPDX-License-Identifier: Apache-2.0
  *
  * Moving parts
  *   lists      share_dir()/lists/lists.conf names them (name TAB url TAB license TAB title); the

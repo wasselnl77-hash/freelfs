@@ -1,5 +1,5 @@
 /* datetime.c -- Date & time page: time zone on a world map, 24 h / 12 h, automatic time
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * The map and the search come from libflui (worldmap.c). Choosing a zone runs
  * fltime-set zone NAME (a setuid helper for the group seat, src/fltime) which

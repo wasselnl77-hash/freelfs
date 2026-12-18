@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ppm2png.py IN.ppm OUT.png -- binary PPM (P6, 255) to PNG, standard library only.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import struct, sys, zlib
 
 data = open(sys.argv[1], "rb").read()

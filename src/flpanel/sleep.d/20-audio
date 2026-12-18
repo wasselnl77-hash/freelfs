@@ -2,7 +2,7 @@
 # /etc/flpower/sleep.d/20-audio -- sound around sleep. PipeWire lives in the user's session and survives sleep on
 # nearly every machine, so this changes nothing: it only writes into /var/log/flpower.log whether the sound
 # server is still there, to help when a laptop report says "no sound after resume".
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 n=0
 for c in /proc/[0-9]*/comm; do
 	read -r name < "$c" 2>/dev/null || continue

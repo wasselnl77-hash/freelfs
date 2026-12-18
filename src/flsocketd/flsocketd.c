@@ -8,7 +8,7 @@
  * The connection stays in the socket's queue and is accepted by the daemon itself, so peer
  * credentials (SO_PEERCRED) are the client's own. When the daemon exits (CUPS does after
  * IdleExitTimeout), flsocketd listens again. SIGTERM removes the socket, ends the daemon and exits.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <errno.h>
 #include <fcntl.h>
 #include <grp.h>

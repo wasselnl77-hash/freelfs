@@ -20,7 +20,7 @@ struct wl_resource;
  * - @subpage page_iface_fl_shell - FreeLFS desktop shell protocol
  * @section page_copyright_fl_shell Copyright
  * <pre>
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * </pre>
  */
 struct fl_shell;

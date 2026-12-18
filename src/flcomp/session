@@ -1,6 +1,6 @@
 #!/bin/sh
 # The services a desktop session needs, started by flcomp after the panel.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Runs as the user, with the environment flcomp gives its clients:
 # XDG_RUNTIME_DIR (/run/user/UID, made by flgreet) and DBUS_SESSION_BUS_ADDRESS

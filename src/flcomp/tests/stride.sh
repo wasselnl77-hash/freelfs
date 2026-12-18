@@ -1,7 +1,7 @@
 #!/bin/sh
 # wl_shm buffer whose stride is its width (not 4 x width): flcomp must answer with a protocol error and stay up,
 # not read past the pool. Headless, no root.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

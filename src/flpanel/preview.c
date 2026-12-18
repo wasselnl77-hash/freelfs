@@ -7,7 +7,7 @@
  * A click on a row raises that window. The pictures and the player state are read when it opens and once a
  * second while it is shown; it goes 200 ms after the pointer leaves the entry and the popup.
  * MPRIS: a private session bus connection, blocking calls with a 150 ms timeout; no bus, no media strip.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include <dbus/dbus.h>
 #include <flui.h>

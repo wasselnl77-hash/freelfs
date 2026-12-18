@@ -2,7 +2,7 @@
 # fllock end to end: a headless flcomp, a window, Super+L, typing a wrong and a right password
 # (checked by fllock-check against a made-up shadow file), unlock. Needs ../flcomp built
 # (flcomp, tests/shmclient), python3 and openssl. `make e2e`; E2E_OUT=DIR keeps the screenshots (PPM).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 comp=$here/../flcomp

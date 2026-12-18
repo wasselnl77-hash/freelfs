@@ -1,5 +1,5 @@
 /* ops_test -- the annotation tools on in-memory pictures; no display, no compositor.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

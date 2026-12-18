@@ -1,5 +1,5 @@
 /* about.h -- the About page of flsettings: what this computer is, and "Save a report"
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef ABOUT_H
 #define ABOUT_H

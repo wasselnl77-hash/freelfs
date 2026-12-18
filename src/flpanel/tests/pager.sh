@@ -4,7 +4,7 @@
 # the menu (overview, add or remove a workspace, settings). Needs ../flcomp built (flcomp, tests/shmclient;
 # FLCOMP_DIR names another build), python3 and a dbus-daemon (DBUS_DAEMON may name it). `make check`;
 # PAGER_OUT=DIR keeps the screenshots (PPM); PAGER_THEME=light runs it with the light theme.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 comp=${FLCOMP_DIR:-$here/../flcomp}

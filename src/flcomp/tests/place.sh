@@ -1,7 +1,7 @@
 #!/bin/sh
 # Where new windows open: centred in the work area; a second window of the same app that would sit exactly on the first is
 # offset by 32 px (and again for a third); never off screen. Headless, reads the placement lines of the log.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

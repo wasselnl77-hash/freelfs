@@ -1,5 +1,5 @@
 /* display.c -- the Display page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Screens are fldisplay's (src/fldisplay), run as helper commands that never block the window:
  *	fldisplay list

@@ -21,7 +21,7 @@
  *
  * Tests only: when not running as root, FLLOCK_SHADOW=FILE reads the entries from a file
  * in shadow format and FLLOCK_LOCKFILE=FILE names the lock file; a privileged copy ignores both.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <crypt.h>
 #include <errno.h>
 #include <fcntl.h>

@@ -4,7 +4,7 @@
 # flnotify. Needs ../flcomp built (flcomp, tests/shmclient), dbus-daemon and python3.
 # DBUS_DAEMON, DBUS_SEND may name other binaries (default: from PATH). `make check`;
 # NOTIFY_OUT=DIR keeps the screenshots (PPM). Nothing outside a scratch directory is touched.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 comp=$here/../flcomp

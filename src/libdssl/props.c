@@ -1,5 +1,5 @@
 /* libdssl: declarations and the semantic properties (spec chapter 6, 7.2, 8.4 glass and tilt,
- * 8.5 deform). Port of resolveDecl() and SEMANTIC of resolver.js 0.16.3. SPDX-License-Identifier: MIT */
+ * 8.5 deform). Port of resolveDecl() and SEMANTIC of resolver.js 0.16.3. SPDX-License-Identifier: Apache-2.0 */
 #include "internal.h"
 #include <math.h>
 #include <stdlib.h>

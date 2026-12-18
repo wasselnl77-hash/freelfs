@@ -15,7 +15,7 @@
  * otherwise flauth's own code (1 wrong, 2 cancelled, 3 locked out, 4 no password).
  * FLSPLASH_SET_TEST (tests only): no root and no password, the paths come from
  * FLSPLASH_SET_DIR and FLSPLASH_SET_CONF.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flauth-check.h"
 
 #include <errno.h>

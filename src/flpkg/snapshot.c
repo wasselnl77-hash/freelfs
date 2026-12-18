@@ -9,7 +9,7 @@
  * flpkg.conf; 0 turns the snapshot hook off, as on the live image).
  * Only for the real root; for another --root only if FLPKG_HOOKDIR names
  * a directory (tests).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "txn.h"
 
 #include <dirent.h>

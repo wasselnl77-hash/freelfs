@@ -1,5 +1,5 @@
 # flmount and flpersist -- removable drives and the live session's persistent home
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

@@ -1,5 +1,5 @@
 /* flpkg -- the FreeLFS package manager. Shared declarations.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLPKG_H
 #define FLPKG_H
 

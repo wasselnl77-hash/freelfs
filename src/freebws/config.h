@@ -1,5 +1,5 @@
 /* config -- FreeBWS settings (key=value file) and the directories it uses.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_CONFIG_H
 #define FB_CONFIG_H
 

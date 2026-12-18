@@ -3,7 +3,7 @@
 # switcher (Alt-Shift-Tab), Super+E, Super+T and Ctrl-Alt-T, and Print (PNG in ~/Pictures).
 # Same harness as run.sh; HOME and PATH point into a scratch directory, nothing outside it is
 # touched. `make check-keys`; with KEYS_OUT=DIR it also keeps screenshots there (PPM).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$dir"' EXIT

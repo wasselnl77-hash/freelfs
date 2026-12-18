@@ -1,5 +1,5 @@
 # flaudio -- choose the sound output by hand (jack detection that never fires)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

@@ -1,5 +1,5 @@
 /* flfiles -- the FreeLFS file manager
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * One window: back, forward, up and an editable path field on top, Places
  * and Drives on the left, an icon grid, a status bar. Hidden files (a dot, or

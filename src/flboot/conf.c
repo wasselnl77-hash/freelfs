@@ -12,7 +12,7 @@
  * \flboot\snapshots, written by flsnap: "SUBVOLUME TITLE..." per line; each
  * gets an entry (listed by the menu under "Start an earlier state") that boots
  * the newest kernel with that root subvolume.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 static bool space(char c)

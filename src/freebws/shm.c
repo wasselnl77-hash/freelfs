@@ -1,7 +1,7 @@
 /* The shm buffers wpebackend-fdo exports are server-side objects
  * (wl_shm_buffer, from wayland-server). wayland-server.h and wayland-client.h
  * cannot be included together, so freebws.c reaches them through these.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <wayland-server.h>
 
 const void *fbshm_begin(struct wl_shm_buffer *b, int *w, int *h, int *stride)

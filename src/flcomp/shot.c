@@ -12,7 +12,7 @@
  * indicator appears (osd.c, the viewfinder icon with a green or red bar). Nothing is
  * kept in memory afterwards. At scales above 100 % the picture is the desktop at its
  * logical size, as the programs drew it.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 #include "fluserdir.h"
 

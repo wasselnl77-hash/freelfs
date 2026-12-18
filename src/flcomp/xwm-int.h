@@ -1,4 +1,4 @@
-/* xwm-int.h -- what xwm.c, xwsel.c and xwdeco.c share. SPDX-License-Identifier: MIT */
+/* xwm-int.h -- what xwm.c, xwsel.c and xwdeco.c share. SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLCOMP_XWM_INT_H
 #define FLCOMP_XWM_INT_H
 

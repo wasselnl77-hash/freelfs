@@ -1,7 +1,7 @@
 /* abpconv -- convert ABP filter lists (see abp.h) for FreeBWS.
  *   abpconv [-n MAXRULES] OUTDIR LIST...
  * writes OUTDIR/net-N.json, generic.txt, site.tsv and prints the counts.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include <glib.h>
 #include <stdio.h>
 #include <stdlib.h>

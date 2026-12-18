@@ -5,7 +5,7 @@
  * time, so scripts run command by command, and an interactive shell can
  * tell "needs another line" (an open quote, an if without fi) from a real
  * syntax error.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-/* dssl2css: DSSL to CSS with libdssl. SPDX-License-Identifier: MIT */
+/* dssl2css: DSSL to CSS with libdssl. SPDX-License-Identifier: Apache-2.0 */
 #define _POSIX_C_SOURCE 200809L
 #include "dssl.h"
 #include <stdio.h>

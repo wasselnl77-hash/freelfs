@@ -6,7 +6,7 @@
  * numerically and beat letter runs; letter runs compare as strings. When one
  * side runs out, more digits make a version newer (1.0 < 1.0.1) and more
  * letters make it older (1.0rc1 < 1.0).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <ctype.h>

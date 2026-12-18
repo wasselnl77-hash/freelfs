@@ -1,5 +1,5 @@
 /* /etc/flpkg.conf: "key = value" lines and "repo NAME URL" lines.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <errno.h>

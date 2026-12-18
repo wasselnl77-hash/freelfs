@@ -1,5 +1,5 @@
 /* syntax.c -- line lexers for C, shell, Python, JavaScript/JSON, HTML, CSS, DSSL, Markdown, conf/ini
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * These are colourers, not parsers: they have to be fast, never fail and never
  * read outside the line. What carries over from one line to the next is a small

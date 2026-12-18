@@ -1,5 +1,5 @@
 /* syntax_test -- checks of the line lexers (no display needed)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   syntax_test            the built-in checks
  *   syntax_test FILE...    colour every file line by line, with guard bytes after each class

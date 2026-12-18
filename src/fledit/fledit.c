@@ -1,5 +1,5 @@
 /* fledit -- the FreeLFS text editor
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Tabs, syntax colours (syntax.c), line numbers, find and replace (plain or POSIX
  * regular expressions), go to line, auto-indent, bracket matching, UTF-8, a

@@ -9,7 +9,7 @@
  * with dd has no file system to hold the image. Installed setuid root for the group seat, like flmount.
  * create asks for the person's password every time (flauth, class persist-create: one-shot); the live
  * session's tester needs none.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #define _GNU_SOURCE
 #include <ctype.h>
 #include <errno.h>

@@ -2,7 +2,7 @@
 # Turn a PSF2 console font (optionally gzipped) into font.c for flboot:
 # printable ASCII, looked up through the font's Unicode table.
 #   mkfont.py FONT.psfu[.gz] > font.c
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import gzip, struct, sys
 
 data = open(sys.argv[1], "rb").read()

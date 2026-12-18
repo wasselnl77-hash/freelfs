@@ -1,5 +1,5 @@
 /* flstore -- the FreeLFS Software Store: logic, child processes, data
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * One window (views.c draws it): Explore (home with featured apps, categories, search), Installed and
  * Updates. Two sources: Flathub, per user through `flatpak --user` (no root, no polkit), and FreeLFS's own

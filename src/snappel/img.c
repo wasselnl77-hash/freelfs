@@ -1,6 +1,6 @@
 /* img.c -- pictures, PNG output and the annotation tools: arrow, box, text, highlight, blur,
  * pixelate, crop. The tools draw with libflui's canvas calls into the picture itself.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "img.h"
 
 #include <errno.h>

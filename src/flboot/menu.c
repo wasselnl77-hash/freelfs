@@ -1,6 +1,6 @@
 /* The boot menu: a clean dark screen with the entries, a countdown, and the
  * arrow keys and Enter. Falls back to the text console without graphics.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flboot.h"
 
 /* colours, 0xRRGGBB */

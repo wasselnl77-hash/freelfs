@@ -1,7 +1,7 @@
 /* Output and input backends: DRM/KMS dumb buffers with page flips, libseat
  * for device access, libinput for input; or no devices at all
  * (FLCOMP_HEADLESS=WxH) for tests.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <dirent.h>

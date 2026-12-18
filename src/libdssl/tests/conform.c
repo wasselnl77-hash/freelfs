@@ -1,4 +1,4 @@
-/* libdssl conformance runner. SPDX-License-Identifier: MIT
+/* libdssl conformance runner. SPDX-License-Identifier: Apache-2.0
  *
  *   conform [--quiet] CORPUS EXPECTED [GOLDEN]   levels 1 and 2 (and the CSS lane) against the committed expected output
  *   conform --fuzz CORPUS [N]           every input cut at N random points, plus mutations: must not crash

@@ -1,5 +1,5 @@
 /* wifi.h -- the Wi-Fi page of flsettings (iwd over D-Bus)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef WIFI_H
 #define WIFI_H

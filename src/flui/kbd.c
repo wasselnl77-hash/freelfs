@@ -1,5 +1,5 @@
 /* kbd.c -- keyboard layout helpers shared by flsetup and flsettings, dead keys
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "internal.h"
 

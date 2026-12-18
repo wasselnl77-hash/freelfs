@@ -2,7 +2,7 @@
 # Tests for flsnap on its mock backend (plain directories instead of btrfs
 # subvolumes: the real thing needs root and a mounted btrfs, see README).
 # usage: tests/test-flsnap.sh   (from src/flsnap, after make)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -u
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)

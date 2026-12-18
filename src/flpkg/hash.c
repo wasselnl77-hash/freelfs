@@ -1,5 +1,5 @@
 /* SHA-256 and BLAKE2b-512 through OpenSSL's libcrypto.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <errno.h>

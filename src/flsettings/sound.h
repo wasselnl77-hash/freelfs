@@ -1,5 +1,5 @@
 /* sound.h -- the Sound page of flsettings: where the sound goes (flaudio) and the volume (wpctl)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef SOUND_H
 #define SOUND_H

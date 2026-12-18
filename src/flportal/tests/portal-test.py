@@ -2,7 +2,7 @@
 """One scenario of tests/portal.sh: talk to xdg-desktop-portal (and to flportal directly where the
 frontend would get in the way) on the private session bus, and check the answers.
 Usage: portal-test.py SCENARIO.   Exit 0 when all checks pass.
-SPDX-License-Identifier: MIT"""
+SPDX-License-Identifier: Apache-2.0"""
 import os
 import sys
 import time

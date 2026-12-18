@@ -55,7 +55,7 @@ The Makefile of `src/flview` and `src/flwelcome` is the pattern. For `flhello`:
 
 ```make
 # flhello -- an example window on libflui
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g
@@ -328,7 +328,7 @@ pkgname=flhello
 version=0.1
 release=1
 summary="An example window on libflui"
-license=(MIT)
+license=(Apache-2.0)
 arch=(x86_64)
 groups=(desktop)
 depends=(glibc flui wayland)

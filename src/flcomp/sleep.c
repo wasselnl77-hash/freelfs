@@ -21,7 +21,7 @@
  * media player says Playing (the panel writes $XDG_RUNTIME_DIR/flpanel-media-playing for that).
  * Every step is written to the compositor's log (flcomp.log); flpower has its own log, /var/log/flpower.log.
  * Tests: FLCOMP_SLEEP_CMD replaces flpower (it gets "sleep-now WHY"), FLCOMP_POWER_SUPPLY the power supply directory.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <dirent.h>

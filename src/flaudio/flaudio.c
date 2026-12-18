@@ -1,5 +1,5 @@
 /* flaudio -- choose the sound output by hand (speakers, headphones, ...)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Why: on some laptops (HP 255 G10 / ALC236, an Acer with a Realtek HDA) the 3.5 mm jack never tells
  * PipeWire that a plug went in, so WirePlumber never switches to the headphones. Switching by hand works.

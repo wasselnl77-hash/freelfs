@@ -3,7 +3,7 @@
  * Same file and format as libflui's (key=value); Settings writes it, flcomp
  * applies changes at once through inotify. The display mode and scale are only
  * read at start: changing them live goes through fl_shell set_output.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <dirent.h>

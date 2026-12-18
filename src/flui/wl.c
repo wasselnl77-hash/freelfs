@@ -1,5 +1,5 @@
 /* wl.c -- Wayland client glue: connection, windows, shm buffers, input, loop
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Windows draw straight into wl_shm buffers (two per window). There are no
  * frame callbacks: a pass renders once per loop turn, and when both buffers

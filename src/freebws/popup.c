@@ -1,4 +1,4 @@
-/* popup -- see popup.h. SPDX-License-Identifier: MIT */
+/* popup -- see popup.h. SPDX-License-Identifier: Apache-2.0 */
 #include "popup.h"
 
 #include <stdlib.h>

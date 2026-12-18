@@ -1,5 +1,5 @@
 /* flpackages -- the FreeLFS package app
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * One window like flfiles: a toolbar (Installed / Available, search), the
  * package list on the left, details with Install and Remove on the right, a

@@ -1,5 +1,5 @@
 /* snapshots.h -- the Snapshots page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef SNAPSHOTS_H
 #define SNAPSHOTS_H

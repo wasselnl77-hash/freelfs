@@ -4,7 +4,7 @@
  * encodes them; ffmpeg stamps them with the wall clock and resamples to a steady frame rate, so a slow frame
  * never makes the video run fast. The file is a fragmented MP4: a crash or a power cut leaves it playable.
  * Audio (optional) is a second process, gst-launch-1.0 writing a WAV; at the end ffmpeg muxes it in.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "rec.h"
 

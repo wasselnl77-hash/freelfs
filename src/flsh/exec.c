@@ -1,6 +1,6 @@
 /* Running the tree: simple commands, pipelines, compound commands,
  * functions, redirections, traps and the command lookup.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <errno.h>

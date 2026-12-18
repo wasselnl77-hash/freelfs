@@ -1,5 +1,5 @@
 /* sound.h -- play a system sound: runs `flsound NAME` detached (it checks sounds=0 itself)
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef PANEL_SOUND_H
 #define PANEL_SOUND_H
 #include <stdlib.h>

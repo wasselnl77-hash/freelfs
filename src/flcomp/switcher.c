@@ -4,7 +4,7 @@
  * down; the panel's entry for the picked window lights up at the same time because Alt-Tab
  * focuses the windows live (xdg.c). Shown from the first Alt-Tab to the release of Alt.
  * Flat, panel colours: no shadow, no blur, no rounded corners.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #define TILE_W 176		/* one window: frame included */

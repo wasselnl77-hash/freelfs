@@ -1,5 +1,5 @@
 /* gm.c -- General Manager: window, tabs, process tables, startup apps
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  *   general-manager [--tab processes|performance|startup|users|details]
  *                   [--perf cpu|memory|disk|network|gpu] [--sort cpu|memory|disk|name]

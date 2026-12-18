@@ -4,7 +4,7 @@
  * Every change redraws the whole edit area: move to its first row, clear
  * to the end of the screen, print prompt, line, suggestion and menu, then
  * put the cursor back. Lines that wrap are handled by counting cells.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flsh.h"
 
 #include <errno.h>

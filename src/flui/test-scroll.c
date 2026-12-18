@@ -1,5 +1,5 @@
 /* test-scroll.c -- synthetic pointer events through the immediate-mode widgets (no compositor)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Links ui.c and gfx.c with stubs for the text and clipboard calls (the scrollbar and the list
  * draw nothing that needs them). Each frame is one run_pass pass: the press, the held button and

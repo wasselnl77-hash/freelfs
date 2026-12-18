@@ -3,7 +3,7 @@
 # clicks and typing through every step, with the helper in --dry-run on a fixture of fake disks.
 # The helper's input is tee'd to a file, so the test can check what the window asked for. Nothing is
 # written to any disk: the helper never gets past --dry-run, and the fixture has no real device.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #   FLCOMP=path/to/flcomp FLINSTALL=path/to/flinstall HELPER=path/to/flinstall-helper \
 #   SOURCE=path/to/a/live/root-tree FIXTURE=tests/fixture APPS_OUT=docs/m7 python3 -I install.py

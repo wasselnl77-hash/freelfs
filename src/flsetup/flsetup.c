@@ -1,5 +1,5 @@
 /* flsetup -- first boot: choose the keyboard
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Runs alone under `flcomp --firstboot`. Every xkb layout and variant (a
  * search field and a list), a preview of the keys, a field to try them in,

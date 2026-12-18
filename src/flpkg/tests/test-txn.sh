@@ -3,7 +3,7 @@
 # upgrade, removal, system users, ownership, and recovery from a crash at
 # every stage. Everything happens in a throwaway root (--root).
 # usage: tests/test-txn.sh   (from src/flpkg, after make)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 set -u
 cd "$(dirname "$0")/.."

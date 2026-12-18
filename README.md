@@ -9,6 +9,12 @@ shell, Wayland compositor and desktop, all written in C. The desktop is a clean,
 
 <p align="center"><img src="docs/brand/captain-captain/waving.png" alt="Captain Captain, the FreeLFS mascot: a green pigeon pirate" width="160"></p>
 
+> **FreeLFS is discontinued (December 2026).** The last release is
+> [preview-20261218-a5d](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261218-a5d). There will be no
+> further development here. **Anyone is welcome to pick it up**: fork it, continue it, build on it. The only condition is
+> credit: keep the [NOTICE](NOTICE) file (Apache License 2.0) and say that your project is based on FreeLFS by wasselnl77-hash.
+> The signed package repository stays online for now, but its index will expire; forks should run their own.
+
 > **PRE-ALPHA. Do not use this for anything you cannot lose.**
 >
 > - Things will break. Expect crashes, missing features and changes without notice.
@@ -18,14 +24,14 @@ shell, Wayland compositor and desktop, all written in C. The desktop is a clean,
 
 ## Download
 
-The latest preview is [preview-20261214-a5b](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261214-a5b).
-Download `freelfs-live-a5b.iso` and its `.sha256` file from that page. All releases are at
+The latest preview is [preview-20261218-a5d](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261218-a5d).
+Download `freelfs-live-a5d.iso` and its `.sha256` file from that page. All releases are at
 https://github.com/wasselnl77-hash/freelfs/releases.
 
 Check the download before you use it. The command prints a hash; it must match the hash in the `.sha256` file.
 
 ```sh
-sha256sum freelfs-live-a5b.iso
+sha256sum freelfs-live-a5d.iso
 ```
 
 Then write the ISO to a USB stick, or copy it to a stick that runs Ventoy:
@@ -34,7 +40,7 @@ Then write the ISO to a USB stick, or copy it to a stick that runs Ventoy:
 - **dd (Linux):** replace `/dev/sdX` with the whole stick, not a partition. This erases the stick.
 
   ```sh
-  sudo dd if=freelfs-live-a5b.iso of=/dev/sdX bs=4M status=progress conv=fsync
+  sudo dd if=freelfs-live-a5d.iso of=/dev/sdX bs=4M status=progress conv=fsync
   ```
 
 The live system runs from RAM and writes nothing to the computer's disks. Log in as `tester`; there is no password.
@@ -94,4 +100,7 @@ The first build takes hours. [Chapter 20](docs/manual/20-building-from-source.md
 
 ## Licence
 
-FreeLFS's own code is under the MIT licence. See [LICENSE](LICENSE). Upstream packages keep their own licences.
+FreeLFS's own code is under the **Apache License 2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+You may use, change, fork and redistribute it, also commercially, **as long as you credit FreeLFS**: keep the NOTICE file
+in your copy and mark the files you changed. Releases up to preview-20261214-a5b were MIT and stay available under MIT.
+Upstream packages keep their own licences.

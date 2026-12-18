@@ -16,7 +16,7 @@
  * Every step before 4 is undone by looking at which names exist, so an
  * interruption at any point (even power loss) is rolled back the next time
  * flpkg runs. After 4, recovery finishes step 5 instead.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "txn.h"
 
 #include <dirent.h>

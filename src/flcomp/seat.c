@@ -1,6 +1,6 @@
 /* wl_seat (pointer and keyboard), keyboard layouts, key bindings, the
  * clipboard (wl_data_device_manager) and the software cursor.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 
 #include <errno.h>

@@ -1,5 +1,5 @@
 /* gfx.c -- canvas, rectangles, anti-aliased paths and icons
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Paths are flattened to polylines and rasterised with a signed-area
  * accumulation buffer: exact coverage, no supersampling, one pass.

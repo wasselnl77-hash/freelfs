@@ -1,6 +1,6 @@
 /* Linker script for flboot on x86_64: an ELF shared object at address 0
  * whose sections objcopy turns into a PE image (efi-app-x86_64).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 OUTPUT_FORMAT("elf64-x86-64")
 OUTPUT_ARCH(i386:x86-64)
 ENTRY(efi_start)

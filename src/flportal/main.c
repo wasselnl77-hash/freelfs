@@ -1,5 +1,5 @@
 /* flportal -- the FreeLFS backend of xdg-desktop-portal
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * xdg-desktop-portal (the frontend, D-Bus activated in the session) answers sandboxed apps
  * and asks a backend for everything the desktop itself has to show or know. This is that

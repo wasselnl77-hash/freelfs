@@ -2,7 +2,7 @@
 # flsnap-notice -- when the desktop runs an earlier state (booted from a snapshot),
 # say so, with a button to make it the current state. Run once per session
 # (the session script or an autostart entry); does nothing on a normal boot.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 grep -q '^[0-9]* [0-9]* [0-9:]* /@snapshots/[0-9]* / ' /proc/self/mountinfo || exit 0
 n=$(flsnap status 2> /dev/null | sed -n 's/^booted=//p')
 [ "${n:-0}" -gt 0 ] || exit 0

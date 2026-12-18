@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests of flhw-set (the Hardware app's privileged helper), built without the setuid/password parts (FLHW_TEST) and
 # with every path in a scratch tree. usage: tests/set-test.sh   (from src/flhw)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -u
 cd "$(dirname "$0")/.."
 w=$(mktemp -d)

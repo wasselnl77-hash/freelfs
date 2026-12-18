@@ -4,7 +4,7 @@
 # private to its owner, an empty password passes only for the live session's tester on the live system.
 # Needs no root: the test hooks FLAUTH_DIR, FLAUTH_SHADOW, FLAUTH_DIALOG, FLAUTH_LIVE and FLAUTH_USER
 # replace /run/flauth, /etc/shadow, the dialog, /run/live and the account name (a setuid copy ignores them).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

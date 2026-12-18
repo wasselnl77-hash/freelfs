@@ -1,6 +1,6 @@
 /* test-box.c -- boxdraw.c into a pixel buffer: borders must be continuous across cells (a font's box glyphs
  * are not), blocks must fill the whole cell. Host-side, no window: make check. Every check can fail.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "boxdraw.h"
 

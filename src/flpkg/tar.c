@@ -4,7 +4,7 @@
  * group names, plus a pax 'x' header only when a path, link target, size or
  * id does not fit the ustar fields. The reader accepts ustar, pax and GNU
  * long-name archives.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <errno.h>

@@ -1,5 +1,5 @@
 /* datetime.h -- the Date & time page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef DATETIME_H
 #define DATETIME_H

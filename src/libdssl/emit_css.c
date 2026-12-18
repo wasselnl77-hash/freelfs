@@ -1,6 +1,6 @@
 /* libdssl: lowering to CSS (spec 11.3, INT-6). A port of toCSS() of static.js 0.16.3, the
  * engine's own static lane, with two additions that are marked in the README:
- * animate: and stack: are lowered (a CSS animation, a child rule). SPDX-License-Identifier: MIT */
+ * animate: and stack: are lowered (a CSS animation, a child rule). SPDX-License-Identifier: Apache-2.0 */
 #include "internal.h"
 #include <math.h>
 #include <stdlib.h>

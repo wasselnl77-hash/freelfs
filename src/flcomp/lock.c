@@ -15,7 +15,7 @@
  * lock_start() is Super+L and the lid switch: lock at once, then start $FLCOMP_LOCK
  * (default fllock), which sends fl_shell lock with its surface. The panel's Lock
  * button just starts fllock, which sends the same request.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "comp.h"
 #include "lockfont.h"
 

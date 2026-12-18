@@ -1,5 +1,5 @@
 # fldisplay -- list and change display outputs through flcomp (fl_shell 9)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CC ?= cc
 CFLAGS ?= -O2 -g

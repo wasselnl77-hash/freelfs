@@ -1,5 +1,5 @@
 /* index.c -- the Flathub catalog: appstream XML in, a compact index out, details read on demand
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Flathub's appstream collection is about 11 MB of gzip, 50 MB of XML with every translation of every
  * string. Loading that as a tree would eat the 1 GB machine. index_build() reads it once as a stream

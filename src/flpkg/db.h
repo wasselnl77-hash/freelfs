@@ -1,5 +1,5 @@
 /* The installed-package database.
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FLPKG_DB_H
 #define FLPKG_DB_H
 

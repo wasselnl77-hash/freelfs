@@ -4,7 +4,7 @@
  * in ~/.local/share/freebws/adblock/lists); a child process of the browser
  * (freebws --adblock-update) converts and compiles them so the browser itself never
  * holds the compiler's memory. See docs/M8-BROWSER.md, "Ad blocker".
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #ifndef FB_ADBLOCK_H
 #define FB_ADBLOCK_H
 

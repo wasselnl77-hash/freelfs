@@ -1,4 +1,4 @@
-/* libdssl: arena, strings, numbers, did-you-mean. SPDX-License-Identifier: MIT */
+/* libdssl: arena, strings, numbers, did-you-mean. SPDX-License-Identifier: Apache-2.0 */
 #include "internal.h"
 #include <math.h>
 #include <stdarg.h>

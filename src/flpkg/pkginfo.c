@@ -1,5 +1,5 @@
 /* .PKGINFO (package metadata) and .FILES (the manifest).
- * SPDX-License-Identifier: MIT */
+ * SPDX-License-Identifier: Apache-2.0 */
 #include "flpkg.h"
 
 #include <errno.h>

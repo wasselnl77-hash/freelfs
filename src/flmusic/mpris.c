@@ -1,5 +1,5 @@
 /* mpris.c -- org.mpris.MediaPlayer2 for flmusic (libdbus, driven by flui's poll loop)
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #include "mpris.h"
 

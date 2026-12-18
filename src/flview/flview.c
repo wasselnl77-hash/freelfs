@@ -1,5 +1,5 @@
 /* flview -- the FreeLFS image viewer ("Images")
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Opens a picture or a folder of pictures (PNG, JPEG, WebP), keeps the whole
  * folder at hand: arrow keys go to the next and previous image, a strip of

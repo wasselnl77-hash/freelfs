@@ -1,5 +1,5 @@
 /* gmui.h -- General Manager, window state shared by gm.c and perf.c
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef GMUI_H
 #define GMUI_H

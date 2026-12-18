@@ -2,7 +2,7 @@
 # Tests for the pre-transaction hooks (snapshot.c): which scripts run, in what
 # order, with what environment, and that a failing one does not stop flpkg.
 # usage: tests/test-hook.sh   (from src/flpkg, after make)
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -u
 cd "$(dirname "$0")/.."
 export FLPKG_LIBDIR=$PWD

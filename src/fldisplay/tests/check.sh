@@ -1,7 +1,7 @@
 #!/bin/sh
 # fldisplay against a headless flcomp with two outputs: list, set (mode, scale, position,
 # enabled, primary), saved output.NAME= lines, revert, refusals, nightlight. `make check`.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cd "$(dirname "$0")/.." || exit 1
 comp=../flcomp/flcomp
 [ -x $comp ] || { echo "SKIP: build flcomp first"; exit 0; }

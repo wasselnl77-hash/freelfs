@@ -2,7 +2,7 @@
 # A small fake computer for the Hardware app's tests: tests/mkfake.sh DIR
 #   GPU 1002:1506 with amdgpu, Wi-Fi 10ec:b85b WITHOUT a driver (its firmware is missing), a USB webcam, an NVMe disk,
 #   a PS/2 keyboard, a battery at 72 % health, the IOMMU (no driver, never has one).
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -e
 d=${1:?dir}
 rm -rf "$d"; mkdir -p "$d"

@@ -1,5 +1,5 @@
 /* snapshots.c -- the Snapshots page of flsettings
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Lists the btrfs snapshots flsnap keeps (src/flsnap): date, why it was taken and how
  * many packages it holds. "Take a snapshot now", "Go back to this" (flsnap rollback N:
