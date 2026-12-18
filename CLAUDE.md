@@ -200,6 +200,16 @@ Keep this file current: update the "State" and "Next" sections after every round
     last, delete stale), then mv repo-x86_64.sha256.staged -> repo-x86_64.sha256.
   - Untested on real hardware: all of flhw (except a host run on the HP: Radeon 610M, rtw89, btusb, uvcvideo,
     NVMe, battery read correctly), flboot extra options, the translations' look in every app.
+- **2026-12-18: user decision: DISCONTINUE FreeLFS after one last release (A5d)** and start a new OS later that does
+  not use our own parts (base undecided: "decide later"). From now on Sonnet writes code and opencode with
+  `opencode/deepseek-v4.1-flash-free` tests (DeepSeek test skipped for A5d on the user's word).
+  - A5d (c6c95f2, QEMU only): headphone output picker (new src/flaudio; volume flyout list; Settings > Sound) because
+    jack detection never reports the plug on either laptop (DeepSeek's own manual-switch app on the Acer proved manual
+    switching works); Flatpak taskbar icons (MuPDF renders SVG gradients/CSS black; 512-only, @2, app_id matching).
+    VM smoke test with two sound cards PASS (switch changes the default sink). NOT tested on the laptops.
+  - Release ISO ~/freelfs-work/freelfs-live-a5d.iso (sha256 c35948d9…), root locked, NOT released (needs OK);
+    the repo upload with flaudio/flpanel 42/flsettings 26 also needs an OK (index valid to 2026-12-28).
+  - The A5a->A5b upgrade as root works in a VM (28 packages + flhw); the user's "no updates" on the Acer is unexplained.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
 - Host froze twice on 2026-12-09 ~20:30 during A2 host tests (cause unknown); A2 resumed with memory
