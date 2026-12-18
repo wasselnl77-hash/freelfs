@@ -207,8 +207,12 @@ Keep this file current: update the "State" and "Next" sections after every round
     jack detection never reports the plug on either laptop (DeepSeek's own manual-switch app on the Acer proved manual
     switching works); Flatpak taskbar icons (MuPDF renders SVG gradients/CSS black; 512-only, @2, app_id matching).
     VM smoke test with two sound cards PASS (switch changes the default sink). NOT tested on the laptops.
-  - Release ISO ~/freelfs-work/freelfs-live-a5d.iso (sha256 c35948d9…), root locked, NOT released (needs OK);
-    the repo upload with flaudio/flpanel 42/flsettings 26 also needs an OK (index valid to 2026-12-28).
+  - PUBLISHED 2026-12-18 as the LAST release preview-20261218-a5d (freelfs-live-a5d.iso, sha256 51188dd7…, rebuilt with
+    LICENSE/NOTICE; verified after download; the first upload hit HTTP 408 and was redone). Repo uploaded + verified
+    (flaudio, flpanel 42, flsettings 26, base-files 12; index valid until 2027-01-01). Website deployed with the note.
+  - Relicensed (a3d47ba, user's choice): FreeLFS's own code is Apache-2.0 with a NOTICE that forks must keep (credit);
+    releases up to A5b stay MIT. README/site: "discontinued, anyone may pick it up with credit".
+  - Successor: PuzzleOS, repo github.com/wasselnl77-hash/puzzleos (local ~/Dokumente/PuzzleOS, plan in docs/PLAN.md).
   - The A5a->A5b upgrade as root works in a VM (28 packages + flhw); the user's "no updates" on the Acer is unexplained.
 - User (2026-12-10): the coordinator may switch Colab to the G4 runtime WITHOUT asking (spend CU wisely,
   disconnect right after). rclone installed on the host for Drive uploads (remote "gdrive", scope drive.file).
