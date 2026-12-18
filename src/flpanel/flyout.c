@@ -7,13 +7,52 @@
  * show the new level at once and tell wpctl in the background.
  * Keys: Left/Down and Right/Up 5%, PageUp/PageDown 10%, Home/End 0/100%,
  * M mutes, Esc closes. Drag the slider or click on the bar.
+ * Under the slider: where the sound goes (speakers, headphones, ...), from `flaudio list`, only when there is a
+ * choice. Needed because some jacks never report a plug (docs/manual, Sound); a click runs `flaudio set`.
+ * The list is read when the flyout opens (a gap of more than a second between two draws means it was shut) and
+ * the window grows to fit it (fl_win_resize; the compositor keeps it above the panel).
  */
 #include <flui.h>
 #include <stdio.h>
+#include <time.h>
 
+#include "audioout.h"
 #include "flpanel.h"
 
-enum { ID_MUTE = 1, ID_SLIDER = 2 };
+enum { ID_MUTE = 1, ID_SLIDER = 2, ID_OUT = 10 /* .. 10 + AO_MAX */ };
+
+#define OUT_HEAD 30	/* the "Output" caption row */
+#define OUT_ROW 32
+
+static struct audioout AO;
+static int ao_on;
+static long last_draw_ms;
+static int cur_h = FLY_H;	/* the height the window was last given */
+
+static long mono_ms(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
+}
+
+/* the height of the flyout: the volume part, and the output list when there is a choice */
+static int fly_h(void)
+{
+	return AO.n >= 2 ? FLY_H + 1 + OUT_HEAD + AO.n * OUT_ROW + 6 : FLY_H;
+}
+
+static void outs_changed(void *ud)
+{
+	struct panel *p = ud;
+	if (!p->fw)
+		return;
+	if (fly_h() != cur_h) {
+		cur_h = fly_h();
+		fl_win_resize(p->fw, FLY_W, cur_h);
+	}
+	fl_win_redraw(p->fw);
+}
 
 static int key_step(uint32_t k)
 {
@@ -26,13 +65,33 @@ static int key_step(uint32_t k)
 	return 0;
 }
 
+/* the outputs list is made on first use (an idle panel runs no flaudio); host renders call it before the first
+ * draw, with the demo list, so the window has its final size */
+void flyout_init(struct panel *p)
+{
+	if (ao_on)
+		return;
+	ao_on = 1;
+	ao_init(&AO, p->app, outs_changed, p);
+	if (p->demo) {
+		ao_demo(&AO);
+		outs_changed(p);
+	}
+}
+
 void flyout_draw(fl_ui *ui, void *ud)
 {
 	struct panel *p = ud;
 	fl_canvas *cv = &ui->cv;
-	fl_fill_rect(cv, fl_r(0, 0, FLY_W, FLY_H), fl_th.panel);
-	fl_fill_rect(cv, fl_r(0, 0, 1, FLY_H), fl_th.line);
-	fl_fill_rect(cv, fl_r(FLY_W - 1, 0, 1, FLY_H), fl_th.line);
+	flyout_init(p);
+	long now = mono_ms();
+	if (now - last_draw_ms > 1200 && !p->demo)
+		ao_refresh(&AO); /* the flyout was shut: read the outputs again */
+	last_draw_ms = now;
+	int H = fly_h();
+	fl_fill_rect(cv, fl_r(0, 0, FLY_W, H), fl_th.panel);
+	fl_fill_rect(cv, fl_r(0, 0, 1, H), fl_th.line);
+	fl_fill_rect(cv, fl_r(FLY_W - 1, 0, 1, H), fl_th.line);
 	fl_fill_rect(cv, fl_r(0, 0, FLY_W, 2), fl_th.accent);
 
 	if (ui->key == XKB_KEY_Escape) {
@@ -97,4 +156,17 @@ void flyout_draw(fl_ui *ui, void *ud)
 	fl_fill_rect(cv, th, !known ? fl_th.line : (sres & FL_DOWN) ? fl_th.accent : fl_th.text);
 	if (sres & FL_FOCUS)
 		fl_stroke_rect(cv, fl_inset(th, -3, -3), 1, fl_th.accent);
+
+	/* where the sound goes: only when there is more than one output */
+	if (AO.n >= 2) {
+		fl_fill_rect(cv, fl_r(0, FLY_H, FLY_W, 1), fl_th.line);
+		fl_text(cv, p->f_cap, 12, FLY_H + 1 + 10, fl_th.dim, _("Output"), -1);
+		for (int i = 0; i < AO.n; i++) {
+			char t[120];
+			ao_title(&AO, i, t, sizeof t);
+			if (ao_row(ui, ID_OUT + (uint32_t)i, fl_r(1, FLY_H + 1 + OUT_HEAD + i * OUT_ROW, FLY_W - 2, OUT_ROW), t, &AO.out[i]) &&
+			    !AO.out[i].active)
+				ao_select(&AO, i);
+		}
+	}
 }

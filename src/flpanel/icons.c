@@ -3,7 +3,7 @@
  *
  * .desktop files are looked at in ~/.local/share/applications, Flatpak's exports
  * (~/.local/share/flatpak/exports/share, /var/lib/flatpak/exports/share) and /usr/share/applications;
- * the first file named app_id.desktop wins. Its Icon= is looked up in the icon theme: the theme
+ * the first file named app_id.desktop wins; without one, StartupWMClass=, the Flatpak id and the last part of the file name are tried (any case). Its Icon= is looked up in the icon theme: the theme
  * named by icon_theme= in desktop.conf (Papirus by default), then hicolor, in each icon directory
  * ($XDG_DATA_HOME/icons, the Flatpak exports, /usr/share/icons), then /usr/share/pixmaps. A theme
  * size at or above the wanted one is taken first, the nearest smaller one otherwise. An absolute
@@ -19,6 +19,7 @@
  * when it reloads. FLPANEL_ROOT replaces "/" in the system directories (tests only).
  */
 #include <ctype.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <png.h>
@@ -29,6 +30,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -44,9 +46,10 @@
 #define APP_LEN 96
 #define WANT_MIN 16
 #define WANT_MAX 48
-#define SRC_MAX 256 /* a source PNG larger than this is skipped (memory) */
+#define SRC_MAX 512 /* a source PNG larger than this is skipped (memory; Flathub ships 512 px only icons) */
+#define SVG_MAX (1 << 20) /* an SVG larger than this is not flattened */
 
-static const int theme_sizes[] = {16, 22, 24, 28, 32, 40, 48, 64, 128, 256};
+static const int theme_sizes[] = {16, 20, 22, 24, 28, 32, 36, 40, 48, 64, 72, 96, 128, 192, 256, 512};
 #define N_SIZES ((int)(sizeof theme_sizes / sizeof theme_sizes[0]))
 static const char *const contexts[] = {"apps", "categories", "places", "mimetypes", "devices"};
 static const char *const default_theme = "Papirus";
@@ -166,6 +169,67 @@ static int desktop_icon(const struct where *w, const char *app, char *out, size_
 	return 0;
 }
 
+static int ieq(const char *a, const char *b)
+{
+	return !strcasecmp(a, b);
+}
+
+/* Windows do not always carry the .desktop file's name as their app_id: Firefox says "firefox" (file
+ * org.mozilla.firefox.desktop), Xwayland windows give the X11 class ("Spotify", "VSCodium"). When no app.desktop
+ * exists, every .desktop file is looked at; the best match wins: StartupWMClass= equal to app (any case), the
+ * Flatpak id (X-Flatpak=) or file name equal to it (any case), the file name's last dot part equal to it
+ * ("firefox" for org.mozilla.firefox). Returns 1 and the Icon= of the best one. */
+static int desktop_match(const struct where *w, const char *app, char *out, size_t n)
+{
+	int best = 0;
+	for (int i = 0; i < 4; i++) {
+		DIR *d = opendir(w->apps[i]);
+		if (!d)
+			continue;
+		struct dirent *e;
+		while ((e = readdir(d))) {
+			size_t l = strlen(e->d_name);
+			if (l < 9 || strcmp(e->d_name + l - 8, ".desktop"))
+				continue;
+			char id[NAME_LEN], path[700];
+			snprintf(id, sizeof id, "%.*s", (int)(l - 8), e->d_name);
+			const char *dot = strrchr(id, '.');
+			int score = ieq(id, app) ? 3 : (dot && ieq(dot + 1, app)) ? 1 : 0;
+			if (!PATH(path, "%s/%s", w->apps[i], e->d_name))
+				continue;
+			FILE *f = fopen(path, "r");
+			if (!f)
+				continue;
+			char line[512], icon[NAME_LEN] = "";
+			int in_entry = 0;
+			while (fgets(line, sizeof line, f)) {
+				size_t len = strlen(line);
+				while (len && (line[len - 1] == '\n' || line[len - 1] == '\r' || line[len - 1] == ' '))
+					line[--len] = 0;
+				if (line[0] == '[') {
+					in_entry = !strcmp(line, "[Desktop Entry]");
+					continue;
+				}
+				if (!in_entry)
+					continue;
+				if (!strncmp(line, "Icon=", 5))
+					snprintf(icon, sizeof icon, "%.127s", line + 5);
+				else if (!strncmp(line, "StartupWMClass=", 15) && ieq(line + 15, app))
+					score = 4;
+				else if (!strncmp(line, "X-Flatpak=", 10) && ieq(line + 10, app) && score < 3)
+					score = 3;
+			}
+			fclose(f);
+			if (score > best && icon[0]) {
+				best = score;
+				snprintf(out, n, "%s", icon);
+			}
+		}
+		closedir(d);
+	}
+	return best > 0;
+}
+
 static const char *app_icon(const char *app)
 {
 	for (int i = 0; i < APP_SLOTS; i++)
@@ -179,9 +243,285 @@ static const char *app_icon(const char *app)
 	if (app_ok(app)) {
 		struct where w;
 		where_init(&w);
-		desktop_icon(&w, app, s->icon, sizeof s->icon);
+		if (!desktop_icon(&w, app, s->icon, sizeof s->icon))
+			desktop_match(&w, app, s->icon, sizeof s->icon);
 	}
 	return s->icon;
+}
+
+/* MuPDF's SVG renderer paints every gradient fill (fill="url(#id)") black. flat_color gives the
+ * average of a gradient's stops (following xlink:href to the gradient that has them); svg_flatten writes a copy of
+ * the SVG in which every url(#id) is that flat colour (the replacement is never longer than url(#x)). */
+static int hexv(int c)
+{
+	return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+}
+
+/* a colour value at v ("#rgb", "#rrggbb", "rgb(r,g,b)", white, black) -> 0xRRGGBB; 0 when not understood */
+static int css_color(const char *v, uint32_t *rgb)
+{
+	while (*v == ' ')
+		v++;
+	if (*v == '#') {
+		int d[6], n = 0;
+		while (n < 6 && hexv(v[1 + n]) >= 0) {
+			d[n] = hexv(v[1 + n]);
+			n++;
+		}
+		if (n >= 6)
+			*rgb = (uint32_t)(d[0] << 20 | d[1] << 16 | d[2] << 12 | d[3] << 8 | d[4] << 4 | d[5]);
+		else if (n >= 3)
+			*rgb = (uint32_t)(d[0] * 17 << 16 | d[1] * 17 << 8 | d[2] * 17);
+		else
+			return 0;
+		return 1;
+	}
+	if (!strncmp(v, "rgb(", 4)) {
+		int r, g, b;
+		if (sscanf(v + 4, "%d , %d , %d", &r, &g, &b) != 3 && sscanf(v + 4, "%d,%d,%d", &r, &g, &b) != 3)
+			return 0;
+		*rgb = (uint32_t)((r & 255) << 16 | (g & 255) << 8 | (b & 255));
+		return 1;
+	}
+	if (!strncmp(v, "white", 5)) {
+		*rgb = 0xffffff;
+		return 1;
+	}
+	if (!strncmp(v, "black", 5)) {
+		*rgb = 0;
+		return 1;
+	}
+	return 0;
+}
+
+/* the value of attr (name=") or CSS property (name:) inside [tag, end) */
+static const char *tag_value(const char *tag, const char *end, const char *name, char *buf, size_t n)
+{
+	size_t nl = strlen(name);
+	for (const char *p = tag; p + nl + 1 < end; p++) {
+		if (strncmp(p, name, nl) || (p > tag && (isalnum((unsigned char)p[-1]) || p[-1] == '-')))
+			continue;
+		const char *v = p + nl;
+		if (*v == ':' || *v == '=') {
+			v++;
+			if (*v == '"' || *v == '\'')
+				v++;
+			size_t k = 0;
+			while (v + k < end && v[k] != '"' && v[k] != '\'' && v[k] != ';' && v[k] != '>' && k + 1 < n)
+				k++;
+			memcpy(buf, v, k);
+			buf[k] = 0;
+			return buf;
+		}
+	}
+	return NULL;
+}
+
+static int flat_color(const char *svg, const char *end, const char *id, int depth, uint32_t *rgb)
+{
+	char pat[160];
+	if (depth > 4 || strlen(id) > 100)
+		return 0;
+	const char *at = NULL;
+	for (int q = 0; q < 2 && !at; q++) {
+		snprintf(pat, sizeof pat, q ? "id='%s'" : "id=\"%s\"", id);
+		for (const char *h = strstr(svg, pat); h && !at; h = strstr(h + 1, pat))
+			if (h > svg && isspace((unsigned char)h[-1]))
+				at = h;
+	}
+	if (!at)
+		return 0;
+	const char *tag = at;
+	while (tag > svg && *tag != '<')
+		tag--;
+	if (strncmp(tag, "<linearGradient", 15) && strncmp(tag, "<radialGradient", 15))
+		return 0;
+	const char *tend = memchr(tag, '>', (size_t)(end - tag));
+	if (!tend)
+		return 0;
+	uint64_t r = 0, g = 0, b = 0;
+	int n = 0;
+	const char *p = tend + 1;
+	if (tend[-1] != '/')
+		for (;;) {
+			while (p < end && isspace((unsigned char)*p))
+				p++;
+			if (end - p < 5 || strncmp(p, "<stop", 5))
+				break;
+			const char *se = memchr(p, '>', (size_t)(end - p));
+			if (!se)
+				break;
+			char v[64];
+			uint32_t c = 0;
+			if (tag_value(p, se, "stop-color", v, sizeof v) && css_color(v, &c)) {
+				r += c >> 16 & 255;
+				g += c >> 8 & 255;
+				b += c & 255;
+				n++;
+			} else if (!tag_value(p, se, "stop-color", v, sizeof v)) { /* the default stop colour is black */
+				n++;
+			}
+			p = se + 1;
+		}
+	if (n == 0) { /* no stops here: they are inherited through href="#other" */
+		char v[128];
+		const char *h = tag_value(tag, tend, "xlink:href", v, sizeof v);
+		if (!h)
+			h = tag_value(tag, tend, "href", v, sizeof v);
+		return h && h[0] == '#' && flat_color(svg, end, h + 1, depth + 1, rgb);
+	}
+	*rgb = (uint32_t)((r / (uint64_t)n) << 16 | (g / (uint64_t)n) << 8 | (b / (uint64_t)n));
+	return 1;
+}
+
+/* MuPDF ignores <style> rules too (Illustrator exports fill:url(#..) as .st0{...} classes): the simple rules
+ * ".name{props}" (also ".a,.b{props}") are copied into a style="props" attribute of every element with that class
+ * (elements that have a style attribute already are left alone). Returns a new buffer (len updated), or NULL when
+ * there is no such rule. */
+#define CSS_RULES 64
+struct css_rule {
+	char name[48];
+	char body[192];
+};
+
+static int css_parse(const char *s, size_t len, struct css_rule *r)
+{
+	const char *st = memmem(s, len, "<style", 6);
+	const char *en = st ? memmem(st, len - (size_t)(st - s), "</style>", 8) : NULL;
+	int n = 0;
+	if (!st || !en || !(st = memchr(st, '>', (size_t)(en - st))))
+		return 0;
+	for (const char *p = st + 1; p < en && n < CSS_RULES;) {
+		const char *ob = memchr(p, '{', (size_t)(en - p));
+		const char *cb = ob ? memchr(ob, '}', (size_t)(en - ob)) : NULL;
+		if (!cb)
+			break;
+		char body[192];
+		size_t bl = (size_t)(cb - ob - 1);
+		if (bl >= sizeof body)
+			bl = sizeof body - 1;
+		memcpy(body, ob + 1, bl);
+		body[bl] = 0;
+		for (const char *q = p; q < ob && n < CSS_RULES;) { /* the selector list */
+			while (q < ob && (isspace((unsigned char)*q) || *q == ','))
+				q++;
+			const char *e = q;
+			while (e < ob && *e != ',' && !isspace((unsigned char)*e))
+				e++;
+			if (*q == '.' && e - q > 1 && e - q < (long)sizeof r[0].name) {
+				snprintf(r[n].name, sizeof r[n].name, "%.*s", (int)(e - q - 1), q + 1);
+				snprintf(r[n].body, sizeof r[n].body, "%s", body);
+				n++;
+			}
+			q = e > q ? e : q + 1;
+		}
+		p = cb + 1;
+	}
+	return n;
+}
+
+static char *svg_inline_css(const char *s, size_t *len)
+{
+	struct css_rule rules[CSS_RULES];
+	int nr = css_parse(s, *len, rules);
+	if (nr == 0)
+		return NULL;
+	size_t cap = *len * 2 + 4096, o = 0;
+	char *out = malloc(cap);
+	if (!out)
+		return NULL;
+	for (size_t i = 0; i < *len;) {
+		if (s[i] != '<' || i + 1 >= *len || s[i + 1] == '/' || s[i + 1] == '!' || s[i + 1] == '?') {
+			if (o + 2 > cap)
+				break;
+			out[o++] = s[i++];
+			continue;
+		}
+		const char *te = memchr(s + i, '>', *len - i);
+		if (!te)
+			te = s + *len - 1;
+		size_t tl = (size_t)(te - (s + i)) + 1;
+		size_t nl = 1;
+		while (nl < tl && !isspace((unsigned char)s[i + nl]) && s[i + nl] != '>' && s[i + nl] != '/')
+			nl++;
+		char style[512] = "", cls[128];
+		if (tag_value(s + i, te, "class", cls, sizeof cls) && !memmem(s + i, tl, " style=", 7)) {
+			for (char *t = strtok(cls, " "); t; t = strtok(NULL, " "))
+				for (int k = 0; k < nr; k++)
+					if (!strcmp(rules[k].name, t) && strlen(style) + strlen(rules[k].body) + 2 < sizeof style) {
+						strcat(style, rules[k].body);
+						strcat(style, ";");
+					}
+		}
+		size_t add = style[0] ? strlen(style) + 9 : 0;
+		if (o + tl + add + 2 > cap)
+			break;
+		memcpy(out + o, s + i, nl);
+		o += nl;
+		if (add)
+			o += (size_t)sprintf(out + o, " style=\"%s\"", style);
+		memcpy(out + o, s + i + nl, tl - nl);
+		o += tl - nl;
+		i += tl;
+	}
+	out[o] = 0;
+	*len = o;
+	return out;
+}
+
+/* Writes the fixed copy of svg to dst (CSS classes inlined, gradients flattened). Returns 1 when written, 0 when there was nothing to fix or on error
+ * (the caller then renders the original). */
+static int svg_flatten(const char *svg, const char *dst)
+{
+	FILE *f = fopen(svg, "rb");
+	if (!f)
+		return 0;
+	char *buf = malloc(SVG_MAX + 1);
+	size_t len = buf ? fread(buf, 1, SVG_MAX + 1, f) : 0;
+	fclose(f);
+	if (!buf || len == 0 || len > SVG_MAX || (!memmem(buf, len, "url(#", 5) && !memmem(buf, len, "<style", 6))) {
+		free(buf);
+		return 0;
+	}
+	buf[len] = 0;
+	char *css = svg_inline_css(buf, &len);
+	if (css) {
+		free(buf);
+		buf = css;
+	}
+	char *out = malloc(len + 1);
+	if (!out) {
+		free(buf);
+		return 0;
+	}
+	size_t o = 0;
+	for (size_t i = 0; i < len;) {
+		if (!strncmp(buf + i, "url(#", 5)) {
+			char *close = strchr(buf + i, ')');
+			if (close && close - (buf + i) < 120) {
+				char id[120];
+				size_t il = (size_t)(close - (buf + i + 5));
+				memcpy(id, buf + i + 5, il);
+				id[il] = 0;
+				uint32_t c;
+				if (flat_color(buf, buf + len, id, 0, &c)) {
+					o += (size_t)sprintf(out + o, "#%06x", c);
+					i = (size_t)(close - buf) + 1;
+					continue;
+				}
+			}
+		}
+		out[o++] = buf[i++];
+	}
+	FILE *w = fopen(dst, "wb");
+	int ok = w && fwrite(out, 1, o, w) == o;
+	if (w && fclose(w) != 0)
+		ok = 0;
+	free(buf);
+	free(out);
+	if (!ok)
+		unlink(dst);
+	return ok;
 }
 
 /* The PNG file for an Icon= value: the best size of the theme for want px. 1 when found. */
@@ -197,7 +537,7 @@ static int svg_render(const char *svg, const char *name, int want, char *out, si
 	if (access(mutool, X_OK) != 0)
 		return 0;
 	const char *home = getenv("HOME"), *xc = getenv("XDG_CACHE_HOME");
-	char dir[400], tmp[700];
+	char dir[400], tmp[700], flat[720], old[700];
 	if (xc && *xc) {
 		if (!PATH(dir, "%s/flpanel/icons", xc))
 			return 0;
@@ -211,8 +551,12 @@ static int svg_render(const char *svg, const char *name, int want, char *out, si
 		}
 	mkdir(dir, 0755);
 	int size = want <= 64 ? 64 : 128;
-	if (!path_fmt(out, n, "%s/%s-%d.png", dir, name, size) || !PATH(tmp, "%s.%d.tmp", out, (int)getpid()))
+	/* v2: version 1 files (rendered with gradients black) are never reused; the old one is removed */
+	if (!path_fmt(out, n, "%s/%s-v2-%d.png", dir, name, size) || !PATH(tmp, "%s.%d.tmp", out, (int)getpid()) ||
+	    !PATH(flat, "%s.svg", tmp))
 		return 0;
+	if (PATH(old, "%s/%s-%d.png", dir, name, size))
+		unlink(old);
 	struct stat ss, so;
 	if (stat(svg, &ss) != 0)
 		return 0;
@@ -220,9 +564,13 @@ static int svg_render(const char *svg, const char *name, int want, char *out, si
 		return 1;
 	char px[8];
 	snprintf(px, sizeof px, "%d", size);
+	if (svg_flatten(svg, flat))
+		svg = flat;
 	pid_t pid = fork();
-	if (pid < 0)
+	if (pid < 0) {
+		unlink(flat);
 		return 0;
+	}
 	if (pid == 0) {
 		int nul = open("/dev/null", O_RDWR);
 		if (nul >= 0) {
@@ -244,6 +592,7 @@ static int svg_render(const char *svg, const char *name, int want, char *out, si
 		}
 		nanosleep(&(struct timespec){0, 10 * 1000 * 1000}, NULL);
 	}
+	unlink(flat);
 	unsigned char sig[8] = {0};
 	FILE *f = fopen(tmp, "rb");
 	int ok = f && fread(sig, 1, 8, f) == 8 && !memcmp(sig, "\x89PNG\r\n\x1a\n", 8);
@@ -271,6 +620,12 @@ static int icon_file(const char *name, int want, char *out, size_t n)
 	}
 	if (strchr(name, '/') || strstr(name, ".."))
 		return 0;
+	char stem[NAME_LEN]; /* Icon=foo.png names the theme icon foo */
+	size_t nl = strlen(name);
+	if (nl > 4 && (!strcmp(name + nl - 4, ".png") || !strcmp(name + nl - 4, ".svg"))) {
+		snprintf(stem, sizeof stem, "%.*s", (int)(nl - 4), name);
+		name = stem;
+	}
 	struct where w;
 	where_init(&w);
 	/* sizes: at or above want, ascending; then the smaller ones, largest first */
@@ -294,6 +649,23 @@ static int icon_file(const char *name, int want, char *out, size_t n)
 					char p[600];
 					int s = ord[k];
 					if (!PATH(p, "%s/%s/%dx%d/%s/%s.png", w.icons[b], themes[t], s, s, contexts[c], name))
+						continue;
+					if (access(p, R_OK) == 0) {
+						snprintf(out, n, "%s", p);
+						return 1;
+					}
+				}
+	}
+	/* HiDPI directories (48x48@2 holds 96 px): any PNG there is better than none */
+	for (int t = 0; t < 2; t++) {
+		if (!themes[t][0] || strchr(themes[t], '/'))
+			continue;
+		for (int b = 0; b < 4; b++)
+			for (int k = 0; k < no; k++)
+				for (size_t c = 0; c < sizeof contexts / sizeof contexts[0]; c++) {
+					char p[600];
+					int s = ord[k];
+					if (!PATH(p, "%s/%s/%dx%d@2/%s/%s.png", w.icons[b], themes[t], s, s, contexts[c], name))
 						continue;
 					if (access(p, R_OK) == 0) {
 						snprintf(out, n, "%s", p);
@@ -348,6 +720,7 @@ static uint32_t *load_png(const char *path, int want)
 	if (pw == 0 || ph == 0 || pw > SRC_MAX || ph > SRC_MAX)
 		goto done;
 	png_set_expand(png);
+	png_set_interlace_handling(png);
 	png_set_strip_16(png);
 	if (ct == PNG_COLOR_TYPE_GRAY || ct == PNG_COLOR_TYPE_GRAY_ALPHA)
 		png_set_gray_to_rgb(png);

@@ -3,6 +3,26 @@
 # Keep the %d / %s / %lu placeholders exactly, in the same order. Keep a leading or trailing newline.
 # Do not translate: commands, file names, the word FreeLFS. Check with: python3 -I build/i18n-check.py po/flpanel/de.po
 
+#: src/flpanel/audioout.h:234
+msgid "Speakers"
+msgstr "Lautsprecher"
+
+#: src/flpanel/audioout.h:235
+msgid "Headphones"
+msgstr "Kopfhörer"
+
+#: src/flpanel/audioout.h:236
+msgid "Headset"
+msgstr "Headset"
+
+#: src/flpanel/audioout.h:237
+msgid "HDMI / DisplayPort"
+msgstr "HDMI / DisplayPort"
+
+#: src/flpanel/audioout.h:238
+msgid "Line out"
+msgstr "Line-Ausgang"
+
 #: src/flpanel/battery.c:247
 #: src/flpanel/battery.c:485
 msgid "Charging"
@@ -400,17 +420,21 @@ msgstr "%-d. %b %Y  %H:%M"
 msgid "Close"
 msgstr "Schließen"
 
-#: src/flpanel/flyout.c:49
+#: src/flpanel/flyout.c:108
 msgid "No sound"
 msgstr "Kein Ton"
 
-#: src/flpanel/flyout.c:49
+#: src/flpanel/flyout.c:108
 msgid "Muted"
 msgstr "Stumm"
 
-#: src/flpanel/flyout.c:52
+#: src/flpanel/flyout.c:111
 msgid "Volume"
 msgstr "Lautstärke"
+
+#: src/flpanel/flyout.c:163
+msgid "Output"
+msgstr "Ausgabe"
 
 #: src/flpanel/menu.c:28
 msgid "All programs"

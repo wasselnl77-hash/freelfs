@@ -1,0 +1,24 @@
+# flaudio, from src/flaudio in the FreeLFS tree.
+pkgname=flaudio
+version=0.1
+release=1
+summary="Pick the sound output by hand (speakers, headphones): for jacks that never report a plug"
+license=(MIT)
+arch=(x86_64)
+groups=(desktop)
+depends=(glibc pipewire wireplumber)
+makedepends=()
+source=()
+sha256=()
+
+build() {
+	cp -r "$startdir/../../src/flaudio" "$srcdir/flaudio"
+	cd "$srcdir/flaudio"
+	make clean
+	make flaudio
+}
+
+package() {
+	cd "$srcdir/flaudio"
+	make DESTDIR="$pkgdir" install
+}

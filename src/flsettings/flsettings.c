@@ -37,14 +37,15 @@
 #include "datetime.h"
 #include "snapshots.h"
 #include "pages.h"
+#include "sound.h"
 #include "wallpaper.h"
 #include "wifi.h"
 #include "workspaces.h"
 
 enum { ID_DARK = 1, ID_LIGHT, ID_LABELS, ID_SOUNDS, ID_SOUND_TEST, ID_THEMES, ID_PAGE_GENERAL, ID_PAGE_WIFI, ID_PAGE_DISPLAY, ID_PAGE_INPUT,
-       ID_PAGE_KEYBOARD, ID_PAGE_DATETIME, ID_PAGE_SNAPSHOTS, ID_PAGE_ABOUT, ID_PAGE_WORKSPACES, ID_SCROLL, ID_PAGE_BLUETOOTH = 17, ID_PAGE_PRINTERS, ID_PAGE_POWER, ID_KBD = 20, ID_ACCENT = 60 /* .. 65 */, ID_LANG = 79 /* the button */, ID_LANGS = 80 /* .. 91: the languages */ };
+       ID_PAGE_KEYBOARD, ID_PAGE_DATETIME, ID_PAGE_SNAPSHOTS, ID_PAGE_ABOUT, ID_PAGE_WORKSPACES, ID_SCROLL, ID_PAGE_BLUETOOTH = 17, ID_PAGE_PRINTERS, ID_PAGE_POWER, ID_PAGE_SOUND, ID_KBD = 20, ID_ACCENT = 60 /* .. 65 */, ID_LANG = 79 /* the button */, ID_LANGS = 80 /* .. 91: the languages */ };
 enum { PAGE_GENERAL, PAGE_DISPLAY, PAGE_INPUT, PAGE_KEYBOARD, PAGE_WIFI, PAGE_DATETIME, PAGE_SNAPSHOTS, PAGE_ABOUT,
-       PAGE_WORKSPACES, PAGE_BLUETOOTH, PAGE_PRINTERS, PAGE_POWER };
+       PAGE_WORKSPACES, PAGE_BLUETOOTH, PAGE_PRINTERS, PAGE_POWER, PAGE_SOUND };
 #define SIDEBAR 168
 
 struct settings {
@@ -65,6 +66,7 @@ struct settings {
 	struct display *disp;
 	struct bluetooth *bt;
 	struct printers *pr;
+	struct sound *snd;
 	int sock;
 };
 
@@ -81,6 +83,7 @@ static void set_page(struct settings *s, int page)
 	disp_show(s->disp, page == PAGE_DISPLAY);
 	bt_show(s->bt, page == PAGE_BLUETOOTH);
 	pr_show(s->pr, page == PAGE_PRINTERS);
+	snd_show(s->snd, page == PAGE_SOUND);
 	if (page == PAGE_ABOUT)
 		about_show(s->about);
 	pages_show(s->pg, page >= PAGE_DISPLAY && page <= PAGE_KEYBOARD ? page - PAGE_DISPLAY : -1);
@@ -311,6 +314,8 @@ static void draw_scrolled(fl_ui *ui, struct settings *s, fl_rect view)
 		s->content_h = bt_draw(s->bt, ui, c);
 	else if (s->page == PAGE_PRINTERS)
 		s->content_h = pr_draw(s->pr, ui, c);
+	else if (s->page == PAGE_SOUND)
+		s->content_h = snd_draw(s->snd, ui, c);
 	else if (s->page == PAGE_POWER)
 		s->content_h = pages_draw(s->pg, PG_POWER, ui, c);
 	else
@@ -339,6 +344,7 @@ static const char *side_name(int page)
 	case PAGE_BLUETOOTH: return "bluetooth";
 	case PAGE_PRINTERS: return "printer";
 	case PAGE_POWER: return "power";
+	case PAGE_SOUND: return "sound";
 	case PAGE_SNAPSHOTS: return "snapshots";
 	case PAGE_ABOUT: return "about";
 	}
@@ -347,7 +353,11 @@ static const char *side_name(int page)
 
 static void draw_side_icon(fl_ui *ui, int page, int x, int y, int size, int on)
 {
-	fl_flat_draw(&ui->cv, fl_flat_named(side_name(page)), x, y, size, on, fl_th.bg);
+	/* the Sound icon is not in flflat.h yet (that header belongs to libflui): a speaker with two sound waves */
+	static const struct fl_flat_part sound[] = {
+		{0, "M2 9h5l6-5v16l-6-5H2z"}, {1, "M15.4 8.4a5 5 0 0 1 0 7.2l1.7 1.7a7.4 7.4 0 0 0 0-10.6zM19 4.8a10 10 0 0 1 0 14.4l1.7 1.7a12.4 12.4 0 0 0 0-17.8z"},
+		{-1, NULL}};
+	fl_flat_draw(&ui->cv, page == PAGE_SOUND ? sound : fl_flat_named(side_name(page)), x, y, size, on, fl_th.bg);
 }
 
 static int sidebar_item(fl_ui *ui, uint32_t id, fl_rect r, int page, const char *label, int on)
@@ -380,6 +390,7 @@ static void draw(fl_ui *ui, void *ud)
 		{PAGE_GENERAL, ID_PAGE_GENERAL, N_("General")},
 		{PAGE_DISPLAY, ID_PAGE_DISPLAY, N_("Display")},
 		{PAGE_POWER, ID_PAGE_POWER, N_("Power")},
+		{PAGE_SOUND, ID_PAGE_SOUND, N_("Sound")},
 		{PAGE_INPUT, ID_PAGE_INPUT, N_("Mouse & touchpad")},
 		{PAGE_KEYBOARD, ID_PAGE_KEYBOARD, N_("Keyboard")},
 		{PAGE_WORKSPACES, ID_PAGE_WORKSPACES, N_("Workspaces")},
@@ -426,6 +437,7 @@ static int page_by_name(const char *n)
 	     : !strcmp(n, "bluetooth") || !strcmp(n, "bt") ? PAGE_BLUETOOTH
 	     : !strcmp(n, "printers") || !strcmp(n, "printer") ? PAGE_PRINTERS
 	     : !strcmp(n, "power") || !strcmp(n, "battery") || !strcmp(n, "sleep") ? PAGE_POWER
+	     : !strcmp(n, "sound") || !strcmp(n, "audio") || !strcmp(n, "volume") || !strcmp(n, "headphones") ? PAGE_SOUND
 	     : PAGE_GENERAL;
 }
 
@@ -443,7 +455,7 @@ static int hand_over(int page)
 		return 0;
 	}
 	static const char *const names[] = {"general", "display", "mouse", "keyboard", "wifi", "datetime", "snapshots", "about", "workspaces",
-	                                    "bluetooth", "printers", "power"};
+	                                    "bluetooth", "printers", "power", "sound"};
 	char msg[32];
 	snprintf(msg, sizeof msg, "page %s\n", names[page]);
 	int ok = write(fd, msg, strlen(msg)) > 0;
@@ -501,7 +513,7 @@ int main(int argc, char **argv)
 			}
 			return 0;
 		} else {
-			fprintf(stderr, "usage: flsettings [--page general|display|power|wallpaper|mouse|keyboard|workspaces|datetime|wifi|bluetooth|printers|snapshots|about]\n"
+			fprintf(stderr, "usage: flsettings [--page general|display|power|wallpaper|mouse|keyboard|workspaces|datetime|wifi|bluetooth|printers|sound|snapshots|about]\n"
 			                "       flsettings --set-wallpaper FILE.png|FILE.jpg\n"
 			                "Theme, panel labels, display, mouse and touchpad, keyboard, workspaces, date and time, Wi-Fi, Bluetooth, printers\n");
 			return !strcmp(argv[i], "-h") || !strcmp(argv[i], "--help") ? 0 : 2;
@@ -524,7 +536,7 @@ int main(int argc, char **argv)
 	s.small = fl_font_ui(400, 12);
 
 	fl_win_opts o = {
-		.title = _("Settings"), .app_id = "flsettings", .w = 780, .h = 640, .min_w = 660, .min_h = 540,
+		.title = _("Settings"), .app_id = "flsettings", .w = 780, .h = 640, .min_w = 660, .min_h = 570,
 		.decorated = 1, .resizable = 1, .draw = draw, .ud = &s,
 	};
 	pages_start(s.pg, s.app, s.head, s.small);
@@ -555,6 +567,9 @@ int main(int argc, char **argv)
 	if (s.bt)
 		bt_set_win(s.bt, w);
 	bt_show(s.bt, s.page == PAGE_BLUETOOTH);
+	s.snd = snd_new(s.app, s.head, s.small, getenv("FLSETTINGS_DEMO_SOUND") != NULL);
+	snd_set_win(s.snd, w);
+	snd_show(s.snd, s.page == PAGE_SOUND);
 	s.pr = pr_new(s.app, s.head, s.small);
 	if (s.pr)
 		pr_set_win(s.pr, w);
@@ -581,6 +596,7 @@ int main(int argc, char **argv)
 	ws_free(s.ws);
 	disp_free(s.disp);
 	bt_free(s.bt);
+	snd_free(s.snd);
 	pr_free(s.pr);
 	pages_free(s.pg);
 	fl_app_free(s.app);

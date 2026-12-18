@@ -11,7 +11,7 @@ DESTDIR ?=
 PROTO ?= ../flcomp/protocol/fl-shell.xml
 
 OBJS = flsettings.o wifi.o pages.o datetime.o snapshots.o wallpaper.o about.o workspaces.o display.o bluetooth.o \
-	printers.o cmd.o fl-shell-protocol.o
+	printers.o sound.o cmd.o fl-shell-protocol.o
 
 flsettings: $(OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJS) $$(pkg-config --libs $(PKGS))
@@ -22,7 +22,7 @@ fl-shell-client-protocol.h: $(PROTO)
 fl-shell-protocol.c: $(PROTO)
 	wayland-scanner private-code $< $@
 
-%.o: %.c fl-shell-client-protocol.h
+%.o: %.c fl-shell-client-protocol.h audioout.h
 	$(CC) $(CFLAGS) $$(pkg-config --cflags $(PKGS)) -c -o $@ $<
 
 install: flsettings

@@ -1,0 +1,32 @@
+flaudio -- choose the sound output by hand
+==========================================
+
+  flaudio list          the outputs, one per line, tab separated:
+                        ID  dev  route  cdev  profile  available  active  type  description  card
+  flaudio set DEV:ROUTE switch to that output and save the choice
+
+Why: on some laptops (tested: HP 255 G10 / Realtek ALC236, an Acer with a Realtek HDA) the 3.5 mm jack never
+tells PipeWire that a plug went in, so WirePlumber never moves the sound to the headphones. Choosing the output
+by hand works, so the volume flyout and Settings > Sound do that through this tool.
+
+list reads `pw-dump` (the JSON is parsed here, no library). It lists the Output routes of every audio card,
+including those of other profiles of the same card: on the ALC236 Speaker and Headphones are two profiles
+("HiFi (Mic1, Mic2, Speaker)" and "HiFi (Headphones, Mic1, Mic2)"). available is yes, no or unknown, as the driver
+says; analogue outputs are listed whatever it says. HDMI / DisplayPort outputs that say "no" are left out (those
+ports do report hot plugs, so "no" means nothing is connected). active is 1 for the route in use on the card of the
+default sink.
+
+set runs `pw-cli set-param DEV Profile { index: P, save: true }` when the output belongs to another profile, then
+`pw-cli set-param DEV Route { index: R, device: C, save: true }` (save: WirePlumber restores it next time), and
+`wpctl set-default NODE` for the sink that appears. It works for an output that says "no" or "unknown", which is the
+point. Exit status: 0 done, 1 PipeWire not reachable or a step failed, 2 no such output.
+
+Used by: src/flpanel/flyout.c (volume flyout) and src/flsettings/sound.c (Sound page) through audioout.h, which
+has three identical copies (here as .h.in, src/flpanel, src/flsettings): the source is src/flaudio/audioout.h.in (not .h: the string extractor would take it for a program), `make check`
+fails when the copies differ.
+
+Tests: `make check` (python3 -I tests/check.py ./flaudio). tests/alc236.json is the real `pw-dump` of an HP 255 G10
+(read only capture); the checks parse it and run `set` against fake pw-cli and wpctl. FLAUDIO_PWDUMP, FLAUDIO_PWCLI,
+FLAUDIO_WPCTL name other programs, FLAUDIO_WAIT_MS (default 3000) shortens the waits.
+
+Not testable without the hardware: that the Route/Profile change really moves the sound on a given laptop.

@@ -54,26 +54,32 @@ install: all
 # flnotify and the notification service against a private session bus, headless
 # (needs dbus-daemon and python3): tests/notify.sh
 check: all
+	$(MAKE) icons-test
 	./tests/power.sh
 	./tests/notify.sh
 	./tests/pager.sh
 
 clean:
-	rm -f flpanel flnotify flpower $(OBJS) fl-shell-client-protocol.h fl-shell-protocol.c fl-screencopy-client-protocol.h fl-screencopy-protocol.c tests/icons_test
+	rm -f flpanel flnotify flpower $(OBJS) fl-shell-client-protocol.h fl-shell-protocol.c fl-screencopy-client-protocol.h fl-screencopy-protocol.c tests/icons_test tests/flatpak_icons_test
 
 # the icon lookup against a fake tree (tests/icons_test.c): built against the rootfs sysroot and run
 # through its loader; ICON_SYSROOT names another sysroot, ICON_SCRATCH the scratch tree the test writes
 ICON_SYSROOT ?= $(HOME)/freelfs-work/rootfs-x86_64
 ICON_SCRATCH ?= $(HOME)/freelfs-work/icons-test
 
+tests/flatpak_icons_test: tests/flatpak_icons_test.c icons.c icons.h
+	$(CC) $(CFLAGS) --sysroot=$(ICON_SYSROOT) -o $@ tests/flatpak_icons_test.c icons.c -lflui -lpng16
+
 tests/icons_test: tests/icons_test.c icons.c icons.h
 	$(CC) $(CFLAGS) --sysroot=$(ICON_SYSROOT) -o $@ tests/icons_test.c icons.c -lflui -lpng16
 
-icons-test: tests/icons_test
+icons-test: tests/icons_test tests/flatpak_icons_test
 	rm -rf $(ICON_SCRATCH) && mkdir -p $(ICON_SCRATCH) && \
 	printf '#!/bin/sh\nexec %s --library-path %s %s "$$@"\n' $(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 \
 		$(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 $(ICON_SYSROOT)/usr/bin/mutool > $(ICON_SCRATCH)/mutool && \
 	chmod +x $(ICON_SCRATCH)/mutool && FLPANEL_MUTOOL=$(ICON_SCRATCH)/mutool \
-	$(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 --library-path $(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 ./tests/icons_test $(ICON_SCRATCH)
+	$(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 --library-path $(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 ./tests/icons_test $(ICON_SCRATCH) && \
+	rm -rf $(ICON_SCRATCH)/fp && FLPANEL_MUTOOL=$(ICON_SCRATCH)/mutool \
+	$(ICON_SYSROOT)/lib64/ld-linux-x86-64.so.2 --library-path $(ICON_SYSROOT)/usr/lib:$(ICON_SYSROOT)/lib64 ./tests/flatpak_icons_test $(ICON_SCRATCH)/fp
 
 .PHONY: all install check clean icons-test

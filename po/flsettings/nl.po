@@ -140,6 +140,26 @@ msgstr "Bestand maken"
 msgid "Cancel"
 msgstr "Annuleren"
 
+#: src/flsettings/audioout.h:234
+msgid "Speakers"
+msgstr "Luidsprekers"
+
+#: src/flsettings/audioout.h:235
+msgid "Headphones"
+msgstr "Koptelefoon"
+
+#: src/flsettings/audioout.h:236
+msgid "Headset"
+msgstr "Headset"
+
+#: src/flsettings/audioout.h:237
+msgid "HDMI / DisplayPort"
+msgstr "HDMI / DisplayPort"
+
+#: src/flsettings/audioout.h:238
+msgid "Line out"
+msgstr "Lijnuitgang"
+
 #: src/flsettings/bluetooth.c:100
 msgid "Cannot start bluetoothctl."
 msgstr "Kan bluetoothctl niet starten."
@@ -186,7 +206,7 @@ msgstr "Bluetooth-adapter zoeken..."
 
 #: src/flsettings/bluetooth.c:314
 #: src/flsettings/bluetooth.c:316
-#: src/flsettings/flsettings.c:388
+#: src/flsettings/flsettings.c:399
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
@@ -613,145 +633,149 @@ msgstr "Schermen"
 msgid "Looking at the screens..."
 msgstr "Schermen controleren..."
 
-#: src/flsettings/flsettings.c:96
-#: src/flsettings/flsettings.c:527
+#: src/flsettings/flsettings.c:99
+#: src/flsettings/flsettings.c:539
 msgid "Settings"
 msgstr "Instellingen"
 
-#: src/flsettings/flsettings.c:131
+#: src/flsettings/flsettings.c:134
 msgid "Buttons, selections and highlights: %s"
 msgstr "Knoppen, selecties en accenten: %s"
 
-#: src/flsettings/flsettings.c:132
+#: src/flsettings/flsettings.c:135
 msgid "custom"
 msgstr "aangepast"
 
-#: src/flsettings/flsettings.c:133
+#: src/flsettings/flsettings.c:136
 msgid "Accent color"
 msgstr "Accentkleur"
 
-#: src/flsettings/flsettings.c:204
+#: src/flsettings/flsettings.c:207
 msgid "Language"
 msgstr "Taal"
 
-#: src/flsettings/flsettings.c:207
+#: src/flsettings/flsettings.c:210
 msgid "Language of the desktop"
 msgstr "Taal van het bureaublad"
 
-#: src/flsettings/flsettings.c:207
+#: src/flsettings/flsettings.c:210
 msgid "Menus, windows and messages"
 msgstr "Menu's, vensters en berichten"
 
-#: src/flsettings/flsettings.c:224
+#: src/flsettings/flsettings.c:227
 msgid "Open programs follow at once; a new login makes sure everything does."
 msgstr "Open programma's volgen meteen; een nieuwe aanmelding zorgt dat alles dat doet."
 
-#: src/flsettings/flsettings.c:238
+#: src/flsettings/flsettings.c:241
 msgid "Appearance"
 msgstr "Uiterlijk"
 
-#: src/flsettings/flsettings.c:240
+#: src/flsettings/flsettings.c:243
 msgid "Theme"
 msgstr "Thema"
 
-#: src/flsettings/flsettings.c:240
+#: src/flsettings/flsettings.c:243
 msgid "Colors of the panel, windows and menus"
 msgstr "Kleuren van het paneel, de vensters en de menu's"
 
-#: src/flsettings/flsettings.c:243
+#: src/flsettings/flsettings.c:246
 msgid "Dark"
 msgstr "Donker"
 
-#: src/flsettings/flsettings.c:247
+#: src/flsettings/flsettings.c:250
 msgid "Light"
 msgstr "Licht"
 
-#: src/flsettings/flsettings.c:254
+#: src/flsettings/flsettings.c:257
 msgid "More in Themes"
 msgstr "Meer in Thema's"
 
-#: src/flsettings/flsettings.c:254
+#: src/flsettings/flsettings.c:257
 msgid "Fonts, window buttons, panel, animations and presets"
 msgstr "Lettertypen, vensterknoppen, paneel, animaties en voorinstellingen"
 
-#: src/flsettings/flsettings.c:255
+#: src/flsettings/flsettings.c:258
 msgid "Open Themes"
 msgstr "Thema's openen"
 
-#: src/flsettings/flsettings.c:259
+#: src/flsettings/flsettings.c:262
 msgid "Panel"
 msgstr "Paneel"
 
-#: src/flsettings/flsettings.c:261
+#: src/flsettings/flsettings.c:264
 msgid "Show names"
 msgstr "Namen tonen"
 
-#: src/flsettings/flsettings.c:261
+#: src/flsettings/flsettings.c:264
 msgid "Put the window's name next to its icon in the panel"
 msgstr "Zet de naam van het venster naast het pictogram in het paneel"
 
-#: src/flsettings/flsettings.c:267
+#: src/flsettings/flsettings.c:270
 msgid "Sounds"
 msgstr "Geluiden"
 
-#: src/flsettings/flsettings.c:269
+#: src/flsettings/flsettings.c:272
 msgid "System sounds"
 msgstr "Systeemgeluiden"
 
-#: src/flsettings/flsettings.c:269
+#: src/flsettings/flsettings.c:272
 msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
 msgstr "Geluiden voor aanmelden, meldingen, volume en schermafbeeldingen"
 
-#: src/flsettings/flsettings.c:273
+#: src/flsettings/flsettings.c:276
 msgid "Test"
 msgstr "Testen"
 
-#: src/flsettings/flsettings.c:380
+#: src/flsettings/flsettings.c:390
 msgid "General"
 msgstr "Algemeen"
 
-#: src/flsettings/flsettings.c:381
+#: src/flsettings/flsettings.c:391
 msgid "Display"
 msgstr "Beeldscherm"
 
-#: src/flsettings/flsettings.c:382
+#: src/flsettings/flsettings.c:392
 msgid "Power"
 msgstr "Energie"
 
-#: src/flsettings/flsettings.c:383
+#: src/flsettings/flsettings.c:393
+msgid "Sound"
+msgstr "Geluid"
+
+#: src/flsettings/flsettings.c:394
 msgid "Mouse & touchpad"
 msgstr "Muis en touchpad"
 
-#: src/flsettings/flsettings.c:384
+#: src/flsettings/flsettings.c:395
 msgid "Keyboard"
 msgstr "Toetsenbord"
 
-#: src/flsettings/flsettings.c:385
+#: src/flsettings/flsettings.c:396
 #: src/flsettings/workspaces.c:159
 msgid "Workspaces"
 msgstr "Werkruimten"
 
-#: src/flsettings/flsettings.c:386
+#: src/flsettings/flsettings.c:397
 msgid "Date & time"
 msgstr "Datum en tijd"
 
-#: src/flsettings/flsettings.c:387
+#: src/flsettings/flsettings.c:398
 #: src/flsettings/wifi.c:1049
 #: src/flsettings/wifi.c:1060
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/flsettings/flsettings.c:389
+#: src/flsettings/flsettings.c:400
 #: src/flsettings/printers.c:326
 msgid "Printers"
 msgstr "Printers"
 
-#: src/flsettings/flsettings.c:390
+#: src/flsettings/flsettings.c:401
 #: src/flsettings/snapshots.c:225
 msgid "Snapshots"
 msgstr "Snapshots"
 
-#: src/flsettings/flsettings.c:391
+#: src/flsettings/flsettings.c:402
 msgid "About"
 msgstr "Info"
 
@@ -1320,6 +1344,34 @@ msgstr "Snapshot #%ld verwijderd."
 #: src/flsettings/snapshots.c:306
 msgid "Go back to this"
 msgstr "Hierheen terugkeren"
+
+#: src/flsettings/sound.c:201
+msgid "Output"
+msgstr "Uitvoer"
+
+#: src/flsettings/sound.c:204
+msgid "No sound output found."
+msgstr "Geen geluidsuitvoer gevonden."
+
+#: src/flsettings/sound.c:217
+msgid "Choose where the sound goes."
+msgstr "Kies waar het geluid heen gaat."
+
+#: src/flsettings/sound.c:218
+msgid "If a plugged-in headphone is not noticed, pick it here."
+msgstr "Wordt een aangesloten koptelefoon niet herkend? Kies hem dan hier."
+
+#: src/flsettings/sound.c:223
+msgid "Volume"
+msgstr "Volume"
+
+#: src/flsettings/sound.c:226
+msgid "No sound"
+msgstr "Geen geluid"
+
+#: src/flsettings/sound.c:230
+msgid "Muted"
+msgstr "Gedempt"
 
 #: src/flsettings/wallpaper.c:285
 msgid "That PNG file cannot be read (%s)."

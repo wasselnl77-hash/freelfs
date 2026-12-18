@@ -140,6 +140,26 @@ msgstr "Utwórz plik"
 msgid "Cancel"
 msgstr "Anuluj"
 
+#: src/flsettings/audioout.h:234
+msgid "Speakers"
+msgstr "Głośniki"
+
+#: src/flsettings/audioout.h:235
+msgid "Headphones"
+msgstr "Słuchawki"
+
+#: src/flsettings/audioout.h:236
+msgid "Headset"
+msgstr "Zestaw słuchawkowy"
+
+#: src/flsettings/audioout.h:237
+msgid "HDMI / DisplayPort"
+msgstr "HDMI / DisplayPort"
+
+#: src/flsettings/audioout.h:238
+msgid "Line out"
+msgstr "Wyjście liniowe"
+
 #: src/flsettings/bluetooth.c:100
 msgid "Cannot start bluetoothctl."
 msgstr "Nie można uruchomić bluetoothctl."
@@ -186,7 +206,7 @@ msgstr "Szukanie adaptera Bluetooth..."
 
 #: src/flsettings/bluetooth.c:314
 #: src/flsettings/bluetooth.c:316
-#: src/flsettings/flsettings.c:388
+#: src/flsettings/flsettings.c:399
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
@@ -616,145 +636,149 @@ msgstr "Ekrany"
 msgid "Looking at the screens..."
 msgstr "Sprawdzanie ekranów..."
 
-#: src/flsettings/flsettings.c:96
-#: src/flsettings/flsettings.c:527
+#: src/flsettings/flsettings.c:99
+#: src/flsettings/flsettings.c:539
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/flsettings/flsettings.c:131
+#: src/flsettings/flsettings.c:134
 msgid "Buttons, selections and highlights: %s"
 msgstr "Przyciski, zaznaczenia i podświetlenia: %s"
 
-#: src/flsettings/flsettings.c:132
+#: src/flsettings/flsettings.c:135
 msgid "custom"
 msgstr "własny"
 
-#: src/flsettings/flsettings.c:133
+#: src/flsettings/flsettings.c:136
 msgid "Accent color"
 msgstr "Kolor akcentu"
 
-#: src/flsettings/flsettings.c:204
+#: src/flsettings/flsettings.c:207
 msgid "Language"
 msgstr "Język"
 
-#: src/flsettings/flsettings.c:207
+#: src/flsettings/flsettings.c:210
 msgid "Language of the desktop"
 msgstr "Język pulpitu"
 
-#: src/flsettings/flsettings.c:207
+#: src/flsettings/flsettings.c:210
 msgid "Menus, windows and messages"
 msgstr "Menu, okna i komunikaty"
 
-#: src/flsettings/flsettings.c:224
+#: src/flsettings/flsettings.c:227
 msgid "Open programs follow at once; a new login makes sure everything does."
 msgstr "Otwarte programy zmienią się od razu; nowe logowanie zapewni, że zmieni się wszystko."
 
-#: src/flsettings/flsettings.c:238
+#: src/flsettings/flsettings.c:241
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: src/flsettings/flsettings.c:240
+#: src/flsettings/flsettings.c:243
 msgid "Theme"
 msgstr "Motyw"
 
-#: src/flsettings/flsettings.c:240
+#: src/flsettings/flsettings.c:243
 msgid "Colors of the panel, windows and menus"
 msgstr "Kolory paska, okien i menu"
 
-#: src/flsettings/flsettings.c:243
+#: src/flsettings/flsettings.c:246
 msgid "Dark"
 msgstr "Ciemny"
 
-#: src/flsettings/flsettings.c:247
+#: src/flsettings/flsettings.c:250
 msgid "Light"
 msgstr "Jasny"
 
-#: src/flsettings/flsettings.c:254
+#: src/flsettings/flsettings.c:257
 msgid "More in Themes"
 msgstr "Więcej w Motywach"
 
-#: src/flsettings/flsettings.c:254
+#: src/flsettings/flsettings.c:257
 msgid "Fonts, window buttons, panel, animations and presets"
 msgstr "Czcionki, przyciski okien, pasek, animacje i gotowe zestawy"
 
-#: src/flsettings/flsettings.c:255
+#: src/flsettings/flsettings.c:258
 msgid "Open Themes"
 msgstr "Otwórz Motywy"
 
-#: src/flsettings/flsettings.c:259
+#: src/flsettings/flsettings.c:262
 msgid "Panel"
 msgstr "Pasek"
 
-#: src/flsettings/flsettings.c:261
+#: src/flsettings/flsettings.c:264
 msgid "Show names"
 msgstr "Pokazuj nazwy"
 
-#: src/flsettings/flsettings.c:261
+#: src/flsettings/flsettings.c:264
 msgid "Put the window's name next to its icon in the panel"
 msgstr "Pokazuj nazwę okna obok ikony na pasku"
 
-#: src/flsettings/flsettings.c:267
+#: src/flsettings/flsettings.c:270
 msgid "Sounds"
 msgstr "Dźwięki"
 
-#: src/flsettings/flsettings.c:269
+#: src/flsettings/flsettings.c:272
 msgid "System sounds"
 msgstr "Dźwięki systemowe"
 
-#: src/flsettings/flsettings.c:269
+#: src/flsettings/flsettings.c:272
 msgid "Quiet sounds for sign-in, alerts, volume and screenshots"
 msgstr "Ciche dźwięki przy logowaniu, alertach, głośności i zrzutach ekranu"
 
-#: src/flsettings/flsettings.c:273
+#: src/flsettings/flsettings.c:276
 msgid "Test"
 msgstr "Testuj"
 
-#: src/flsettings/flsettings.c:380
+#: src/flsettings/flsettings.c:390
 msgid "General"
 msgstr "Ogólne"
 
-#: src/flsettings/flsettings.c:381
+#: src/flsettings/flsettings.c:391
 msgid "Display"
 msgstr "Ekran"
 
-#: src/flsettings/flsettings.c:382
+#: src/flsettings/flsettings.c:392
 msgid "Power"
 msgstr "Zasilanie"
 
-#: src/flsettings/flsettings.c:383
+#: src/flsettings/flsettings.c:393
+msgid "Sound"
+msgstr "Dźwięk"
+
+#: src/flsettings/flsettings.c:394
 msgid "Mouse & touchpad"
 msgstr "Mysz i touchpad"
 
-#: src/flsettings/flsettings.c:384
+#: src/flsettings/flsettings.c:395
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: src/flsettings/flsettings.c:385
+#: src/flsettings/flsettings.c:396
 #: src/flsettings/workspaces.c:159
 msgid "Workspaces"
 msgstr "Obszary robocze"
 
-#: src/flsettings/flsettings.c:386
+#: src/flsettings/flsettings.c:397
 msgid "Date & time"
 msgstr "Data i czas"
 
-#: src/flsettings/flsettings.c:387
+#: src/flsettings/flsettings.c:398
 #: src/flsettings/wifi.c:1049
 #: src/flsettings/wifi.c:1060
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/flsettings/flsettings.c:389
+#: src/flsettings/flsettings.c:400
 #: src/flsettings/printers.c:326
 msgid "Printers"
 msgstr "Drukarki"
 
-#: src/flsettings/flsettings.c:390
+#: src/flsettings/flsettings.c:401
 #: src/flsettings/snapshots.c:225
 msgid "Snapshots"
 msgstr "Migawki"
 
-#: src/flsettings/flsettings.c:391
+#: src/flsettings/flsettings.c:402
 msgid "About"
 msgstr "Informacje"
 
@@ -1324,6 +1348,34 @@ msgstr "Usunięto migawkę #%ld."
 #: src/flsettings/snapshots.c:306
 msgid "Go back to this"
 msgstr "Wróć do tej"
+
+#: src/flsettings/sound.c:201
+msgid "Output"
+msgstr "Wyjście"
+
+#: src/flsettings/sound.c:204
+msgid "No sound output found."
+msgstr "Nie znaleziono wyjścia dźwięku."
+
+#: src/flsettings/sound.c:217
+msgid "Choose where the sound goes."
+msgstr "Wybierz, dokąd trafia dźwięk."
+
+#: src/flsettings/sound.c:218
+msgid "If a plugged-in headphone is not noticed, pick it here."
+msgstr "Jeśli podłączone słuchawki nie zostaną wykryte, wybierz je tutaj."
+
+#: src/flsettings/sound.c:223
+msgid "Volume"
+msgstr "Głośność"
+
+#: src/flsettings/sound.c:226
+msgid "No sound"
+msgstr "Brak dźwięku"
+
+#: src/flsettings/sound.c:230
+msgid "Muted"
+msgstr "Wyciszono"
 
 #: src/flsettings/wallpaper.c:285
 msgid "That PNG file cannot be read (%s)."
