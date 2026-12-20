@@ -22,6 +22,11 @@ shell, Wayland compositor and desktop, all written in C. The desktop is a clean,
 > - The installer erases the disk you choose. Try it on a spare machine or in a virtual machine first.
 > - Known vulnerabilities are tracked in [docs/SECURITY.md](docs/SECURITY.md), but there is no security team and no guaranteed update schedule.
 
+## The parts on their own
+
+The main parts also live in their own repositories, with their history: [freebws](https://github.com/wasselnl77-hash/freebws), [flpkg](https://github.com/wasselnl77-hash/flpkg), [flde](https://github.com/wasselnl77-hash/flde), [flapps](https://github.com/wasselnl77-hash/flapps), [flui](https://github.com/wasselnl77-hash/flui), [flsh](https://github.com/wasselnl77-hash/flsh), [flboot](https://github.com/wasselnl77-hash/flboot), [flinstall](https://github.com/wasselnl77-hash/flinstall), [libdssl](https://github.com/wasselnl77-hash/libdssl).
+New work belongs there. The copies in this repository stay as they were in the last release.
+
 ## Download
 
 The latest preview is [preview-20261218-a5d](https://github.com/wasselnl77-hash/freelfs/releases/tag/preview-20261218-a5d).
